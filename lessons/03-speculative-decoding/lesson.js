@@ -293,6 +293,12 @@
   }, $("#raceBench"));
 
   function all() { drawTheory(); drawRace(); drawExact(); }
+  Predict.create($("#guess"), "speculative", {
+    q: { en: "A draft model guesses 4 tokens and 80% of its guesses pass. On average, how many tokens does one big-model step give?", th: "โมเดลร่างเดามา 4 token และผ่าน 80% โดยเฉลี่ยโมเดลใหญ่รันหนึ่งรอบได้กี่ token", zh: "草稿模型每次猜 4 个 token，80% 能通过。平均来说，大模型每步能产出几个 token？" },
+    options: [{ en: "about 1.2", th: "ประมาณ 1.2", zh: "约 1.2" }, { en: "about 3.4", th: "ประมาณ 3.4", zh: "约 3.4" }, { en: "exactly 4", th: "4 พอดี", zh: "正好 4" }],
+    answer: 1,
+    why: { en: "3.36. A round stops at the first rejected guess, so the later guesses pass less often, and a round where everything passes gives 5, not 4.", th: "3.36 เพราะรอบหนึ่งจะหยุดที่คำเดาแรกที่ถูกปฏิเสธ คำเดาท้าย ๆ จึงผ่านน้อยกว่า และถ้าผ่านหมดทุกตัวจะได้ 5 ไม่ใช่ 4", zh: "3.36。一轮在第一个被拒绝的猜测处停止，所以靠后的猜测通过得更少；而全部通过的一轮会得到 5 个，不是 4 个。" },
+  });
   document.addEventListener("langchange", all);
   window.addEventListener("resize", all);
   all();

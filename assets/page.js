@@ -254,4 +254,52 @@
       (scope || target).addEventListener("click", done, true);
     },
   };
+
+  // ------------------------------------------------------------ guess first
+  // One question before the bench: pick an answer, then see if you were right
+  // and why. Guessing first makes the bench's answer stick.
+  //   Predict.create(hostEl, "key", { q: {en,th,zh}, options: [{en,th,zh}, ...], answer: 2, why: {en,th,zh} })
+  window.Predict = {
+    create(host, key, cfg) {
+      if (!host) return;
+      const store = "llm-knobs-guess-" + key;
+      let picked = null;
+      try { const v = localStorage.getItem(store); if (v !== null) picked = +v; } catch (e) {}
+      host.classList.add("predict");
+      const label = document.createElement("div"); label.className = "predict-label";
+      const q = document.createElement("p"); q.className = "predict-q";
+      const row = document.createElement("div"); row.className = "predict-opts";
+      const res = document.createElement("p"); res.className = "predict-res";
+      host.append(label, q, row, res);
+      const btns = cfg.options.map((o, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "predict-opt";
+        b.addEventListener("click", () => {
+          if (picked !== null) return;
+          picked = i;
+          try { localStorage.setItem(store, String(i)); } catch (e) {}
+          paint();
+        });
+        row.appendChild(b);
+        return b;
+      });
+      function paint() {
+        label.textContent = t({ en: "Guess first", th: "ลองเดาก่อน", zh: "先猜一猜" });
+        q.textContent = t(cfg.q);
+        btns.forEach((b, i) => {
+          b.textContent = t(cfg.options[i]);
+          b.disabled = picked !== null;
+          b.classList.toggle("right", picked !== null && i === cfg.answer);
+          b.classList.toggle("wrong", picked === i && i !== cfg.answer);
+        });
+        if (picked === null) { res.textContent = ""; host.classList.remove("answered"); return; }
+        host.classList.add("answered");
+        const lead = picked === cfg.answer
+          ? t({ en: "Right. ", th: "ถูกต้อง ", zh: "猜对了。" })
+          : t({ en: "Not quite. ", th: "ยังไม่ใช่ ", zh: "不太对。" });
+        res.textContent = lead + t(cfg.why);
+      }
+      document.addEventListener("langchange", paint);
+      paint();
+    },
+  };
 })();

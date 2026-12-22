@@ -7,7 +7,7 @@
   const base = LK.normals(N, 0.02, 2024);              // same seed as the tests
   const st = { bitsI: 0, group: 0, outlier: false };
   const PARAMS_8B = 8.03e9;
-  const GPU_MARKS = [{ name: "8 GB", gib: 8 }, { name: "12 GB", gib: 12 }, { name: "24 GB", gib: 24 }];
+  const GPU_MARKS = [{ name: "8 GiB", gib: 8 }, { name: "12 GiB", gib: 12 }, { name: "24 GiB", gib: 24 }];
   let now = null, missions = null;
 
   function weights() {
@@ -25,7 +25,7 @@
     const q = LK.quantize(w, bits, st.group);
     const err = LK.meanAbsRelError(w, q.deq);
     const zeros = q.codes.filter((c, i) => c === 0 && w[i] !== 0).length;
-    const bpw = LK.bitsPerWeight(bits, st.group);
+    const bpw = LK.bitsPerWeight(bits, st.group || N);   // "all 128" still stores one scale
     const gib = (PARAMS_8B * bpw) / 8 / 2 ** 30;
     now = { bits, group: st.group, outlier: st.outlier, err, zeros, gib };
 
@@ -35,12 +35,12 @@
     $("#qSize").textContent = gib.toFixed(2) + " GiB";
     $("#qNote").textContent = t({
       en: (2 * q.qmax + 1) + " values per group" + (st.group ? ", " + (N / st.group) + " groups of " + st.group : ", one group of 128") + ".",
-      th: "กลุ่มละ " + (2 * q.qmax + 1) + " ค่า" + (st.group ? " มี " + (N / st.group) + " กลุ่ม กลุ่มละ " + st.group + " ตัว" : " ใช้กลุ่มเดียวทั้ง 128 ตัว"),
+      th: "แต่ละกลุ่มมีค่าให้เลือก " + (2 * q.qmax + 1) + " ค่า" + (st.group ? " มี " + (N / st.group) + " กลุ่ม กลุ่มละ " + st.group + " ตัว" : " ใช้กลุ่มเดียวทั้ง 128 ตัว"),
       zh: "每组 " + (2 * q.qmax + 1) + " 个可选值" + (st.group ? "，共 " + (N / st.group) + " 组，每组 " + st.group + " 个" : "，全部 128 个一组") + "。",
     });
     $("#qFormula").innerHTML =
       "scale = max|w| / (2^(<span class=hl>" + bits + "</span>−1) − 1) = max|w| / " + q.qmax +
-      " &nbsp;·&nbsp; " + (st.group ? bits + " + 16/" + st.group + " = " : "") + "<span class=hl>" + (+bpw.toFixed(3)) + "</span> bits/weight";
+      " &nbsp;·&nbsp; " + bits + " + 16/" + (st.group || N) + " = <span class=hl>" + (+bpw.toFixed(3)) + "</span> bits/weight";
 
     drawChart(w, q);
     drawMem(gib);
@@ -145,7 +145,7 @@
     {
       text: { en: "Rescue the small weights without adding bits.", th: "ช่วย weight ตัวเล็ก ๆ กลับมาโดยไม่เพิ่ม bit", zh: "不加位数，把小权重救回来。" },
       hint: { en: "Give each smaller group its own scale.", th: "ให้แต่ละกลุ่มที่เล็กลงมี scale ของตัวเอง", zh: "让每个更小的组用自己的缩放系数。" },
-      after: { en: "Only the outlier's own group still suffers. This is why every 4-bit format uses small groups.", th: "เหลือแค่กลุ่มของตัวผิดปกติที่ยังเสียหาย นี่คือเหตุผลที่ฟอร์แมต 4 bit ทุกตัวใช้กลุ่มเล็ก", zh: "只剩离群值所在的那一组还受影响。这就是所有 4 位格式都用小分组的原因。" },
+      after: { en: "Only the outlier's own group still suffers. This is why most 4-bit formats use small groups.", th: "เหลือแค่กลุ่มของตัวผิดปกติที่ยังเสียหาย นี่คือเหตุผลที่ฟอร์แมต 4 bit ส่วนใหญ่ใช้กลุ่มเล็ก", zh: "只剩离群值所在的那一组还受影响。这就是大多数 4 位格式都用小分组的原因。" },
       check: () => now.outlier && now.bits === 4 && now.group > 0 && now.err < 0.25,
     },
     {
@@ -162,6 +162,12 @@
     zh: "从这里开始：往右拖到 4 位，看点被吸到更粗的网格上。",
   }, $("#quantBench"));
 
+  Predict.create($("#guess"), "quantization", {
+    q: { en: "128 weights share one scale at 4 bits. One of them is 16 times bigger than a typical weight. How many of the 128 get rounded to exactly 0?", th: "weight 128 ตัวใช้ scale เดียวกันที่ 4 bit มีตัวหนึ่งใหญ่กว่าปกติ 16 เท่า จะมีกี่ตัวจาก 128 ที่ถูกปัดเป็น 0", zh: "128 个权重在 4 位下共用一个缩放系数，其中一个是常见大小的 16 倍。128 个里有多少会被舍入成 0？" },
+    options: [{ en: "about 5", th: "ประมาณ 5", zh: "约 5 个" }, { en: "about 30", th: "ประมาณ 30", zh: "约 30 个" }, { en: "more than 90", th: "มากกว่า 90", zh: "超过 90 个" }],
+    answer: 2,
+    why: { en: "93 of them. The big weight forces the steps to be so wide that almost everything lands on 0. Try it below, then fix it.", th: "93 ตัว weight ใหญ่ตัวเดียวบังคับให้ขั้นกว้างมากจนแทบทุกตัวตกลงที่ 0 ลองดูด้านล่าง แล้วลองแก้", zh: "93 个。那个大权重让档距宽到几乎所有值都落在 0 上。下面试试，再想办法修好。" },
+  });
   document.addEventListener("langchange", draw);
   window.addEventListener("resize", draw);
   draw();

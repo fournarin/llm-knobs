@@ -225,7 +225,7 @@ test("lesson 04 text: each bit you drop roughly doubles the error", () => {
 test("lesson 04 goal: only 4-bit groups of 16 gets 8B under 5 GiB with error under 20%", () => {
   const ok = [];
   for (const b of [8, 6, 4, 3, 2]) for (const g of [0, 64, 32, 16]) {
-    const gib = (8.03e9 * LK.bitsPerWeight(b, g)) / 8 / 2 ** 30;
+    const gib = (8.03e9 * LK.bitsPerWeight(b, g || 128)) / 8 / 2 ** 30;   // "all 128" still stores one scale
     if (gib < 5 && quantStats(true, b, g).err < 0.2) ok.push(b + "/" + g);
   }
   assert.deepEqual(ok, ["4/16"]);

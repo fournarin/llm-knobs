@@ -24,6 +24,8 @@
   if (!ctx) return;
   const { THREE, scene } = ctx;
 
+  scene.fog = new THREE.FogExp2(0x07070d, 0.045);   // a little haze for depth
+
   // ---------------------------------------------------------------- light
   scene.add(new THREE.AmbientLight(0xffffff, 0.08));
   const key = new THREE.DirectionalLight(0xfff1e6, 1.0); key.position.set(4, 9, 6); scene.add(key);
@@ -190,8 +192,8 @@
       p.h = Scene3D.approach(p.h, target, dt, 7);
       p.flash = Math.max(0, p.flash - dt * 1.6);
       p.m.scale.y = p.h;
-      p.m.material.emissiveIntensity = Math.min(1.25, 0.06 + probs[i] * 1.6) + p.flash * 1.4;
-      p.m.material.opacity = Math.min(1, 0.38 + probs[i] * 3 + p.flash);
+      p.m.material.emissiveIntensity = Math.min(1.25, 0.2 + probs[i] * 1.6) + p.flash * 1.4;
+      p.m.material.opacity = Math.min(1, 0.5 + probs[i] * 3 + p.flash);
       p.top.position.set(p.x, p.h + 0.015, p.z);
       p.top.material.color.copy(CAP_DIM).lerp(CAP_HOT, Math.min(1, probs[i] * 2.5 + p.flash));
       // label floats just above the pillar

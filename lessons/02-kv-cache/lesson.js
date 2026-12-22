@@ -229,6 +229,12 @@
   }, { threshold: 0.6 }).observe(stepsSvg);
 
   function all() { drawSteps(); drawCalc(); }
+  Predict.create($("#guess"), "kv-cache", {
+    q: { en: "Llama 3.1 8B's weights take 15 GiB. How much memory does the cache need for one 128k-token conversation?", th: "weight ของ Llama 3.1 8B ใช้ 15 GiB ถ้าคุยกันยาว 128k token หนึ่งบทสนทนา cache ต้องใช้ memory เท่าไหร่", zh: "Llama 3.1 8B 的权重占 15 GiB。一段 128k token 的对话，缓存需要多少显存？" },
+    options: [{ en: "about 1 GiB", th: "ประมาณ 1 GiB", zh: "约 1 GiB" }, { en: "about 4 GiB", th: "ประมาณ 4 GiB", zh: "约 4 GiB" }, { en: "about 16 GiB", th: "ประมาณ 16 GiB", zh: "约 16 GiB" }],
+    answer: 2,
+    why: { en: "16 GiB, more than the weights themselves: 128 KiB per token × 131,072 tokens. The calculator below shows where that comes from.", th: "16 GiB มากกว่าตัว weight เองเสียอีก มาจาก 128 KiB ต่อ token × 131,072 token เครื่องคำนวณด้านล่างจะแสดงว่ามาจากไหน", zh: "16 GiB，比权重本身还大：每个 token 128 KiB × 131,072 个 token。下面的计算器会告诉你它从哪来。" },
+  });
   document.addEventListener("langchange", all);
   window.addEventListener("resize", all);
   all();

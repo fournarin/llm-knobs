@@ -173,6 +173,12 @@
     zh: "从这里开始：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
   }, $("#bench"));
 
+  Predict.create($("#guess"), "sampling", {
+    q: { en: "\"The capital of Thailand is...\" At temperature 1, Bangkok gets 76%. What does it get at temperature 0.2?", th: "\"เมืองหลวงของประเทศไทยคือ...\" ที่ temperature 1 คำว่า Bangkok ได้ 76% ถ้าเป็น temperature 0.2 จะได้เท่าไหร่", zh: "“泰国的首都是……”在 temperature 1 时，Bangkok 有 76%。temperature 0.2 时呢？" },
+    options: [{ en: "about 50%", th: "ประมาณ 50%", zh: "约 50%" }, { en: "about 85%", th: "ประมาณ 85%", zh: "约 85%" }, { en: "over 99.9%", th: "มากกว่า 99.9%", zh: "超过 99.9%" }],
+    answer: 2,
+    why: { en: "Dividing by 0.2 multiplies every gap between scores by 5, so the 2-point lead becomes a 10-point lead and the runner-up drops to about 0.005%. Check it below with the capital-city prompt.", th: "การหารด้วย 0.2 ทำให้ช่องว่างระหว่างคะแนนกว้างขึ้น 5 เท่า คะแนนที่นำอยู่ 2 แต้มจึงกลายเป็นนำ 10 แต้ม ตัวอันดับสองเหลือประมาณ 0.005% ลองดูด้านล่างด้วยพรอมต์เมืองหลวง", zh: "除以 0.2 会把分数之间的差距放大 5 倍，领先 2 分变成领先 10 分，第二名只剩约 0.005%。下面选“首都”提示亲自看看。" },
+  });
   document.addEventListener("langchange", () => {
     const want = scenarioForLang();
     if (!pickedByHand && +el.scenario.value !== want) {

@@ -51,12 +51,20 @@
     // weights: a dim, solid block at the start of the GPU
     const weights = new THREE.Mesh(cellGeo, new THREE.MeshPhysicalMaterial({ color: 0x161924, roughness: 0.45, metalness: 0.5, clearcoat: 0.5, envMapIntensity: 0.25 }));
     scene.add(weights);
+    const wGridTex = (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const g = c.getContext("2d"); g.fillStyle = "#11131b"; g.fillRect(0, 0, 64, 64);
+      g.strokeStyle = "rgba(140,160,210,0.28)"; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62);
+      const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
+    })();
+    weights.material.map = wGridTex; weights.material.emissive = new THREE.Color(0x3a4c7a); weights.material.emissiveMap = wGridTex; weights.material.emissiveIntensity = 0.6;
     const wEdges = new THREE.LineSegments(new THREE.EdgesGeometry(cellGeo), new THREE.LineBasicMaterial({ color: 0x5c6478, transparent: true, opacity: 0.6 }));
     scene.add(wEdges);
 
     // the GPU: a glass chamber with glowing edges
     const glass = new THREE.Mesh(cellGeo, new THREE.MeshPhysicalMaterial({
-      color: 0x5aa2ff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0, clearcoat: 1, envMapIntensity: 0.9, depthWrite: false,
+      color: 0x5aa2ff, transparent: true, opacity: 0.07, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02,
+      envMapIntensity: 1.4, depthWrite: false,
     }));
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(cellGeo), new THREE.LineBasicMaterial({ color: 0x8cc2ff, transparent: true, opacity: 0.9 }));
     scene.add(glass, edges);
@@ -121,6 +129,7 @@
       weights.position.set(x0 + 0.02, 0, zOff + 0.02);
       weights.scale.set(Math.max(0.001, cur.w - 0.04), H, Math.max(0.001, cur.z - 0.04));
       wEdges.position.copy(weights.position); wEdges.scale.copy(weights.scale);
+      wGridTex.repeat.set(Math.max(1, Math.round(cur.w * 6)), Math.max(1, Math.round(H * 6)));
       const pad = 0.08;
       glass.position.set(x0 - pad, -0.001, zOff - pad);
       glass.scale.set(cur.w + cur.free + pad * 2, H + pad * 2, cur.z + pad * 2);
@@ -142,7 +151,7 @@
       dust.rotation.y = time * 0.01;
 
       place(tTokens, new THREE.Vector3(cacheX + len, H + 0.4, zOff + cur.z), goal.labels.tokens);
-      place(tLayers, new THREE.Vector3(x0 + cur.w + 0.2, H + 0.35, zOff), goal.labels.layers);
+      place(tLayers, new THREE.Vector3(x0 - 0.35, H / 2, zOff + cur.z), goal.labels.layers);
       place(tFree, new THREE.Vector3(gpuEnd, -0.4, zOff + cur.z), goal.labels.free);
       place(tW, new THREE.Vector3(x0 + cur.w / 2, H / 2, zOff + cur.z + 0.05), cur.w > 0.6 ? goal.labels.weights : "");
     });
