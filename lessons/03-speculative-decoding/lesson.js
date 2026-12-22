@@ -1,0 +1,242 @@
+// Lesson 03: the race, the speedup curve and the exactness check.
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------- race
+  const RACE_STEPS = 48;  // run until plain decoding has made this many tokens
+  let raceSeed = 11, rounds = [], anim = null, now = 0;
+
+  function params() {
+    return { alpha: +$("#alpha").value, gamma: +$("#gamma").value, c: +$("#cost").value };
+  }
+
+  // Pre-roll the speculative lane: each round costs gamma*c + 1 time units.
+  function planRace() {
+    const { alpha, gamma, c } = params();
+    const rand = LK.rng(raceSeed++);
+    rounds = [];
+    let tStart = 0;
+    while (tStart < RACE_STEPS) {
+      const produced = LK.simulateRound(alpha, gamma, rand);
+      const draftEnd = tStart + gamma * c;
+      rounds.push({ start: tStart, draftEnd, end: draftEnd + 1, accepted: produced - 1, gamma });
+      tStart = draftEnd + 1;
+    }
+  }
+
+  // Tokens produced over time, as two step lines, plus a strip showing what
+  // the speculative side spends its time on (blue = drafting, orange = checking).
+  function drawRace() {
+    const el = $("#race");
+    const W = el.clientWidth || 700, padL = 40, padR = 12, padT = 12;
+    const chartH = 150, stripY = padT + chartH + 26, H = stripY + 30;
+    el.setAttribute("viewBox", "0 0 " + W + " " + H);
+    el.setAttribute("height", H);
+    el.replaceChildren();
+
+    const { alpha, gamma } = params();
+    const yMax = Math.ceil((RACE_STEPS * (gamma + 1)) / 10) * 10; // fixed per gamma so the axis doesn't jump
+    const x = (time) => padL + (time / RACE_STEPS) * (W - padL - padR);
+    const y = (n) => padT + (1 - n / yMax) * chartH;
+
+    // grid
+    for (let k = 0; k <= RACE_STEPS; k += 8) {
+      el.appendChild(svg("line", { x1: x(k), x2: x(k), y1: padT, y2: padT + chartH, stroke: "var(--line)" }));
+      el.appendChild(svg("text", { x: x(k), y: padT + chartH + 14, "font-size": 10, "text-anchor": "middle", class: "muted" }, k));
+    }
+    [0, yMax / 2, yMax].forEach((n) => {
+      el.appendChild(svg("text", { x: padL - 6, y: y(n) + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, n));
+    });
+
+    const shown = Math.min(now, RACE_STEPS);
+
+    // plain decoding: one token per big-model step
+    const plainDone = Math.floor(shown);
+    let d = "M" + x(0) + "," + y(0);
+    for (let i = 1; i <= plainDone; i++) d += " H" + x(i) + " V" + y(i);
+    d += " H" + x(shown);
+    el.appendChild(svg("path", { d, fill: "none", stroke: "var(--muted)", "stroke-width": 2 }));
+
+    // speculative: jumps by (accepted + 1) at the end of each round
+    let spec = 0, ds = "M" + x(0) + "," + y(0);
+    for (const r of rounds) {
+      if (r.end > shown) break;
+      spec += r.accepted + 1;
+      ds += " H" + x(r.end) + " V" + y(spec);
+    }
+    ds += " H" + x(shown);
+    el.appendChild(svg("path", { d: ds, fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 }));
+
+    // end labels
+    if (now > 0) {
+      el.appendChild(svg("text", { x: x(shown) - 4, y: y(plainDone) - 6, "font-size": 11, "text-anchor": "end", class: "muted" },
+        t({ en: "plain ", th: "ปกติ ", zh: "普通 " }) + plainDone));
+      el.appendChild(svg("text", { x: x(shown) - 4, y: Math.max(padT + 10, y(spec) - 6), "font-size": 11, "text-anchor": "end", fill: "var(--accent)" },
+        "speculative " + spec));
+    }
+    el.appendChild(svg("text", { x: padL + 4, y: padT + 10, "font-size": 11, class: "muted" },
+      t({ en: "tokens written", th: "token ที่เขียนได้", zh: "已生成 token" })));
+
+    // what each round spends its time on
+    el.appendChild(svg("text", { x: padL - 6, y: stripY + 9, "font-size": 10, "text-anchor": "end", class: "muted" },
+      t({ en: "rounds", th: "รอบ", zh: "轮次" })));
+    for (const r of rounds) {
+      if (r.start > shown) break;
+      const dEnd = Math.min(shown, r.draftEnd), vEnd = Math.min(shown, r.end);
+      el.appendChild(svg("rect", { x: x(r.start), y: stripY, width: Math.max(0, x(dEnd) - x(r.start)), height: 12, fill: "var(--blue)" }));
+      if (shown > r.draftEnd) el.appendChild(svg("rect", { x: x(r.draftEnd), y: stripY, width: Math.max(0, x(vEnd) - x(r.draftEnd) - 1.5), height: 12, fill: "var(--accent)", opacity: 0.6 }));
+      if (shown >= r.end && x(r.end) - x(r.start) >= 16) {
+        el.appendChild(svg("text", { x: (x(r.draftEnd) + x(r.end)) / 2, y: stripY + 24, "font-size": 9, "text-anchor": "middle", class: "muted" }, "+" + (r.accepted + 1)));
+      }
+    }
+
+    $("#raceNote").textContent = now > 0 ? t({
+      en: "after " + shown.toFixed(0) + " big-model steps: plain " + plainDone + " tokens, speculative " + spec + " (α = " + alpha + ")",
+      th: "หลังโมเดลใหญ่รัน " + shown.toFixed(0) + " รอบ: แบบปกติได้ " + plainDone + " token, speculative ได้ " + spec + " (α = " + alpha + ")",
+      zh: "大模型运行 " + shown.toFixed(0) + " 次后：普通解码 " + plainDone + " 个 token，投机解码 " + spec + " 个（α = " + alpha + "）",
+    }) : "";
+  }
+
+  function runRace() {
+    cancelAnimationFrame(anim);
+    planRace();
+    const t0 = performance.now(), dur = 3200;
+    const tick = (ts) => {
+      now = Math.min(RACE_STEPS, ((ts - t0) / dur) * RACE_STEPS);
+      drawRace();
+      if (now < RACE_STEPS) anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  }
+
+  // ---------------------------------------------------- theory + curve
+  function drawTheory() {
+    const { alpha, gamma, c } = params();
+    $("#alphaOut").textContent = alpha.toFixed(2);
+    $("#gammaOut").textContent = gamma;
+    $("#costOut").textContent = c.toFixed(2);
+
+    const perRound = LK.expectedTokensPerRound(alpha, gamma);
+    const speed = LK.walltimeSpeedup(alpha, gamma, c);
+    const best = LK.bestGamma(alpha, c, 12);
+    $("#rTok").textContent = perRound.toFixed(2);
+    $("#rSpeed").textContent = speed.toFixed(2) + "×";
+    $("#rSpeed").style.color = speed < 1 ? "var(--bad)" : "";
+    $("#rBest").textContent = "γ = " + best.gamma + "  (" + best.speedup.toFixed(2) + "×)";
+
+    $("#specFormula").innerHTML =
+      "(1 − <span class=hl>" + alpha.toFixed(2) + "</span>^" + (gamma + 1) + ") / ((1 − " + alpha.toFixed(2) + ") · (" +
+      gamma + " · <span class=hl>" + c.toFixed(2) + "</span> + 1)) = <span class=hl>" + speed.toFixed(2) + "×</span>";
+
+    // speedup for gamma = 1..12
+    const el = $("#curve");
+    const W = el.clientWidth || 700, H = 140, padL = 36, padB = 22, padT = 20;
+    el.setAttribute("viewBox", "0 0 " + W + " " + H);
+    el.setAttribute("height", H);
+    el.replaceChildren();
+    const gs = Array.from({ length: 12 }, (_, i) => i + 1);
+    const vals = gs.map((g) => LK.walltimeSpeedup(alpha, g, c));
+    const maxV = Math.max(2, Math.ceil(Math.max(...vals)));
+    const bx = (i) => padL + (i / gs.length) * (W - padL - 4);
+    const by = (v) => padT + (1 - v / maxV) * (H - padT - padB);
+    const bw = (W - padL - 4) / gs.length - 6;
+    el.appendChild(svg("text", { x: padL + 4, y: padT + 2, "font-size": 11, class: "muted" },
+      t({ en: "expected speedup for each γ", th: "ความเร็วที่คาดไว้ของแต่ละ γ", zh: "每个 γ 的理论加速比" })));
+    // 1x reference line
+    el.appendChild(svg("line", { x1: padL, x2: W - 4, y1: by(1), y2: by(1), stroke: "var(--muted)", "stroke-dasharray": "4 4" }));
+    el.appendChild(svg("text", { x: padL - 6, y: by(1) + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, "1×"));
+    el.appendChild(svg("text", { x: padL - 6, y: by(maxV) + 8, "font-size": 10, "text-anchor": "end", class: "muted" }, maxV + "×"));
+    gs.forEach((g, i) => {
+      const v = vals[i];
+      el.appendChild(svg("rect", {
+        x: bx(i) + 3, y: by(v), width: bw, height: Math.max(1, by(0) - by(v)), rx: 2,
+        fill: g === gamma ? "var(--accent)" : g === best.gamma ? "var(--blue)" : "var(--ghost)",
+      }));
+      el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: H - 6, "font-size": 10, "text-anchor": "middle", class: "muted" }, "γ" + g));
+    });
+  }
+
+  // ------------------------------------------------------- exactness
+  const TOKENS = ["Paris", "the", "a", "Lyon", "France"];
+  const P = [0.55, 0.2, 0.12, 0.08, 0.05];          // big model
+  const Q = {
+    good: [0.5, 0.24, 0.1, 0.1, 0.06],
+    bad: [0.25, 0.4, 0.2, 0.05, 0.1],
+    awful: [0.05, 0.1, 0.15, 0.6, 0.1],
+  };
+  let preset = "good", result = null, exactSeed = 5;
+
+  function drawExact() {
+    const q = Q[preset];
+    $("#rAccTheory").textContent = (LK.acceptanceRate(P, q) * 100).toFixed(1) + "%";
+    const el = $("#exact");
+    const W = el.clientWidth || 700, H = 190, padB = 26, padT = 18;
+    el.setAttribute("viewBox", "0 0 " + W + " " + H);
+    el.setAttribute("height", H);
+    el.replaceChildren();
+    const groupW = W / TOKENS.length, bw = Math.min(26, groupW / 4.2);
+    const by = (v) => padT + (1 - v / 0.7) * (H - padT - padB);
+    const series = [
+      { vals: q, fill: "var(--blue)", name: t({ en: "draft q", th: "ร่าง q", zh: "草稿 q" }) },
+      { vals: P, fill: "var(--accent)", name: t({ en: "big model p", th: "โมเดลใหญ่ p", zh: "大模型 p" }) },
+    ];
+    if (result) series.push({ vals: result.freq, fill: "var(--ink)", name: t({ en: "speculative output", th: "ผลจาก speculative", zh: "投机解码输出" }) });
+    TOKENS.forEach((tok, i) => {
+      const gx = i * groupW + groupW / 2 - (series.length * (bw + 3)) / 2;
+      series.forEach((s, k) => {
+        const v = s.vals[i];
+        el.appendChild(svg("rect", { x: gx + k * (bw + 3), y: by(v), width: bw, height: by(0) - by(v), rx: 2, fill: s.fill, opacity: k === 2 ? 0.85 : 1 }));
+      });
+      el.appendChild(svg("text", { x: i * groupW + groupW / 2, y: H - 8, "font-size": 12, "text-anchor": "middle" }, tok));
+    });
+    // legend
+    let lx = 0;
+    series.forEach((s) => {
+      el.appendChild(svg("rect", { x: lx, y: 2, width: 10, height: 10, rx: 2, fill: s.fill }));
+      const label = el.appendChild(svg("text", { x: lx + 14, y: 11, "font-size": 11 }, s.name));
+      lx += 14 + label.getComputedTextLength() + 16;
+    });
+  }
+
+  function runExact() {
+    const q = Q[preset];
+    const rand = LK.rng(exactSeed++);
+    const counts = P.map(() => 0);
+    let accepted = 0;
+    const n = 20000;
+    for (let i = 0; i < n; i++) {
+      const r = LK.speculativeSample(P, q, rand);
+      counts[r.token]++;
+      if (r.accepted) accepted++;
+    }
+    const freq = counts.map((cnt) => cnt / n);
+    const gap = Math.max(...freq.map((f, i) => Math.abs(f - P[i])));
+    result = { freq };
+    $("#rAccMeas").textContent = ((accepted / n) * 100).toFixed(1) + "%";
+    $("#rGap").textContent = (gap * 100).toFixed(2) + " pts";
+    $("#exactNote").textContent = t({
+      en: "Black bars match orange, not blue: the output follows the big model.",
+      th: "แท่งดำตรงกับแท่งส้ม ไม่ใช่แท่งฟ้า ผลลัพธ์จึงเป็นของโมเดลใหญ่",
+      zh: "黑色柱与橙色柱一致，而不是蓝色：输出服从大模型的分布。",
+    });
+    drawExact();
+  }
+
+  // ----------------------------------------------------------- wiring
+  ["#alpha", "#gamma", "#cost"].forEach((s) => $(s).addEventListener("input", () => {
+    drawTheory();
+    cancelAnimationFrame(anim); now = 0; rounds = []; drawRace();
+  }));
+  $("#raceBtn").addEventListener("click", runRace);
+  seg($("#draftPreset"), (v) => {
+    preset = v; result = null;
+    $("#rAccMeas").textContent = "-"; $("#rGap").textContent = "-"; $("#exactNote").textContent = "";
+    drawExact();
+  });
+  $("#exactBtn").addEventListener("click", runExact);
+
+  function all() { drawTheory(); drawRace(); drawExact(); }
+  document.addEventListener("langchange", all);
+  window.addEventListener("resize", all);
+  all();
+})();

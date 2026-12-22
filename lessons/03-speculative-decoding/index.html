@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03 · Speculative decoding · llm-knobs</title>
+<meta name="description" content="A small model guesses, a big model checks. Race speculative decoding against plain decoding and see why the output stays exactly the same.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="../../index.html">llm<b>-</b>knobs</a>
+  <div class="langswitch" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+  </div>
+</header>
+
+<p class="kicker">Lesson 03</p>
+<h1><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验</span></h1>
+<p class="lede">
+  <span lang="en">A small model drafts a few tokens. The big model checks all of them in one forward pass and keeps the ones it agrees with. You get several tokens for the price of one big-model step, and the output is exactly what the big model would have written anyway.</span>
+  <span lang="th">ให้โมเดลเล็กร่างมาก่อนหลาย token แล้วให้โมเดลใหญ่ตรวจทั้งหมดในการรันรอบเดียว เก็บเฉพาะตัวที่มันเห็นด้วย ได้หลาย token ในราคาของการรันโมเดลใหญ่หนึ่งรอบ และผลลัพธ์ก็เหมือนกับที่โมเดลใหญ่จะเขียนเองทุกประการ</span><span lang="zh">小模型先草拟几个 token，大模型用一次前向计算把它们全部检查一遍，留下认同的部分。你用大模型一步的代价拿到好几个 token，而输出和大模型自己写的完全一样。</span>
+</p>
+
+<section class="bench">
+  <div class="bench-title"><span lang="en">Race: plain vs speculative</span><span lang="th">แข่งกัน: ปกติ vs speculative</span><span lang="zh">赛跑：普通解码 vs 投机解码</span></div>
+  <div class="controls">
+    <div class="control">
+      <label for="alpha"><span lang="en">acceptance rate α</span><span lang="th">อัตราที่ร่างผ่าน α</span><span lang="zh">接受率 α</span> <output id="alphaOut"></output></label>
+      <input id="alpha" type="range" min="0.3" max="0.95" step="0.05" value="0.8">
+    </div>
+    <div class="control">
+      <label for="gamma"><span lang="en">draft tokens per round γ</span><span lang="th">จำนวนที่ร่างต่อรอบ γ</span><span lang="zh">每轮草拟 token 数 γ</span> <output id="gammaOut"></output></label>
+      <input id="gamma" type="range" min="1" max="10" step="1" value="4">
+    </div>
+    <div class="control">
+      <label for="cost"><span lang="en">draft cost c</span><span lang="th">ต้นทุนโมเดลร่าง c</span><span lang="zh">草稿模型成本 c</span> <output id="costOut"></output></label>
+      <input id="cost" type="range" min="0.01" max="0.5" step="0.01" value="0.05">
+    </div>
+  </div>
+
+  <svg id="race" width="100%" role="img" aria-label="Tokens produced over time by plain and speculative decoding"></svg>
+
+  <div class="btnrow">
+    <button class="btn primary" id="raceBtn"><span lang="en">Run the race</span><span lang="th">เริ่มแข่ง</span><span lang="zh">开始比赛</span></button>
+    <span class="note" id="raceNote"></span>
+  </div>
+
+  <div class="readout">
+    <div><small><span lang="en">tokens per big-model step</span><span lang="th">token ต่อการรันโมเดลใหญ่หนึ่งรอบ</span><span lang="zh">大模型每步产出的 token</span></small><b id="rTok"></b></div>
+    <div><small><span lang="en">expected speedup</span><span lang="th">เร็วขึ้นตามทฤษฎี</span><span lang="zh">理论加速比</span></small><b id="rSpeed"></b></div>
+    <div><small><span lang="en">best γ for this α and c</span><span lang="th">γ ที่ดีที่สุดสำหรับ α และ c นี้</span><span lang="zh">当前 α 和 c 下最佳的 γ</span></small><b id="rBest"></b></div>
+  </div>
+  <svg id="curve" width="100%" role="img" aria-label="Expected speedup for each number of draft tokens"></svg>
+  <div class="formula" id="specFormula"></div>
+  <p class="note">
+    <span lang="en">Time is counted in big-model forward passes. The strip under the chart shows each speculative round: blue while the small model drafts, orange while the big model checks, and how many tokens the round produced. c is how long one draft step takes compared with one big-model step.</span>
+    <span lang="th">เวลานับเป็นจำนวนรอบที่โมเดลใหญ่รัน แถบใต้กราฟคือแต่ละรอบของ speculative สีฟ้าคือช่วงที่โมเดลเล็กร่าง สีส้มคือช่วงที่โมเดลใหญ่ตรวจ และตัวเลขคือจำนวน token ที่รอบนั้นได้ c คือเวลาที่โมเดลร่างใช้ต่อหนึ่งก้าวเทียบกับโมเดลใหญ่</span>
+    <span lang="zh">时间以大模型前向计算次数为单位。图下方的色条是投机解码的每一轮：蓝色是小模型在草拟，橙色是大模型在验证，数字是这一轮产出的 token 数。c 是草稿模型走一步所需时间与大模型走一步的比值。</span>
+  </p>
+</section>
+
+<h2><span lang="en">How one round works</span><span lang="th">หนึ่งรอบทำงานยังไง</span><span lang="zh">一轮是怎么运作的</span></h2>
+<ol>
+  <li><span lang="en">The draft model writes γ tokens, one after another. It is small, so this is cheap.</span><span lang="th">โมเดลร่างเขียน γ token ต่อกันไป มันเล็กจึงถูก</span><span lang="zh">草稿模型一个接一个地写出 γ 个 token。它很小，所以很便宜。</span></li>
+  <li><span lang="en">The big model scores all γ positions in a single forward pass, the same way it reads a prompt in parallel.</span><span lang="th">โมเดลใหญ่ให้คะแนนทั้ง γ ตำแหน่งในการรันรอบเดียว แบบเดียวกับที่มันอ่านพรอมต์พร้อมกันทีเดียว</span><span lang="zh">大模型在一次前向计算里给全部 γ 个位置打分，就像它并行读取提示词一样。</span></li>
+  <li><span lang="en">Going left to right, each drafted token is accepted or rejected by a rule that compares both models' probabilities. The first rejection ends the round, and the big model supplies a replacement token there.</span><span lang="th">ไล่จากซ้ายไปขวา แต่ละ token ที่ร่างมาจะถูกรับหรือปฏิเสธตามกฎที่เทียบความน่าจะเป็นของทั้งสองโมเดล พอเจอตัวแรกที่ถูกปฏิเสธ รอบนั้นจบ และโมเดลใหญ่ใส่ token ของมันแทนตรงนั้น</span><span lang="zh">从左到右，每个草稿 token 按比较两个模型概率的规则被接受或拒绝。第一次被拒绝时这一轮结束，大模型在那个位置给出替代 token。</span></li>
+  <li><span lang="en">If every draft passes, the same forward pass already predicted one more token, so the round gives γ + 1 tokens.</span><span lang="th">ถ้าร่างผ่านหมดทุกตัว การรันรอบเดียวกันนั้นทำนาย token ถัดไปไว้แล้วอีกหนึ่งตัว รอบนั้นจึงได้ γ + 1 token</span><span lang="zh">如果所有草稿都通过，同一次前向计算已经预测了下一个 token，所以这一轮得到 γ + 1 个 token。</span></li>
+</ol>
+<p>
+  <span lang="en">So every round produces at least one token and at most γ + 1. With acceptance rate α, the average is <code>(1 − α^(γ+1)) / (1 − α)</code>, equation 1 in the paper.</span>
+  <span lang="th">แต่ละรอบจึงได้อย่างน้อย 1 token และไม่เกิน γ + 1 ถ้าอัตราที่ร่างผ่านคือ α ค่าเฉลี่ยคือ <code>(1 − α^(γ+1)) / (1 − α)</code> ซึ่งเป็นสมการที่ 1 ในเปเปอร์</span><span lang="zh">所以每轮至少产出 1 个 token，最多 γ + 1 个。接受率为 α 时，平均值是 <code>(1 − α^(γ+1)) / (1 − α)</code>，即论文中的公式 1。</span>
+</p>
+
+<h2><span lang="en">Why the output doesn't change</span><span lang="th">ทำไมผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出不会变</span></h2>
+<p>
+  <span lang="en">The draft samples token x with probability q(x). The big model would have picked it with probability p(x). Keep x with probability min(1, p(x)/q(x)). If it is rejected, sample again from what is left over, max(0, p − q), rescaled. Do the algebra and the token you end up with follows p exactly. Do it below with 20,000 samples instead.</span>
+  <span lang="th">โมเดลร่างสุ่มได้ token x ด้วยความน่าจะเป็น q(x) ส่วนโมเดลใหญ่จะเลือกมันด้วยความน่าจะเป็น p(x) ให้เก็บ x ไว้ด้วยความน่าจะเป็น min(1, p(x)/q(x)) ถ้าถูกปฏิเสธ ให้สุ่มใหม่จากส่วนที่เหลือ max(0, p − q) ที่ปรับสเกลแล้ว คิดตามพีชคณิตจะได้ว่า token สุดท้ายมีการกระจายเท่ากับ p พอดี หรือจะลองสุ่มจริง 20,000 ครั้งด้านล่างก็ได้</span><span lang="zh">草稿模型以概率 q(x) 采到 token x，大模型选它的概率是 p(x)。以 min(1, p(x)/q(x)) 的概率保留 x；如果被拒绝，就从剩余部分 max(0, p − q) 归一化后重新采样。推一遍代数，最终得到的 token 恰好服从 p。也可以在下面直接采样 20,000 次验证。</span>
+</p>
+
+<section class="bench">
+  <div class="bench-title"><span lang="en">Is it really exact?</span><span lang="th">มันเท่ากันจริงไหม</span><span lang="zh">真的完全一样吗？</span></div>
+  <div class="controls">
+    <div class="control">
+      <label><span lang="en">draft model</span><span lang="th">โมเดลร่าง</span><span lang="zh">草稿模型</span></label>
+      <div class="seg" id="draftPreset">
+        <button data-v="good" aria-pressed="true"><span lang="en">close to the big one</span><span lang="th">ใกล้โมเดลใหญ่</span><span lang="zh">接近大模型</span></button><button data-v="bad" aria-pressed="false"><span lang="en">pretty bad</span><span lang="th">ค่อนข้างแย่</span><span lang="zh">比较差</span></button><button data-v="awful" aria-pressed="false"><span lang="en">awful</span><span lang="th">แย่มาก</span><span lang="zh">非常差</span></button>
+      </div>
+    </div>
+  </div>
+  <svg id="exact" width="100%" role="img" aria-label="Target, draft and speculative output distributions"></svg>
+  <div class="btnrow">
+    <button class="btn primary" id="exactBtn"><span lang="en">Sample 20,000 tokens</span><span lang="th">สุ่ม 20,000 token</span><span lang="zh">采样 20,000 个 token</span></button>
+    <span class="note" id="exactNote"></span>
+  </div>
+  <div class="readout">
+    <div><small><span lang="en">predicted acceptance Σ min(p, q)</span><span lang="th">อัตราผ่านตามสูตร Σ min(p, q)</span><span lang="zh">公式预测的接受率 Σ min(p, q)</span></small><b id="rAccTheory"></b></div>
+    <div><small><span lang="en">measured acceptance</span><span lang="th">อัตราผ่านที่วัดได้</span><span lang="zh">实测接受率</span></small><b id="rAccMeas">-</b></div>
+    <div><small><span lang="en">largest gap from p</span><span lang="th">ห่างจาก p มากสุด</span><span lang="zh">与 p 的最大差距</span></small><b id="rGap">-</b></div>
+  </div>
+</section>
+
+<h2><span lang="en">When it stops helping</span><span lang="th">เมื่อไหร่ที่มันไม่ช่วย</span><span lang="zh">什么时候它不再有用</span></h2>
+<ul>
+  <li><span lang="en"><b>The draft disagrees a lot.</b> Low α means most rounds end after one token, and you paid for the drafting anyway. Set α to 0.4 and c to 0.2 above and the speedup falls under 1: you are slower than not speculating at all.</span><span lang="th"><b>โมเดลร่างเดาผิดบ่อย</b> α ต่ำแปลว่าหลายรอบได้แค่ token เดียว แต่จ่ายค่าร่างไปแล้ว ลองตั้ง α เป็น 0.4 และ c เป็น 0.2 ด้านบน ความเร็วจะตกต่ำกว่า 1 คือช้ากว่าไม่ใช้เทคนิคนี้เลย</span><span lang="zh"><b>草稿经常猜错。</b>α 低意味着大多数轮次只产出一个 token，草拟的成本却已经付了。把上面的 α 设为 0.4、c 设为 0.2，加速比会跌到 1 以下，比不用投机解码还慢。</span></li>
+  <li><span lang="en"><b>The draft isn't cheap.</b> When c grows, drafting eats the time you saved. The best γ shrinks with it.</span><span lang="th"><b>โมเดลร่างไม่ถูกจริง</b> พอ c สูงขึ้น เวลาที่ใช้ร่างกินเวลาที่ประหยัดได้ γ ที่ดีที่สุดก็เล็กลงตาม</span><span lang="zh"><b>草稿并不便宜。</b>c 变大时，草拟本身吃掉了省下的时间，最佳 γ 也跟着变小。</span></li>
+  <li><span lang="en"><b>The GPU is already busy.</b> The trick works because a single decoding step leaves the GPU waiting on memory, so checking several tokens costs about the same as one. With big batches the GPU has less spare compute, and the gains usually shrink.</span><span lang="th"><b>GPU ยุ่งอยู่แล้ว</b> เทคนิคนี้ได้ผลเพราะการ decode ทีละ token ทำให้ GPU นั่งรอ memory การตรวจหลาย token เลยแทบไม่แพงกว่าตรวจตัวเดียว ถ้า batch ใหญ่ GPU เหลือพลังคำนวณน้อยลง ส่วนที่ได้เพิ่มมักจะลดลง</span><span lang="zh"><b>GPU 已经很忙。</b>这个技巧之所以有效，是因为单步解码时 GPU 在等显存，检查几个 token 和检查一个差不多贵。batch 很大时 GPU 的空闲算力变少，收益通常会缩小。</span></li>
+</ul>
+<p>
+  <span lang="en">Newer methods keep the same check but change where the guesses come from: extra prediction heads on the big model itself (Medusa), or a light head that drafts from the big model's own hidden states (EAGLE).</span>
+  <span lang="th">วิธีใหม่ ๆ ยังใช้การตรวจแบบเดิม แต่เปลี่ยนที่มาของคำเดา เช่นเพิ่มหัวทำนายบนโมเดลใหญ่เอง (Medusa) หรือใช้หัวเล็ก ๆ ที่ร่างจาก hidden state ของโมเดลใหญ่ (EAGLE)</span><span lang="zh">较新的方法保留同样的验证方式，只是换了猜测的来源：在大模型上加额外的预测头（Medusa），或用一个轻量头基于大模型自己的隐藏状态来草拟（EAGLE）。</span>
+</p>
+
+<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<details class="qa">
+  <summary><span lang="en">α = 0.8, γ = 4. How many tokens does one round give on average?</span><span lang="th">α = 0.8, γ = 4 หนึ่งรอบได้กี่ token โดยเฉลี่ย</span><span lang="zh">α = 0.8，γ = 4，平均每轮能产出几个 token？</span></summary>
+  <p><span lang="en">(1 − 0.8⁵) / (1 − 0.8) = (1 − 0.32768) / 0.2 ≈ 3.36 tokens per big-model pass.</span><span lang="th">(1 − 0.8⁵) / (1 − 0.8) = (1 − 0.32768) / 0.2 ≈ 3.36 token ต่อการรันโมเดลใหญ่หนึ่งรอบ</span><span lang="zh">(1 − 0.8⁵) / (1 − 0.8) = (1 − 0.32768) / 0.2 ≈ 3.36，即大模型每次前向计算约 3.36 个 token。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why is the output distribution identical to the big model's?</span><span lang="th">ทำไมการกระจายของผลลัพธ์เท่ากับของโมเดลใหญ่พอดี</span><span lang="zh">为什么输出分布和大模型完全相同？</span></summary>
+  <p><span lang="en">For each token x, the chance of ending on x is q(x)·min(1, p(x)/q(x)) = min(p(x), q(x)) from acceptance, plus the rejection mass times the leftover distribution, which adds exactly max(0, p(x) − q(x)). The two add up to p(x).</span><span lang="th">โอกาสที่จะจบที่ token x คือ q(x)·min(1, p(x)/q(x)) = min(p(x), q(x)) จากกรณีที่ร่างผ่าน บวกกับโอกาสถูกปฏิเสธคูณการกระจายส่วนที่เหลือ ซึ่งเพิ่มมาเท่ากับ max(0, p(x) − q(x)) พอดี สองส่วนรวมกันได้ p(x)</span><span lang="zh">对每个 token x，最终落在 x 的概率 = 接受部分 q(x)·min(1, p(x)/q(x)) = min(p(x), q(x))，加上拒绝概率乘以剩余分布，正好补上 max(0, p(x) − q(x))。两部分相加就是 p(x)。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">How would you pick γ?</span><span lang="th">จะเลือก γ ยังไง</span><span lang="zh">γ 该怎么选？</span></summary>
+  <p><span lang="en">Measure α and c on your real traffic, then pick the γ that maximises (1 − α^(γ+1)) / ((1 − α)(γc + 1)). A better draft (higher α) or a cheaper one (lower c) both justify a longer γ.</span><span lang="th">วัด α และ c จากงานจริงก่อน แล้วเลือก γ ที่ทำให้ (1 − α^(γ+1)) / ((1 − α)(γc + 1)) มากที่สุด ร่างที่แม่นขึ้น (α สูง) หรือถูกลง (c ต่ำ) ทำให้ใช้ γ ยาวขึ้นได้</span><span lang="zh">先在真实流量上测出 α 和 c，再选让 (1 − α^(γ+1)) / ((1 − α)(γc + 1)) 最大的 γ。草稿更准（α 高）或更便宜（c 低），都能支撑更长的 γ。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Your speedup disappears at batch size 64. Why?</span><span lang="th">พอ batch 64 แล้วความเร็วที่ได้หายไป เพราะอะไร</span><span lang="zh">batch size 到 64 时加速消失了，为什么？</span></summary>
+  <p><span lang="en">At small batch the GPU is waiting on memory, so verifying γ extra positions is nearly free. At large batch it is busy computing for many requests, the extra positions cost real time, and rejected drafts are wasted compute.</span><span lang="th">ตอน batch เล็ก GPU รอ memory อยู่ การตรวจเพิ่ม γ ตำแหน่งแทบไม่เสียอะไร ตอน batch ใหญ่ GPU คำนวณให้หลายคำขออยู่แล้ว ตำแหน่งที่เพิ่มมาจึงกินเวลาจริง และร่างที่ถูกปฏิเสธก็เป็นการคำนวณทิ้งเปล่า</span><span lang="zh">batch 小时 GPU 在等显存，多验证 γ 个位置几乎不花钱。batch 大时 GPU 已经在为很多请求做计算，多出来的位置要花真实的时间，被拒绝的草稿就是白算。</span></p>
+</details>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Leviathan, Kalman, Matias. <em>Fast Inference from Transformers via Speculative Decoding.</em> ICML 2023. <a href="https://arxiv.org/abs/2211.17192">arXiv:2211.17192</a> <span lang="en">(equation 1, theorem 3.8, section 2.3)</span><span lang="th">(สมการ 1, theorem 3.8, หัวข้อ 2.3)</span><span lang="zh">（公式 1、定理 3.8、第 2.3 节）</span></li>
+  <li>Chen et al. <em>Accelerating Large Language Model Decoding with Speculative Sampling.</em> 2023. <a href="https://arxiv.org/abs/2302.01318">arXiv:2302.01318</a></li>
+  <li>Cai et al. <em>Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads.</em> 2024. <a href="https://arxiv.org/abs/2401.10774">arXiv:2401.10774</a></li>
+  <li>Li et al. <em>EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty.</em> 2024. <a href="https://arxiv.org/abs/2401.15077">arXiv:2401.15077</a></li>
+</ol>
+
+<nav class="pager">
+  <a href="../02-kv-cache/index.html">← 02 · KV cache</a>
+  <a href="../../index.html"><span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span> →</a>
+</nav>
+
+</div>
+</body>
+</html>
