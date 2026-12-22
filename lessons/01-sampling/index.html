@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 · Temperature, top-k, top-p · llm-knobs</title>
+<meta name="description" content="Move temperature, top-k and top-p and watch which next tokens survive. An interactive lesson.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="scenarios.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="../../index.html">llm<b>-</b>knobs</a>
+  <div class="langswitch" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+  </div>
+</header>
+
+<p class="kicker">Lesson 01</p>
+<h1>
+  <span lang="en">Temperature, top-k and top-p</span>
+  <span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span>
+</h1>
+<p class="lede">
+  <span lang="en">At every step a language model gives a score, a <em>logit</em>, to every token it knows. Sampling settings decide how those scores turn into the one token it writes next. Turn the knobs and watch which tokens survive.</span>
+  <span lang="th">ทุกครั้งที่โมเดลจะเขียนคำถัดไป มันให้คะแนน (เรียกว่า <em>logit</em>) กับทุก token ที่มันรู้จัก ค่าการสุ่มเป็นตัวตัดสินว่าคะแนนพวกนั้นจะกลายเป็นคำเดียวที่ถูกเลือกได้ยังไง ลองหมุนปุ่มดูว่า token ไหนรอดบ้าง</span><span lang="zh">语言模型每生成一步，都会给词表里的每个 token 打一个分，叫 <em>logit</em>。采样参数决定这些分数怎样变成下一个真正写出来的 token。转一转旋钮，看看哪些 token 能留下来。</span>
+</p>
+
+<section class="bench" id="bench">
+  <div class="bench-title"><span lang="en">Next-token sampler</span><span lang="th">เครื่องสุ่มคำถัดไป</span><span lang="zh">下一个 token 采样器</span></div>
+
+  <div class="controls">
+    <div class="control wide">
+      <label for="scenario"><span lang="en">Prompt</span><span lang="th">พรอมต์</span><span lang="zh">提示词</span></label>
+      <select id="scenario"></select>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="control">
+      <label for="temp">temperature <output id="tempOut"></output></label>
+      <input id="temp" type="range" min="0.05" max="2" step="0.05" value="1">
+    </div>
+    <div class="control">
+      <label for="topk">top-k <output id="topkOut"></output></label>
+      <input id="topk" type="range" min="0" max="12" step="1" value="0">
+    </div>
+    <div class="control">
+      <label for="topp">top-p <output id="toppOut"></output></label>
+      <input id="topp" type="range" min="0.05" max="1" step="0.01" value="1">
+    </div>
+  </div>
+
+  <p class="note" id="scenarioNote"></p>
+  <svg id="chart" width="100%" role="img" aria-label="Probability of each candidate token"></svg>
+  <p class="note">
+    <span lang="en">Solid bar: the chance after all three knobs. Dashed outline: the chance before top-k and top-p cut anything.</span>
+    <span lang="th">แท่งทึบคือโอกาสหลังผ่านทั้งสามปุ่ม เส้นประคือโอกาสก่อนที่ top-k และ top-p จะตัดอะไรออก</span>
+    <span lang="zh">实心条：经过三个旋钮之后的概率。虚线框：top-k 和 top-p 剔除之前的概率。</span>
+  </p>
+
+  <div class="readout">
+    <div><small><span lang="en">tokens still in play</span><span lang="th">token ที่ยังมีสิทธิ์ถูกเลือก</span><span lang="zh">仍可能被选中的 token</span></small><b id="rKept"></b></div>
+    <div><small><span lang="en">chance of the top token</span><span lang="th">โอกาสได้ token อันดับหนึ่ง</span><span lang="zh">选中第一名的概率</span></small><b id="rTop"></b></div>
+    <div><small><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></small><b id="rEnt"></b></div>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn primary" id="sampleBtn"><span lang="en">Sample 200 times</span><span lang="th">สุ่ม 200 ครั้ง</span><span lang="zh">采样 200 次</span></button>
+    <button class="btn" id="resetBtn"><span lang="en">Reset knobs</span><span lang="th">รีเซ็ตปุ่ม</span><span lang="zh">重置旋钮</span></button>
+    <span class="note" id="sampleNote"></span>
+  </div>
+
+  <div class="formula" id="formula"></div>
+  <p class="note">
+    <span lang="en">These logits are hand-written to look like real model output, not taken from a model. <code>scripts/dump_logits.py</code> prints real ones from any Hugging Face model in the same format.</span>
+    <span lang="th">logit ชุดนี้เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง ไม่ได้ดึงจากโมเดลจริง ถ้าอยากใช้ของจริงให้รัน <code>scripts/dump_logits.py</code> กับโมเดลใดก็ได้บน Hugging Face</span><span lang="zh">这些 logit 是手写的，只是模仿真实模型输出的形状，并非来自真实模型。<code>scripts/dump_logits.py</code> 可以从任意 Hugging Face 模型导出同样格式的真实数据。</span>
+  </p>
+</section>
+
+<h2><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
+
+<h3>temperature</h3>
+<p>
+  <span lang="en">Every logit is divided by <code>T</code> before softmax turns the scores into probabilities. Below 1 the gaps between scores grow, so the favourite takes more of the probability. Above 1 the gaps shrink and the long tail gets a real chance. As <code>T</code> gets close to 0 the model almost always picks its top token. Many APIs accept <code>T = 0</code> and treat it as "just take the top token", because dividing by zero has no answer.</span>
+  <span lang="th">logit ทุกตัวถูกหารด้วย <code>T</code> ก่อนเข้า softmax ถ้า T น้อยกว่า 1 ช่องว่างระหว่างคะแนนจะกว้างขึ้น ตัวเต็งเลยกินความน่าจะเป็นไปมากขึ้น ถ้า T มากกว่า 1 ช่องว่างจะแคบลง คำท้าย ๆ เริ่มมีลุ้น พอ T เข้าใกล้ 0 โมเดลแทบจะเลือกตัวอันดับหนึ่งทุกครั้ง API หลายเจ้ายอมให้ใส่ <code>T = 0</code> แล้วตีความว่า "เลือกตัวอันดับหนึ่งไปเลย" เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh">softmax 把分数变成概率之前，每个 logit 都先除以 <code>T</code>。小于 1 时分数之间的差距被拉大，第一名拿走更多概率；大于 1 时差距缩小，长尾里的 token 才真正有机会。<code>T</code> 越接近 0，模型几乎总是选第一名。很多 API 允许 <code>T = 0</code>，并把它当作“直接取第一名”，因为除以零没有意义。</span>
+</p>
+
+<h3>top-k</h3>
+<p>
+  <span lang="en">Keep the <code>k</code> most likely tokens, drop the rest, and rescale the survivors so they add up to 1. The count is fixed, so it ignores the shape of the distribution: at temperature 1, <code>k = 5</code> throws away 4% of the probability on the capital-city prompt and 20% on the colour prompt.</span>
+  <span lang="th">เก็บไว้แค่ <code>k</code> token ที่น่าจะเป็นที่สุด ทิ้งที่เหลือ แล้วปรับสเกลให้ตัวที่รอดรวมกันได้ 1 จำนวนตายตัวแบบนี้ไม่สนรูปทรงของการกระจาย ที่ temperature 1 ค่า <code>k = 5</code> ทิ้งความน่าจะเป็นไปแค่ 4% ในพรอมต์เมืองหลวง แต่ทิ้งไป 20% ในพรอมต์สีที่ชอบ</span><span lang="zh">只保留概率最高的 <code>k</code> 个 token，其余丢掉，再把留下的重新缩放到总和为 1。数量是固定的，所以它不管分布的形状：在 temperature 为 1 时，<code>k = 5</code> 在“首都”提示上只丢掉 4% 的概率，在“颜色”提示上却丢掉 20%。</span>
+</p>
+
+<h3>top-p (nucleus)</h3>
+<p>
+  <span lang="en">Walk down the list from the most likely token and stop as soon as the running total reaches <code>p</code>. Everything after that is dropped. Because it adds up probability instead of counting tokens, it adapts: a confident model keeps one or two tokens, an unsure one keeps many.</span>
+  <span lang="th">ไล่จาก token ที่น่าจะเป็นที่สุดลงไป บวกความน่าจะเป็นสะสมไปเรื่อย ๆ พอถึง <code>p</code> ก็หยุด ตัวที่เหลือทิ้งหมด เพราะมันนับเป็นความน่าจะเป็นรวม ไม่ได้นับจำนวน มันเลยปรับตัวเองได้ ถ้าโมเดลมั่นใจก็เหลือแค่หนึ่งสองตัว ถ้าไม่มั่นใจก็เหลือหลายตัว</span><span lang="zh">从概率最高的 token 往下走，累计概率一达到 <code>p</code> 就停下，后面的全部丢掉。因为它累加的是概率而不是个数，所以能自动适应：模型很确定时只剩一两个 token，不确定时会留下很多。</span>
+</p>
+
+<div class="callout">
+  <span lang="en">On this page the order is temperature, then top-k, then top-p. Temperature changes the numbers that top-p adds up, so the same <code>p</code> keeps a different number of tokens at different temperatures. Try the colour prompt with <code>top-p = 0.9</code>, then move temperature from 0.5 to 1.5.</span>
+  <span lang="th">หน้านี้ทำตามลำดับ temperature แล้ว top-k แล้ว top-p temperature เปลี่ยนตัวเลขที่ top-p เอามาบวก ค่า <code>p</code> เดิมจึงเหลือ token ไม่เท่ากันเมื่อ temperature ต่างกัน ลองพรอมต์สีที่ชอบ ตั้ง <code>top-p = 0.9</code> แล้วเลื่อน temperature จาก 0.5 ไป 1.5</span><span lang="zh">本页的顺序是先 temperature，再 top-k，最后 top-p。temperature 会改变 top-p 要累加的数字，所以同一个 <code>p</code> 在不同温度下留下的 token 数量不同。试试“颜色”提示，设 <code>top-p = 0.9</code>，再把 temperature 从 0.5 拖到 1.5。</span>
+</div>
+
+<h2><span lang="en">Three things that surprise people</span><span lang="th">สามเรื่องที่คนมักเข้าใจผิด</span><span lang="zh">三个常让人意外的点</span></h2>
+<ol>
+  <li>
+    <span lang="en"><b>Temperature never changes the ranking.</b> Dividing every score by the same positive number keeps their order, so top-k keeps exactly the same tokens at every temperature. Only their shares change. Set <code>k = 3</code> and sweep temperature to see it.</span>
+    <span lang="th"><b>temperature ไม่เคยเปลี่ยนลำดับ</b> การหารทุกคะแนนด้วยเลขบวกตัวเดียวกันไม่ทำให้ลำดับเปลี่ยน top-k จึงเก็บ token ชุดเดิมทุก temperature ที่เปลี่ยนคือสัดส่วน ลองตั้ง <code>k = 3</code> แล้วเลื่อน temperature ดู</span><span lang="zh"><b>temperature 永远不会改变排名。</b>所有分数除以同一个正数，顺序不变，所以 top-k 在任何温度下保留的都是同一批 token，变的只是它们的占比。设 <code>k = 3</code> 再拖动 temperature 就能看到。</span>
+  </li>
+  <li>
+    <span lang="en"><b>Low temperature plus top-p is often just greedy.</b> Once the top token alone is worth more than <code>p</code>, top-p keeps only that one token. Try the capital prompt at <code>T = 0.5</code> with <code>top-p = 0.9</code>.</span>
+    <span lang="th"><b>temperature ต่ำคู่กับ top-p มักกลายเป็นการเลือกตัวท็อปตรง ๆ</b> พอ token อันดับหนึ่งตัวเดียวมีค่ามากกว่า <code>p</code> แล้ว top-p ก็เหลือแค่ตัวนั้น ลองพรอมต์เมืองหลวงที่ <code>T = 0.5</code> กับ <code>top-p = 0.9</code></span><span lang="zh"><b>低温度加 top-p 往往就等于贪心解码。</b>一旦第一名自己的概率就超过 <code>p</code>，top-p 只会留下它一个。试试“首都”提示，<code>T = 0.5</code>，<code>top-p = 0.9</code>。</span>
+  </li>
+  <li>
+    <span lang="en"><b>Picking the top token every time is not "more accurate".</b> It is only repeatable. On long open-ended text it tends to loop and repeat itself, which is the problem nucleus sampling was proposed to fix.</span>
+    <span lang="th"><b>เลือกตัวท็อปทุกครั้งไม่ได้แปลว่า "แม่นกว่า"</b> แค่ได้ผลเหมือนเดิมทุกครั้ง พอเป็นข้อความยาว ๆ แบบปลายเปิด มันมักวนซ้ำตัวเอง ซึ่งเป็นปัญหาที่ nucleus sampling ถูกเสนอมาเพื่อแก้</span><span lang="zh"><b>每次都选第一名并不代表“更准确”。</b>它只是结果可复现。在较长的开放式文本里，它容易陷入循环、重复自己，nucleus sampling 正是为了解决这个问题提出的。</span>
+  </li>
+</ol>
+
+<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+
+<details class="qa">
+  <summary><span lang="en">Same top-p = 0.9, temperature 0.7 vs 1.0. Which keeps more tokens?</span><span lang="th">top-p = 0.9 เท่ากัน แต่ temperature 0.7 กับ 1.0 แบบไหนเหลือ token มากกว่า</span><span lang="zh">同样 top-p = 0.9，temperature 0.7 和 1.0，哪个留下的 token 更多？</span></summary>
+  <p><span lang="en">Usually 1.0. Higher temperature flattens the distribution, so you need more tokens before the running total reaches 0.9. The bench above shows the count change live.</span><span lang="th">ปกติคือ 1.0 เพราะ temperature สูงทำให้การกระจายแบนลง ต้องใช้ token มากขึ้นกว่าผลรวมจะถึง 0.9 ดูจำนวนที่เปลี่ยนได้จากเครื่องด้านบน</span><span lang="zh">通常是 1.0。温度越高分布越平，要累计到 0.9 需要更多 token。上面的采样器会实时显示数量变化。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why can't temperature be exactly 0?</span><span lang="th">ทำไม temperature เป็น 0 พอดีไม่ได้</span><span lang="zh">为什么 temperature 不能正好等于 0？</span></summary>
+  <p><span lang="en">The formula divides logits by T, and division by zero is undefined. Implementations either reject it or special-case it as greedy decoding: take the argmax.</span><span lang="th">สูตรเอา logit หารด้วย T และหารด้วยศูนย์ไม่ได้ ไลบรารีจึงไม่ยอมรับค่านี้ หรือไม่ก็เขียนกรณีพิเศษไว้ว่าให้เลือกตัวที่คะแนนสูงสุด (greedy decoding)</span><span lang="zh">公式是 logit 除以 T，除以零没有定义。各个实现要么直接拒绝这个值，要么把它特殊处理成贪心解码：直接取 argmax。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Does changing temperature change which tokens top-k keeps?</span><span lang="th">เปลี่ยน temperature แล้ว top-k เก็บ token ชุดเดิมไหม</span><span lang="zh">改变 temperature 会改变 top-k 保留哪些 token 吗？</span></summary>
+  <p><span lang="en">No. Dividing by a positive T keeps the order of the logits, so the same k tokens survive. Only their probabilities move.</span><span lang="th">ชุดเดิม การหารด้วย T ที่เป็นบวกไม่เปลี่ยนลำดับ logit token k ตัวที่รอดจึงเป็นชุดเดิม ที่ขยับคือความน่าจะเป็นของแต่ละตัว</span><span lang="zh">不会。除以正数 T 不改变 logit 的顺序，所以留下的还是那 k 个 token，变的只是它们的概率。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">When would you choose greedy decoding on purpose?</span><span lang="th">เมื่อไหร่ที่ควรเลือก greedy decoding</span><span lang="zh">什么时候应该刻意选择贪心解码？</span></summary>
+  <p><span lang="en">When you want the same answer every run and the output is short and checkable: classification, extraction into a fixed format, unit-test style evals. For long free text it tends to repeat itself.</span><span lang="th">เมื่ออยากได้คำตอบเดิมทุกครั้งและคำตอบสั้นตรวจได้ เช่น จัดหมวดหมู่ ดึงข้อมูลออกมาเป็นรูปแบบตายตัว หรือ eval ที่ต้องเทียบผลซ้ำ ถ้าเป็นข้อความยาวอิสระมักจะวนซ้ำ</span><span lang="zh">当你希望每次运行都得到同一个答案，而且输出短、容易检查时：分类、按固定格式抽取信息、需要可重复比较的评测。长篇自由文本则容易重复。</span></p>
+</details>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Holtzman, Buys, Du, Forbes, Choi. <em>The Curious Case of Neural Text Degeneration.</em> ICLR 2020. <a href="https://arxiv.org/abs/1904.09751">arXiv:1904.09751</a> <span lang="en">(top-p / nucleus sampling)</span><span lang="th">(top-p / nucleus sampling)</span><span lang="zh">（top-p / nucleus sampling）</span></li>
+  <li>Fan, Lewis, Dauphin. <em>Hierarchical Neural Story Generation.</em> ACL 2018. <a href="https://arxiv.org/abs/1805.04833">arXiv:1805.04833</a> <span lang="en">(top-k sampling)</span><span lang="th">(top-k sampling)</span><span lang="zh">（top-k sampling）</span></li>
+</ol>
+
+<nav class="pager">
+  <a href="../../index.html">← <span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span></a>
+  <a href="../02-kv-cache/index.html"><span lang="en">02 · KV cache</span><span lang="th">02 · KV cache</span><span lang="zh">02 · KV cache</span> →</a>
+</nav>
+
+</div>
+</body>
+</html>
