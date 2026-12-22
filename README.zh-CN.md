@@ -1,0 +1,67 @@
+# llm-knobs
+
+可交互的课程，讲 LLM 真正运行时是怎么回事。转动旋钮，看真实的数字如何变化。
+
+[English](README.md) · [ไทย](README.th.md) · **中文**
+
+<p align="center">
+  <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
+</p>
+
+每节课一页：一段简短的讲解，一个可以动手调的实验台，以及这个话题常见的面试题。页面上的每个数字都是根据真实模型的配置和原始论文中的公式实时算出来的，没有一张是照搬别人的图。
+
+## 课程
+
+| | 课程 | 学完能回答 |
+|---|---|---|
+| 01 | [Temperature、top-k 与 top-p](lessons/01-sampling/index.html) | 为什么同样是 `top-p = 0.9`，一个提示留下 3 个 token，另一个留下 8 个？ |
+| 02 | [KV cache，以及你的显存都去哪了](lessons/02-kv-cache/index.html) | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
+| 03 | [投机解码：猜得快，一次验](lessons/03-speculative-decoding/index.html) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
+
+计划中的下一批：量化、RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
+
+## 运行
+
+```bash
+git clone https://github.com/fournarin/llm-knobs
+cd llm-knobs
+open index.html        # macOS。Linux 用 xdg-open index.html，Windows 用 start index.html
+```
+
+纯 HTML、CSS 和 JavaScript。无需安装，无需构建，不发任何网络请求，没有跟踪脚本，可以离线使用。
+
+<p align="center">
+  <img src="docs/kv-cache.png" width="49%" alt="KV cache 计算器：Llama 3.1 8B 在 80 GB A100 上，64k token、4 个请求。权重占 15 GiB，缓存占 32 GiB。">
+  <img src="docs/speculative.png" width="49%" alt="投机解码赛跑：大模型运行 48 步，普通解码写出 48 个 token，投机解码写出 142 个。">
+</p>
+
+## 数字是怎样验证的
+
+- 所有数学都在一个文件里：[`assets/math.js`](assets/math.js)。页面只负责把它的结果画出来。
+- 正文里的结论都写成了测试，见 [`tests/math.test.js`](tests/math.test.js)：每个 token 128 KiB、每轮 3.36 个 token、“温度越高留下的 token 越多”，以及用 200,000 次采样验证投机采样确实复现了大模型的分布。
+- 模型结构（层数、head 数、KV head 数、head 维度）来自各模型在 Hugging Face 上的 `config.json`。
+- 每节课末尾列出所依据的论文，并注明用到的公式或章节。
+
+```bash
+node --test tests/*.test.js
+```
+
+第 01 课里的 logit 是手写的，只是模仿真实模型输出的形状，页面上也写明了这一点。想换成真实数据，可以用 [`scripts/dump_logits.py`](scripts/dump_logits.py) 从任意 Hugging Face 因果语言模型导出同样格式的下一个 token 的 logit。
+
+## 语言
+
+每个页面右上角都有 EN / ไทย / 中文 切换，第一次打开时会跟随浏览器语言。欢迎提供日语和韩语翻译。
+
+## 参与贡献
+
+发现数字错了，或者某句话容易误导？请开一个 issue，并指出与之矛盾的论文或资料。这是最有用的贡献。
+
+也欢迎提议新课程。好的课程应该有一个旋钮，一转就能看到意想不到的变化。
+
+## 参考资料
+
+完整列表见 [英文 README](README.md#sources) 以及每节课末尾。
+
+## 许可证
+
+[MIT](LICENSE)

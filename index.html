@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-knobs · turn a knob, watch an LLM's numbers move</title>
+<meta name="description" content="Interactive lessons on how LLMs actually run: sampling, the KV cache, speculative decoding. Real model shapes, formulas checked against the papers. English, ไทย, 中文.">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/page.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="index.html">llm<b>-</b>knobs</a>
+  <div class="langswitch" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+  </div>
+</header>
+
+<h1>
+  <span lang="en">Turn a knob. Watch an LLM's numbers move.</span>
+  <span lang="th">หมุนปุ่ม แล้วดูตัวเลขของ LLM ขยับ</span>
+  <span lang="zh">转动旋钮，看 LLM 的数字如何变化</span>
+</h1>
+<p class="lede">
+  <span lang="en">Short, interactive lessons on what happens when a language model runs: how it picks the next token, why serving it eats GPU memory, and the tricks that make it fast. Every number on these pages is computed live from real model shapes and the formulas in the original papers.</span>
+  <span lang="th">บทเรียนสั้น ๆ ที่กดเล่นได้ ว่าตอนโมเดลภาษาทำงานจริงเกิดอะไรขึ้นบ้าง มันเลือกคำถัดไปยังไง ทำไมการเปิดให้บริการถึงกิน memory ของ GPU และเทคนิคที่ทำให้มันเร็ว ทุกตัวเลขในหน้านี้คำนวณสด ๆ จากขนาดโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ</span>
+  <span lang="zh">一组可交互的短课，讲语言模型真正运行时发生了什么：它怎样挑选下一个 token，为什么部署它这么吃显存，以及让它变快的技巧。页面上的每个数字都是根据真实模型结构和原始论文中的公式实时算出来的。</span>
+</p>
+
+<ul class="lessons">
+  <li><a href="lessons/01-sampling/index.html">
+    <span class="num">01</span>
+    <h3><span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></h3>
+    <p><span lang="en">Watch which next tokens survive each knob, and sample 200 times to feel the randomness.</span><span lang="th">ดูว่า token ไหนรอดจากแต่ละปุ่ม แล้วลองสุ่ม 200 ครั้งให้เห็นความสุ่มจริง ๆ</span><span lang="zh">看看每个旋钮之后哪些候选 token 能留下，再采样 200 次感受随机性。</span></p>
+  </a></li>
+  <li><a href="lessons/02-kv-cache/index.html">
+    <span class="num">02</span>
+    <h3><span lang="en">The KV cache, and where your GPU memory goes</span><span lang="th">KV cache และ memory ของ GPU หายไปไหน</span><span lang="zh">KV cache，以及你的显存都去哪了</span></h3>
+    <p><span lang="en">Step through decoding with and without a cache, then size the cache for Llama on a real GPU.</span><span lang="th">ดูการ decode ทีละขั้นแบบมีและไม่มี cache แล้วคำนวณขนาด cache ของ Llama บน GPU จริง</span><span lang="zh">逐步对比有无缓存的解码过程，再算一算 Llama 在真实 GPU 上的缓存大小。</span></p>
+  </a></li>
+  <li><a href="lessons/03-speculative-decoding/index.html">
+    <span class="num">03</span>
+    <h3><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验</span></h3>
+    <p><span lang="en">Race it against plain decoding, then check with 20,000 samples that the output really doesn't change.</span><span lang="th">ให้แข่งกับการ decode แบบปกติ แล้วสุ่ม 20,000 ครั้งดูว่าผลลัพธ์ไม่เปลี่ยนจริง</span><span lang="zh">让它和普通解码赛跑，再用 20,000 次采样验证输出确实没有改变。</span></p>
+  </a></li>
+</ul>
+
+<h2><span lang="en">How this is checked</span><span lang="th">ตรวจความถูกต้องยังไง</span><span lang="zh">如何保证正确</span></h2>
+<p>
+  <span lang="en">All maths lives in one small file, <code>assets/math.js</code>, and the claims made in the text are tested against it (<code>node --test tests/*.test.js</code>). Model shapes come from each model's <code>config.json</code>. Each lesson lists its papers at the bottom. If you find a mistake, please open an issue.</span>
+  <span lang="th">คณิตศาสตร์ทั้งหมดอยู่ในไฟล์เล็ก ๆ ไฟล์เดียวคือ <code>assets/math.js</code> และประโยคที่อ้างตัวเลขในเนื้อหาถูกเทสต์กับไฟล์นี้ (<code>node --test tests/*.test.js</code>) ขนาดโมเดลมาจาก <code>config.json</code> ของแต่ละโมเดล ท้ายทุกบทมีรายชื่อเปเปอร์ ถ้าเจอจุดผิดช่วยเปิด issue บอกด้วยนะครับ</span>
+  <span lang="zh">所有数学都在一个小文件 <code>assets/math.js</code> 里，正文中提到的数字都有对应的测试（<code>node --test tests/*.test.js</code>）。模型结构来自各模型的 <code>config.json</code>，每课末尾列出了参考论文。发现错误欢迎提 issue。</span>
+</p>
+
+<h2><span lang="en">Next up</span><span lang="th">บทต่อไป</span><span lang="zh">接下来</span></h2>
+<p>
+  <span lang="en">Quantization, RoPE and long context, mixture-of-experts routing, prompt caching, and retrieval for RAG. One lesson at a time, each with something to play with.</span>
+  <span lang="th">Quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG ทำทีละบท ทุกบทมีของให้กดเล่น</span>
+  <span lang="zh">量化、RoPE 与长上下文、混合专家路由、prompt caching，以及 RAG 的检索。一次一课，每课都有可以动手玩的东西。</span>
+</p>
+
+<footer class="bottom">
+  <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking. Works offline: download the repo and open this file.</span>
+  <span lang="th">เป็น HTML, CSS และ JavaScript ธรรมดา ไม่ต้อง build ไม่มีตัวติดตาม ใช้แบบออฟไลน์ได้ ดาวน์โหลด repo แล้วเปิดไฟล์นี้</span>
+  <span lang="zh">纯 HTML、CSS 和 JavaScript，无需构建，没有跟踪脚本。可以离线使用：下载仓库后打开这个文件即可。</span>
+  · <a href="https://github.com/fournarin/llm-knobs">GitHub</a> · MIT
+</footer>
+
+</div>
+</body>
+</html>

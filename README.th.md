@@ -1,0 +1,67 @@
+# llm-knobs
+
+บทเรียนแบบกดเล่นได้ ว่า LLM ทำงานจริงยังไง หมุนปุ่ม แล้วดูตัวเลขจริงขยับ
+
+[English](README.md) · **ไทย** · [中文](README.zh-CN.md)
+
+<p align="center">
+  <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
+</p>
+
+แต่ละบทคือหนึ่งหน้า มีคำอธิบายสั้น ๆ มีเครื่องให้ลองหมุน และมีคำถามสัมภาษณ์ที่มักเจอในหัวข้อนั้น ทุกตัวเลขในหน้าคำนวณสด ๆ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ ไม่มีภาพกราฟที่ก๊อปมาจากที่อื่น
+
+## บทเรียน
+
+| | บท | อ่านจบแล้วตอบได้ว่า |
+|---|---|---|
+| 01 | [Temperature, top-k และ top-p](lessons/01-sampling/index.html) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
+| 02 | [KV cache และ memory ของ GPU หายไปไหน](lessons/02-kv-cache/index.html) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
+| 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](lessons/03-speculative-decoding/index.html) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
+
+บทต่อไปที่วางไว้: quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
+
+## วิธีเปิด
+
+```bash
+git clone https://github.com/fournarin/llm-knobs
+cd llm-knobs
+open index.html        # macOS ถ้าเป็น Linux ใช้ xdg-open index.html ถ้าเป็น Windows ใช้ start index.html
+```
+
+เป็น HTML, CSS และ JavaScript ธรรมดา ไม่ต้องติดตั้ง ไม่ต้อง build ไม่ส่งข้อมูลออกเน็ต ไม่มีตัวติดตาม ใช้ออฟไลน์ได้
+
+<p align="center">
+  <img src="docs/kv-cache.png" width="49%" alt="เครื่องคำนวณ KV cache: Llama 3.1 8B บน A100 80 GB ที่ 64k token 4 คำขอ weight ใช้ 15 GiB cache ใช้ 32 GiB">
+  <img src="docs/speculative.png" width="49%" alt="แข่ง speculative decoding: ใน 48 รอบของโมเดลใหญ่ แบบปกติได้ 48 token แบบ speculative ได้ 142 token">
+</p>
+
+## ตรวจตัวเลขยังไง
+
+- คณิตศาสตร์ทั้งหมดอยู่ในไฟล์เดียวคือ [`assets/math.js`](assets/math.js) หน้าเว็บแค่วาดสิ่งที่ไฟล์นี้คืนมา
+- ประโยคที่อ้างตัวเลขในเนื้อหาถูกเขียนเป็นเทสต์ใน [`tests/math.test.js`](tests/math.test.js) เช่น 128 KiB ต่อ token, 3.36 token ต่อรอบ, คำตอบที่ว่า temperature สูงเหลือ token มากกว่า และการเช็กว่า speculative sampling ให้การกระจายเท่าโมเดลใหญ่จริงจากการสุ่ม 200,000 ครั้ง
+- ขนาดโมเดล (จำนวน layer, head, KV head, ขนาด head) มาจาก `config.json` ของแต่ละโมเดลบน Hugging Face
+- ท้ายทุกบทมีรายชื่อเปเปอร์ พร้อมบอกว่าใช้สมการหรือหัวข้อไหน
+
+```bash
+node --test tests/*.test.js
+```
+
+logit ในบทที่ 01 เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง และในหน้าก็บอกไว้ชัด ถ้าอยากใช้ของจริง [`scripts/dump_logits.py`](scripts/dump_logits.py) ดึง logit ของคำถัดไปจากโมเดลบน Hugging Face ออกมาในรูปแบบเดียวกันได้
+
+## ภาษา
+
+ทุกหน้ามีปุ่ม EN / ไทย / 中文 มุมขวาบน ครั้งแรกจะเลือกตามภาษาของเบราว์เซอร์ ยินดีรับคำแปลภาษาญี่ปุ่นและเกาหลี
+
+## ช่วยกันทำ
+
+เจอตัวเลขผิดหรือประโยคที่ชวนเข้าใจผิด ช่วยเปิด issue แล้วชี้ไปที่เปเปอร์หรือแหล่งที่ขัดแย้งด้วย นี่คือการช่วยที่มีประโยชน์ที่สุด
+
+เสนอบทใหม่ก็ได้ บทที่ดีควรมีปุ่มเดียวที่หมุนแล้วเห็นอะไรที่คาดไม่ถึง
+
+## แหล่งอ้างอิง
+
+ดูรายการเต็มใน [README ภาษาอังกฤษ](README.md#sources) และท้ายแต่ละบท
+
+## สัญญาอนุญาต
+
+[MIT](LICENSE)

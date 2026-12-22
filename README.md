@@ -1,0 +1,75 @@
+# llm-knobs
+
+Interactive lessons on how LLMs actually run. Turn a knob, watch the real numbers move.
+
+**English** · [ไทย](README.th.md) · [中文](README.zh-CN.md)
+
+<p align="center">
+  <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
+</p>
+
+Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. Every number on the page is computed live, from real model configs and the formulas in the original papers. Nothing is a screenshot of someone else's chart.
+
+## Lessons
+
+| | Lesson | After it you can answer |
+|---|---|---|
+| 01 | [Temperature, top-k and top-p](lessons/01-sampling/index.html) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
+| 02 | [The KV cache, and where your GPU memory goes](lessons/02-kv-cache/index.html) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
+| 03 | [Speculative decoding: guess fast, check once](lessons/03-speculative-decoding/index.html) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
+
+Planned next: quantization, RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
+
+## Run it
+
+```bash
+git clone https://github.com/fournarin/llm-knobs
+cd llm-knobs
+open index.html        # macOS. On Linux: xdg-open index.html. On Windows: start index.html
+```
+
+Plain HTML, CSS and JavaScript. No install, no build step, no network requests, no tracking. It works offline.
+
+<p align="center">
+  <img src="docs/kv-cache.png" width="49%" alt="KV cache calculator: Llama 3.1 8B on an 80 GB A100 with 64k tokens and 4 requests. Weights take 15 GiB, the cache 32 GiB.">
+  <img src="docs/speculative.png" width="49%" alt="Speculative decoding race: in 48 big-model steps plain decoding writes 48 tokens and speculative decoding writes 142.">
+</p>
+
+## How the numbers are checked
+
+- All the maths lives in one file, [`assets/math.js`](assets/math.js). The pages only draw what it returns.
+- The claims made in the text are tests in [`tests/math.test.js`](tests/math.test.js): the 128 KiB per token, the 3.36 tokens per round, the "higher temperature keeps more tokens" answer, and the check that speculative sampling really reproduces the big model's distribution over 200,000 draws.
+- Model shapes (layers, heads, KV heads, head size) come from each model's `config.json` on Hugging Face.
+- Each lesson lists the papers it relies on, with the equation or section it uses.
+
+```bash
+node --test tests/*.test.js
+```
+
+The logits in lesson 01 are hand-written to look like real model output, and the page says so. [`scripts/dump_logits.py`](scripts/dump_logits.py) prints real next-token logits from any Hugging Face causal LM in the same format if you want to swap them in.
+
+## Languages
+
+Every page has an EN / ไทย / 中文 switch in the top right. It picks your browser's language the first time. Japanese and Korean translations are welcome.
+
+## Contributing
+
+Found a wrong number or a sentence that's misleading? Please open an issue and point to the paper or source that disagrees. That's the most useful contribution there is.
+
+Ideas for new lessons are welcome too. A good one has a single knob that changes something surprising.
+
+## Sources
+
+- Holtzman et al., *The Curious Case of Neural Text Degeneration*, ICLR 2020. [arXiv:1904.09751](https://arxiv.org/abs/1904.09751)
+- Fan, Lewis, Dauphin, *Hierarchical Neural Story Generation*, ACL 2018. [arXiv:1805.04833](https://arxiv.org/abs/1805.04833)
+- Ainslie et al., *GQA*, 2023. [arXiv:2305.13245](https://arxiv.org/abs/2305.13245)
+- Shazeer, *Fast Transformer Decoding: One Write-Head is All You Need*, 2019. [arXiv:1911.02150](https://arxiv.org/abs/1911.02150)
+- Kwon et al., *Efficient Memory Management for Large Language Model Serving with PagedAttention*, SOSP 2023. [arXiv:2309.06180](https://arxiv.org/abs/2309.06180)
+- Leviathan, Kalman, Matias, *Fast Inference from Transformers via Speculative Decoding*, ICML 2023. [arXiv:2211.17192](https://arxiv.org/abs/2211.17192)
+- Chen et al., *Accelerating Large Language Model Decoding with Speculative Sampling*, 2023. [arXiv:2302.01318](https://arxiv.org/abs/2302.01318)
+- Cai et al., *Medusa*, 2024. [arXiv:2401.10774](https://arxiv.org/abs/2401.10774)
+- Li et al., *EAGLE*, 2024. [arXiv:2401.15077](https://arxiv.org/abs/2401.15077)
+
+## License
+
+[MIT](LICENSE)
