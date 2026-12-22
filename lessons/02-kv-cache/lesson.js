@@ -78,6 +78,7 @@
     o.value = i; o.textContent = g.name;
     $("#gpu").appendChild(o);
   });
+  const kv3d = KVCache3D.create($("#kv3d"));
   $("#model").value = st.model;
   $("#gpu").value = st.gpu;
 
@@ -125,6 +126,17 @@
     $("#kvWarn").innerHTML = warns.join("<br>");
 
     drawBar(w, kv, gpu.bytes);
+    kv3d.update({
+      layers: m.layers, kvHeads: m.kvHeads, headDim: m.headDim, bytes: LK.BYTES[st.kvDtype],
+      tokens: ctx * batch, fitTokens: Math.max(0, fit),
+      labels: {
+        tokens: LK.fmtInt(ctx * batch) + t({ en: " tokens", th: " token", zh: " 个 token" }),
+        layers: m.layers + t({ en: " layers", th: " layer", zh: " 层" }),
+        free: fit > 0
+          ? t({ en: "room for " + LK.fmtInt(fit), th: "ใส่ได้ " + LK.fmtInt(fit), zh: "可放 " + LK.fmtInt(fit) })
+          : t({ en: "no room left", th: "ไม่เหลือที่", zh: "没有剩余空间" }),
+      },
+    });
   }
 
   function drawBar(w, kv, cap) {
