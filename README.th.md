@@ -4,11 +4,11 @@
 
 [English](README.md) · **ไทย** · [中文](README.zh-CN.md)
 
-**[เปิดบทเรียนในเบราว์เซอร์ →](https://fournarin.github.io/llm-knobs/?lang=th)** ใช้บนมือถือได้ ไม่ต้องติดตั้งอะไร
-
 <p align="center">
-  <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
+  <img src="docs/hero.gif" width="480" alt="หน้าแรก: ปุ่ม temperature หมุนเอง แท่งแก้วของ token ที่อาจเป็นคำถัดไปสูงต่ำตามความน่าจะเป็น และลูกไฟเลือกคำหนึ่งมาเขียนต่อท้ายพรอมต์">
 </p>
+
+**[เปิดบทเรียนในเบราว์เซอร์ →](https://fournarin.github.io/llm-knobs/?lang=th)** ใช้บนมือถือได้ ไม่ต้องติดตั้งอะไร
 
 แต่ละบทคือหนึ่งหน้า มีคำอธิบายสั้น ๆ มีเครื่องให้ลองหมุน และมีคำถามสัมภาษณ์ที่มักเจอในหัวข้อนั้น ทุกตัวเลขในหน้าคำนวณสด ๆ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ ไม่มีภาพกราฟที่ก๊อปมาจากที่อื่น
 
@@ -20,6 +20,10 @@
 | 02 | [KV cache และ memory ของ GPU หายไปไหน](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=th) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
 | 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
 | 04 | [Quantization: โมเดลเดิม แต่ใช้ bit น้อยลง](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=th) | ทำไม weight ใหญ่ตัวเดียวทำให้ตัวอื่นส่วนใหญ่ถูกปัดเป็นศูนย์ และฟอร์แมต 4 bit แก้ยังไง |
+
+<p align="center">
+  <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
+</p>
 
 บทต่อไปที่วางไว้: RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
 
@@ -36,6 +40,7 @@ open index.html        # macOS ถ้าเป็น Linux ใช้ xdg-open in
 <p align="center">
   <img src="docs/kv-cache.png" width="49%" alt="เครื่องคำนวณ KV cache แบบ 3 มิติ: Llama 3.1 8B บน RTX 4090 24 GB ที่ 32k token 4 คำขอ cache ต้องใช้ 16 GiB แต่ใส่ได้แค่ 74,079 token ข้าง weight 15 GiB ส่วนที่ใส่ไม่ได้เป็นสีแดง">
   <img src="docs/speculative.png" width="49%" alt="แข่ง speculative decoding: ใน 48 รอบของโมเดลใหญ่ แบบปกติได้ 48 token แบบ speculative ได้ 142 token">
+  <img src="docs/quantization.png" width="98%" alt="เครื่องทดลอง quantization: weight 128 ตัวที่ 4 bit มีตัวผิดปกติใช้ scale ร่วมกัน 93 ตัวกลายเป็นศูนย์ ความคลาดเคลื่อนเฉลี่ย 66%">
 </p>
 
 ## ตรวจตัวเลขยังไง

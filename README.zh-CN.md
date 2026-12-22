@@ -4,11 +4,11 @@
 
 [English](README.md) · [ไทย](README.th.md) · **中文**
 
-**[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
-
 <p align="center">
-  <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
+  <img src="docs/hero.gif" width="480" alt="首页：temperature 旋钮自己转动，每个候选 token 的玻璃柱随概率升降，一道光选中一个词并写在提示后面。">
 </p>
+
+**[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
 
 每节课一页：一段简短的讲解，一个可以动手调的互动区，以及这个话题常见的面试题。页面上的每个数字都是根据真实模型的配置和原始论文中的公式实时算出来的，没有一张是照搬别人的图。
 
@@ -20,6 +20,10 @@
 | 02 | [KV cache，以及你的显存都去哪了](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh)（附 3D 视图） | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
 | 03 | [投机解码：猜得快，一次验完](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=zh) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
 | 04 | [量化：同一个模型，用更少的位](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=zh) | 为什么一个大权重会让其他大部分权重被舍入成 0，4 位格式又是怎么避免的？ |
+
+<p align="center">
+  <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
+</p>
 
 计划中的下一批：RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
 
@@ -36,6 +40,7 @@ open index.html        # macOS。Linux 用 xdg-open index.html，Windows 用 sta
 <p align="center">
   <img src="docs/kv-cache.png" width="49%" alt="3D KV cache 计算器：Llama 3.1 8B 在 24 GB 的 RTX 4090 上，32k token、4 个请求。缓存需要 16 GiB，放在 15 GiB 权重旁边只装得下 74,079 个 token，装不下的部分画成红色。">
   <img src="docs/speculative.png" width="49%" alt="投机解码赛跑：大模型运行 48 步，普通解码写出 48 个 token，投机解码写出 142 个。">
+  <img src="docs/quantization.png" width="98%" alt="量化实验台：128 个权重在 4 位下与一个离群值共用缩放系数，93 个变成 0，平均误差 66%。">
 </p>
 
 ## 数字是怎样验证的

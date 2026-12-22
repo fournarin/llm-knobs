@@ -24,18 +24,18 @@
   if (!ctx) return;
   const { THREE, scene } = ctx;
 
-  scene.fog = new THREE.FogExp2(0x07070d, 0.045);   // a little haze for depth
+  scene.fog = new THREE.FogExp2(0x07070d, 0.022);   // a little haze for depth
 
   // ---------------------------------------------------------------- light
   scene.add(new THREE.AmbientLight(0xffffff, 0.08));
   const key = new THREE.DirectionalLight(0xfff1e6, 1.0); key.position.set(4, 9, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x5aa2ff, 1.1); rim.position.set(-7, 3, -6); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0x5aa2ff, 0.7); rim.position.set(-7, 3, -6); scene.add(rim);
   const warm = new THREE.PointLight(0xff6b2c, 1.2, 9, 1.6); warm.position.set(0, 0.25, 0); scene.add(warm);
 
   // ---------------------------------------------------------------- plate
   const plate = new THREE.Mesh(
     new THREE.CylinderGeometry(3.9, 4.0, 0.14, 160),
-    new THREE.MeshPhysicalMaterial({ color: 0x08080d, metalness: 0.4, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.45 }));
+    new THREE.MeshStandardMaterial({ color: 0x08080d, metalness: 0.1, roughness: 0.7, envMapIntensity: 0.12 }));
   plate.position.y = -0.07; scene.add(plate);
   // a thin bright edge so the plate reads against the dark page
   const edge = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.012, 6, 220), new THREE.MeshBasicMaterial({ color: 0x3a3a48 }));
@@ -73,7 +73,7 @@
   }
   knob.add(knurl);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.08, 0.1, 128),
-    new THREE.MeshPhysicalMaterial({ color: 0x15151b, metalness: 1, roughness: 0.18, envMapIntensity: 1.3 }));
+    new THREE.MeshPhysicalMaterial({ color: 0x15151b, metalness: 1, roughness: 0.22, envMapIntensity: 0.9 }));
   cap.position.y = 0.83; knob.add(cap);
   // fine concentric rings on the cap, like turned aluminium
   for (let r = 0.2; r < 0.98; r += 0.13) {
@@ -147,8 +147,12 @@
   comet.visible = false; scene.add(comet);
   const TRAIL = 22, trailPos = new Float32Array(TRAIL * 3), trailGeo = new THREE.BufferGeometry();
   trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+  // each trail dot fades with its age, so overlapping dots never add up to a white blob
+  const trailCol = new Float32Array(TRAIL * 3);
+  for (let i = 0; i < TRAIL; i++) { const f = Math.pow(1 - i / TRAIL, 1.6) * 0.5; trailCol[i * 3] = f; trailCol[i * 3 + 1] = f * 0.6; trailCol[i * 3 + 2] = f * 0.35; }
+  trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
   const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({
-    color: 0xff9a5e, size: 0.16, map: Scene3D.softDot(THREE), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending,
+    size: 0.15, vertexColors: true, map: Scene3D.softDot(THREE), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   }));
   trail.visible = false; scene.add(trail);
   const history = [];
@@ -192,16 +196,16 @@
       p.h = Scene3D.approach(p.h, target, dt, 7);
       p.flash = Math.max(0, p.flash - dt * 1.6);
       p.m.scale.y = p.h;
-      p.m.material.emissiveIntensity = Math.min(1.25, 0.2 + probs[i] * 1.6) + p.flash * 1.4;
+      p.m.material.emissiveIntensity = Math.min(1.1, 0.2 + probs[i] * 1.6) + p.flash * 0.45;
       p.m.material.opacity = Math.min(1, 0.5 + probs[i] * 3 + p.flash);
       p.top.position.set(p.x, p.h + 0.015, p.z);
-      p.top.material.color.copy(CAP_DIM).lerp(CAP_HOT, Math.min(1, probs[i] * 2.5 + p.flash));
+      p.top.material.color.copy(CAP_DIM).lerp(CAP_HOT, Math.min(1, probs[i] * 2.5 + p.flash * 0.6));
       // label floats just above the pillar
       v.set(p.x, p.h + 0.32, p.z);
       const s = ctx.toScreen(v);
       // labels only for tokens with a real chance (2% or more), so the ring stays readable
       const op = probs[i] < 0.02 && p.flash < 0.05 ? 0 : Math.min(1, 0.45 + probs[i] * 3 + p.flash);
-      p.halo.material.opacity = Math.min(0.9, probs[i] * 2.4 + p.flash * 0.8);
+      p.halo.material.opacity = Math.min(0.7, probs[i] * 2 + p.flash * 0.25);
       // particles flow outward faster and brighter toward likely tokens
       const r0 = 1.35, r1 = R - 0.18, bright = Math.min(1, 0.3 + probs[i] * 2.5);
       for (let j = 0; j < PER; j++) {
@@ -229,7 +233,10 @@
     if (!pulse && nextPulse <= 0) {
       const idx = LK.sampleIndex(probs, rand());
       pulse = { idx, t: 0, from: new THREE.Vector3(0, 0.95, 0), to: new THREE.Vector3(pillars[idx].x, pillars[idx].h + 0.05, pillars[idx].z) };
-      history.length = 0; comet.visible = trail.visible = true;
+      history.length = 0;
+      for (let i = 0; i < TRAIL; i++) { trailPos[i * 3] = 0; trailPos[i * 3 + 1] = 0.95; trailPos[i * 3 + 2] = 0; }
+      trailGeo.attributes.position.needsUpdate = true;
+      comet.visible = trail.visible = true;
     }
     if (pulse) {
       pulse.t += dt / 0.75;
@@ -239,7 +246,7 @@
       history.unshift(comet.position.clone()); if (history.length > TRAIL) history.pop();
       for (let i = 0; i < TRAIL; i++) {
         const h = history[Math.min(i, history.length - 1)];
-        trailPos[i * 3] = h.x; trailPos[i * 3 + 1] = h.y; trailPos[i * 3 + 2] = h.z;
+        trailPos[i * 3] = h.x; trailPos[i * 3 + 1] = i < history.length ? h.y : -50; trailPos[i * 3 + 2] = h.z;
       }
       trailGeo.attributes.position.needsUpdate = true;
       if (u >= 1) {
