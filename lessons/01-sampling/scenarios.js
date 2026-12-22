@@ -26,10 +26,24 @@ window.SCENARIOS = [
   },
   {
     id: "breakfast",
+    lang: "th",
     prompt: "อาหารเช้าวันนี้ผมกิน",
     note: { en: "Thai prompt: \"For breakfast today I ate...\"", th: "พรอมต์ภาษาไทย คำถัดไปมีหลายตัวเลือกที่ฟังดูเป็นธรรมชาติ", zh: "泰语提示：“今天早餐我吃了……”" },
     source: "illustrative",
     tokens: ["ข้าว", "โจ๊ก", "ขนมปัง", "ไข่", "ข้าวต้ม", "กาแฟ", "ก๋วยเตี๋ยว", "ปาท่องโก๋", "แซนด์วิช", "ผลไม้", "สลัด", "อะไร"],
     logits: [7.0, 6.1, 5.6, 5.2, 4.9, 4.4, 4.0, 3.8, 3.5, 3.3, 2.9, 2.6],
+  },
+  {
+    id: "spring",
+    lang: "zh",
+    prompt: "春节我们全家一起",
+    note: {
+      en: "Chinese prompt: \"For Spring Festival our whole family will...\". Here the next token is often a single character, like 吃 (eat) or 回 (go back home).",
+      th: "พรอมต์ภาษาจีน แปลว่า \"ตรุษจีนนี้ทั้งบ้านเราจะ...\" token ถัดไปมักเป็นอักษรตัวเดียว เช่น 吃 (กิน) หรือ 回 (กลับบ้าน)",
+      zh: "中文提示：下一个 token 常常只是一个字，比如“吃”或“回”。",
+    },
+    source: "illustrative",
+    tokens: ["吃", "回", "包", "看", "去", "过年", "守岁", "放", "贴", "拜年", "团聚", "旅游"],
+    logits: [6.4, 6.0, 5.7, 5.3, 4.9, 4.4, 4.0, 3.8, 3.5, 3.3, 3.0, 2.7],
   },
 ];
