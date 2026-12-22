@@ -5,69 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>llm-knobs · turn a knob, watch an LLM's numbers move</title>
 <meta name="description" content="Interactive lessons on how LLMs actually run: sampling, the KV cache, speculative decoding. Real model shapes, formulas checked against the papers. English, ไทย, 中文.">
+<meta name="theme-color" content="#06060a">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/page.js"></script>
+<script src="assets/math.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/three-bloom.js"></script>
+<script src="assets/scene3d.js"></script>
+<script src="assets/hero3d.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-
-<header class="top">
-  <a class="brand" href="index.html">llm<b>-</b>knobs</a>
-  <div class="langswitch" role="group" aria-label="Language">
-    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="lessons/01-sampling/index.html"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a><a href="lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   </div>
-</header>
+</div></nav>
 
-<h1>
-  <span lang="en">Turn a knob. Watch an LLM's numbers move.</span>
-  <span lang="th">หมุนปุ่ม แล้วดูตัวเลขของ LLM ขยับ</span>
-  <span lang="zh">转动旋钮，看 LLM 的数字如何变化</span>
-</h1>
-<p class="lede">
-  <span lang="en">Short, interactive lessons on what happens when a language model runs: how it picks the next token, why serving it eats GPU memory, and the tricks that make it fast. Every number on these pages is computed live from real model shapes and the formulas in the original papers.</span>
-  <span lang="th">บทเรียนสั้น ๆ ที่กดเล่นได้ ว่าตอนโมเดลภาษาทำงานจริงเกิดอะไรขึ้นบ้าง มันเลือกคำถัดไปยังไง ทำไมการเปิดให้บริการถึงกิน memory ของ GPU และเทคนิคที่ทำให้มันเร็ว ทุกตัวเลขในหน้านี้คำนวณสด ๆ จากขนาดโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ</span>
-  <span lang="zh">一组可交互的短课，讲语言模型真正运行时发生了什么：它怎样挑选下一个 token，为什么部署它这么吃显存，以及让它变快的技巧。页面上的每个数字都是根据真实模型结构和原始论文中的公式实时算出来的。</span>
-</p>
+<main class="wrap">
 
-<ul class="lessons">
-  <li><a href="lessons/01-sampling/index.html">
-    <span class="num">01</span>
-    <h3><span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></h3>
-    <p><span lang="en">Watch which next tokens survive each knob, and sample 200 times to feel the randomness.</span><span lang="th">ดูว่า token ไหนรอดจากแต่ละปุ่ม แล้วลองสุ่ม 200 ครั้งให้เห็นความสุ่มจริง ๆ</span><span lang="zh">看看每个旋钮之后哪些候选 token 能留下，再采样 200 次感受随机性。</span></p>
-  </a></li>
-  <li><a href="lessons/02-kv-cache/index.html">
-    <span class="num">02</span>
-    <h3><span lang="en">The KV cache, and where your GPU memory goes</span><span lang="th">KV cache และ memory ของ GPU หายไปไหน</span><span lang="zh">KV cache，以及你的显存都去哪了</span></h3>
-    <p><span lang="en">Step through decoding with and without a cache, then size the cache for Llama on a real GPU.</span><span lang="th">ดูการ decode ทีละขั้นแบบมีและไม่มี cache แล้วคำนวณขนาด cache ของ Llama บน GPU จริง</span><span lang="zh">逐步对比有无缓存的解码过程，再算一算 Llama 在真实 GPU 上的缓存大小。</span></p>
-  </a></li>
-  <li><a href="lessons/03-speculative-decoding/index.html">
-    <span class="num">03</span>
-    <h3><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验</span></h3>
-    <p><span lang="en">Race it against plain decoding, then check with 20,000 samples that the output really doesn't change.</span><span lang="th">ให้แข่งกับการ decode แบบปกติ แล้วสุ่ม 20,000 ครั้งดูว่าผลลัพธ์ไม่เปลี่ยนจริง</span><span lang="zh">让它和普通解码赛跑，再用 20,000 次采样验证输出确实没有改变。</span></p>
-  </a></li>
-</ul>
+<section class="hero">
+  <div>
+    <span class="chip"><span class="dot"></span><span lang="en">3 interactive lessons · EN · ไทย · 中文</span><span lang="th">3 บทเรียนแบบกดเล่นได้ · EN · ไทย · 中文</span><span lang="zh">3 节可交互课程 · EN · ไทย · 中文</span></span>
+    <h1>
+      <span lang="en"><span class="grad">Turn a knob.</span><br><span class="grad-accent">Watch an LLM think.</span></span>
+      <span lang="th"><span class="grad">หมุนปุ่ม</span><br><span class="grad-accent">แล้วดู LLM คิด</span></span>
+      <span lang="zh"><span class="grad">转动旋钮，</span><br><span class="grad-accent">看 LLM 如何思考</span></span>
+    </h1>
+    <p class="lede">
+      <span lang="en">How a model picks its next token, why serving it eats GPU memory, and the tricks that make it fast. Every number on these pages is computed live from real model configs and the formulas in the original papers.</span>
+      <span lang="th">โมเดลเลือกคำถัดไปยังไง ทำไมการเปิดให้บริการถึงกิน memory ของ GPU และเทคนิคที่ทำให้มันเร็ว ทุกตัวเลขในหน้าเหล่านี้คำนวณสด ๆ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ</span>
+      <span lang="zh">模型怎样挑选下一个 token，为什么部署它这么吃显存，以及让它变快的技巧。页面上的每个数字都是根据真实模型配置和原始论文中的公式实时算出来的。</span>
+    </p>
+    <div class="btnrow">
+      <a class="btn primary" href="lessons/01-sampling/index.html"><span lang="en">Start with lesson 01</span><span lang="th">เริ่มบทที่ 01</span><span lang="zh">从第 01 课开始</span> →</a>
+      <a class="btn" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+    </div>
+  </div>
+  <div class="scene" id="hero3d" data-fallback="">
+    <span class="hint"><span lang="en">drag to turn</span><span lang="th">ลากเพื่อหมุน</span><span lang="zh">拖动旋转</span></span>
+    <div class="temp-chip" id="heroChip">temperature <b>0.80</b></div>
+  </div>
+</section>
 
-<h2><span lang="en">How this is checked</span><span lang="th">ตรวจความถูกต้องยังไง</span><span lang="zh">如何保证正确</span></h2>
-<p>
-  <span lang="en">All maths lives in one small file, <code>assets/math.js</code>, and the claims made in the text are tested against it (<code>node --test tests/*.test.js</code>). Model shapes come from each model's <code>config.json</code>. Each lesson lists its papers at the bottom. If you find a mistake, please open an issue.</span>
-  <span lang="th">คณิตศาสตร์ทั้งหมดอยู่ในไฟล์เล็ก ๆ ไฟล์เดียวคือ <code>assets/math.js</code> และประโยคที่อ้างตัวเลขในเนื้อหาถูกเทสต์กับไฟล์นี้ (<code>node --test tests/*.test.js</code>) ขนาดโมเดลมาจาก <code>config.json</code> ของแต่ละโมเดล ท้ายทุกบทมีรายชื่อเปเปอร์ ถ้าเจอจุดผิดช่วยเปิด issue บอกด้วยนะครับ</span>
-  <span lang="zh">所有数学都在一个小文件 <code>assets/math.js</code> 里，正文中提到的数字都有对应的测试（<code>node --test tests/*.test.js</code>）。模型结构来自各模型的 <code>config.json</code>，每课末尾列出了参考论文。发现错误欢迎提 issue。</span>
-</p>
+<div class="cards">
+  <a class="card" href="lessons/01-sampling/index.html">
+    <div class="thumb"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tg1" x1="0" x2="1"><stop offset="0" stop-color="#c8441a"/><stop offset=".6" stop-color="#ff6b2c"/><stop offset="1" stop-color="#ffb36b"/></linearGradient><filter id="gl1"><feGaussianBlur stdDeviation="6"/></filter></defs><rect x="70" y="34" width="276" height="14" rx="5" fill="#ff6b2c" opacity=".35" filter="url(#gl1)"/><rect x="70" y="34" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="34" width="276" height="14" rx="5" fill="url(#tg1)"/><rect x="30" y="38" width="26" height="6" rx="3" fill="#8a8a99"/><rect x="70" y="58" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="58" width="186" height="14" rx="5" fill="url(#tg1)"/><rect x="30" y="62" width="24" height="6" rx="3" fill="#8a8a99"/><rect x="70" y="82" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="82" width="132" height="14" rx="5" fill="url(#tg1)"/><rect x="30" y="86" width="22" height="6" rx="3" fill="#8a8a99"/><rect x="70" y="106" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="106" width="99" height="14" rx="5" fill="url(#tg1)"/><rect x="30" y="110" width="20" height="6" rx="3" fill="#8a8a99"/><rect x="70" y="130" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="130" width="72" height="14" rx="5" fill="#2a2a33"/><rect x="30" y="134" width="18" height="6" rx="3" fill="#3a3a46"/><rect x="70" y="154" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="154" width="54" height="14" rx="5" fill="#2a2a33"/><rect x="30" y="158" width="16" height="6" rx="3" fill="#3a3a46"/><rect x="70" y="178" width="300" height="14" rx="5" fill="#16161d"/><rect x="70" y="178" width="39" height="14" rx="5" fill="#2a2a33"/><rect x="30" y="182" width="14" height="6" rx="3" fill="#3a3a46"/></svg></div>
+    <div class="body">
+      <span class="n">01</span>
+      <h3><span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></h3>
+      <p><span lang="en">Watch which next tokens survive each knob, then sample 200 times to feel the randomness.</span><span lang="th">ดูว่า token ไหนรอดจากแต่ละปุ่ม แล้วลองสุ่ม 200 ครั้งให้เห็นความสุ่มจริง ๆ</span><span lang="zh">看看每个旋钮之后哪些候选 token 能留下，再采样 200 次感受随机性。</span></p>
+    </div>
+  </a>
+  <a class="card" href="lessons/02-kv-cache/index.html">
+    <div class="thumb"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tg2" x1="0" x2="1"><stop offset="0" stop-color="#b8481a"/><stop offset="1" stop-color="#ff8a4c"/></linearGradient><filter id="gl2"><feGaussianBlur stdDeviation="10"/></filter></defs><ellipse cx="190" cy="150" rx="150" ry="30" fill="#ff6b2c" opacity=".12" filter="url(#gl2)"/><path d="M90,150 l230,-65.7 l60,30 l-230,65.7 z" fill="none" stroke="#7db8ff" stroke-opacity=".5"/><path d="M90,145 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,175 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.55"/><path d="M90,139 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,169 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.59"/><path d="M90,133 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,163 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.62"/><path d="M90,127 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,157 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.66"/><path d="M90,121 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,151 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.70"/><path d="M90,115 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,145 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.74"/><path d="M90,109 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,139 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.78"/><path d="M90,103 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,133 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.81"/><path d="M90,97 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,127 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.85"/><path d="M90,91 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,121 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.89"/><path d="M90,85 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,115 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.93"/><path d="M90,79 l60,30 l0,5 l-60,-30 z" fill="#7a2e10"/><path d="M150,109 l140,-40 l0,5 l-140,40 z" fill="url(#tg2)" opacity="0.96"/><path d="M90,79 l140,-40 l60,30 l-140,40 z" fill="#ffb36b" opacity=".9"/><path d="M320,84.3 l0,-72 M90,150 l0,-72 M380,114.3 l0,-72 M90,78 l230,-65.7 l60,30" fill="none" stroke="#7db8ff" stroke-opacity=".5"/></svg></div>
+    <div class="body">
+      <span class="n">02</span>
+      <h3><span lang="en">The KV cache, in 3D</span><span lang="th">KV cache แบบ 3 มิติ</span><span lang="zh">立体的 KV cache</span></h3>
+      <p><span lang="en">See the cache as a block that grows with every token, and whether it still fits on your GPU.</span><span lang="th">เห็น cache เป็นก้อนที่โตขึ้นทุก token และดูว่ายังใส่ GPU ของคุณได้ไหม</span><span lang="zh">把缓存看成一个随 token 增长的方块，看它还能不能放进你的 GPU。</span></p>
+    </div>
+  </a>
+  <a class="card" href="lessons/03-speculative-decoding/index.html">
+    <div class="thumb"><svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="gl3"><feGaussianBlur stdDeviation="4"/></filter></defs><line x1="40" x2="370" y1="50" y2="50" stroke="#1c1c24"/><line x1="40" x2="370" y1="100" y2="100" stroke="#1c1c24"/><line x1="40" x2="370" y1="150" y2="150" stroke="#1c1c24"/><line x1="40" x2="370" y1="190" y2="190" stroke="#1c1c24"/><path d="M40,190 H54 V187.4 H68 V184.8 H82 V182.2 H96 V179.6 H110 V177.0 H124 V174.4 H138 V171.8 H152 V169.2 H166 V166.6 H180 V164.0 H194 V161.4 H208 V158.8 H222 V156.2 H236 V153.6 H250 V151.0 H264 V148.4 H278 V145.8 H292 V143.2 H306 V140.6 H320 V138.0 H334 V135.4 H348 V132.8 H362 V130.2" fill="none" stroke="#6a6a78" stroke-width="2.5"/><path d="M40,190 H57 V182.2 H74 V171.8 H90 V169.2 H107 V158.8 H124 V145.8 H141 V132.8 H158 V125.0 H174 V122.4 H191 V119.8 H208 V117.2 H225 V104.2 H242 V91.2 H258 V80.8 H275 V78.2 H292 V70.4 H309 V57.4 H326 V44.4 H342 V34.0 H359 V30.0 H376 V30.0 " fill="none" stroke="#ff6b2c" stroke-width="6" opacity=".5" filter="url(#gl3)"/><path d="M40,190 H57 V182.2 H74 V171.8 H90 V169.2 H107 V158.8 H124 V145.8 H141 V132.8 H158 V125.0 H174 V122.4 H191 V119.8 H208 V117.2 H225 V104.2 H242 V91.2 H258 V80.8 H275 V78.2 H292 V70.4 H309 V57.4 H326 V44.4 H342 V34.0 H359 V30.0 H376 V30.0 " fill="none" stroke="#ff8a4c" stroke-width="2.8"/></svg></div>
+    <div class="body">
+      <span class="n">03</span>
+      <h3><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></h3>
+      <p><span lang="en">Race it against plain decoding, then check with 20,000 samples that the output really doesn't change.</span><span lang="th">ให้แข่งกับการ decode แบบปกติ แล้วสุ่ม 20,000 ครั้งดูว่าผลลัพธ์ไม่เปลี่ยนจริง</span><span lang="zh">让它和普通解码赛跑，再用 20,000 次采样验证输出确实没有改变。</span></p>
+    </div>
+  </a>
+</div>
 
-<h2><span lang="en">Next up</span><span lang="th">บทต่อไป</span><span lang="zh">接下来</span></h2>
-<p>
-  <span lang="en">Quantization, RoPE and long context, mixture-of-experts routing, prompt caching, and retrieval for RAG. One lesson at a time, each with something to play with.</span>
-  <span lang="th">Quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG ทำทีละบท ทุกบทมีของให้กดเล่น</span>
-  <span lang="zh">量化、RoPE 与长上下文、混合专家路由、prompt caching，以及 RAG 的检索。一次一课，每课都有可以动手玩的东西。</span>
-</p>
+<h2 class="section-title"><span lang="en">Built to be right, not just pretty</span><span lang="th">สวยอย่างเดียวไม่พอ ต้องถูกด้วย</span><span lang="zh">不只好看，更要正确</span></h2>
+<p class="section-sub"><span lang="en">If you find a mistake, open an issue and point to the source that disagrees.</span><span lang="th">ถ้าเจอจุดผิด เปิด issue แล้วชี้ไปที่แหล่งที่ขัดแย้งได้เลย</span><span lang="zh">发现错误请提 issue，并指出与之矛盾的资料。</span></p>
+<div class="features">
+  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 6h6M5 9h4"/></svg></div><b><span lang="en">Real model configs</span><span lang="th">config โมเดลจริง</span><span lang="zh">真实模型配置</span></b><p><span lang="en">Layers, heads and KV heads come from each model's <code>config.json</code>.</span><span lang="th">จำนวน layer, head และ KV head มาจาก <code>config.json</code> ของแต่ละโมเดล</span><span lang="zh">层数、head 数和 KV head 数来自各模型的 <code>config.json</code>。</span></p></div>
+  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.3 1.8V5h3.2"/></svg></div><b><span lang="en">Formulas from the papers</span><span lang="th">สูตรจากเปเปอร์</span><span lang="zh">公式来自论文</span></b><p><span lang="en">Each lesson cites the equation or section it uses, with a link.</span><span lang="th">ทุกบทอ้างสมการหรือหัวข้อที่ใช้ พร้อมลิงก์</span><span lang="zh">每节课都注明所用的公式或章节，并附链接。</span></p></div>
+  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5l3 3 7-7"/></svg></div><b><span lang="en">Claims are tested</span><span lang="th">ทุกประโยคที่อ้างตัวเลขมีเทสต์</span><span lang="zh">结论都有测试</span></b><p><span lang="en">The numbers quoted in the text run as tests: <code>node --test tests/*.test.js</code>.</span><span lang="th">ตัวเลขที่อ้างในเนื้อหาถูกเขียนเป็นเทสต์ <code>node --test tests/*.test.js</code></span><span lang="zh">正文中的数字都写成了测试：<code>node --test tests/*.test.js</code>。</span></p></div>
+</div>
+
+<h2 class="section-title"><span lang="en">Next up</span><span lang="th">บทต่อไป</span><span lang="zh">接下来</span></h2>
+<p class="section-sub"><span lang="en">Quantization, RoPE and long context, mixture-of-experts routing, prompt caching, and retrieval for RAG.</span><span lang="th">Quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG</span><span lang="zh">量化、RoPE 与长上下文、混合专家路由、prompt caching，以及 RAG 的检索。</span></p>
 
 <footer class="bottom">
-  <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking. Works offline: download the repo and open this file.</span>
-  <span lang="th">เป็น HTML, CSS และ JavaScript ธรรมดา ไม่ต้อง build ไม่มีตัวติดตาม ใช้แบบออฟไลน์ได้ ดาวน์โหลด repo แล้วเปิดไฟล์นี้</span>
-  <span lang="zh">纯 HTML、CSS 和 JavaScript，无需构建，没有跟踪脚本。可以离线使用：下载仓库后打开这个文件即可。</span>
+  <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking, works offline. 3D by <a href="https://threejs.org">three.js</a> (MIT).</span>
+  <span lang="th">HTML, CSS และ JavaScript ธรรมดา ไม่ต้อง build ไม่มีตัวติดตาม ใช้ออฟไลน์ได้ ภาพ 3 มิติใช้ <a href="https://threejs.org">three.js</a> (MIT)</span>
+  <span lang="zh">纯 HTML、CSS 和 JavaScript，无需构建，没有跟踪脚本，可离线使用。3D 由 <a href="https://threejs.org">three.js</a>（MIT）驱动。</span>
   · <a href="https://github.com/fournarin/llm-knobs">GitHub</a> · MIT
 </footer>
 
-</div>
+</main>
 </body>
 </html>
