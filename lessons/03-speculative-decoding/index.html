@@ -24,7 +24,7 @@
 
 <header class="page-head">
 <span class="chip"><span class="dot"></span><span lang="en">Lesson 03</span><span lang="th">บทที่ 03</span><span lang="zh">第 03 课</span></span>
-<h1><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验</span></h1>
+<h1><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验完</span></h1>
 <p class="lede">
   <span lang="en">A small model drafts a few tokens. The big model checks all of them in one forward pass and keeps the ones it agrees with. You get several tokens for the price of one big-model step, and the output is exactly what the big model would have written anyway.</span>
   <span lang="th">ให้โมเดลเล็กร่างมาก่อนหลาย token แล้วให้โมเดลใหญ่ตรวจทั้งหมดในการรันรอบเดียว เก็บเฉพาะตัวที่มันเห็นด้วย ได้หลาย token ในราคาของการรันโมเดลใหญ่หนึ่งรอบ และผลลัพธ์ก็เหมือนกับที่โมเดลใหญ่จะเขียนเองทุกประการ</span><span lang="zh">小模型先草拟几个 token，大模型用一次前向计算把它们全部检查一遍，留下认同的部分。你用大模型一步的代价拿到好几个 token，而输出和大模型自己写的完全一样。</span>
@@ -163,7 +163,7 @@
 </details>
 <details class="qa">
   <summary><span lang="en">Your speedup disappears at batch size 64. Why?</span><span lang="th">พอ batch 64 แล้วความเร็วที่ได้หายไป เพราะอะไร</span><span lang="zh">batch size 到 64 时加速消失了，为什么？</span></summary>
-  <p><span lang="en">At small batch the GPU is waiting on memory, so verifying γ extra positions is nearly free. At large batch it is busy computing for many requests, the extra positions cost real time, and rejected drafts are wasted compute.</span><span lang="th">ตอน batch เล็ก GPU รอ memory อยู่ การตรวจเพิ่ม γ ตำแหน่งแทบไม่เสียอะไร ตอน batch ใหญ่ GPU คำนวณให้หลายคำขออยู่แล้ว ตำแหน่งที่เพิ่มมาจึงกินเวลาจริง และร่างที่ถูกปฏิเสธก็เป็นการคำนวณทิ้งเปล่า</span><span lang="zh">batch 小时 GPU 在等显存，多验证 γ 个位置几乎不花钱。batch 大时 GPU 已经在为很多请求做计算，多出来的位置要花真实的时间，被拒绝的草稿就是白算。</span></p>
+  <p><span lang="en">At small batch the GPU is waiting on memory, so verifying γ extra positions is nearly free. At large batch it is busy computing for many requests, the extra positions cost real time, and rejected drafts are wasted compute.</span><span lang="th">ตอน batch เล็ก GPU รอ memory อยู่ การตรวจเพิ่ม γ ตำแหน่งแทบไม่เสียอะไร ตอน batch ใหญ่ GPU คำนวณให้หลายคำขออยู่แล้ว ตำแหน่งที่เพิ่มมาจึงกินเวลาจริง และร่างที่ถูกปฏิเสธก็เป็นการคำนวณทิ้งเปล่า</span><span lang="zh">batch 小时 GPU 大部分时间在等显存把数据读进来，多验证 γ 个位置几乎不花钱。batch 大时 GPU 已经在为很多请求做计算，多出来的位置要花真实的时间，被拒绝的草稿就是白算。</span></p>
 </details>
 </div>
 

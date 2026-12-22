@@ -11,6 +11,8 @@
 <script src="assets/math.js"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/three-bloom.js"></script>
+<script src="assets/vendor/three-extras.js"></script>
+<script src="lessons/01-sampling/scenarios.js"></script>
 <script src="assets/scene3d.js"></script>
 <script src="assets/hero3d.js" defer></script>
 </head>
@@ -35,7 +37,7 @@
       <span lang="zh"><span class="grad">转动旋钮，</span><br><span class="grad-accent">看 LLM 如何思考</span></span>
     </h1>
     <p class="lede">
-      <span lang="en">How a model picks its next token, why serving it eats GPU memory, and the tricks that make it fast. Every number on these pages is computed live from real model configs and the formulas in the original papers.</span>
+      <span lang="en">How a model picks its next token, why running it for many users fills up GPU memory, and the tricks that make it fast. Every number on these pages is computed live from real model configs and the formulas in the original papers.</span>
       <span lang="th">โมเดลเลือกคำถัดไปยังไง ทำไมการเปิดให้บริการถึงกิน memory ของ GPU และเทคนิคที่ทำให้มันเร็ว ทุกตัวเลขในหน้าเหล่านี้คำนวณสด ๆ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ</span>
       <span lang="zh">模型怎样挑选下一个 token，为什么部署它这么吃显存，以及让它变快的技巧。页面上的每个数字都是根据真实模型配置和原始论文中的公式实时算出来的。</span>
     </p>
@@ -46,6 +48,7 @@
   </div>
   <div class="scene" id="hero3d" data-fallback="">
     <span class="hint"><span lang="en">drag to turn</span><span lang="th">ลากเพื่อหมุน</span><span lang="zh">拖动旋转</span></span>
+    <div class="hero-prompt" id="heroPrompt" aria-live="off"></div>
     <div class="temp-chip" id="heroChip">temperature <b>0.80</b></div>
   </div>
 </section>

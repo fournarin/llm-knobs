@@ -71,8 +71,8 @@
       <div class="bars" id="chart" role="img" aria-label="Probability of each candidate token"></div>
       <div class="legend">
         <span><i style="background:var(--accent)"></i><span lang="en">chance after all three knobs</span><span lang="th">โอกาสหลังผ่านทั้งสามปุ่ม</span><span lang="zh">经过三个旋钮后的概率</span></span>
-        <span><i class="tick"></i><span lang="en">chance before top-k and top-p cut anything</span><span lang="th">โอกาสก่อน top-k และ top-p ตัดออก</span><span lang="zh">top-k 和 top-p 剔除之前的概率</span></span>
-        <span><i style="background:var(--blue)"></i><span lang="en">how often it was drawn</span><span lang="th">จำนวนครั้งที่ถูกสุ่มได้</span><span lang="zh">被采到的次数</span></span>
+        <span id="lgTick" hidden><i class="tick"></i><span lang="en">chance before top-k and top-p cut anything</span><span lang="th">โอกาสก่อน top-k และ top-p ตัดออก</span><span lang="zh">top-k 和 top-p 剔除之前的概率</span></span>
+        <span id="lgDrawn" hidden><i style="background:var(--blue)"></i><span lang="en">how often it was drawn</span><span lang="th">จำนวนครั้งที่ถูกสุ่มได้</span><span lang="zh">被采到的次数</span></span>
       </div>
       <div class="stats">
         <div class="stat"><small><span lang="en">tokens still in play</span><span lang="th">token ที่ยังมีสิทธิ์ถูกเลือก</span><span lang="zh">仍可能被选中的 token</span></small><b id="rKept"></b></div>

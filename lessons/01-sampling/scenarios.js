@@ -11,7 +11,7 @@ window.SCENARIOS = [
   {
     id: "capital",
     prompt: "The capital of Thailand is",
-    note: { en: "One obvious answer and a tail of grammatical detours.", th: "มีคำตอบที่ชัดมากหนึ่งคำ ที่เหลือเป็นทางอ้อมทางไวยากรณ์", zh: "一个明显的答案，加上一串语法上的绕路。" },
+    note: { en: "One obvious answer, plus a few other words that could still start a correct sentence.", th: "มีคำตอบที่ชัดมากหนึ่งคำ ที่เหลือเป็นทางอ้อมทางไวยากรณ์", zh: "一个明显的答案，加上一串语法上的绕路。" },
     source: "illustrative",
     tokens: [" Bangkok", " the", " a", " located", " also", " not", " Krung", " home", " one", " known", " situated", " in"],
     logits: [7.6, 5.6, 4.9, 4.3, 3.6, 3.4, 3.1, 2.8, 2.6, 2.4, 2.2, 1.9],

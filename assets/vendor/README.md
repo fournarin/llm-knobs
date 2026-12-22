@@ -7,3 +7,6 @@ postprocessing/EffectComposer.js, postprocessing/RenderPass.js, postprocessing/S
 postprocessing/MaskPass.js, postprocessing/UnrealBloomPass.js.
 
 They are kept in the repo so the pages work offline with no CDN.
+
+three-extras.js is environments/RoomEnvironment.js and shaders/VignetteShader.js from the same
+release's examples/js, joined and otherwise unchanged.

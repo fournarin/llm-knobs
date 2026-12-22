@@ -231,9 +231,9 @@
     $("#rAccMeas").textContent = ((accepted / n) * 100).toFixed(1) + "%";
     $("#rGap").textContent = (gap * 100).toFixed(2) + t({ en: " pts", th: " จุด", zh: " 个百分点" });
     $("#exactNote").textContent = t({
-      en: "White bars match orange, not blue: the output follows the big model.",
-      th: "แท่งขาวตรงกับแท่งส้ม ไม่ใช่แท่งฟ้า ผลลัพธ์จึงเป็นของโมเดลใหญ่",
-      zh: "白色柱与橙色柱一致，而不是蓝色：输出服从大模型的分布。",
+      en: "The speculative output (white) matches the big model (orange), not the draft (blue).",
+      th: "ผลจาก speculative (แท่งขาว) ตรงกับโมเดลใหญ่ (แท่งส้ม) ไม่ใช่โมเดลร่าง (แท่งฟ้า)",
+      zh: "投机解码的输出（白色柱）和大模型（橙色柱）一致，而不是草稿（蓝色柱）。",
     });
     drawExact();
     if (mExact) mExact.check();
@@ -285,6 +285,12 @@
       check: () => preset === "awful" && !!result,
     },
   ]);
+
+  Coach.attach($("#raceBtn"), {
+    en: "Start here: press to race the two methods, then move α and race again.",
+    th: "เริ่มตรงนี้: กดให้สองวิธีแข่งกัน แล้วลองเลื่อน α แล้วแข่งใหม่",
+    zh: "从这里开始：点一下让两种方法赛跑，再拖动 α 重新比一次。",
+  }, $("#raceBench"));
 
   function all() { drawTheory(); drawRace(); drawExact(); }
   document.addEventListener("langchange", all);

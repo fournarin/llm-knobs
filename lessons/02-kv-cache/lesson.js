@@ -42,6 +42,21 @@
       }
     });
 
+    // the sentence written so far, newest word highlighted
+    const sent = $("#stepSentence");
+    sent.replaceChildren();
+    if (step === 0) {
+      sent.textContent = t({ en: "Nothing written yet. Press Next token.", th: "ยังไม่ได้เขียนอะไร กด token ถัดไป", zh: "还什么都没写。点“下一个 token”。" });
+      sent.classList.add("empty");
+    } else {
+      sent.classList.remove("empty");
+      WORDS.slice(0, step).forEach((w, i) => {
+        const sp = document.createElement("span"); sp.textContent = w + " ";
+        if (i === step - 1) sp.className = "new";
+        sent.appendChild(sp);
+      });
+    }
+
     const no = LK.kvWorkWithoutCache(step), yes = LK.kvWorkWithCache(step);
     $("#wNo").textContent = LK.fmtInt(no);
     $("#wYes").textContent = LK.fmtInt(yes);
@@ -133,10 +148,11 @@
     drawBar(w, kv, gpu.bytes);
     kv3d.update({
       layers: m.layers, kvHeads: m.kvHeads, headDim: m.headDim, bytes: LK.BYTES[st.kvDtype],
-      tokens: ctx * batch, fitTokens: Math.max(0, fit),
+      tokens: ctx * batch, fitTokens: Math.max(0, fit), weightTokens: w / per,
       labels: {
         tokens: LK.fmtInt(ctx * batch) + t({ en: " tokens", th: " token", zh: " 个 token" }),
         layers: m.layers + t({ en: " layers", th: " layer", zh: " 层" }),
+        weights: t({ en: "weights " + LK.fmtBytes(w), th: "น้ำหนักโมเดล " + LK.fmtBytes(w), zh: "权重 " + LK.fmtBytes(w) }),
         free: fit > 0
           ? t({ en: "room for " + LK.fmtInt(fit), th: "ใส่ได้ " + LK.fmtInt(fit), zh: "可放 " + LK.fmtInt(fit) })
           : t({ en: "no room left", th: "ไม่เหลือที่", zh: "没有剩余空间" }),
@@ -172,7 +188,7 @@
 
   missions = Missions.create($("#missions"), "kv-cache", [
     {
-      text: { en: "Step all the way to the last word in the first bench.", th: "กดก้าวไปจนถึงคำสุดท้ายในเครื่องแรก", zh: "在第一个实验台里一步步走到最后一个词。" },
+      text: { en: "In the decoding demo above, step all the way to the last word.", th: "ในตัวอย่างการ decode ด้านบน กดไปจนถึงคำสุดท้าย", zh: "在上面的逐步解码演示里，一直点到最后一个词。" },
       hint: { en: "Press Next token, or Play.", th: "กด token ถัดไป หรือเล่นอัตโนมัติ", zh: "点“下一个 token”或“自动播放”。" },
       after: { en: "Without the cache the work keeps growing with every word. With it, each new word costs the same small amount.", th: "ถ้าไม่มี cache งานจะโตขึ้นทุกคำ ถ้ามี cache แต่ละคำใหม่ใช้งานน้อยเท่าเดิม", zh: "没有缓存时，每多一个词工作量就更大；有了缓存，每个新词的工作量都一样小。" },
       check: () => step >= N,
@@ -191,11 +207,26 @@
     },
     {
       text: { en: "See what Llama 3.1 8B would need without GQA.", th: "ดูว่า Llama 3.1 8B จะใช้เท่าไหร่ถ้าไม่มี GQA", zh: "看看没有 GQA 的话 Llama 3.1 8B 需要多少。" },
-      hint: { en: "Pick Llama 3.1 8B and press \"pretend MHA\".", th: "เลือก Llama 3.1 8B แล้วกด \"สมมติเป็น MHA\"", zh: "选 Llama 3.1 8B，再点“假设是 MHA”。" },
+      hint: { en: "Pick Llama 3.1 8B and press \"pretend MHA\".", th: "เลือก Llama 3.1 8B แล้วกด \"ลองปิด (MHA)\"", zh: "选 Llama 3.1 8B，再点“假装是 MHA”。" },
       after: { en: "The cache is 4 times bigger. That's how much GQA saves on this model, for almost no loss in quality.", th: "cache ใหญ่ขึ้น 4 เท่า นั่นคือที่ GQA ประหยัดให้โมเดลนี้ โดยคุณภาพแทบไม่ลด", zh: "缓存大了 4 倍。这就是 GQA 在这个模型上省下的量，而质量几乎没损失。" },
       check: () => calcNow.model === 2 && calcNow.mha,
     },
   ]);
+
+  Coach.attach($("#stepBtn"), {
+    en: "Start here: press to write the next word, and compare the two rows.",
+    th: "เริ่มตรงนี้: กดเพื่อเขียนคำถัดไป แล้วเทียบสองแถว",
+    zh: "从这里开始：点一下写出下一个词，比较上下两行。",
+  }, $("#stepBtn").closest(".bench"));
+  // play the first few steps by itself the first time the demo scrolls into view
+  let autoplayed = false;
+  new IntersectionObserver((es) => {
+    if (es[0].isIntersecting && !autoplayed && step === 0) {
+      autoplayed = true;
+      let n = 0;
+      const id = setInterval(() => { if (step >= 3 || timer) { clearInterval(id); return; } next(); n++; }, 700);
+    }
+  }, { threshold: 0.6 }).observe(stepsSvg);
 
   function all() { drawSteps(); drawCalc(); }
   document.addEventListener("langchange", all);

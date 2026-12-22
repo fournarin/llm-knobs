@@ -258,7 +258,7 @@ svg text:not([fill]) { fill: var(--ink-2); }
 svg text.muted { fill: var(--faint); }
 
 /* 3D scenes */
-.scene { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #11111a, #06060a 70%); border: 1px solid var(--line); }
+.scene { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: radial-gradient(90% 70% at 30% 0%, rgba(90, 120, 255, 0.10), transparent 60%), radial-gradient(80% 70% at 85% 100%, rgba(40, 200, 220, 0.07), transparent 60%), radial-gradient(120% 90% at 50% 0%, #10111e, #06060b 70%); border: 1px solid var(--line); }
 .scene canvas { display: block; width: 100% !important; height: 100% !important; }
 .scene .overlay { position: absolute; inset: auto 14px 12px 14px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; font: 500 12px/1.4 var(--mono); color: var(--muted); }
 .scene .tag { position: absolute; font: 600 11.5px/1 var(--mono); color: var(--ink-2); background: rgba(10, 10, 16, 0.7); border: 1px solid var(--line); padding: 5px 7px; border-radius: 6px; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); }
@@ -457,3 +457,83 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
   border: 1px solid rgba(90, 162, 255, 0.22); color: var(--ink-2);
 }
 .analogy b { color: #a9cbff; }
+
+/* ---------------------------------------------------------- hero 3D overlays */
+.hero-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-tok {
+  position: absolute; left: 0; top: 0; font: 600 12px/1 var(--mono); color: #ffd9bf; white-space: nowrap;
+  text-shadow: 0 0 10px rgba(255, 107, 44, 0.55), 0 1px 2px rgba(0, 0, 0, 0.9); will-change: transform, opacity;
+  transition: color .2s, font-size .2s;
+}
+.hero-tok.hot { color: #fff; text-shadow: 0 0 14px rgba(255, 160, 100, 0.95), 0 0 2px #fff; }
+.hero-prompt {
+  position: absolute; left: 14px; top: 12px; max-width: calc(100% - 140px); pointer-events: none;
+  font: 500 13px/1.45 var(--sans); color: var(--ink-2);
+  background: rgba(10, 10, 16, 0.55); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.hero-prompt b { color: var(--accent-ink); font-weight: 600; text-shadow: 0 0 12px var(--accent-glow); animation: tokIn .35s ease-out; }
+.hero-prompt i { display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--accent); opacity: .8; animation: blink 1s steps(1) infinite; }
+@keyframes tokIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero-prompt b, .hero-prompt i { animation: none; } }
+
+/* ---------------------------------------------------------- coach mark */
+.coach-target { position: relative; }
+.coach-target::before {
+  content: ""; position: absolute; inset: -8px; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 154, 94, 0.7); animation: coachPulse 1.8s ease-out infinite;
+}
+@keyframes coachPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 154, 94, 0.75); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 154, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 154, 94, 0); }
+}
+.coach-bubble {
+  position: relative; margin-top: 2px; padding: 9px 12px; border-radius: 10px;
+  font: 500 13px/1.5 var(--sans); color: #1a0a03;
+  background: linear-gradient(180deg, #ffb07c, #ff8a4c); box-shadow: 0 10px 24px -10px var(--accent-glow);
+}
+.coach-bubble::before { content: ""; position: absolute; top: -6px; left: 22px; border: 6px solid transparent; border-top: 0; border-bottom-color: #ffb07c; }
+@media (prefers-reduced-motion: reduce) { .coach-target::before { animation: none; } }
+
+/* only the next goal is in full colour */
+.missions li.current { border-color: rgba(255, 154, 94, 0.45); box-shadow: 0 0 0 1px rgba(255, 154, 94, 0.12), 0 12px 30px -18px var(--accent-glow); }
+.missions li:not(.done):not(.current) { opacity: 0.55; }
+
+/* sentence above the decoding demo */
+.step-sentence { margin: 0 0 12px; min-height: 1.6em; font: 500 17px/1.5 var(--sans); color: var(--ink); }
+.step-sentence.empty { color: var(--muted); font-size: 14px; }
+.step-sentence .new { color: var(--accent-ink); text-shadow: 0 0 12px var(--accent-glow); }
+
+/* phones: in the sampler, keep the knobs docked under the chart so you see the bars move while you drag */
+@media (max-width: 900px) {
+  #bench .stage { order: -1; }
+  #bench .panel {
+    position: sticky; bottom: 0; z-index: 6; gap: 10px; padding: 12px 14px 14px;
+    background: rgba(12, 12, 18, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line-strong); border-bottom: 0; box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, 0.9);
+  }
+  #bench .panel .controls { gap: 8px; }
+  #bench .panel .control label { font-size: 13px; }
+  #bench .coach-bubble { order: -1; }
+}
+@media (max-width: 900px) {
+  #bench .panel .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  #bench .panel .control:first-child { grid-column: 1 / -1; }
+  #bench .panel .control label { margin-bottom: 2px; }
+  #bench .panel .control select { padding-top: 7px; padding-bottom: 7px; margin-top: 4px; }
+  #bench .panel input[type="range"] { margin: 6px 0 2px; }
+  #bench .panel .btnrow .btn { padding-top: 9px; padding-bottom: 9px; }
+  #bench .panel .coach-bubble { grid-column: 1 / -1; order: 0; font-size: 12.5px; padding: 7px 10px; }
+}
+.scene .tag.dim { color: var(--muted); background: rgba(10, 10, 16, 0.55); }
+.scene .tag.free { color: #a9cbff; border-color: rgba(90, 162, 255, 0.35); }
+
+/* a soft coloured glow behind the hero scene */
+.hero .scene { overflow: visible; }
+.hero .scene::before {
+  content: ""; position: absolute; inset: 8% 6% 4%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 107, 44, 0.16), rgba(120, 90, 255, 0.10) 55%, transparent 75%);
+  filter: blur(20px);
+}

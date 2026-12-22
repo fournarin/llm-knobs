@@ -197,8 +197,10 @@
         count.textContent = n + " / " + items.length;
         barFill.style.width = (n / items.length) * 100 + "%";
         host.classList.toggle("all-done", n === items.length);
+        const cur = items.find((x) => !x.done);
         items.forEach((x) => {
           x.li.classList.toggle("done", x.done);
+          x.li.classList.toggle("current", x === cur);
           x.txt.textContent = t(x.m.text);
           x.hint.textContent = x.done && x.m.after ? t(x.m.after) : t(x.m.hint);
         });
@@ -224,6 +226,32 @@
       document.addEventListener("langchange", paint);
       paint();
       return { check, reset };
+    },
+  };
+
+  // ------------------------------------------------------------ coach mark
+  // A pulsing ring and a one-line bubble on the first thing to touch. It goes
+  // away for good the first time the reader uses anything in that bench.
+  window.Coach = {
+    attach(target, text, scope) {
+      if (!target) return;
+      const key = "llm-knobs-coach-" + location.pathname.split("/").slice(-2).join("/") + "-" + (target.id || target.className);
+      try { if (localStorage.getItem(key)) return; } catch (e) {}
+      target.classList.add("coach-target");
+      const bub = document.createElement("div");
+      bub.className = "coach-bubble"; bub.setAttribute("role", "note");
+      const paint = () => { bub.textContent = t(text); };
+      paint(); document.addEventListener("langchange", paint);
+      const after = target.parentElement && target.parentElement.classList.contains("btnrow") ? target.parentElement : target;
+      after.insertAdjacentElement("afterend", bub);
+      const done = () => {
+        target.classList.remove("coach-target"); bub.remove();
+        try { localStorage.setItem(key, "1"); } catch (e) {}
+        (scope || target).removeEventListener("input", done, true);
+        (scope || target).removeEventListener("click", done, true);
+      };
+      (scope || target).addEventListener("input", done, true);
+      (scope || target).addEventListener("click", done, true);
     },
   };
 })();

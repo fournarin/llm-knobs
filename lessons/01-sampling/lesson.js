@@ -98,6 +98,9 @@
       " &nbsp;\u2192&nbsp; " + t({ en: "after top-k / top-p: ", th: "หลัง top-k / top-p: ", zh: "经过 top-k / top-p 后：" }) + pct(after[first]);
 
     if (!counts) el.sampleNote.textContent = "";
+    // only explain the marks that are on screen right now
+    $("#lgTick").hidden = !(st.topK > 0 || st.topP < 1);
+    $("#lgDrawn").hidden = !counts;
     last = { st, keep, after, keptN, topIdx };
     if (missions) missions.check();
   }
@@ -164,6 +167,11 @@
     },
   ]);
   missions.check();
+  Coach.attach($("#temp").closest(".control"), {
+    en: "Start here: drag temperature down to 0.2 and watch the top token take over.",
+    th: "เริ่มตรงนี้: ลาก temperature ลงไปที่ 0.2 แล้วดูตัวอันดับหนึ่งกินเปอร์เซ็นต์เกือบหมด",
+    zh: "从这里开始：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
+  }, $("#bench"));
 
   document.addEventListener("langchange", () => {
     const want = scenarioForLang();

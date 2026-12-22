@@ -11,6 +11,7 @@
 <script src="../../assets/math.js"></script>
 <script src="../../assets/vendor/three.min.js"></script>
 <script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
 <script src="../../assets/scene3d.js"></script>
 <script src="models.js"></script>
 <script src="cache3d.js"></script>
@@ -29,10 +30,10 @@
 
 <header class="page-head">
 <span class="chip"><span class="dot"></span><span lang="en">Lesson 02</span><span lang="th">บทที่ 02</span><span lang="zh">第 02 课</span></span>
-<h1><span lang="en">The KV cache, and where your GPU memory goes</span><span lang="th">KV cache และ memory ของ GPU หายไปไหน</span><span lang="zh">KV cache，以及你的显存都去哪了</span></h1>
+<h1><span lang="en">The KV cache, and where your GPU memory goes</span><span lang="th">KV cache: ทำไม memory ของ GPU ถึงไม่พอ</span><span lang="zh">KV cache，以及你的显存都去哪了</span></h1>
 <p class="lede">
   <span lang="en">A model writes one token at a time. Without a cache it would redo work for every earlier token on every step. With a cache it only does the new token, and pays for that speed in memory. A lot of memory.</span>
-  <span lang="th">โมเดลเขียนทีละ token ถ้าไม่มี cache มันต้องคำนวณของ token ก่อนหน้าใหม่ทั้งหมดทุกรอบ ถ้ามี cache มันคำนวณแค่ token ใหม่ แลกความเร็วนั้นด้วย memory ซึ่งเยอะกว่าที่หลายคนคิด</span><span lang="zh">模型一次只写一个 token。没有缓存的话，每一步都要把之前所有 token 的计算重做一遍；有了缓存只需算新 token，代价是显存，而且多得超出很多人的想象。</span>
+  <span lang="th">โมเดลเขียนทีละ token ถ้าไม่มี cache มันต้องคำนวณของ token ก่อนหน้าใหม่ทั้งหมดทุกรอบ ถ้ามี cache มันคำนวณแค่ token ใหม่ แต่ความเร็วนี้ต้องแลกกับ memory ที่ใช้เยอะกว่าที่หลายคนคิด</span><span lang="zh">模型一次只写一个 token。没有缓存的话，每一步都要把之前所有 token 的计算重做一遍；有了缓存只需算新 token，代价是显存，而且多得超出很多人的想象。</span>
 </p>
 </header>
 
@@ -51,11 +52,12 @@
       </div>
       <p class="note" style="margin:0">
         <span lang="en">Orange: K and V computed on this step. Blue: read back from the cache. Counts are per layer and per head; a real model multiplies them by both.</span>
-        <span lang="th">สีส้มคือ K และ V ที่คำนวณในรอบนี้ สีฟ้าคืออ่านกลับมาจาก cache ตัวเลขนับต่อหนึ่ง layer ต่อหนึ่ง head โมเดลจริงต้องคูณด้วยทั้งสองอย่าง</span>
+        <span lang="th">สีส้ม = คำนวณใหม่ในรอบนี้ สีฟ้า = หยิบของเดิมจาก cache มาใช้ ตัวเลขด้านล่างนับแค่ชั้นเดียว (1 layer, 1 head) โมเดลจริงมีหลายชั้น จึงต้องคูณเพิ่มอีก</span>
         <span lang="zh">橙色：这一步新计算的 K 和 V。蓝色：从缓存里读回来的。数字按单层、单个 head 统计，真实模型还要乘上层数和 head 数。</span>
       </p>
     </div>
     <div class="stage">
+      <p class="step-sentence" id="stepSentence" aria-live="polite"></p>
       <svg id="steps" width="100%" role="img" aria-label="Key and value computations with and without a cache"></svg>
       <div class="stats">
         <div class="stat"><small><span lang="en">K,V computed, no cache</span><span lang="th">คำนวณ K,V แบบไม่มี cache</span><span lang="zh">计算的 K、V（无缓存）</span></small><b id="wNo">0</b></div>
@@ -103,21 +105,21 @@
           <input id="batch" type="range" min="0" max="6" step="1" value="0">
         </div>
         <div class="control">
-          <label><span lang="en">weights stored as</span><span lang="th">เก็บ weight เป็น</span><span lang="zh">权重精度</span></label>
+          <label><span lang="en">weights stored as</span><span lang="th">เก็บน้ำหนักโมเดล (weight) แบบ</span><span lang="zh">权重精度</span></label>
           <div class="seg" id="wDtype">
             <button data-v="bf16" aria-pressed="true">bf16</button><button data-v="fp8" aria-pressed="false">fp8</button><button data-v="int4" aria-pressed="false">int4</button>
           </div>
         </div>
         <div class="control">
-          <label><span lang="en">cache stored as</span><span lang="th">เก็บ cache เป็น</span><span lang="zh">缓存精度</span></label>
+          <label><span lang="en">cache stored as</span><span lang="th">เก็บ cache แบบ</span><span lang="zh">缓存精度</span></label>
           <div class="seg" id="kvDtype">
             <button data-v="fp16" aria-pressed="true">fp16</button><button data-v="fp8" aria-pressed="false">fp8</button>
           </div>
         </div>
         <div class="control">
-          <label><span lang="en">without GQA</span><span lang="th">ถ้าไม่มี GQA</span><span lang="zh">如果没有 GQA</span></label>
+          <label><span lang="en">without GQA</span><span lang="th">เทคนิคประหยัด cache (GQA)</span><span lang="zh">如果没有 GQA</span></label>
           <div class="seg" id="mha">
-            <button data-v="real" aria-pressed="true"><span lang="en">real config</span><span lang="th">config จริง</span><span lang="zh">真实配置</span></button><button data-v="mha" aria-pressed="false"><span lang="en">pretend MHA</span><span lang="th">สมมติเป็น MHA</span><span lang="zh">假装是 MHA</span></button>
+            <button data-v="real" aria-pressed="true"><span lang="en">real config</span><span lang="th">ใช้ตามจริง</span><span lang="zh">真实配置</span></button><button data-v="mha" aria-pressed="false"><span lang="en">pretend MHA</span><span lang="th">ลองปิด (MHA)</span><span lang="zh">假装是 MHA</span></button>
           </div>
         </div>
       </div>
@@ -126,13 +128,13 @@
       <div class="scene" id="kv3d" style="aspect-ratio: 16 / 9" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The numbers below still work."></div>
       <div class="legend">
         <span><i style="background:var(--accent)"></i><span lang="en">KV cache: length = tokens, height = layers, depth = bytes per token per layer</span><span lang="th">KV cache: ยาว = token, สูง = layer, ลึก = ไบต์ต่อ token ต่อ layer</span><span lang="zh">KV cache：长 = token 数，高 = 层数，深 = 每层每个 token 的字节数</span></span>
-        <span><i style="background:transparent;border:1.5px solid var(--blue)"></i><span lang="en">GPU memory left after the weights</span><span lang="th">memory ของ GPU ที่เหลือหลังใส่ weight</span><span lang="zh">放下权重后剩余的显存</span></span>
+        <span><i style="background:transparent;border:1.5px solid var(--blue)"></i><span lang="en">GPU memory left after the weights</span><span lang="th">memory ของ GPU ที่เหลือหลังใส่น้ำหนักโมเดล</span><span lang="zh">放下权重后剩余的显存</span></span>
       </div>
       <svg id="membar" width="100%" role="img" aria-label="GPU memory split between weights and KV cache" style="margin-top:14px"></svg>
       <div class="stats">
         <div class="stat"><small><span lang="en">cache per token</span><span lang="th">cache ต่อ token</span><span lang="zh">每个 token 的缓存</span></small><b id="rPer"></b></div>
         <div class="stat hot"><small><span lang="en">cache total</span><span lang="th">cache ทั้งหมด</span><span lang="zh">缓存总量</span></small><b id="rKv"></b></div>
-        <div class="stat"><small><span lang="en">weights</span><span lang="th">weight</span><span lang="zh">权重</span></small><b id="rW"></b></div>
+        <div class="stat"><small><span lang="en">weights</span><span lang="th">น้ำหนักโมเดล</span><span lang="zh">权重</span></small><b id="rW"></b></div>
         <div class="stat"><small><span lang="en">tokens that fit on this GPU</span><span lang="th">token ที่ใส่ GPU นี้ได้</span><span lang="zh">这张卡能放下的 token 数</span></small><b id="rFit"></b></div>
       </div>
       <p class="note" id="kvWarn"></p>
@@ -157,7 +159,7 @@
 <h3><span lang="en">Grouped-query attention is a memory trick</span><span lang="th">Grouped-query attention คือเทคนิคประหยัด memory</span><span lang="zh">Grouped-query attention 是一个省显存的技巧</span></h3>
 <p>
   <span lang="en">Llama 2 7B stores 32 KV heads per layer. Llama 3.1 8B has the same 32 query heads but only 8 KV heads, each shared by a group of 4 query heads. Same layer count, same head size, four times less cache. Flip "pretend MHA" above on Llama 3.1 8B to see what it would cost without the trick.</span>
-  <span lang="th">Llama 2 7B เก็บ KV 32 head ต่อ layer ส่วน Llama 3.1 8B มี query 32 head เท่ากัน แต่มี KV แค่ 8 head แต่ละ head ใช้ร่วมกันโดย query 4 head จำนวน layer เท่ากัน ขนาด head เท่ากัน แต่ cache น้อยลงสี่เท่า ลองกด "สมมติเป็น MHA" กับ Llama 3.1 8B ด้านบนเพื่อดูว่าถ้าไม่มีเทคนิคนี้จะเปลืองแค่ไหน</span><span lang="zh">Llama 2 7B 每层存 32 个 KV head。Llama 3.1 8B 同样有 32 个 query head，但只有 8 个 KV head，每个由 4 个 query head 共享。层数相同、head 维度相同，缓存却小了四倍。在上面对 Llama 3.1 8B 打开“假装是 MHA”，就能看到没有这个技巧要多花多少。</span>
+  <span lang="th">Llama 2 7B เก็บ KV 32 head ต่อ layer ส่วน Llama 3.1 8B มี query 32 head เท่ากัน แต่มี KV แค่ 8 head แต่ละ head ใช้ร่วมกันโดย query 4 head จำนวน layer เท่ากัน ขนาด head เท่ากัน แต่ cache น้อยลงสี่เท่า ลองกด "ลองปิด (MHA)" กับ Llama 3.1 8B ด้านบนเพื่อดูว่าถ้าไม่มีเทคนิคนี้จะเปลืองแค่ไหน</span><span lang="zh">Llama 2 7B 每层存 32 个 KV head。Llama 3.1 8B 同样有 32 个 query head，但只有 8 个 KV head，每个由 4 个 query head 共享。层数相同、head 维度相同，缓存却小了四倍。在上面对 Llama 3.1 8B 打开“假装是 MHA”，就能看到没有这个技巧要多花多少。</span>
 </p>
 
 <h3><span lang="en">Prefill and decode feel different</span><span lang="th">prefill กับ decode ไม่เหมือนกัน</span><span lang="zh">prefill 和 decode 的感觉完全不同</span></h3>
