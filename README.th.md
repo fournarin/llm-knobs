@@ -15,7 +15,7 @@
 | | บท | อ่านจบแล้วตอบได้ว่า |
 |---|---|---|
 | 01 | [Temperature, top-k และ top-p](lessons/01-sampling/index.html) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
-| 02 | [KV cache และ memory ของ GPU หายไปไหน](lessons/02-kv-cache/index.html) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
+| 02 | [KV cache และ memory ของ GPU หายไปไหน](lessons/02-kv-cache/index.html) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
 | 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](lessons/03-speculative-decoding/index.html) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
 
 บทต่อไปที่วางไว้: quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
@@ -28,10 +28,10 @@ cd llm-knobs
 open index.html        # macOS ถ้าเป็น Linux ใช้ xdg-open index.html ถ้าเป็น Windows ใช้ start index.html
 ```
 
-เป็น HTML, CSS และ JavaScript ธรรมดา ไม่ต้องติดตั้ง ไม่ต้อง build ไม่ส่งข้อมูลออกเน็ต ไม่มีตัวติดตาม ใช้ออฟไลน์ได้
+เป็น HTML, CSS และ JavaScript ธรรมดา ไม่ต้องติดตั้ง ไม่ต้อง build ไม่ส่งข้อมูลออกเน็ต ไม่มีตัวติดตาม ใช้ออฟไลน์ได้ ภาพ 3 มิติใช้ [three.js](https://threejs.org) r147 (MIT) ซึ่งใส่มาใน [`assets/vendor`](assets/vendor) แล้ว จึงไม่ต้องโหลดจาก CDN ลากที่ภาพ 3 มิติเพื่อหมุนดูได้
 
 <p align="center">
-  <img src="docs/kv-cache.png" width="49%" alt="เครื่องคำนวณ KV cache: Llama 3.1 8B บน A100 80 GB ที่ 64k token 4 คำขอ weight ใช้ 15 GiB cache ใช้ 32 GiB">
+  <img src="docs/kv-cache.png" width="49%" alt="เครื่องคำนวณ KV cache แบบ 3 มิติ: Llama 3.1 8B บน RTX 4090 24 GB ที่ 32k token 4 คำขอ cache ต้องใช้ 16 GiB แต่ใส่ได้แค่ 74,079 token ข้าง weight 15 GiB ส่วนที่ใส่ไม่ได้เป็นสีแดง">
   <img src="docs/speculative.png" width="49%" alt="แข่ง speculative decoding: ใน 48 รอบของโมเดลใหญ่ แบบปกติได้ 48 token แบบ speculative ได้ 142 token">
 </p>
 

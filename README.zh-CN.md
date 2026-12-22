@@ -15,7 +15,7 @@
 | | 课程 | 学完能回答 |
 |---|---|---|
 | 01 | [Temperature、top-k 与 top-p](lessons/01-sampling/index.html) | 为什么同样是 `top-p = 0.9`，一个提示留下 3 个 token，另一个留下 8 个？ |
-| 02 | [KV cache，以及你的显存都去哪了](lessons/02-kv-cache/index.html) | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
+| 02 | [KV cache，以及你的显存都去哪了](lessons/02-kv-cache/index.html)（附 3D 视图） | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
 | 03 | [投机解码：猜得快，一次验](lessons/03-speculative-decoding/index.html) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
 
 计划中的下一批：量化、RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
@@ -28,10 +28,10 @@ cd llm-knobs
 open index.html        # macOS。Linux 用 xdg-open index.html，Windows 用 start index.html
 ```
 
-纯 HTML、CSS 和 JavaScript。无需安装，无需构建，不发任何网络请求，没有跟踪脚本，可以离线使用。
+纯 HTML、CSS 和 JavaScript。无需安装，无需构建，不发任何网络请求，没有跟踪脚本，可以离线使用。3D 视图用的是 [three.js](https://threejs.org) r147（MIT），已放在 [`assets/vendor`](assets/vendor) 里，不从 CDN 加载。拖动任意 3D 视图即可旋转。
 
 <p align="center">
-  <img src="docs/kv-cache.png" width="49%" alt="KV cache 计算器：Llama 3.1 8B 在 80 GB A100 上，64k token、4 个请求。权重占 15 GiB，缓存占 32 GiB。">
+  <img src="docs/kv-cache.png" width="49%" alt="3D KV cache 计算器：Llama 3.1 8B 在 24 GB 的 RTX 4090 上，32k token、4 个请求。缓存需要 16 GiB，放在 15 GiB 权重旁边只装得下 74,079 个 token，装不下的部分画成红色。">
   <img src="docs/speculative.png" width="49%" alt="投机解码赛跑：大模型运行 48 步，普通解码写出 48 个 token，投机解码写出 142 个。">
 </p>
 

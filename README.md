@@ -15,7 +15,7 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 | | Lesson | After it you can answer |
 |---|---|---|
 | 01 | [Temperature, top-k and top-p](lessons/01-sampling/index.html) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
-| 02 | [The KV cache, and where your GPU memory goes](lessons/02-kv-cache/index.html) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
+| 02 | [The KV cache, and where your GPU memory goes](lessons/02-kv-cache/index.html) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
 | 03 | [Speculative decoding: guess fast, check once](lessons/03-speculative-decoding/index.html) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
 
 Planned next: quantization, RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
@@ -28,10 +28,10 @@ cd llm-knobs
 open index.html        # macOS. On Linux: xdg-open index.html. On Windows: start index.html
 ```
 
-Plain HTML, CSS and JavaScript. No install, no build step, no network requests, no tracking. It works offline.
+Plain HTML, CSS and JavaScript. No install, no build step, no network requests, no tracking. It works offline. The 3D views use [three.js](https://threejs.org) r147 (MIT), which ships in [`assets/vendor`](assets/vendor) so nothing is fetched from a CDN. Drag any 3D view to turn it.
 
 <p align="center">
-  <img src="docs/kv-cache.png" width="49%" alt="KV cache calculator: Llama 3.1 8B on an 80 GB A100 with 64k tokens and 4 requests. Weights take 15 GiB, the cache 32 GiB.">
+  <img src="docs/kv-cache.png" width="49%" alt="KV cache calculator in 3D: Llama 3.1 8B on a 24 GB RTX 4090 with 32k tokens and 4 requests. The cache needs 16 GiB, only 74,079 tokens fit next to the 15 GiB of weights, and the part that does not fit is drawn in red.">
   <img src="docs/speculative.png" width="49%" alt="Speculative decoding race: in 48 big-model steps plain decoding writes 48 tokens and speculative decoding writes 142.">
 </p>
 
