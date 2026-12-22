@@ -29,13 +29,17 @@
   function drawRace() {
     const el = $("#race");
     const W = el.clientWidth || 700, padL = 40, padR = 12, padT = 12;
-    const chartH = 150, stripY = padT + chartH + 26, H = stripY + 30;
+    const chartH = 190, stripY = padT + chartH + 26, H = stripY + 30;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
     el.replaceChildren();
 
     const { alpha, gamma } = params();
-    const yMax = Math.ceil((RACE_STEPS * (gamma + 1)) / 10) * 10; // fixed per gamma so the axis doesn't jump
+    // Fixed for the current settings so the axis doesn't move while the race runs.
+    // Headroom above the expected total covers lucky runs.
+    const expected = RACE_STEPS * LK.expectedTokensPerRound(alpha, gamma);
+    const total = rounds.reduce((a, r) => (r.end <= RACE_STEPS ? a + r.accepted + 1 : a), 0);
+    const yMax = Math.min(RACE_STEPS * (gamma + 1), Math.ceil((Math.max(expected * 1.25, total * 1.08)) / 20) * 20);
     const x = (time) => padL + (time / RACE_STEPS) * (W - padL - padR);
     const y = (n) => padT + (1 - n / yMax) * chartH;
 
@@ -65,7 +69,14 @@
       ds += " H" + x(r.end) + " V" + y(spec);
     }
     ds += " H" + x(shown);
-    el.appendChild(svg("path", { d: ds, fill: "none", stroke: "var(--accent)", "stroke-width": 2.5 }));
+    const defs = svg("defs", {});
+    const grad = svg("linearGradient", { id: "specFill", x1: 0, y1: 0, x2: 0, y2: 1 });
+    grad.appendChild(svg("stop", { offset: "0%", "stop-color": "var(--accent)", "stop-opacity": 0.28 }));
+    grad.appendChild(svg("stop", { offset: "100%", "stop-color": "var(--accent)", "stop-opacity": 0 }));
+    defs.appendChild(grad);
+    el.appendChild(defs);
+    if (shown > 0) el.appendChild(svg("path", { d: ds + " V" + y(0) + " H" + x(0) + " Z", fill: "url(#specFill)", stroke: "none" }));
+    el.appendChild(svg("path", { d: ds, fill: "none", stroke: "var(--accent)", "stroke-width": 2.5, class: "glow" }));
 
     // end labels
     if (now > 0) {
@@ -151,6 +162,7 @@
       el.appendChild(svg("rect", {
         x: bx(i) + 3, y: by(v), width: bw, height: Math.max(1, by(0) - by(v)), rx: 2,
         fill: g === gamma ? "var(--accent)" : g === best.gamma ? "var(--blue)" : "var(--ghost)",
+        class: g === gamma ? "glow" : null,
       }));
       el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: H - 6, "font-size": 10, "text-anchor": "middle", class: "muted" }, "γ" + g));
     });
@@ -213,11 +225,11 @@
     const gap = Math.max(...freq.map((f, i) => Math.abs(f - P[i])));
     result = { freq };
     $("#rAccMeas").textContent = ((accepted / n) * 100).toFixed(1) + "%";
-    $("#rGap").textContent = (gap * 100).toFixed(2) + " pts";
+    $("#rGap").textContent = (gap * 100).toFixed(2) + t({ en: " pts", th: " จุด", zh: " 个百分点" });
     $("#exactNote").textContent = t({
-      en: "Black bars match orange, not blue: the output follows the big model.",
-      th: "แท่งดำตรงกับแท่งส้ม ไม่ใช่แท่งฟ้า ผลลัพธ์จึงเป็นของโมเดลใหญ่",
-      zh: "黑色柱与橙色柱一致，而不是蓝色：输出服从大模型的分布。",
+      en: "White bars match orange, not blue: the output follows the big model.",
+      th: "แท่งขาวตรงกับแท่งส้ม ไม่ใช่แท่งฟ้า ผลลัพธ์จึงเป็นของโมเดลใหญ่",
+      zh: "白色柱与橙色柱一致，而不是蓝色：输出服从大模型的分布。",
     });
     drawExact();
   }

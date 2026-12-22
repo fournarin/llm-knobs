@@ -12,16 +12,18 @@
 <script src="lesson.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-
-<header class="top">
-  <a class="brand" href="../../index.html">llm<b>-</b>knobs</a>
-  <div class="langswitch" role="group" aria-label="Language">
-    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html" aria-current="page"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   </div>
-</header>
+</div></nav>
+<main class="wrap">
 
-<p class="kicker">Lesson 01</p>
+<header class="page-head">
+<span class="chip"><span class="dot"></span><span lang="en">Lesson 01</span><span lang="th">บทที่ 01</span><span lang="zh">第 01 课</span></span>
 <h1>
   <span lang="en">Temperature, top-k and top-p</span>
   <span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span>
@@ -30,56 +32,63 @@
   <span lang="en">At every step a language model gives a score, a <em>logit</em>, to every token it knows. Sampling settings decide how those scores turn into the one token it writes next. Turn the knobs and watch which tokens survive.</span>
   <span lang="th">ทุกครั้งที่โมเดลจะเขียนคำถัดไป มันให้คะแนน (เรียกว่า <em>logit</em>) กับทุก token ที่มันรู้จัก ค่าการสุ่มเป็นตัวตัดสินว่าคะแนนพวกนั้นจะกลายเป็นคำเดียวที่ถูกเลือกได้ยังไง ลองหมุนปุ่มดูว่า token ไหนรอดบ้าง</span><span lang="zh">语言模型每生成一步，都会给词表里的每个 token 打一个分，叫 <em>logit</em>。采样参数决定这些分数怎样变成下一个真正写出来的 token。转一转旋钮，看看哪些 token 能留下来。</span>
 </p>
+</header>
 
 <section class="bench" id="bench">
-  <div class="bench-title"><span lang="en">Next-token sampler</span><span lang="th">เครื่องสุ่มคำถัดไป</span><span lang="zh">下一个 token 采样器</span></div>
-
-  <div class="controls">
-    <div class="control wide">
-      <label for="scenario"><span lang="en">Prompt</span><span lang="th">พรอมต์</span><span lang="zh">提示词</span></label>
-      <select id="scenario"></select>
+  <div class="bench-head">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <div class="bench-title"><span lang="en">Next-token sampler</span><span lang="th">เครื่องสุ่มคำถัดไป</span><span lang="zh">下一个 token 采样器</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="resetBtn"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel">
+      <div class="controls">
+        <div class="control">
+          <label for="scenario"><span lang="en">Prompt</span><span lang="th">พรอมต์</span><span lang="zh">提示词</span></label>
+          <select id="scenario"></select>
+        </div>
+        <div class="control">
+          <label for="temp">temperature <output id="tempOut"></output></label>
+          <input id="temp" type="range" min="0.05" max="2" step="0.05" value="1">
+        </div>
+        <div class="control">
+          <label for="topk">top-k <output id="topkOut"></output></label>
+          <input id="topk" type="range" min="0" max="12" step="1" value="0">
+        </div>
+        <div class="control">
+          <label for="topp">top-p <output id="toppOut"></output></label>
+          <input id="topp" type="range" min="0.05" max="1" step="0.01" value="1">
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="sampleBtn"><span lang="en">Sample 200 times</span><span lang="th">สุ่ม 200 ครั้ง</span><span lang="zh">采样 200 次</span></button>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="scenarioNote" style="margin-top:0"></p>
+      <div class="bars" id="chart" role="img" aria-label="Probability of each candidate token"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">chance after all three knobs</span><span lang="th">โอกาสหลังผ่านทั้งสามปุ่ม</span><span lang="zh">经过三个旋钮后的概率</span></span>
+        <span><i class="tick"></i><span lang="en">chance before top-k and top-p cut anything</span><span lang="th">โอกาสก่อน top-k และ top-p ตัดออก</span><span lang="zh">top-k 和 top-p 剔除之前的概率</span></span>
+        <span><i style="background:var(--blue)"></i><span lang="en">how often it was drawn</span><span lang="th">จำนวนครั้งที่ถูกสุ่มได้</span><span lang="zh">被采到的次数</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small><span lang="en">tokens still in play</span><span lang="th">token ที่ยังมีสิทธิ์ถูกเลือก</span><span lang="zh">仍可能被选中的 token</span></small><b id="rKept"></b></div>
+        <div class="stat hot"><small><span lang="en">chance of the top token</span><span lang="th">โอกาสได้ token อันดับหนึ่ง</span><span lang="zh">选中第一名的概率</span></small><b id="rTop"></b></div>
+        <div class="stat"><small><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></small><b id="rEnt"></b></div>
+      </div>
+      <p class="note" id="sampleNote"></p>
     </div>
   </div>
-  <div class="controls">
-    <div class="control">
-      <label for="temp">temperature <output id="tempOut"></output></label>
-      <input id="temp" type="range" min="0.05" max="2" step="0.05" value="1">
-    </div>
-    <div class="control">
-      <label for="topk">top-k <output id="topkOut"></output></label>
-      <input id="topk" type="range" min="0" max="12" step="1" value="0">
-    </div>
-    <div class="control">
-      <label for="topp">top-p <output id="toppOut"></output></label>
-      <input id="topp" type="range" min="0.05" max="1" step="0.01" value="1">
-    </div>
+  <div class="bench-foot">
+    <div class="formula" id="formula"></div>
+    <p class="note">
+      <span lang="en">These logits are hand-written to look like real model output, not taken from a model. <code>scripts/dump_logits.py</code> prints real ones from any Hugging Face model in the same format.</span>
+      <span lang="th">logit ชุดนี้เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง ไม่ได้ดึงจากโมเดลจริง ถ้าอยากใช้ของจริงให้รัน <code>scripts/dump_logits.py</code> กับโมเดลใดก็ได้บน Hugging Face</span>
+      <span lang="zh">这些 logit 是手写的，只是模仿真实模型输出的形状，并非来自真实模型。<code>scripts/dump_logits.py</code> 可以从任意 Hugging Face 模型导出同样格式的真实数据。</span>
+    </p>
   </div>
-
-  <p class="note" id="scenarioNote"></p>
-  <svg id="chart" width="100%" role="img" aria-label="Probability of each candidate token"></svg>
-  <p class="note">
-    <span lang="en">Solid bar: the chance after all three knobs. Dashed outline: the chance before top-k and top-p cut anything.</span>
-    <span lang="th">แท่งทึบคือโอกาสหลังผ่านทั้งสามปุ่ม เส้นประคือโอกาสก่อนที่ top-k และ top-p จะตัดอะไรออก</span>
-    <span lang="zh">实心条：经过三个旋钮之后的概率。虚线框：top-k 和 top-p 剔除之前的概率。</span>
-  </p>
-
-  <div class="readout">
-    <div><small><span lang="en">tokens still in play</span><span lang="th">token ที่ยังมีสิทธิ์ถูกเลือก</span><span lang="zh">仍可能被选中的 token</span></small><b id="rKept"></b></div>
-    <div><small><span lang="en">chance of the top token</span><span lang="th">โอกาสได้ token อันดับหนึ่ง</span><span lang="zh">选中第一名的概率</span></small><b id="rTop"></b></div>
-    <div><small><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></small><b id="rEnt"></b></div>
-  </div>
-
-  <div class="btnrow">
-    <button class="btn primary" id="sampleBtn"><span lang="en">Sample 200 times</span><span lang="th">สุ่ม 200 ครั้ง</span><span lang="zh">采样 200 次</span></button>
-    <button class="btn" id="resetBtn"><span lang="en">Reset knobs</span><span lang="th">รีเซ็ตปุ่ม</span><span lang="zh">重置旋钮</span></button>
-    <span class="note" id="sampleNote"></span>
-  </div>
-
-  <div class="formula" id="formula"></div>
-  <p class="note">
-    <span lang="en">These logits are hand-written to look like real model output, not taken from a model. <code>scripts/dump_logits.py</code> prints real ones from any Hugging Face model in the same format.</span>
-    <span lang="th">logit ชุดนี้เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง ไม่ได้ดึงจากโมเดลจริง ถ้าอยากใช้ของจริงให้รัน <code>scripts/dump_logits.py</code> กับโมเดลใดก็ได้บน Hugging Face</span><span lang="zh">这些 logit 是手写的，只是模仿真实模型输出的形状，并非来自真实模型。<code>scripts/dump_logits.py</code> 可以从任意 Hugging Face 模型导出同样格式的真实数据。</span>
-  </p>
 </section>
 
 <h2><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
@@ -108,7 +117,7 @@
 </div>
 
 <h2><span lang="en">Three things that surprise people</span><span lang="th">สามเรื่องที่คนมักเข้าใจผิด</span><span lang="zh">三个常让人意外的点</span></h2>
-<ol>
+<ol class="facts">
   <li>
     <span lang="en"><b>Temperature never changes the ranking.</b> Dividing every score by the same positive number keeps their order, so top-k keeps exactly the same tokens at every temperature. Only their shares change. Set <code>k = 3</code> and sweep temperature to see it.</span>
     <span lang="th"><b>temperature ไม่เคยเปลี่ยนลำดับ</b> การหารทุกคะแนนด้วยเลขบวกตัวเดียวกันไม่ทำให้ลำดับเปลี่ยน top-k จึงเก็บ token ชุดเดิมทุก temperature ที่เปลี่ยนคือสัดส่วน ลองตั้ง <code>k = 3</code> แล้วเลื่อน temperature ดู</span><span lang="zh"><b>temperature 永远不会改变排名。</b>所有分数除以同一个正数，顺序不变，所以 top-k 在任何温度下保留的都是同一批 token，变的只是它们的占比。设 <code>k = 3</code> 再拖动 temperature 就能看到。</span>
@@ -125,6 +134,7 @@
 
 <h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
 
+<div class="qa-list">
 <details class="qa">
   <summary><span lang="en">Same top-p = 0.9, temperature 0.7 vs 1.0. Which keeps more tokens?</span><span lang="th">top-p = 0.9 เท่ากัน แต่ temperature 0.7 กับ 1.0 แบบไหนเหลือ token มากกว่า</span><span lang="zh">同样 top-p = 0.9，temperature 0.7 和 1.0，哪个留下的 token 更多？</span></summary>
   <p><span lang="en">Usually 1.0. Higher temperature flattens the distribution, so you need more tokens before the running total reaches 0.9. The bench above shows the count change live.</span><span lang="th">ปกติคือ 1.0 เพราะ temperature สูงทำให้การกระจายแบนลง ต้องใช้ token มากขึ้นกว่าผลรวมจะถึง 0.9 ดูจำนวนที่เปลี่ยนได้จากเครื่องด้านบน</span><span lang="zh">通常是 1.0。温度越高分布越平，要累计到 0.9 需要更多 token。上面的采样器会实时显示数量变化。</span></p>
@@ -141,6 +151,7 @@
   <summary><span lang="en">When would you choose greedy decoding on purpose?</span><span lang="th">เมื่อไหร่ที่ควรเลือก greedy decoding</span><span lang="zh">什么时候应该刻意选择贪心解码？</span></summary>
   <p><span lang="en">When you want the same answer every run and the output is short and checkable: classification, extraction into a fixed format, unit-test style evals. For long free text it tends to repeat itself.</span><span lang="th">เมื่ออยากได้คำตอบเดิมทุกครั้งและคำตอบสั้นตรวจได้ เช่น จัดหมวดหมู่ ดึงข้อมูลออกมาเป็นรูปแบบตายตัว หรือ eval ที่ต้องเทียบผลซ้ำ ถ้าเป็นข้อความยาวอิสระมักจะวนซ้ำ</span><span lang="zh">当你希望每次运行都得到同一个答案，而且输出短、容易检查时：分类、按固定格式抽取信息、需要可重复比较的评测。长篇自由文本则容易重复。</span></p>
 </details>
+</div>
 
 <h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
@@ -149,10 +160,10 @@
 </ol>
 
 <nav class="pager">
-  <a href="../../index.html">← <span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span></a>
-  <a href="../02-kv-cache/index.html"><span lang="en">02 · KV cache</span><span lang="th">02 · KV cache</span><span lang="zh">02 · KV cache</span> →</a>
+  <a href="../../index.html"><small><span lang="en">Back to</span><span lang="th">กลับไปที่</span><span lang="zh">返回</span></small><b>← <span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span></b></a>
+  <a class="next" href="../02-kv-cache/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>02 · <span lang="en">The KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span> →</b></a>
 </nav>
 
-</div>
+</main>
 </body>
 </html>

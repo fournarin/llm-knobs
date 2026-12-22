@@ -45,10 +45,20 @@
 
   window.$ = (sel, el) => (el || document).querySelector(sel);
 
+  // Sliders paint their filled part from --fill. Call syncSliders() after
+  // changing a value from code; user drags are picked up automatically.
+  function fill(el) {
+    const min = +el.min || 0, max = +el.max || 100;
+    el.style.setProperty("--fill", ((+el.value - min) / (max - min)) * 100 + "%");
+  }
+  window.syncSliders = function () { document.querySelectorAll('input[type="range"]').forEach(fill); };
+  document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches('input[type="range"]')) fill(e.target); }, true);
+  document.addEventListener("DOMContentLoaded", window.syncSliders);
+
   // svg("rect", {x: 1}) -> SVG element
   window.svg = function (name, attrs, text) {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
-    for (const k in attrs || {}) el.setAttribute(k, attrs[k]);
+    for (const k in attrs || {}) if (attrs[k] != null) el.setAttribute(k, attrs[k]);
     if (text !== undefined) el.textContent = text;
     return el;
   };
