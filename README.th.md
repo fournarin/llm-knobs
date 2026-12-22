@@ -4,6 +4,8 @@
 
 [English](README.md) · **ไทย** · [中文](README.zh-CN.md)
 
+**[เปิดบทเรียนในเบราว์เซอร์ →](https://fournarin.github.io/llm-knobs/?lang=th)** ใช้บนมือถือได้ ไม่ต้องติดตั้งอะไร
+
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
 </p>
@@ -14,9 +16,9 @@
 
 | | บท | อ่านจบแล้วตอบได้ว่า |
 |---|---|---|
-| 01 | [Temperature, top-k และ top-p](lessons/01-sampling/index.html) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
-| 02 | [KV cache และ memory ของ GPU หายไปไหน](lessons/02-kv-cache/index.html) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
-| 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](lessons/03-speculative-decoding/index.html) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
+| 01 | [Temperature, top-k และ top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/?lang=th) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
+| 02 | [KV cache และ memory ของ GPU หายไปไหน](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=th) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
+| 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
 
 บทต่อไปที่วางไว้: quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
 

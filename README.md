@@ -4,6 +4,8 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 
 **English** · [ไทย](README.th.md) · [中文](README.zh-CN.md)
 
+**[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
+
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
 </p>
@@ -14,9 +16,9 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 
 | | Lesson | After it you can answer |
 |---|---|---|
-| 01 | [Temperature, top-k and top-p](lessons/01-sampling/index.html) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
-| 02 | [The KV cache, and where your GPU memory goes](lessons/02-kv-cache/index.html) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
-| 03 | [Speculative decoding: guess fast, check once](lessons/03-speculative-decoding/index.html) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
+| 01 | [Temperature, top-k and top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
+| 02 | [The KV cache, and where your GPU memory goes](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
+| 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
 
 Planned next: quantization, RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
 
