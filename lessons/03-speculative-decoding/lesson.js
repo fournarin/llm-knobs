@@ -5,6 +5,7 @@
   // ------------------------------------------------------------- race
   const RACE_STEPS = 48;  // run until plain decoding has made this many tokens
   let raceSeed = 11, rounds = [], anim = null, now = 0;
+  let mRace = null, mExact = null, raceDone = null, theoryNow = null;
 
   function params() {
     return { alpha: +$("#alpha").value, gamma: +$("#gamma").value, c: +$("#cost").value };
@@ -101,6 +102,8 @@
       }
     }
 
+    if (now >= RACE_STEPS) raceDone = { spec, plain: plainDone };
+    if (mRace) mRace.check();
     $("#raceNote").textContent = now > 0 ? t({
       en: "after " + shown.toFixed(0) + " big-model steps: plain " + plainDone + " tokens, speculative " + spec + " (α = " + alpha + ")",
       th: "หลังโมเดลใหญ่รัน " + shown.toFixed(0) + " รอบ: แบบปกติได้ " + plainDone + " token, speculative ได้ " + spec + " (α = " + alpha + ")",
@@ -130,6 +133,7 @@
     const perRound = LK.expectedTokensPerRound(alpha, gamma);
     const speed = LK.walltimeSpeedup(alpha, gamma, c);
     const best = LK.bestGamma(alpha, c, 12);
+    theoryNow = { speed, best: best.gamma, gamma };
     $("#rTok").textContent = perRound.toFixed(2);
     $("#rSpeed").textContent = speed.toFixed(2) + "×";
     $("#rSpeed").style.color = speed < 1 ? "var(--bad)" : "";
@@ -232,12 +236,13 @@
       zh: "白色柱与橙色柱一致，而不是蓝色：输出服从大模型的分布。",
     });
     drawExact();
+    if (mExact) mExact.check();
   }
 
   // ----------------------------------------------------------- wiring
   ["#alpha", "#gamma", "#cost"].forEach((s) => $(s).addEventListener("input", () => {
     drawTheory();
-    cancelAnimationFrame(anim); now = 0; rounds = []; drawRace();
+    cancelAnimationFrame(anim); now = 0; rounds = []; raceDone = null; drawRace();
   }));
   $("#raceBtn").addEventListener("click", runRace);
   seg($("#draftPreset"), (v) => {
@@ -246,6 +251,40 @@
     drawExact();
   });
   $("#exactBtn").addEventListener("click", runExact);
+
+  mRace = Missions.create($("#missionsRace"), "spec-race", [
+    {
+      text: { en: "Make speculative decoding slower than plain decoding.", th: "ทำให้ speculative decoding ช้ากว่าการ decode แบบปกติ", zh: "让投机解码比普通解码还慢。" },
+      hint: { en: "Hint: a draft that's often wrong (low α) and not cheap (high c).", th: "ใบ้: โมเดลร่างที่เดาผิดบ่อย (α ต่ำ) และไม่ถูก (c สูง)", zh: "提示：草稿经常猜错（α 低），又不便宜（c 高）。" },
+      after: { en: "Under 1× means you'd be faster without the trick. In real systems people measure α before turning it on.", th: "ต่ำกว่า 1× แปลว่าไม่ใช้เทคนิคนี้จะเร็วกว่า ระบบจริงจึงวัด α ก่อนเปิดใช้", zh: "低于 1× 表示不用这个技巧反而更快。实际系统会先测 α 再决定是否开启。" },
+      check: () => theoryNow.speed < 1,
+    },
+    {
+      text: { en: "Set γ to the best value for your α and c.", th: "ตั้ง γ ให้เป็นค่าที่ดีที่สุดสำหรับ α และ c ตอนนี้", zh: "把 γ 设成当前 α 和 c 下的最佳值。" },
+      hint: { en: "The best γ is the blue bar in the small chart.", th: "γ ที่ดีที่สุดคือแท่งสีฟ้าในกราฟเล็ก", zh: "最佳 γ 就是小图里的蓝色柱。" },
+      after: { en: "Past the best γ, extra guesses are mostly rejected and only cost drafting time.", th: "ถ้าเกิน γ ที่ดีที่สุด คำเดาที่เพิ่มมามักถูกปฏิเสธ และแค่เสียเวลาร่าง", zh: "超过最佳 γ 后，多猜的部分大多被拒绝，只是白白花草拟时间。" },
+      check: () => theoryNow.gamma === theoryNow.best && theoryNow.speed > 1,
+    },
+    {
+      text: { en: "Win the race with at least 3 times as many tokens as plain decoding.", th: "ชนะการแข่งด้วยจำนวน token อย่างน้อย 3 เท่าของแบบปกติ", zh: "赢下比赛，token 数至少是普通解码的 3 倍。" },
+      hint: { en: "Raise α, keep c low, then press Run the race.", th: "เพิ่ม α ให้ c ต่ำ แล้วกดเริ่มแข่ง", zh: "调高 α，保持 c 低，然后点开始比赛。" },
+      after: { en: "Same big model, same output, three times the speed. That's why vLLM, SGLang and TensorRT-LLM all support it.", th: "โมเดลใหญ่ตัวเดิม ผลลัพธ์เดิม แต่เร็วขึ้นสามเท่า เพราะแบบนี้ vLLM, SGLang และ TensorRT-LLM จึงรองรับเทคนิคนี้ทั้งหมด", zh: "同一个大模型，同样的输出，速度快三倍。所以 vLLM、SGLang 和 TensorRT-LLM 都支持它。" },
+      check: () => raceDone && raceDone.spec >= 3 * raceDone.plain,
+    },
+  ]);
+  mExact = Missions.create($("#missionsExact"), "spec-exact", [
+    {
+      text: { en: "Sample 20,000 tokens with the draft that's close to the big one.", th: "สุ่ม 20,000 token ด้วยโมเดลร่างที่ใกล้โมเดลใหญ่", zh: "用接近大模型的草稿采样 20,000 个 token。" },
+      hint: { en: "Look at the measured acceptance: most guesses pass.", th: "ดูอัตราผ่านที่วัดได้ คำเดาส่วนใหญ่ผ่าน", zh: "看实测接受率：大部分猜测都通过了。" },
+      check: () => preset === "good" && !!result,
+    },
+    {
+      text: { en: "Now pick the awful draft and sample again.", th: "ทีนี้เลือกโมเดลร่างที่แย่มาก แล้วสุ่มอีกรอบ", zh: "现在换成很差的草稿，再采样一次。" },
+      hint: { en: "Does the white bar still match the orange one?", th: "แท่งขาวยังตรงกับแท่งส้มอยู่ไหม", zh: "白色柱还和橙色柱一样吗？" },
+      after: { en: "Acceptance crashed, but the output still matches the big model. A bad draft costs you speed, never quality.", th: "อัตราผ่านตกฮวบ แต่ผลลัพธ์ยังตรงกับโมเดลใหญ่ โมเดลร่างแย่ทำให้เสียแค่ความเร็ว ไม่เสียคุณภาพ", zh: "接受率暴跌，但输出仍然和大模型一致。草稿差只会损失速度，绝不会损失质量。" },
+      check: () => preset === "awful" && !!result,
+    },
+  ]);
 
   function all() { drawTheory(); drawRace(); drawExact(); }
   document.addEventListener("langchange", all);

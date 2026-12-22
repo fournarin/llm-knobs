@@ -72,4 +72,158 @@
       });
     });
   };
+
+  // ------------------------------------------------------------ glossary
+  // Underline the first time each hard word appears in the lesson text, per
+  // language, and show a short definition on hover, focus or tap.
+  const SKIP = "code, pre, a, button, h1, nav, svg, select, label, .bench, .formula, .chip, .pager, .term, footer, .missions";
+  function linkTerms() {
+    const G = window.GLOSSARY;
+    const root = document.querySelector("main");
+    if (!G || !root) return;
+    const used = { en: new Set(), th: new Set(), zh: new Set() };
+    const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pats = {};
+    LANGS.forEach((lang) => {
+      pats[lang] = [];
+      G.forEach((g) => (g[lang] ? g[lang].match : []).forEach((m) => {
+        const ascii = /^[\x00-\x7f]+$/.test(m);
+        const cs = /^[A-Z]{2,}$/.test(m);   // GQA, MHA stay case-sensitive
+        pats[lang].push({ id: g.id, re: new RegExp(ascii ? "\\b" + esc(m) + "\\b" : esc(m), cs || !ascii ? "" : "i") });
+      }));
+    });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => {
+        const p = n.parentElement;
+        const l = p && p.closest("[lang]");
+        if (!p || p.closest(SKIP) || !l || l === document.documentElement) return NodeFilter.FILTER_REJECT;
+        return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const lang = node.parentElement.closest("[lang]").getAttribute("lang").slice(0, 2);
+      if (!pats[lang]) return;
+      let cur = node;
+      for (;;) {
+        let best = null;
+        for (const pt of pats[lang]) {
+          if (used[lang].has(pt.id)) continue;
+          const m = pt.re.exec(cur.nodeValue);
+          if (m && (!best || m.index < best.m.index)) best = { m, id: pt.id };
+        }
+        if (!best) break;
+        used[lang].add(best.id);
+        const mid = cur.splitText(best.m.index);
+        const rest = mid.splitText(best.m[0].length);
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "term"; b.dataset.term = best.id; b.textContent = mid.nodeValue;
+        mid.replaceWith(b);
+        cur = rest;
+      }
+    });
+  }
+
+  let tip = null, tipFor = null;
+  function showTip(btn) {
+    const g = (window.GLOSSARY || []).find((x) => x.id === btn.dataset.term);
+    if (!g) return;
+    if (!tip) {
+      tip = document.createElement("div"); tip.className = "term-tip"; tip.setAttribute("role", "tooltip"); tip.id = "termTip";
+      document.body.appendChild(tip);
+    }
+    const lang = document.documentElement.getAttribute("data-lang");
+    tip.innerHTML = "";
+    const h = document.createElement("b"); h.textContent = btn.textContent;
+    const d = document.createElement("span"); d.textContent = (g[lang] || g.en).def;
+    tip.append(h, d);
+    tip.classList.add("on");
+    btn.setAttribute("aria-describedby", "termTip");
+    const r = btn.getBoundingClientRect(), tw = Math.min(320, window.innerWidth - 24);
+    tip.style.width = tw + "px";
+    let left = r.left + r.width / 2 - tw / 2 + window.scrollX;
+    left = Math.max(12 + window.scrollX, Math.min(left, window.scrollX + window.innerWidth - tw - 12));
+    tip.style.left = left + "px";
+    const below = r.bottom + 10 + tip.offsetHeight < window.innerHeight;
+    tip.style.top = (below ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + window.scrollY + "px";
+    tipFor = btn;
+  }
+  function hideTip() { if (tip) tip.classList.remove("on"); if (tipFor) tipFor.removeAttribute("aria-describedby"); tipFor = null; }
+  document.addEventListener("mouseover", (e) => { const b = e.target.closest && e.target.closest(".term"); if (b) showTip(b); });
+  document.addEventListener("mouseout", (e) => { if (e.target.closest && e.target.closest(".term") && !e.relatedTarget?.closest?.(".term")) hideTip(); });
+  document.addEventListener("focusin", (e) => { if (e.target.classList && e.target.classList.contains("term")) showTip(e.target); });
+  document.addEventListener("focusout", (e) => { if (e.target.classList && e.target.classList.contains("term")) hideTip(); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".term");
+    if (b) { if (tipFor === b && tip.classList.contains("on")) hideTip(); else showTip(b); return; }
+    hideTip();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+  window.addEventListener("scroll", hideTip, { passive: true });
+  document.addEventListener("DOMContentLoaded", linkTerms);
+
+  // ------------------------------------------------------------ missions
+  // A short list of "try this" goals under a bench. Each one ticks itself
+  // the moment its check() passes. Progress is kept per page in localStorage.
+  //   Missions.create(hostEl, "lesson1", [{ text: {en,th,zh}, hint: {en,th,zh}, check: () => bool }])
+  window.Missions = {
+    create(host, key, list) {
+      const store = "llm-knobs-missions-" + key;
+      let done = [];
+      try { done = JSON.parse(localStorage.getItem(store) || "[]"); } catch (e) {}
+      host.classList.add("missions");
+      const head = document.createElement("div"); head.className = "missions-head";
+      const title = document.createElement("span"); title.className = "missions-title";
+      const count = document.createElement("span"); count.className = "missions-count";
+      const bar = document.createElement("span"); bar.className = "missions-bar"; const barFill = document.createElement("i"); bar.appendChild(barFill);
+      head.append(title, bar, count);
+      const ol = document.createElement("ol");
+      host.append(head, ol);
+      const items = list.map((m, i) => {
+        const li = document.createElement("li");
+        const box = document.createElement("span"); box.className = "mbox"; box.setAttribute("aria-hidden", "true");
+        const body = document.createElement("div");
+        const txt = document.createElement("p"); txt.className = "mtext";
+        const hint = document.createElement("p"); hint.className = "mhint";
+        body.append(txt, hint);
+        li.append(box, body);
+        ol.appendChild(li);
+        return { m, li, txt, hint, done: done.includes(i) };
+      });
+      function paint() {
+        title.textContent = t({ en: "Try it", th: "ลองทำดู", zh: "动手试试" });
+        const n = items.filter((x) => x.done).length;
+        count.textContent = n + " / " + items.length;
+        barFill.style.width = (n / items.length) * 100 + "%";
+        host.classList.toggle("all-done", n === items.length);
+        items.forEach((x) => {
+          x.li.classList.toggle("done", x.done);
+          x.txt.textContent = t(x.m.text);
+          x.hint.textContent = x.done && x.m.after ? t(x.m.after) : t(x.m.hint);
+        });
+      }
+      function check() {
+        let changed = false;
+        items.forEach((x, i) => {
+          if (x.done) return;
+          let ok = false;
+          try { ok = !!x.m.check(); } catch (e) {}
+          if (ok) {
+            x.done = true; changed = true;
+            x.li.classList.add("just");
+            setTimeout(() => x.li.classList.remove("just"), 1200);
+          }
+        });
+        if (changed) {
+          try { localStorage.setItem(store, JSON.stringify(items.map((x, i) => (x.done ? i : -1)).filter((i) => i >= 0))); } catch (e) {}
+        }
+        paint();
+      }
+      function reset() { items.forEach((x) => (x.done = false)); try { localStorage.removeItem(store); } catch (e) {} paint(); }
+      document.addEventListener("langchange", paint);
+      paint();
+      return { check, reset };
+    },
+  };
 })();

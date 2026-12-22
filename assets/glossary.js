@@ -1,0 +1,127 @@
+// Short, plain definitions for the words that trip people up.
+// page.js underlines the first time each word shows up in a lesson's text,
+// and a tap or hover shows the definition in the reader's language.
+//
+// match: the spellings to look for in that language (first one wins per page).
+window.GLOSSARY = [
+  {
+    id: "token",
+    en: { match: ["tokens", "token"], def: "A small piece of text the model reads and writes, often a word or part of a word. \"Bangkok\" might be one token; \"unbelievable\" might be three." },
+    th: { match: ["token"], def: "ชิ้นข้อความเล็ก ๆ ที่โมเดลอ่านและเขียนทีละชิ้น อาจเป็นคำเดียวหรือแค่ส่วนหนึ่งของคำ" },
+    zh: { match: ["token"], def: "模型一次读写的一小段文字，可能是一个词、一个字，或者词的一部分。" },
+  },
+  {
+    id: "logit",
+    en: { match: ["logits", "logit"], def: "The raw score the model gives each possible next token. Higher means more likely. Scores aren't chances yet: softmax turns them into chances." },
+    th: { match: ["logit"], def: "คะแนนดิบที่โมเดลให้กับ token แต่ละตัวที่อาจมาเป็นคำถัดไป ยิ่งสูงยิ่งน่าจะถูกเลือก แต่ยังไม่ใช่เปอร์เซ็นต์ ต้องผ่าน softmax ก่อน" },
+    zh: { match: ["logit"], def: "模型给每个候选 token 打的原始分数，越高越可能被选中。它还不是概率，要经过 softmax 才变成概率。" },
+  },
+  {
+    id: "softmax",
+    en: { match: ["softmax"], def: "A formula that turns a list of scores into chances that add up to 100%. Bigger scores get a bigger share, and the gaps get stretched." },
+    th: { match: ["softmax"], def: "สูตรที่เปลี่ยนคะแนนหลาย ๆ ตัวให้เป็นเปอร์เซ็นต์ที่รวมกันได้ 100% คะแนนสูงได้ส่วนแบ่งมาก และช่องว่างระหว่างคะแนนถูกขยาย" },
+    zh: { match: ["softmax"], def: "把一组分数变成加起来等于 100% 的概率的公式。分数越高分到越多，分数之间的差距会被放大。" },
+  },
+  {
+    id: "distribution",
+    en: { match: ["distribution"], def: "The full list of chances across every possible next token. \"Flat\" means many tokens have similar chances; \"peaked\" means one token dominates." },
+    th: { match: ["การกระจาย"], def: "ตารางเปอร์เซ็นต์ของ token ทุกตัวที่อาจมาเป็นคำถัดไป ถ้า \"แบน\" คือหลายตัวมีโอกาสพอ ๆ กัน ถ้า \"แหลม\" คือมีตัวเดียวเด่น" },
+    zh: { match: ["分布"], def: "所有候选 token 各自的概率合在一起。“平”指很多 token 概率差不多，“尖”指一个 token 占绝大部分。" },
+  },
+  {
+    id: "greedy",
+    en: { match: ["greedy decoding", "greedy"], def: "Always take the single most likely token. No randomness, so the same prompt gives the same answer every time." },
+    th: { match: ["greedy decoding", "greedy"], def: "เลือก token ที่โอกาสสูงสุดทุกครั้ง ไม่มีการสุ่ม พรอมต์เดิมจึงได้คำตอบเดิมทุกครั้ง" },
+    zh: { match: ["贪心解码", "greedy decoding", "greedy"], def: "每次都选概率最高的那个 token，没有随机性，同样的提示每次得到同样的回答。" },
+  },
+  {
+    id: "entropy",
+    en: { match: ["entropy"], def: "One number for how random the pick is, in bits. 0 bits means there's only one choice. 1 bit is like a coin flip, 2 bits like picking from four equal options." },
+    th: { match: ["entropy"], def: "ตัวเลขบอกว่าการเลือกสุ่มแค่ไหน หน่วยเป็น bit 0 bit คือมีตัวเลือกเดียว 1 bit เหมือนโยนเหรียญ 2 bit เหมือนเลือกจาก 4 ตัวที่โอกาสเท่ากัน" },
+    zh: { match: ["熵"], def: "衡量选择有多随机的一个数，单位是 bit。0 bit 表示只有一个选择，1 bit 像抛硬币，2 bit 像从四个等可能的选项里挑。" },
+  },
+  {
+    id: "nucleus",
+    en: { match: ["nucleus sampling"], def: "Another name for top-p: keep the smallest group of top tokens whose chances add up to p." },
+    th: { match: ["nucleus sampling"], def: "อีกชื่อของ top-p คือเก็บกลุ่ม token อันดับต้น ๆ ที่น้อยที่สุดซึ่งเปอร์เซ็นต์รวมกันถึง p" },
+    zh: { match: ["nucleus sampling", "核采样"], def: "top-p 的另一个名字：保留概率加起来达到 p 的最少几个头部 token。" },
+  },
+  {
+    id: "eval",
+    en: { match: ["evals", "eval"], def: "A fixed set of test questions you run a model on to score it. You want the same answer each run so scores can be compared." },
+    th: { match: ["eval"], def: "ชุดคำถามทดสอบที่ใช้ให้คะแนนโมเดล ต้องได้คำตอบเดิมทุกครั้งถึงจะเทียบคะแนนกันได้" },
+    zh: { match: ["评测", "eval"], def: "用来给模型打分的一组固定测试题。每次结果要一样，分数才能比较。" },
+  },
+  {
+    id: "forward",
+    en: { match: ["forward pass", "forward passes"], def: "One run of the whole model from input to output. Producing one new token normally costs one forward pass." },
+    th: { match: ["การรันรอบเดียว", "forward pass"], def: "การรันโมเดลทั้งตัวหนึ่งครั้ง ตั้งแต่รับข้อความเข้าจนได้ผลออกมา ปกติการเขียน token ใหม่หนึ่งตัวต้องรันหนึ่งครั้ง" },
+    zh: { match: ["前向计算"], def: "把整个模型从输入到输出跑一遍。正常情况下，每生成一个新 token 要跑一次。" },
+  },
+  {
+    id: "attention",
+    en: { match: ["attention"], def: "The step where each token looks back at the earlier tokens and decides which ones matter for what comes next." },
+    th: { match: ["attention"], def: "ขั้นตอนที่ token แต่ละตัวมองย้อนไปดู token ก่อนหน้า แล้วตัดสินว่าตัวไหนสำคัญกับคำถัดไป" },
+    zh: { match: ["attention", "注意力"], def: "每个 token 回头看前面的 token，判断哪些对接下来的内容重要的那一步。" },
+  },
+  {
+    id: "kv",
+    en: { match: ["keys and values", "key and value"], def: "Two vectors the model computes for every token so later tokens can look it up during attention. They don't change once computed, which is why they can be cached." },
+    th: { match: ["key และ value", "K และ V"], def: "เวกเตอร์สองชุดที่โมเดลคำนวณให้ทุก token เพื่อให้ token หลัง ๆ มาค้นดูตอนทำ attention คำนวณแล้วไม่เปลี่ยน จึงเก็บไว้ใช้ซ้ำได้" },
+    zh: { match: ["key 和 value", "K 和 V"], def: "模型为每个 token 算出的两组向量，后面的 token 在 attention 时会查它们。算出来就不再变，所以可以缓存。" },
+  },
+  {
+    id: "layer",
+    en: { match: ["layers", "layer"], def: "The model is a stack of identical blocks. Each block is a layer, and every layer keeps its own keys and values." },
+    th: { match: ["layer"], def: "โมเดลคือบล็อกหน้าตาเหมือนกันซ้อนกันหลายชั้น แต่ละชั้นเรียกว่า layer และแต่ละ layer เก็บ key กับ value ของตัวเอง" },
+    zh: { match: ["层"], def: "模型由一摞相同的模块叠成，每个模块是一层，每一层都有自己的 key 和 value。" },
+  },
+  {
+    id: "head",
+    en: { match: ["KV heads", "kv_heads", "heads"], def: "Attention is split into several parallel \"heads\" that each look for different patterns. KV heads are the ones that store keys and values." },
+    th: { match: ["KV head", "head"], def: "attention ถูกแบ่งเป็นหลาย \"หัว\" ที่ทำงานพร้อมกัน แต่ละหัวมองหาแพทเทิร์นต่างกัน KV head คือหัวที่เก็บ key กับ value" },
+    zh: { match: ["KV 头"], def: "attention 被分成几个并行的“头”，各自找不同的规律。KV 头就是存 key 和 value 的那些头。" },
+  },
+  {
+    id: "gqa",
+    en: { match: ["GQA"], def: "Grouped-query attention: several query heads share one set of keys and values, so the cache gets smaller with little loss in quality." },
+    th: { match: ["GQA"], def: "Grouped-query attention ให้หลายหัวใช้ key กับ value ชุดเดียวกัน cache จึงเล็กลงมาก แต่คุณภาพแทบไม่ลด" },
+    zh: { match: ["GQA"], def: "分组查询注意力：几个 query 头共用一套 key 和 value，缓存小很多，质量几乎不掉。" },
+  },
+  {
+    id: "mha",
+    en: { match: ["MHA"], def: "Multi-head attention, the original design: every head keeps its own keys and values. Simple, but the cache is big." },
+    th: { match: ["MHA"], def: "Multi-head attention แบบดั้งเดิม ทุกหัวเก็บ key กับ value ของตัวเอง เข้าใจง่ายแต่ cache ใหญ่" },
+    zh: { match: ["MHA"], def: "多头注意力，最初的设计：每个头都有自己的 key 和 value。简单，但缓存很大。" },
+  },
+  {
+    id: "weights",
+    en: { match: ["weights"], def: "The model's learned numbers, the part you download. They sit in GPU memory the whole time it runs." },
+    th: { match: ["weight"], def: "ตัวเลขที่โมเดลเรียนรู้มา คือไฟล์ที่เราดาวน์โหลด ต้องอยู่ใน memory ของ GPU ตลอดเวลาที่รัน" },
+    zh: { match: ["权重"], def: "模型学到的那些数字，也就是你下载的文件。运行时一直放在显存里。" },
+  },
+  {
+    id: "bf16",
+    en: { match: ["bf16"], def: "A 16-bit number format (2 bytes per number). The usual way to store weights and the cache today." },
+    th: { match: ["bf16"], def: "รูปแบบตัวเลข 16 bit (2 byte ต่อหนึ่งตัวเลข) เป็นวิธีเก็บ weight และ cache ที่ใช้กันทั่วไปตอนนี้" },
+    zh: { match: ["bf16"], def: "一种 16 位的数字格式（每个数 2 字节），现在存权重和缓存最常用的格式。" },
+  },
+  {
+    id: "batch",
+    en: { match: ["batch"], def: "A group of requests the GPU works on at the same time. Bigger batches serve more people per second but need more memory." },
+    th: { match: ["batch"], def: "กลุ่มคำขอที่ GPU ประมวลผลพร้อมกัน batch ใหญ่รับคนได้มากขึ้นต่อวินาที แต่ใช้ memory มากขึ้น" },
+    zh: { match: ["batch"], def: "GPU 同时处理的一组请求。batch 越大，每秒服务的人越多，但需要更多显存。" },
+  },
+  {
+    id: "draft",
+    en: { match: ["draft model"], def: "A small, fast model that guesses the next few tokens so the big model only has to check them." },
+    th: { match: ["โมเดลร่าง"], def: "โมเดลเล็กที่เร็ว ใช้เดา token ถัดไปล่วงหน้าหลายตัว แล้วให้โมเดลใหญ่แค่ตรวจ" },
+    zh: { match: ["草稿模型"], def: "一个又小又快的模型，先猜接下来几个 token，大模型只需要检查。" },
+  },
+  {
+    id: "memorybound",
+    en: { match: ["waiting on memory"], def: "The GPU can do maths much faster than it can read the weights from memory. During decoding it mostly sits waiting for data, not computing." },
+    th: { match: ["รอ memory"], def: "GPU คำนวณได้เร็วกว่าอ่าน weight จาก memory มาก ตอน decode ทีละ token มันจึงนั่งรอข้อมูลเป็นส่วนใหญ่ ไม่ได้คำนวณ" },
+    zh: { match: ["等显存"], def: "GPU 算得比从显存读权重快得多。逐个 token 解码时，它大部分时间在等数据，而不是在算。" },
+  },
+];

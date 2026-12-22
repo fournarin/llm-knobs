@@ -407,3 +407,53 @@ svg .glow { filter: drop-shadow(0 0 6px var(--accent-glow)); }
 /* inside the narrow side panel a segmented control wraps instead of spilling out */
 .panel .seg { flex-wrap: wrap; }
 .panel .seg button { flex: 1 1 auto; }
+
+/* ---------------------------------------------------------- glossary terms */
+.term {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help;
+  text-decoration: underline dotted rgba(255, 154, 94, 0.75); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.term:hover, .term:focus-visible { color: var(--accent-ink); outline: none; }
+.term-tip {
+  position: absolute; z-index: 60; padding: 12px 14px; border-radius: 12px;
+  background: rgba(20, 20, 28, 0.92); border: 1px solid var(--line-strong);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 107, 44, 0.08);
+  backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  font: 14px/1.6 var(--sans); color: var(--ink-2);
+  opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .14s, transform .14s;
+}
+.term-tip.on { opacity: 1; transform: none; }
+.term-tip b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 3px; }
+
+/* ---------------------------------------------------------- missions */
+.missions { border-top: 1px solid var(--line); padding: 18px 22px 8px; background: linear-gradient(180deg, rgba(255, 107, 44, 0.035), transparent 70%); }
+.missions-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.missions-title { font-weight: 600; color: var(--ink); font-size: 14px; letter-spacing: .01em; }
+.missions-bar { flex: 1; max-width: 180px; height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.missions-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #ffb36b); box-shadow: 0 0 10px var(--accent-glow); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.missions-count { font: 12px var(--mono); color: var(--muted); }
+.missions ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.missions li {
+  display: flex; gap: 11px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); transition: border-color .3s, background .3s, transform .3s;
+}
+.missions .mbox {
+  flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 6px; border: 1.5px solid var(--line-strong);
+  display: grid; place-items: center; transition: background .25s, border-color .25s, box-shadow .25s;
+}
+.missions .mbox::after { content: ""; width: 9px; height: 5px; border: 2px solid #1a0a03; border-top: 0; border-right: 0; transform: rotate(-45deg) scale(0); margin-top: -2px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.missions .mtext { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.missions .mhint { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.missions li.done { border-color: rgba(255, 107, 44, 0.35); background: rgba(255, 107, 44, 0.06); }
+.missions li.done .mbox { background: linear-gradient(180deg, #ff9a62, #ff6b2c); border-color: transparent; box-shadow: 0 0 12px var(--accent-glow); }
+.missions li.done .mbox::after { transform: rotate(-45deg) scale(1); }
+.missions li.done .mhint { color: var(--ink-2); }
+.missions li.just { transform: translateY(-2px); box-shadow: 0 10px 30px -14px var(--accent-glow); }
+@media (prefers-reduced-motion: reduce) { .missions li, .missions .mbox, .missions .mbox::after, .missions-bar i { transition: none; } }
+b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
+.analogy {
+  margin: 6px 0 18px; padding: 14px 18px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(90, 162, 255, 0.08), rgba(90, 162, 255, 0.02));
+  border: 1px solid rgba(90, 162, 255, 0.22); color: var(--ink-2);
+}
+.analogy b { color: #a9cbff; }

@@ -6,6 +6,7 @@
 <title>03 · Speculative decoding · llm-knobs</title>
 <meta name="description" content="A small model guesses, a big model checks. Race speculative decoding against plain decoding and see why the output stays exactly the same.">
 <link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js"></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js"></script>
 <script src="lesson.js" defer></script>
@@ -66,6 +67,7 @@
       <svg id="curve" width="100%" role="img" aria-label="Expected speedup for each number of draft tokens"></svg>
     </div>
   </div>
+  <div id="missionsRace"></div>
   <div class="bench-foot">
     <div class="formula" id="specFormula"></div>
     <p class="note">
@@ -77,6 +79,10 @@
 </section>
 
 <h2><span lang="en">How one round works</span><span lang="th">หนึ่งรอบทำงานยังไง</span><span lang="zh">一轮是怎么运作的</span></h2>
+<div class="analogy">
+  <span lang="en"><b>Think of a junior and a senior writer.</b> The junior quickly writes the next few words. The senior reads them all at once, keeps everything up to the first word they would have written differently, and fixes that word. The senior reading four words takes about as long as writing one.</span>
+  <span lang="th"><b>ลองนึกถึงนักเขียนรุ่นน้องกับรุ่นพี่</b> รุ่นน้องรีบเขียนคำถัดไปมาหลายคำ รุ่นพี่อ่านทั้งหมดในทีเดียว เก็บไว้จนถึงคำแรกที่ตัวเองจะเขียนต่างออกไป แล้วแก้คำนั้น การที่รุ่นพี่อ่านสี่คำใช้เวลาพอ ๆ กับเขียนเองหนึ่งคำ</span><span lang="zh"><b>想象一个新手和一个资深作者。</b>新手先飞快地写出接下来几个词，资深作者一次读完，保留到第一个自己会写得不一样的词为止，并把那个词改掉。资深作者读四个词，花的时间和自己写一个词差不多。</span>
+</div>
 <ol class="facts">
   <li><span lang="en">The draft model writes γ tokens, one after another. It is small, so this is cheap.</span><span lang="th">โมเดลร่างเขียน γ token ต่อกันไป มันเล็กจึงถูก</span><span lang="zh">草稿模型一个接一个地写出 γ 个 token。它很小，所以很便宜。</span></li>
   <li><span lang="en">The big model scores all γ positions in a single forward pass, the same way it reads a prompt in parallel.</span><span lang="th">โมเดลใหญ่ให้คะแนนทั้ง γ ตำแหน่งในการรันรอบเดียว แบบเดียวกับที่มันอ่านพรอมต์พร้อมกันทีเดียว</span><span lang="zh">大模型在一次前向计算里给全部 γ 个位置打分，就像它并行读取提示词一样。</span></li>
@@ -89,6 +95,10 @@
 </p>
 
 <h2><span lang="en">Why the output doesn't change</span><span lang="th">ทำไมผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出不会变</span></h2>
+<div class="analogy">
+  <span lang="en"><b>The short version:</b> the check is designed so the big model always has the final say. When the draft guesses a word too often, some of those guesses get thrown out; when it guesses too rarely, the big model adds the missing share back. You can skip the algebra and test it below.</span>
+  <span lang="th"><b>สรุปสั้น ๆ:</b> การตรวจถูกออกแบบให้โมเดลใหญ่เป็นคนตัดสินสุดท้ายเสมอ ถ้าโมเดลร่างเดาคำไหนบ่อยเกินไป บางครั้งที่เดาจะถูกโยนทิ้ง ถ้าเดาน้อยเกินไป โมเดลใหญ่จะเติมส่วนที่ขาดกลับเข้าไป ข้ามพีชคณิตไปลองสุ่มดูด้านล่างก็ได้</span><span lang="zh"><b>简单说：</b>这个检查的设计保证大模型永远说了算。草稿把某个词猜得太多，多出来的那部分会被扔掉；猜得太少，大模型会把缺的那部分补回来。不想看推导，可以直接在下面试。</span>
+</div>
 <p>
   <span lang="en">The draft samples token x with probability q(x). The big model would have picked it with probability p(x). Keep x with probability min(1, p(x)/q(x)). If it is rejected, sample again from what is left over, max(0, p − q), rescaled. Do the algebra and the token you end up with follows p exactly. Do it below with 20,000 samples instead.</span>
   <span lang="th">โมเดลร่างสุ่มได้ token x ด้วยความน่าจะเป็น q(x) ส่วนโมเดลใหญ่จะเลือกมันด้วยความน่าจะเป็น p(x) ให้เก็บ x ไว้ด้วยความน่าจะเป็น min(1, p(x)/q(x)) ถ้าถูกปฏิเสธ ให้สุ่มใหม่จากส่วนที่เหลือ max(0, p − q) ที่ปรับสเกลแล้ว คิดตามพีชคณิตจะได้ว่า token สุดท้ายมีการกระจายเท่ากับ p พอดี หรือจะลองสุ่มจริง 20,000 ครั้งด้านล่างก็ได้</span><span lang="zh">草稿模型以概率 q(x) 采到 token x，大模型选它的概率是 p(x)。以 min(1, p(x)/q(x)) 的概率保留 x；如果被拒绝，就从剩余部分 max(0, p − q) 归一化后重新采样。推一遍代数，最终得到的 token 恰好服从 p。也可以在下面直接采样 20,000 次验证。</span>
@@ -123,6 +133,7 @@
   </div>
     </div>
   </div>
+  <div id="missionsExact"></div>
 </section>
 
 <h2><span lang="en">When it stops helping</span><span lang="th">เมื่อไหร่ที่มันไม่ช่วย</span><span lang="zh">什么时候它不再有用</span></h2>

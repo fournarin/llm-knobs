@@ -47,6 +47,7 @@
     $("#wYes").textContent = LK.fmtInt(yes);
     $("#wSaved").textContent = no ? Math.round((1 - yes / no) * 100) + "%" : "0%";
     $("#stepBtn").disabled = step >= N;
+    if (missions) missions.check();
   }
 
   function next() {
@@ -62,6 +63,8 @@
     timer = setInterval(next, 450);
   });
   $("#stepReset").addEventListener("click", () => { stop(); step = 0; drawSteps(); });
+
+  let missions = null, calcNow = null;
 
   // ------------------------------------------------------- calculator
   const CTX = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
@@ -125,6 +128,8 @@
     }) + "</span>");
     $("#kvWarn").innerHTML = warns.join("<br>");
 
+    calcNow = { model: st.model, gpu: st.gpu, ctx, batch, fits: w + kv <= gpu.bytes, mha: st.mha };
+    if (missions) missions.check();
     drawBar(w, kv, gpu.bytes);
     kv3d.update({
       layers: m.layers, kvHeads: m.kvHeads, headDim: m.headDim, bytes: LK.BYTES[st.kvDtype],
@@ -164,6 +169,33 @@
   seg($("#wDtype"), (v) => { st.wDtype = v; drawCalc(); });
   seg($("#kvDtype"), (v) => { st.kvDtype = v; drawCalc(); });
   seg($("#mha"), (v) => { st.mha = v === "mha"; drawCalc(); });
+
+  missions = Missions.create($("#missions"), "kv-cache", [
+    {
+      text: { en: "Step all the way to the last word in the first bench.", th: "กดก้าวไปจนถึงคำสุดท้ายในเครื่องแรก", zh: "在第一个实验台里一步步走到最后一个词。" },
+      hint: { en: "Press Next token, or Play.", th: "กด token ถัดไป หรือเล่นอัตโนมัติ", zh: "点“下一个 token”或“自动播放”。" },
+      after: { en: "Without the cache the work keeps growing with every word. With it, each new word costs the same small amount.", th: "ถ้าไม่มี cache งานจะโตขึ้นทุกคำ ถ้ามี cache แต่ละคำใหม่ใช้งานน้อยเท่าเดิม", zh: "没有缓存时，每多一个词工作量就更大；有了缓存，每个新词的工作量都一样小。" },
+      check: () => step >= N,
+    },
+    {
+      text: { en: "Make Llama 3.1 8B run out of memory on an RTX 4090.", th: "ทำให้ Llama 3.1 8B บน RTX 4090 memory ไม่พอ", zh: "让 RTX 4090 上的 Llama 3.1 8B 显存不够。" },
+      hint: { en: "Pick Llama 3.1 8B and RTX 4090, then raise the tokens or the requests.", th: "เลือก Llama 3.1 8B กับ RTX 4090 แล้วเพิ่มจำนวน token หรือจำนวนคำขอ", zh: "选 Llama 3.1 8B 和 RTX 4090，然后增加 token 数或请求数。" },
+      after: { en: "The weights stayed the same size. Only the cache grew, and it filled the GPU.", th: "weight ขนาดเท่าเดิม มีแค่ cache ที่โตขึ้นจน GPU เต็ม", zh: "权重大小没变，只是缓存变大，把 GPU 塞满了。" },
+      check: () => calcNow.model === 2 && calcNow.gpu === 1 && !calcNow.fits,
+    },
+    {
+      text: { en: "Fit 4 requests of 32k tokens each on that RTX 4090.", th: "ใส่ 4 คำขอ คำขอละ 32k token ลงใน RTX 4090 ตัวนั้นให้ได้", zh: "在这块 RTX 4090 上放下 4 个请求，每个 32k token。" },
+      hint: { en: "Store the cache or the weights with fewer bytes per number.", th: "เก็บ cache หรือ weight ด้วยจำนวน byte ต่อหนึ่งตัวเลขที่น้อยลง", zh: "用更少的字节来存缓存或权重。" },
+      after: { en: "Half the bytes per number means half the memory. What that costs in quality is the topic of lesson 04.", th: "byte ต่อตัวเลขลดครึ่ง memory ก็ลดครึ่ง ส่วนคุณภาพจะเสียแค่ไหนคือเรื่องของบทที่ 04", zh: "每个数的字节减半，显存就减半。这样会损失多少质量，是第 04 课的内容。" },
+      check: () => calcNow.model === 2 && calcNow.gpu === 1 && calcNow.ctx >= 32768 && calcNow.batch >= 4 && calcNow.fits && !calcNow.mha,
+    },
+    {
+      text: { en: "See what Llama 3.1 8B would need without GQA.", th: "ดูว่า Llama 3.1 8B จะใช้เท่าไหร่ถ้าไม่มี GQA", zh: "看看没有 GQA 的话 Llama 3.1 8B 需要多少。" },
+      hint: { en: "Pick Llama 3.1 8B and press \"pretend MHA\".", th: "เลือก Llama 3.1 8B แล้วกด \"สมมติเป็น MHA\"", zh: "选 Llama 3.1 8B，再点“假设是 MHA”。" },
+      after: { en: "The cache is 4 times bigger. That's how much GQA saves on this model, for almost no loss in quality.", th: "cache ใหญ่ขึ้น 4 เท่า นั่นคือที่ GQA ประหยัดให้โมเดลนี้ โดยคุณภาพแทบไม่ลด", zh: "缓存大了 4 倍。这就是 GQA 在这个模型上省下的量，而质量几乎没损失。" },
+      check: () => calcNow.model === 2 && calcNow.mha,
+    },
+  ]);
 
   function all() { drawSteps(); drawCalc(); }
   document.addEventListener("langchange", all);
