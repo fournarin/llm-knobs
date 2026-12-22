@@ -19,8 +19,9 @@
 | 01 | [Temperature、top-k 与 top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/?lang=zh) | 为什么同样是 `top-p = 0.9`，一个提示留下 3 个 token，另一个留下 8 个？ |
 | 02 | [KV cache，以及你的显存都去哪了](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh)（附 3D 视图） | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
 | 03 | [投机解码：猜得快，一次验完](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=zh) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
+| 04 | [量化：同一个模型，用更少的位](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=zh) | 为什么一个大权重会让其他大部分权重被舍入成 0，4 位格式又是怎么避免的？ |
 
-计划中的下一批：量化、RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
+计划中的下一批：RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
 
 ## 运行
 

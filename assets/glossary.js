@@ -124,4 +124,28 @@ window.GLOSSARY = [
     th: { match: ["รอ memory"], def: "GPU คำนวณได้เร็วกว่าอ่าน weight จาก memory มาก ตอน decode ทีละ token มันจึงนั่งรอข้อมูลเป็นส่วนใหญ่ ไม่ได้คำนวณ" },
     zh: { match: ["等显存"], def: "GPU 算得比从显存读权重快得多。逐个 token 解码时，它大部分时间在等数据，而不是在算。" },
   },
+  {
+    id: "quantization",
+    en: { match: ["quantize", "quantization"], def: "Storing numbers with fewer bits by rounding them to a short list of allowed values. Smaller and faster, at the cost of some rounding error." },
+    th: { match: ["quantize", "quantization"], def: "การเก็บตัวเลขด้วย bit ที่น้อยลง โดยปัดให้เป็นค่าที่อนุญาตไม่กี่ค่า เล็กลงและเร็วขึ้น แลกกับความคลาดเคลื่อนจากการปัด" },
+    zh: { match: ["量化"], def: "把数字舍入到少数几个允许的值，用更少的位来存。更小更快，代价是一些舍入误差。" },
+  },
+  {
+    id: "scale",
+    en: { match: ["scale"], def: "The step size of the rounding grid. Every stored value is a small whole number times the scale, so one scale is kept alongside each group." },
+    th: { match: ["scale"], def: "ระยะห่างของขั้นในตารางที่ใช้ปัด ค่าที่เก็บไว้คือจำนวนเต็มเล็ก ๆ คูณ scale จึงต้องเก็บ scale ไว้คู่กับแต่ละกลุ่ม" },
+    zh: { match: ["缩放系数"], def: "舍入网格的档距。存下来的每个值都是一个小整数乘以它，所以每组旁边都要存一个。" },
+  },
+  {
+    id: "outlier",
+    en: { match: ["outliers", "outlier"], def: "A value far bigger than the others around it. In rounding, it forces the steps to be wide for everyone in its group." },
+    th: { match: ["ตัวที่ใหญ่ผิดปกติ", "outlier"], def: "ค่าที่ใหญ่กว่าตัวอื่นรอบ ๆ มาก ตอนปัดเศษมันบังคับให้ขั้นกว้างขึ้นสำหรับทุกตัวในกลุ่มเดียวกัน" },
+    zh: { match: ["离群值"], def: "比周围的值大得多的那个值。舍入时它会迫使同组所有值的档距都变宽。" },
+  },
+  {
+    id: "activation",
+    en: { match: ["activations", "activation"], def: "The numbers flowing through the model while it runs: the hidden state of each token at each layer. Weights are fixed; activations change with every input." },
+    th: { match: ["activation"], def: "ตัวเลขที่ไหลผ่านโมเดลระหว่างรัน คือสถานะภายในของแต่ละ token ในแต่ละ layer weight คงที่ แต่ activation เปลี่ยนตามข้อความที่ใส่เข้าไป" },
+    zh: { match: ["激活"], def: "模型运行时在内部流动的数字，也就是每个 token 在每一层的隐藏状态。权重是固定的，激活会随输入变化。" },
+  },
 ];

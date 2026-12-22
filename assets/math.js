@@ -175,6 +175,61 @@
   }
 
   // ---------------------------------------------------------- formatting
+  // ------------------------------------------------------------ quantization
+  // Symmetric round-to-nearest ("absmax") quantization, as in the simplest
+  // int8 / int4 weight formats. Each group of `groupSize` values gets one scale:
+  //   scale = max|x| / qmax, q = clamp(round(x / scale), -qmax, qmax), x' = q * scale
+  // with qmax = 2^(bits-1) - 1. groupSize = 0 means one scale for everything.
+  function quantize(values, bits, groupSize) {
+    const qmax = Math.pow(2, bits - 1) - 1;
+    const g = groupSize > 0 ? groupSize : values.length;
+    const deq = new Array(values.length), codes = new Array(values.length), scales = [];
+    for (let start = 0; start < values.length; start += g) {
+      const end = Math.min(values.length, start + g);
+      let amax = 0;
+      for (let i = start; i < end; i++) amax = Math.max(amax, Math.abs(values[i]));
+      const scale = amax > 0 ? amax / qmax : 1;
+      scales.push(scale);
+      for (let i = start; i < end; i++) {
+        const q = Math.max(-qmax, Math.min(qmax, Math.round(values[i] / scale)));
+        codes[i] = q; deq[i] = q * scale;
+      }
+    }
+    return { deq, codes, scales, qmax, groupSize: g };
+  }
+
+  // root-mean-square error as a share of the values' own RMS (0.05 = 5%)
+  function relError(orig, approx) {
+    let e = 0, r = 0;
+    for (let i = 0; i < orig.length; i++) { e += (orig[i] - approx[i]) ** 2; r += orig[i] ** 2; }
+    return r > 0 ? Math.sqrt(e / r) : 0;
+  }
+
+  // average size of the rounding error as a share of the average weight size (0.05 = 5%).
+  // Unlike RMS error, one huge outlier can't hide what happens to everything else.
+  function meanAbsRelError(orig, approx) {
+    let e = 0, r = 0;
+    for (let i = 0; i < orig.length; i++) { e += Math.abs(orig[i] - approx[i]); r += Math.abs(orig[i]); }
+    return r > 0 ? e / r : 0;
+  }
+
+  // storage cost per weight, counting one 16-bit scale per group
+  function bitsPerWeight(bits, groupSize, scaleBits) {
+    return groupSize > 0 ? bits + (scaleBits || 16) / groupSize : bits;
+  }
+
+  // standard normal samples from a seeded rng (Box-Muller)
+  function normals(n, sd, seed) {
+    const r = rng(seed), out = [];
+    while (out.length < n) {
+      const u = Math.max(1e-12, r()), v = r();
+      const m = Math.sqrt(-2 * Math.log(u));
+      out.push(sd * m * Math.cos(2 * Math.PI * v));
+      if (out.length < n) out.push(sd * m * Math.sin(2 * Math.PI * v));
+    }
+    return out;
+  }
+
   function fmtBytes(b) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let i = 0;
@@ -192,6 +247,7 @@
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
     BYTES, kvBytesPerToken, kvBytes, weightBytes, kvWorkWithoutCache, kvWorkWithCache, maxCachedTokens,
     expectedTokensPerRound, walltimeSpeedup, bestGamma, acceptanceRate, speculativeSample, simulateRound,
+    quantize, relError, meanAbsRelError, bitsPerWeight, normals,
     fmtBytes, fmtInt,
   };
 

@@ -172,3 +172,69 @@ test("seeded rng is repeatable", () => {
   const a = LK.rng(3), b = LK.rng(3);
   for (let i = 0; i < 5; i++) assert.equal(a(), b());
 });
+
+// ---------------------------------------------------------------- lesson 04
+// The numbers quoted in lessons/04-quantization come from this exact sample.
+function quantSample(outlier) {
+  const w = LK.normals(128, 0.02, 2024);
+  if (outlier) w[37] = 0.32;
+  return w;
+}
+function quantStats(outlier, bits, group) {
+  const w = quantSample(outlier), q = LK.quantize(w, bits, group);
+  return { err: LK.meanAbsRelError(w, q.deq), zeros: q.codes.filter((c) => c === 0).length };
+}
+
+test("quantize: symmetric absmax, codes stay in range and 8-bit is near exact", () => {
+  const w = quantSample(false);
+  const q = LK.quantize(w, 8, 0);
+  assert.equal(q.qmax, 127);
+  assert.ok(q.codes.every((c) => c >= -127 && c <= 127));
+  assert.ok(LK.meanAbsRelError(w, q.deq) < 0.01);
+  // the largest weight maps exactly onto the top level
+  const i = w.reduce((b, x, k) => (Math.abs(x) > Math.abs(w[b]) ? k : b), 0);
+  close(q.deq[i], w[i], 1e-12);
+});
+
+test("lesson 04 text: 4-bit, one scale: about 12% error, 20 weights hit zero", () => {
+  const s = quantStats(false, 4, 0);
+  close(s.err, 0.123, 0.002);
+  assert.equal(s.zeros, 20);
+});
+
+test("lesson 04 text: one outlier at 4-bit, one scale: about 65% error, 93 of 128 weights hit zero", () => {
+  const s = quantStats(true, 4, 0);
+  close(s.err, 0.655, 0.003);
+  assert.equal(s.zeros, 93);
+});
+
+test("lesson 04 text: groups of 16 bring it back to about 16% and 23 zeros", () => {
+  const s = quantStats(true, 4, 16);
+  close(s.err, 0.159, 0.003);
+  assert.equal(s.zeros, 23);
+});
+
+test("lesson 04 text: each bit you drop roughly doubles the error", () => {
+  const e = [8, 6, 4, 3].map((b) => quantStats(false, b, 0).err);
+  // two bits from 8 to 6 and from 6 to 4 are each about 4x; one bit from 4 to 3 is about 2x
+  assert.ok(e[1] / e[0] > 3 && e[1] / e[0] < 5);
+  assert.ok(e[2] / e[1] > 3 && e[2] / e[1] < 5.5);
+  assert.ok(e[3] / e[2] > 1.8 && e[3] / e[2] < 2.6);
+});
+
+test("lesson 04 goal: only 4-bit groups of 16 gets 8B under 5 GiB with error under 20%", () => {
+  const ok = [];
+  for (const b of [8, 6, 4, 3, 2]) for (const g of [0, 64, 32, 16]) {
+    const gib = (8.03e9 * LK.bitsPerWeight(b, g)) / 8 / 2 ** 30;
+    if (gib < 5 && quantStats(true, b, g).err < 0.2) ok.push(b + "/" + g);
+  }
+  assert.deepEqual(ok, ["4/16"]);
+});
+
+test("bits per weight and model sizes quoted in lesson 04", () => {
+  assert.equal(LK.bitsPerWeight(4, 32), 4.5);
+  assert.equal(LK.bitsPerWeight(4, 0), 4);
+  close((8.03e9 * 16) / 8 / 2 ** 30, 14.96, 0.01);
+  close((8.03e9 * LK.bitsPerWeight(4, 128)) / 8 / 2 ** 30, 3.86, 0.01);
+  close((68.98e9 * LK.bitsPerWeight(4, 128)) / 8 / 2 ** 30, 33.1, 0.05);
+});

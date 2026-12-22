@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · Quantization · llm-knobs</title>
+<meta name="description" content="Store each weight in fewer bits. Round 128 weights to 8, 4 or 2 bits, add one outlier, and see why per-group scales are how 4-bit models keep their quality.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js"></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a><a aria-current="page" href="../../lessons/04-quantization/index.html"><span class="n">04</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap">
+
+<header class="page-head">
+<span class="chip"><span class="dot"></span><span lang="en">Lesson 04</span><span lang="th">บทที่ 04</span><span lang="zh">第 04 课</span></span>
+<h1><span lang="en">Quantization: the same model in fewer bits</span><span lang="th">Quantization: โมเดลเดิม แต่ใช้ bit น้อยลง</span><span lang="zh">量化：同一个模型，用更少的位</span></h1>
+<p class="lede">
+  <span lang="en">Every weight is normally stored in 16 bits. Store it in 4 instead and the model takes a quarter of the memory, fits on a smaller GPU and usually runs faster. The price is rounding error. Below you round 128 real-looking weights yourself and watch where that error comes from.</span>
+  <span lang="th">ปกติ weight แต่ละตัวเก็บด้วย 16 bit ถ้าเก็บแค่ 4 bit โมเดลจะใช้ memory เหลือหนึ่งในสี่ ใส่ GPU ที่เล็กกว่าได้ และมักรันเร็วขึ้น ราคาที่ต้องจ่ายคือความคลาดเคลื่อนจากการปัดเศษ ด้านล่างคุณจะลองปัด weight หน้าตาเหมือนของจริง 128 ตัวเอง แล้วดูว่าความคลาดเคลื่อนมาจากไหน</span><span lang="zh">每个权重通常用 16 位存储。改成 4 位，模型只占四分之一的显存，能放进更小的 GPU，通常还跑得更快。代价是舍入误差。下面你会亲手把 128 个仿真权重舍入，看看误差从哪里来。</span>
+</p>
+</header>
+
+<section class="bench" id="quantBench">
+  <div class="bench-head">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <div class="bench-title"><span lang="en">Round the weights</span><span lang="th">ลองปัดเศษ weight</span><span lang="zh">动手舍入权重</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="qReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel">
+      <div class="controls">
+        <div class="control">
+          <label for="bits"><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span> <output id="bitsOut"></output></label>
+          <input id="bits" type="range" min="0" max="4" step="1" value="0">
+        </div>
+        <div class="control">
+          <label><span lang="en">one scale for</span><span lang="th">ใช้ scale เดียวกันสำหรับ</span><span lang="zh">共用一个缩放系数的范围</span></label>
+          <div class="seg" id="group">
+            <button data-v="0" aria-pressed="true"><span lang="en">all 128</span><span lang="th">ทั้ง 128 ตัว</span><span lang="zh">全部 128 个</span></button><button data-v="64" aria-pressed="false">64</button><button data-v="32" aria-pressed="false">32</button><button data-v="16" aria-pressed="false">16</button>
+          </div>
+        </div>
+        <div class="control">
+          <label><span lang="en">one weight 16× bigger than the rest</span><span lang="th">มี weight ตัวหนึ่งใหญ่กว่าตัวอื่น 16 เท่า</span><span lang="zh">有一个权重比其他大 16 倍</span></label>
+          <div class="seg" id="outlier">
+            <button data-v="off" aria-pressed="true"><span lang="en">no</span><span lang="th">ไม่มี</span><span lang="zh">没有</span></button><button data-v="on" aria-pressed="false"><span lang="en">yes, add it</span><span lang="th">มี ใส่เข้าไป</span><span lang="zh">有，加进去</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="qNote" style="margin-top:0"></p>
+      <svg id="qChart" width="100%" role="img" aria-label="Each weight before and after rounding, one band per group"></svg>
+      <div class="legend">
+        <span><i style="background:var(--ink)"></i><span lang="en">original weight</span><span lang="th">weight เดิม</span><span lang="zh">原始权重</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">after rounding</span><span lang="th">หลังปัดเศษ</span><span lang="zh">舍入之后</span></span>
+        <span><i style="background:var(--bad)"></i><span lang="en">rounded all the way to 0</span><span lang="th">ถูกปัดจนกลายเป็น 0</span><span lang="zh">被舍入成 0</span></span>
+        <span><i class="tick"></i><span lang="en">values this group can store</span><span lang="th">ค่าที่กลุ่มนี้เก็บได้</span><span lang="zh">这一组能存的值</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">average rounding error</span><span lang="th">ความคลาดเคลื่อนเฉลี่ย</span><span lang="zh">平均舍入误差</span></small><b id="qErr"></b></div>
+        <div class="stat"><small><span lang="en">weights turned into 0</span><span lang="th">weight ที่กลายเป็น 0</span><span lang="zh">变成 0 的权重</span></small><b id="qZero"></b></div>
+        <div class="stat"><small><span lang="en">Llama 3.1 8B weights</span><span lang="th">weight ของ Llama 3.1 8B</span><span lang="zh">Llama 3.1 8B 权重大小</span></small><b id="qSize"></b></div>
+      </div>
+      <div class="membar" id="qMem"></div>
+    </div>
+  </div>
+  <div id="missions"></div>
+  <div class="bench-foot">
+    <div class="formula" id="qFormula"></div>
+    <p class="note">
+      <span lang="en">The 128 weights are drawn from a bell curve the way trained weights roughly look, with a fixed seed so everyone sees the same numbers. Real formats work on millions of weights with groups of 32 to 128; the groups here are smaller so you can see each one.</span>
+      <span lang="th">weight 128 ตัวนี้สุ่มจากโค้งระฆัง ซึ่งใกล้เคียงหน้าตาของ weight จริงที่เทรนแล้ว และใช้ seed ตายตัว ทุกคนจึงเห็นตัวเลขเดียวกัน ฟอร์แมตจริงทำกับ weight เป็นล้านตัว ใช้กลุ่มละ 32 ถึง 128 ตัว ที่นี่ใช้กลุ่มเล็กกว่าเพื่อให้เห็นทีละกลุ่ม</span><span lang="zh">这 128 个权重按钟形曲线随机生成，大致就是训练好的权重的样子，并用固定种子，所以每个人看到的数字都一样。真实的格式处理的是上百万个权重，每组 32 到 128 个；这里的组更小，方便你逐组看清。</span>
+    </p>
+  </div>
+</section>
+
+<h2><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
+<div class="analogy">
+  <span lang="en"><b>Think of saving a photo with fewer colours.</b> With 65,000 shades the sky looks smooth. With 16 shades you get visible bands, and if one pixel is blinding white, all 16 shades get spread out to reach it and the rest of the sky turns flat. Weights behave the same way.</span>
+  <span lang="th"><b>ลองนึกถึงการเซฟรูปด้วยสีที่น้อยลง</b> ถ้ามี 65,000 เฉด ท้องฟ้าจะดูเนียน ถ้ามีแค่ 16 เฉด จะเห็นเป็นแถบ ๆ และถ้ามีจุดหนึ่งที่ขาวจ้ามาก เฉดทั้ง 16 ต้องกางออกไปให้ถึงจุดนั้น ส่วนที่เหลือของท้องฟ้าเลยกลายเป็นสีเรียบ ๆ weight ก็เป็นแบบเดียวกัน</span><span lang="zh"><b>可以想成用更少的颜色保存一张照片。</b>有 65,000 种色阶时天空很平滑；只有 16 种时会出现色带。如果有一个像素亮得刺眼，这 16 种色阶都得拉开去够到它，天空其余部分就变成一片平的。权重也是一样。</span>
+</div>
+
+<h3><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span></h3>
+<p>
+  <span lang="en"><b class="lead">In short: fewer bits, fewer values to choose from.</b> With <code>b</code> bits a weight can only be one of about <code>2^b</code> values, evenly spaced. Every weight is rounded to the nearest one. 8 bits gives 255 steps and the error is under 1%. 4 bits gives 15 steps and the error is about 12% in this sample. Each bit you remove halves the number of steps, so the error roughly doubles.</span>
+  <span lang="th"><b class="lead">สรุปสั้น ๆ: bit น้อยลง ค่าที่เลือกได้ก็น้อยลง</b> ถ้าใช้ <code>b</code> bit weight จะเป็นได้แค่ประมาณ <code>2^b</code> ค่าที่ห่างเท่า ๆ กัน แต่ละตัวถูกปัดไปหาค่าที่ใกล้ที่สุด 8 bit มี 255 ขั้น คลาดเคลื่อนไม่ถึง 1% 4 bit มี 15 ขั้น คลาดเคลื่อนประมาณ 12% ในตัวอย่างนี้ ทุก bit ที่ตัดออก จำนวนขั้นจะลดลงครึ่งหนึ่ง ความคลาดเคลื่อนจึงเพิ่มประมาณเท่าตัว</span><span lang="zh"><b class="lead">一句话：位数越少，能选的值越少。</b>用 <code>b</code> 位时，一个权重只能是大约 <code>2^b</code> 个等间距的值之一，每个权重都被舍入到最近的那个。8 位有 255 档，误差不到 1%；4 位只有 15 档，在这个样本里误差约 12%。每少一位，档数减半，误差大约翻倍。</span>
+</p>
+
+<h3><span lang="en">one scale per group</span><span lang="th">scale หนึ่งตัวต่อหนึ่งกลุ่ม</span><span lang="zh">每组一个缩放系数</span></h3>
+<p>
+  <span lang="en"><b class="lead">In short: let each small group pick its own ruler.</b> The steps are spread so the biggest weight in the group just fits: <code>scale = max|w| / (2^(b−1) − 1)</code>. One big weight therefore makes the steps wide for everyone who shares its scale. Giving each group of 16, 32 or 64 weights its own scale keeps that damage inside one group. It costs a little memory: one 16-bit scale per group, so groups of 32 add half a bit to every weight.</span>
+  <span lang="th"><b class="lead">สรุปสั้น ๆ: ให้แต่ละกลุ่มเล็ก ๆ มีไม้บรรทัดของตัวเอง</b> ขั้นจะถูกกางให้ weight ที่ใหญ่ที่สุดในกลุ่มพอดี คือ <code>scale = max|w| / (2^(b−1) − 1)</code> weight ใหญ่ตัวเดียวจึงทำให้ขั้นกว้างขึ้นสำหรับทุกตัวที่ใช้ scale ร่วมกับมัน ถ้าให้กลุ่มละ 16, 32 หรือ 64 ตัวมี scale ของตัวเอง ความเสียหายก็อยู่แค่ในกลุ่มนั้น แลกกับ memory นิดหน่อย คือ scale 16 bit หนึ่งตัวต่อกลุ่ม ถ้ากลุ่มละ 32 ตัว ทุก weight จะเพิ่มอีกครึ่ง bit</span><span lang="zh"><b class="lead">一句话：让每个小组用自己的尺子。</b>档位会拉开到刚好装下组里最大的权重：<code>scale = max|w| / (2^(b−1) − 1)</code>。所以一个大权重会让共用这个缩放系数的所有权重档位都变宽。给每 16、32 或 64 个权重各自一个缩放系数，就能把损害限制在一组之内。代价是一点显存：每组一个 16 位的缩放系数，32 个一组时每个权重多出半位。</span>
+</p>
+
+<h3><span lang="en">the outlier</span><span lang="th">ตัวที่ใหญ่ผิดปกติ (outlier)</span><span lang="zh">离群值</span></h3>
+<p>
+  <span lang="en"><b class="lead">In short: one huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem: a few weights, and even more so a few activation channels, are far larger than the rest. Dettmers et al. found these outlier features showing up across the board in models above about 6.7B parameters.</span>
+  <span lang="th"><b class="lead">สรุปสั้น ๆ: weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวถูกปัดเป็น 0 พอดี โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัว และยิ่งกว่านั้นคือ activation บางช่อง ที่ใหญ่กว่าตัวอื่นมาก Dettmers และคณะพบว่าค่าผิดปกติแบบนี้เริ่มโผล่ทั่วไปในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์</span><span lang="zh"><b class="lead">一句话：一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题：少数权重，尤其是少数激活通道，比其他的大得多。Dettmers 等人发现，参数量超过约 6.7B 的模型里，这种离群特征会普遍出现。</span>
+</p>
+
+<h2><span lang="en">How real formats deal with it</span><span lang="th">ฟอร์แมตจริงแก้ปัญหานี้ยังไง</span><span lang="zh">真实的格式怎么处理</span></h2>
+<ol class="facts">
+  <li><span lang="en"><b>Small groups with their own scale.</b> The idea on this page. llama.cpp's k-quants, GPTQ and AWQ all store a scale per small block of weights.</span><span lang="th"><b>กลุ่มเล็ก ๆ ที่มี scale ของตัวเอง</b> คือไอเดียในหน้านี้ k-quants ของ llama.cpp, GPTQ และ AWQ ล้วนเก็บ scale แยกต่อบล็อก weight เล็ก ๆ</span><span lang="zh"><b>小分组，各有缩放系数。</b>就是本页的思路。llama.cpp 的 k-quants、GPTQ 和 AWQ 都为每一小块权重存一个缩放系数。</span></li>
+  <li><span lang="en"><b>Round smarter, not just to the nearest value.</b> GPTQ quantizes one column at a time and nudges the weights it hasn't rounded yet to cancel out the error it just made.</span><span lang="th"><b>ปัดอย่างฉลาด ไม่ใช่แค่ปัดไปค่าที่ใกล้ที่สุด</b> GPTQ ทำทีละคอลัมน์ แล้วขยับ weight ที่ยังไม่ได้ปัดเล็กน้อย เพื่อหักล้างความคลาดเคลื่อนที่เพิ่งเกิดขึ้น</span><span lang="zh"><b>聪明地舍入，而不只是取最近值。</b>GPTQ 一次处理一列，并微调还没舍入的权重，抵消刚刚产生的误差。</span></li>
+  <li><span lang="en"><b>Protect the weights that matter.</b> AWQ looks at which input channels carry big activations, scales those weights up before rounding so they get finer steps, and undoes it afterwards.</span><span lang="th"><b>ปกป้อง weight ที่สำคัญ</b> AWQ ดูว่าช่อง input ไหนมี activation ใหญ่ แล้วขยาย weight ของช่องนั้นก่อนปัด ให้ได้ขั้นที่ละเอียดกว่า แล้วค่อยย้อนกลับทีหลัง</span><span lang="zh"><b>保护重要的权重。</b>AWQ 先看哪些输入通道的激活值大，舍入前把对应的权重放大，让它们分到更细的档位，之后再还原。</span></li>
+  <li><span lang="en"><b>Put the steps where the weights are.</b> Weights cluster near zero, so NF4 (from QLoRA) spaces its 16 values to match a bell curve instead of evenly.</span><span lang="th"><b>วางขั้นไว้ตรงที่ weight อยู่เยอะ</b> weight ส่วนใหญ่อยู่ใกล้ 0 NF4 (จาก QLoRA) จึงวาง 16 ค่าตามรูปโค้งระฆัง แทนที่จะห่างเท่ากัน</span><span lang="zh"><b>把档位放在权重多的地方。</b>权重大多聚在 0 附近，所以 NF4（来自 QLoRA）按钟形曲线来安排它的 16 个值，而不是等间距。</span></li>
+</ol>
+<p>
+  <span lang="en">Quantizing only the weights saves memory and speeds up decoding, because decoding mostly waits on reading weights from memory. Quantizing the activations too, as in W8A8, lets the GPU use its faster int8 maths, but the activation outliers make that harder.</span>
+  <span lang="th">quantize แค่ weight ก็ช่วยประหยัด memory และทำให้ decode เร็วขึ้น เพราะตอน decode ส่วนใหญ่ GPU รออ่าน weight จาก memory ถ้า quantize activation ด้วย เช่นแบบ W8A8 GPU จะใช้การคำนวณ int8 ที่เร็วกว่าได้ แต่ activation ที่มีค่าผิดปกติทำให้ยากขึ้น</span><span lang="zh">只量化权重就能省显存、加快解码，因为解码时 GPU 大部分时间在等从显存读权重。连激活也一起量化（比如 W8A8）能让 GPU 用更快的 int8 运算，但激活里的离群值让这件事更难。</span>
+</p>
+
+<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">How much memory do Llama 2 70B's weights need in 4-bit with groups of 128?</span><span lang="th">weight ของ Llama 2 70B แบบ 4 bit กลุ่มละ 128 ใช้ memory เท่าไหร่</span><span lang="zh">Llama 2 70B 的权重用 4 位、每组 128 个，需要多少显存？</span></summary>
+  <p><span lang="en">4 bits plus one 16-bit scale per 128 weights is 4.125 bits per weight. 68.98B × 4.125 / 8 ≈ 35.6 GB, about 33.1 GiB, before the KV cache.</span><span lang="th">4 bit บวก scale 16 bit ต่อ 128 ตัว เท่ากับ 4.125 bit ต่อ weight 68.98B × 4.125 / 8 ≈ 35.6 GB หรือประมาณ 33.1 GiB ยังไม่รวม KV cache</span><span lang="zh">4 位加上每 128 个一个 16 位缩放系数，相当于每个权重 4.125 位。68.98B × 4.125 / 8 ≈ 35.6 GB，约 33.1 GiB，还没算 KV cache。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why do smaller groups help, and what do they cost?</span><span lang="th">ทำไมกลุ่มเล็กลงถึงช่วย และต้องแลกกับอะไร</span><span lang="zh">为什么分组越小越好？代价是什么？</span></summary>
+  <p><span lang="en">A large weight only widens the steps for the weights that share its scale, so smaller groups keep one outlier from ruining many weights. Each group stores its own scale, so the overhead grows: 16/group extra bits per weight with 16-bit scales.</span><span lang="th">weight ใหญ่ทำให้ขั้นกว้างขึ้นแค่กับตัวที่ใช้ scale ร่วมกัน กลุ่มเล็กจึงกัน outlier ตัวเดียวไม่ให้ทำลาย weight หลายตัว แต่ทุกกลุ่มต้องเก็บ scale ของตัวเอง ส่วนเกินจึงเพิ่มขึ้น คือ 16/ขนาดกลุ่ม bit ต่อ weight ถ้า scale เป็น 16 bit</span><span lang="zh">大权重只会让共用同一缩放系数的权重档位变宽，所以小分组能防止一个离群值毁掉很多权重。但每组都要存自己的缩放系数，开销随之增加：缩放系数为 16 位时，每个权重多出 16/组大小 位。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why does 4-bit often keep quality while 2-bit falls apart?</span><span lang="th">ทำไม 4 bit มักยังคุณภาพดี แต่ 2 bit พัง</span><span lang="zh">为什么 4 位通常还能保住质量，2 位就崩了？</span></summary>
+  <p><span lang="en">Each bit halves the number of steps, so the error roughly doubles per bit. Symmetric 2-bit leaves only three values (−1, 0, +1 times the scale), so most weights round to zero. At 4 bits, with small groups and smarter rounding, the error is small enough that the model still behaves like itself.</span><span lang="th">ทุก bit ที่หายไป จำนวนขั้นลดลงครึ่งหนึ่ง ความคลาดเคลื่อนจึงเพิ่มประมาณเท่าตัวต่อ bit 2 bit แบบสมมาตรเหลือแค่สามค่า (−1, 0, +1 คูณ scale) weight ส่วนใหญ่จึงถูกปัดเป็น 0 ที่ 4 bit ถ้าใช้กลุ่มเล็กและปัดอย่างฉลาด ความคลาดเคลื่อนเล็กพอที่โมเดลจะยังทำตัวเหมือนเดิม</span><span lang="zh">每少一位档数减半，误差大约翻倍。对称的 2 位只剩三个值（−1、0、+1 乘以缩放系数），大多数权重会被舍入成 0。4 位配合小分组和更聪明的舍入，误差小到模型仍然像原来一样工作。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Weight-only quantization makes decoding faster. Why, if the maths is the same?</span><span lang="th">quantize แค่ weight ทำให้ decode เร็วขึ้น ทั้งที่คำนวณเหมือนเดิม เพราะอะไร</span><span lang="zh">只量化权重就能让解码变快，可计算量一样，为什么？</span></summary>
+  <p><span lang="en">Decoding one token reads every weight from memory and does very little maths with each, so the time goes to moving bytes. A quarter of the bytes means less waiting, even though the GPU turns them back into 16-bit numbers before multiplying.</span><span lang="th">การ decode token หนึ่งตัวต้องอ่าน weight ทุกตัวจาก memory แต่คำนวณกับแต่ละตัวนิดเดียว เวลาส่วนใหญ่จึงหมดไปกับการขนข้อมูล ข้อมูลเหลือหนึ่งในสี่ ก็รอน้อยลง ถึง GPU จะแปลงกลับเป็นตัวเลข 16 bit ก่อนคูณก็ตาม</span><span lang="zh">解码一个 token 要从显存读出每个权重，但对每个权重只做很少的计算，时间主要花在搬数据上。字节数降到四分之一，等待就少了，即使 GPU 相乘前还要把它们还原成 16 位。</span></p>
+</details>
+</div>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Dettmers et al. <em>LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.</em> NeurIPS 2022. <a href="https://arxiv.org/abs/2208.07339">arXiv:2208.07339</a></li>
+  <li>Frantar et al. <em>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers.</em> ICLR 2023. <a href="https://arxiv.org/abs/2210.17323">arXiv:2210.17323</a></li>
+  <li>Lin et al. <em>AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration.</em> MLSys 2024. <a href="https://arxiv.org/abs/2306.00978">arXiv:2306.00978</a></li>
+  <li>Dettmers et al. <em>QLoRA: Efficient Finetuning of Quantized LLMs.</em> NeurIPS 2023. <a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a> <span lang="en">(NF4)</span><span lang="th">(NF4)</span><span lang="zh">（NF4）</span></li>
+  <li><span lang="en">Parameter count: Llama 3.1 8B and Llama 2 70B model cards on Hugging Face.</span><span lang="th">จำนวนพารามิเตอร์: model card ของ Llama 3.1 8B และ Llama 2 70B บน Hugging Face</span><span lang="zh">参数量：Hugging Face 上 Llama 3.1 8B 和 Llama 2 70B 的模型卡。</span></li>
+</ol>
+
+<nav class="pager">
+  <a href="../03-speculative-decoding/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 03 · <span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></b></a>
+  <a class="next" href="../../index.html"><small><span lang="en">Back to</span><span lang="th">กลับไปที่</span><span lang="zh">返回</span></small><b><span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span> →</b></a>
+</nav>
+
+</main>
+</body>
+</html>

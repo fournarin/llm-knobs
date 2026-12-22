@@ -19,8 +19,9 @@
 | 01 | [Temperature, top-k และ top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/?lang=th) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
 | 02 | [KV cache และ memory ของ GPU หายไปไหน](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=th) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
 | 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
+| 04 | [Quantization: โมเดลเดิม แต่ใช้ bit น้อยลง](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=th) | ทำไม weight ใหญ่ตัวเดียวทำให้ตัวอื่นส่วนใหญ่ถูกปัดเป็นศูนย์ และฟอร์แมต 4 bit แก้ยังไง |
 
-บทต่อไปที่วางไว้: quantization, RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
+บทต่อไปที่วางไว้: RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
 
 ## วิธีเปิด
 

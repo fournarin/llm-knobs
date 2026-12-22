@@ -19,8 +19,9 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 | 01 | [Temperature, top-k and top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
 | 02 | [The KV cache, and where your GPU memory goes](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
 | 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
+| 04 | [Quantization: the same model in fewer bits](https://fournarin.github.io/llm-knobs/lessons/04-quantization/) | Why does one big weight make most of the others round to zero, and how do 4-bit formats avoid it? |
 
-Planned next: quantization, RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
+Planned next: RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
 
 ## Run it
 
@@ -40,7 +41,7 @@ Plain HTML, CSS and JavaScript. No install, no build step, no network requests, 
 ## How the numbers are checked
 
 - All the maths lives in one file, [`assets/math.js`](assets/math.js). The pages only draw what it returns.
-- The claims made in the text are tests in [`tests/math.test.js`](tests/math.test.js): the 128 KiB per token, the 3.36 tokens per round, the "higher temperature keeps more tokens" answer, and the check that speculative sampling really reproduces the big model's distribution over 200,000 draws.
+- The claims made in the text are tests in [`tests/math.test.js`](tests/math.test.js): the 128 KiB per token, the 3.36 tokens per round, the "higher temperature keeps more tokens" answer, the 93 of 128 weights that round to zero in lesson 04, and the check that speculative sampling really reproduces the big model's distribution over 200,000 draws.
 - Model shapes (layers, heads, KV heads, head size) come from each model's `config.json` on Hugging Face.
 - Each lesson lists the papers it relies on, with the equation or section it uses.
 
@@ -71,6 +72,10 @@ Ideas for new lessons are welcome too. A good one has a single knob that changes
 - Chen et al., *Accelerating Large Language Model Decoding with Speculative Sampling*, 2023. [arXiv:2302.01318](https://arxiv.org/abs/2302.01318)
 - Cai et al., *Medusa*, 2024. [arXiv:2401.10774](https://arxiv.org/abs/2401.10774)
 - Li et al., *EAGLE*, 2024. [arXiv:2401.15077](https://arxiv.org/abs/2401.15077)
+- Dettmers et al., *LLM.int8()*, NeurIPS 2022. [arXiv:2208.07339](https://arxiv.org/abs/2208.07339)
+- Frantar et al., *GPTQ*, ICLR 2023. [arXiv:2210.17323](https://arxiv.org/abs/2210.17323)
+- Lin et al., *AWQ*, MLSys 2024. [arXiv:2306.00978](https://arxiv.org/abs/2306.00978)
+- Dettmers et al., *QLoRA*, NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314)
 
 ## License
 
