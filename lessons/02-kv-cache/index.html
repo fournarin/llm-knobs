@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · KV cache · llm-knobs</title>
+<meta name="description" content="Why LLMs cache keys and values, and how much GPU memory that cache eats. Interactive calculator with real model shapes.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="models.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="../../index.html">llm<b>-</b>knobs</a>
+  <div class="langswitch" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button>
+  </div>
+</header>
+
+<p class="kicker">Lesson 02</p>
+<h1><span lang="en">The KV cache, and where your GPU memory goes</span><span lang="th">KV cache และ memory ของ GPU หายไปไหน</span><span lang="zh">KV cache，以及你的显存都去哪了</span></h1>
+<p class="lede">
+  <span lang="en">A model writes one token at a time. Without a cache it would redo work for every earlier token on every step. With a cache it only does the new token, and pays for that speed in memory. A lot of memory.</span>
+  <span lang="th">โมเดลเขียนทีละ token ถ้าไม่มี cache มันต้องคำนวณของ token ก่อนหน้าใหม่ทั้งหมดทุกรอบ ถ้ามี cache มันคำนวณแค่ token ใหม่ แลกความเร็วนั้นด้วย memory ซึ่งเยอะกว่าที่หลายคนคิด</span><span lang="zh">模型一次只写一个 token。没有缓存的话，每一步都要把之前所有 token 的计算重做一遍；有了缓存只需算新 token，代价是显存，而且多得超出很多人的想象。</span>
+</p>
+
+<section class="bench">
+  <div class="bench-title"><span lang="en">Step through decoding</span><span lang="th">ดูการ decode ทีละขั้น</span><span lang="zh">逐步观察解码过程</span></div>
+  <svg id="steps" width="100%" role="img" aria-label="Key and value computations with and without a cache"></svg>
+  <div class="readout">
+    <div><small><span lang="en">K,V computed, no cache</span><span lang="th">คำนวณ K,V แบบไม่มี cache</span><span lang="zh">计算的 K、V（无缓存）</span></small><b id="wNo">0</b></div>
+    <div><small><span lang="en">K,V computed, with cache</span><span lang="th">คำนวณ K,V แบบมี cache</span><span lang="zh">计算的 K、V（有缓存）</span></small><b id="wYes">0</b></div>
+    <div><small><span lang="en">work saved</span><span lang="th">งานที่ประหยัดได้</span><span lang="zh">省下的计算</span></small><b id="wSaved">0%</b></div>
+  </div>
+  <div class="btnrow">
+    <button class="btn primary" id="stepBtn"><span lang="en">Next token</span><span lang="th">token ถัดไป</span><span lang="zh">下一个 token</span></button>
+    <button class="btn" id="playBtn"><span lang="en">Play</span><span lang="th">เล่นอัตโนมัติ</span><span lang="zh">自动播放</span></button>
+    <button class="btn" id="stepReset"><span lang="en">Reset</span><span lang="th">เริ่มใหม่</span><span lang="zh">重来</span></button>
+  </div>
+  <p class="note">
+    <span lang="en">Orange: K and V computed on this step. Blue: read back from the cache. Counts are per layer and per head; a real model multiplies them by both.</span>
+    <span lang="th">สีส้มคือ K และ V ที่คำนวณในรอบนี้ สีฟ้าคืออ่านกลับมาจาก cache ตัวเลขนับต่อหนึ่ง layer ต่อหนึ่ง head โมเดลจริงต้องคูณด้วยทั้งสองอย่าง</span><span lang="zh">橙色：这一步新计算的 K 和 V。蓝色：从缓存里读回来的。数字按单层、单个 head 统计，真实模型还要乘上层数和 head 数。</span>
+  </p>
+</section>
+
+<h2><span lang="en">What gets cached</span><span lang="th">อะไรถูกเก็บไว้ใน cache</span><span lang="zh">缓存里存的是什么</span></h2>
+<p>
+  <span lang="en">In attention, the newest token builds a query and compares it with a key for every earlier token, then mixes their values by how well they matched. The earlier tokens' keys and values never change when a new token arrives, because a token can only look backwards. So recomputing them is wasted work. Keep them in memory instead. That store is the KV cache.</span>
+  <span lang="th">ใน attention token ล่าสุดสร้าง query ขึ้นมาเทียบกับ key ของทุก token ก่อนหน้า แล้วผสม value ของพวกนั้นตามว่าเข้ากันแค่ไหน key กับ value ของ token เก่าไม่เปลี่ยนเลยเมื่อมี token ใหม่ เพราะ token มองย้อนหลังได้อย่างเดียว การคำนวณซ้ำจึงเสียเปล่า เก็บไว้ใน memory ดีกว่า ที่เก็บนั้นคือ KV cache</span><span lang="zh">在 attention 里，最新的 token 生成一个 query，与之前每个 token 的 key 做比较，再按匹配程度混合它们的 value。新 token 到来时，旧 token 的 key 和 value 完全不变，因为 token 只能往回看。所以重新计算纯属浪费，不如存在显存里。这个存储就是 KV cache。</span>
+</p>
+
+<section class="bench">
+  <div class="bench-title"><span lang="en">KV cache calculator</span><span lang="th">เครื่องคำนวณ KV cache</span><span lang="zh">KV cache 计算器</span></div>
+  <div class="controls">
+    <div class="control">
+      <label for="model"><span lang="en">Model</span><span lang="th">โมเดล</span><span lang="zh">模型</span></label>
+      <select id="model"></select>
+    </div>
+    <div class="control">
+      <label for="gpu">GPU</label>
+      <select id="gpu"></select>
+    </div>
+    <div class="control">
+      <label for="ctx"><span lang="en">tokens per request</span><span lang="th">token ต่อคำขอ</span><span lang="zh">每个请求的 token 数</span> <output id="ctxOut"></output></label>
+      <input id="ctx" type="range" min="0" max="9" step="1" value="4">
+    </div>
+    <div class="control">
+      <label for="batch"><span lang="en">requests at once</span><span lang="th">คำขอพร้อมกัน</span><span lang="zh">同时处理的请求数</span> <output id="batchOut"></output></label>
+      <input id="batch" type="range" min="0" max="6" step="1" value="0">
+    </div>
+  </div>
+  <div class="controls">
+    <div class="control">
+      <label><span lang="en">weights stored as</span><span lang="th">เก็บ weight เป็น</span><span lang="zh">权重精度</span></label>
+      <div class="seg" id="wDtype">
+        <button data-v="bf16" aria-pressed="true">bf16</button><button data-v="fp8" aria-pressed="false">fp8</button><button data-v="int4" aria-pressed="false">int4</button>
+      </div>
+    </div>
+    <div class="control">
+      <label><span lang="en">cache stored as</span><span lang="th">เก็บ cache เป็น</span><span lang="zh">缓存精度</span></label>
+      <div class="seg" id="kvDtype">
+        <button data-v="fp16" aria-pressed="true">fp16</button><button data-v="fp8" aria-pressed="false">fp8</button>
+      </div>
+    </div>
+    <div class="control">
+      <label for="mha"><span lang="en">without GQA</span><span lang="th">ถ้าไม่มี GQA</span><span lang="zh">如果没有 GQA</span></label>
+      <div class="seg" id="mha">
+        <button data-v="real" aria-pressed="true"><span lang="en">real config</span><span lang="th">config จริง</span><span lang="zh">真实配置</span></button><button data-v="mha" aria-pressed="false"><span lang="en">pretend MHA</span><span lang="th">สมมติเป็น MHA</span><span lang="zh">假装是 MHA</span></button>
+      </div>
+    </div>
+  </div>
+
+  <svg id="membar" width="100%" role="img" aria-label="GPU memory split between weights and KV cache"></svg>
+
+  <div class="readout">
+    <div><small><span lang="en">cache per token</span><span lang="th">cache ต่อ token</span><span lang="zh">每个 token 的缓存</span></small><b id="rPer"></b></div>
+    <div><small><span lang="en">cache total</span><span lang="th">cache ทั้งหมด</span><span lang="zh">缓存总量</span></small><b id="rKv"></b></div>
+    <div><small><span lang="en">weights</span><span lang="th">weight</span><span lang="zh">权重</span></small><b id="rW"></b></div>
+    <div><small><span lang="en">tokens that fit on this GPU</span><span lang="th">token ที่ใส่ GPU นี้ได้</span><span lang="zh">这张卡能放下的 token 数</span></small><b id="rFit"></b></div>
+  </div>
+  <div class="formula" id="kvFormula"></div>
+  <p class="note" id="kvWarn"></p>
+</section>
+
+<h2><span lang="en">Why it gets so big</span><span lang="th">ทำไมมันใหญ่ขนาดนี้</span><span lang="zh">为什么它会这么大</span></h2>
+<p>
+  <span lang="en">Every layer keeps one key vector and one value vector per KV head, for every token, for every request in the batch. Nothing in that list shrinks as the conversation grows. Llama 3.1 8B in fp16 needs 128 KiB of cache per token. One 128k-token request is 16 GiB of cache, more than the 15 GiB its bf16 weights take.</span>
+  <span lang="th">ทุก layer ต้องเก็บ key หนึ่งเวกเตอร์และ value หนึ่งเวกเตอร์ต่อ KV head ต่อทุก token ต่อทุกคำขอใน batch ไม่มีอะไรในนั้นเล็กลงเมื่อบทสนทนายาวขึ้น Llama 3.1 8B ที่ fp16 ใช้ cache 128 KiB ต่อ token คำขอเดียวยาว 128k token ใช้ cache 16 GiB มากกว่า weight แบบ bf16 ของมันเองที่ประมาณ 15 GiB</span><span lang="zh">每一层都要为每个 KV head 存一个 key 向量和一个 value 向量，每个 token、每个请求都要存。对话变长时，这些量没有一个会变小。Llama 3.1 8B 用 fp16 时每个 token 需要 128 KiB 缓存。一个 128k token 的请求就是 16 GiB 缓存，比它 bf16 权重本身的约 15 GiB 还多。</span>
+</p>
+
+<h3><span lang="en">Grouped-query attention is a memory trick</span><span lang="th">Grouped-query attention คือเทคนิคประหยัด memory</span><span lang="zh">Grouped-query attention 是一个省显存的技巧</span></h3>
+<p>
+  <span lang="en">Llama 2 7B stores 32 KV heads per layer. Llama 3.1 8B has the same 32 query heads but only 8 KV heads, each shared by a group of 4 query heads. Same layer count, same head size, four times less cache. Flip "pretend MHA" above on Llama 3.1 8B to see what it would cost without the trick.</span>
+  <span lang="th">Llama 2 7B เก็บ KV 32 head ต่อ layer ส่วน Llama 3.1 8B มี query 32 head เท่ากัน แต่มี KV แค่ 8 head แต่ละ head ใช้ร่วมกันโดย query 4 head จำนวน layer เท่ากัน ขนาด head เท่ากัน แต่ cache น้อยลงสี่เท่า ลองกด "สมมติเป็น MHA" กับ Llama 3.1 8B ด้านบนเพื่อดูว่าถ้าไม่มีเทคนิคนี้จะเปลืองแค่ไหน</span><span lang="zh">Llama 2 7B 每层存 32 个 KV head。Llama 3.1 8B 同样有 32 个 query head，但只有 8 个 KV head，每个由 4 个 query head 共享。层数相同、head 维度相同，缓存却小了四倍。在上面对 Llama 3.1 8B 打开“假装是 MHA”，就能看到没有这个技巧要多花多少。</span>
+</p>
+
+<h3><span lang="en">Prefill and decode feel different</span><span lang="th">prefill กับ decode ไม่เหมือนกัน</span><span lang="zh">prefill 和 decode 的感觉完全不同</span></h3>
+<p>
+  <span lang="en">Prefill reads your whole prompt in one parallel pass and fills the cache. Decode then adds one token per step, and each step has to read the entire cache back from memory to do very little math. That is why generation speed is usually limited by memory bandwidth, and why long chats get slower per token.</span>
+  <span lang="th">prefill อ่านพรอมต์ทั้งหมดรวดเดียวแบบขนานแล้วเติม cache จากนั้น decode เพิ่มทีละ token และทุกรอบต้องอ่าน cache ทั้งก้อนกลับมาจาก memory เพื่อคำนวณนิดเดียว ความเร็วตอนสร้างข้อความจึงมักติดที่ memory bandwidth และบทสนทนายาว ๆ จึงช้าลงต่อ token</span><span lang="zh">prefill 用一次并行计算读完整个提示词，并把缓存填满。之后 decode 每步只加一个 token，而每一步都要把整个缓存从显存里读回来，只为做很少的计算。这就是为什么生成速度通常受限于显存带宽，也是长对话每个 token 越来越慢的原因。</span>
+</p>
+
+<div class="callout">
+  <span lang="en">The calculator counts weights and cache only. Real servers also need room for activations, the framework itself and fragmentation, so treat its answer as the best case. The int4 size also leaves out the small extra that quantization scales take. Paged allocation, as in vLLM's PagedAttention, exists to cut that waste.</span>
+  <span lang="th">เครื่องคำนวณนับแค่ weight กับ cache เซิร์ฟเวอร์จริงยังต้องเผื่อที่ให้ activation ตัว framework และ memory ที่แตกเป็นชิ้น ให้ถือว่าตัวเลขนี้เป็นกรณีดีที่สุด ขนาดแบบ int4 ก็ยังไม่ได้รวมส่วนเล็ก ๆ ที่ค่า scale ของ quantization ใช้ การจอง memory แบบ paged อย่าง PagedAttention ของ vLLM มีไว้ลดส่วนที่เสียเปล่านี้</span><span lang="zh">计算器只统计权重和缓存。真实的服务还要给激活值、框架本身和内存碎片留空间，所以请把结果当作最理想的情况。int4 的大小也没有算上量化缩放因子带来的少量额外开销。vLLM 的 PagedAttention 这类分页分配方式，就是为了减少这部分浪费。</span>
+</div>
+
+<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<details class="qa">
+  <summary><span lang="en">Estimate the KV cache for Llama 3.1 8B at 8,192 tokens in fp16.</span><span lang="th">ประมาณ KV cache ของ Llama 3.1 8B ที่ 8,192 token แบบ fp16</span><span lang="zh">估算 Llama 3.1 8B 在 8,192 个 token、fp16 下的 KV cache。</span></summary>
+  <p><span lang="en">2 (K and V) × 32 layers × 8 KV heads × 128 dims × 2 bytes = 131,072 bytes = 128 KiB per token. Times 8,192 tokens is exactly 1 GiB per request.</span><span lang="th">2 (K และ V) × 32 layer × 8 KV head × 128 มิติ × 2 ไบต์ = 131,072 ไบต์ หรือ 128 KiB ต่อ token คูณ 8,192 token ได้ 1 GiB พอดีต่อคำขอ</span><span lang="zh">2（K 和 V）× 32 层 × 8 个 KV head × 128 维 × 2 字节 = 131,072 字节，即每个 token 128 KiB。乘以 8,192 个 token，每个请求正好 1 GiB。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">What happens to memory when you double the batch size?</span><span lang="th">ถ้าเพิ่ม batch เป็นสองเท่า memory เปลี่ยนยังไง</span><span lang="zh">把 batch size 翻倍，显存会怎样？</span></summary>
+  <p><span lang="en">The cache doubles, because every request has its own. The weights stay the same, because all requests share them. That is why batching is cheap until the cache runs out of room.</span><span lang="th">cache เพิ่มสองเท่า เพราะแต่ละคำขอมี cache ของตัวเอง weight เท่าเดิมเพราะทุกคำขอใช้ร่วมกัน batch จึงคุ้มมากจนกว่า cache จะเต็ม</span><span lang="zh">缓存翻倍，因为每个请求都有自己的缓存。权重不变，因为所有请求共用。所以在缓存放满之前，批处理非常划算。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why does GQA cut the cache without hurting quality much?</span><span lang="th">ทำไม GQA ลด cache ได้โดยคุณภาพไม่ตกมาก</span><span lang="zh">为什么 GQA 能减少缓存，却不怎么影响质量？</span></summary>
+  <p><span lang="en">Query heads still differ, so the model keeps many ways of looking at the context, but neighbouring heads share one set of keys and values. The GQA paper reports quality close to full multi-head attention with speed close to multi-query attention.</span><span lang="th">query แต่ละ head ยังต่างกัน โมเดลจึงยังมองบริบทได้หลายมุม แต่ head ที่อยู่กลุ่มเดียวกันใช้ key และ value ชุดเดียวกัน เปเปอร์ GQA รายงานว่าคุณภาพใกล้ multi-head attention เต็มรูปแบบ และเร็วใกล้ multi-query attention</span><span lang="zh">query head 仍然各不相同，模型依旧能从多个角度看上下文，只是同组的 head 共用一套 key 和 value。GQA 论文报告其质量接近完整的多头注意力，速度接近 multi-query attention。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why is decoding usually memory-bound?</span><span lang="th">ทำไมการ decode มักติดที่ memory</span><span lang="zh">为什么解码通常受限于显存？</span></summary>
+  <p><span lang="en">Each step produces one token but must read all the weights and the whole cache. That is a lot of bytes moved for a small amount of arithmetic, so the GPU spends its time waiting on memory.</span><span lang="th">แต่ละรอบได้ token เดียว แต่ต้องอ่าน weight ทั้งหมดและ cache ทั้งก้อน ขนข้อมูลเยอะมากเพื่อคำนวณนิดเดียว GPU เลยเสียเวลารอ memory เป็นส่วนใหญ่</span><span lang="zh">每一步只产出一个 token，却要读取全部权重和整个缓存。为了很少的计算搬运大量数据，GPU 大部分时间都在等显存。</span></p>
+</details>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li><span lang="en">Model shapes: <code>config.json</code> of Llama 2 7B, Llama 3.1 8B and Llama 2 70B on Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>).</span><span lang="th">ขนาดโมเดล: <code>config.json</code> ของ Llama 2 7B, Llama 3.1 8B และ Llama 2 70B บน Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>)</span><span lang="zh">模型结构：Hugging Face 上 Llama 2 7B、Llama 3.1 8B 和 Llama 2 70B 的 <code>config.json</code>（<code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>num_key_value_heads</code>、<code>hidden_size</code>）。</span></li>
+  <li>Ainslie et al. <em>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.</em> 2023. <a href="https://arxiv.org/abs/2305.13245">arXiv:2305.13245</a></li>
+  <li>Shazeer. <em>Fast Transformer Decoding: One Write-Head is All You Need.</em> 2019. <a href="https://arxiv.org/abs/1911.02150">arXiv:1911.02150</a></li>
+  <li>Kwon et al. <em>Efficient Memory Management for Large Language Model Serving with PagedAttention.</em> SOSP 2023. <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a></li>
+</ol>
+
+<nav class="pager">
+  <a href="../01-sampling/index.html">← 01 · <span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a>
+  <a href="../03-speculative-decoding/index.html">03 · Speculative decoding →</a>
+</nav>
+
+</div>
+</body>
+</html>
