@@ -312,3 +312,28 @@ test("lesson 06: the all-ones score starts at 1 and falls off with distance", ()
   assert.ok(LK.ropeScore(1000, 1e4, 128) < LK.ropeScore(100, 1e4, 128));
   close(LK.ropeScore(1000, 1e4, 128), 0.159, 0.001);
 });
+
+// ---------------------------------------------------------------- data files
+// models.js and scenarios.js are browser scripts, so give them a window to fill
+const fs = require("node:fs");
+const path = require("node:path");
+function browserData(file) {
+  const window = {};
+  new Function("window", fs.readFileSync(path.join(__dirname, "..", file), "utf8"))(window);
+  return window;
+}
+
+test("lesson 01: real scenarios show what share of the model's probability they cover", () => {
+  const { SCENARIOS } = browserData("lessons/01-sampling/scenarios.js");
+  const real = SCENARIOS.filter((s) => s.source !== "illustrative");
+  assert.equal(real.length, 3);
+  SCENARIOS.forEach((s) => assert.equal(s.tokens.length, s.logits.length));
+  real.forEach((s) => assert.ok(s.shown > 0 && s.shown <= 1));
+});
+
+test("lesson 02: the goals still point at Llama 3.1 8B and the RTX 4090, and ids are unique", () => {
+  const { MODELS, GPUS } = browserData("lessons/02-kv-cache/models.js");
+  assert.equal(MODELS[2].id, "llama31-8b");
+  assert.equal(GPUS[1].id, "4090");
+  [MODELS, GPUS].forEach((l) => assert.equal(new Set(l.map((x) => x.id)).size, l.length));
+});

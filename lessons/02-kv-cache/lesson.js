@@ -86,12 +86,14 @@
   const BATCH = [1, 2, 4, 8, 16, 32, 64];
   const st = { model: 2, gpu: 1, wDtype: "bf16", kvDtype: "fp16", mha: false };
 
-  MODELS.forEach((m, i) => {
+  // menus go from small to big; the option value stays the index into the list
+  const bySize = (list, key) => list.map((x, i) => [x, i]).sort((a, b) => a[0][key] - b[0][key]);
+  bySize(MODELS, "params").forEach(([m, i]) => {
     const o = document.createElement("option");
     o.value = i; o.textContent = m.name + "  (" + m.attn + ")";
     $("#model").appendChild(o);
   });
-  GPUS.forEach((g, i) => {
+  bySize(GPUS, "bytes").forEach(([g, i]) => {
     const o = document.createElement("option");
     o.value = i; o.textContent = g.name;
     $("#gpu").appendChild(o);

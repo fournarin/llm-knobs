@@ -1,12 +1,15 @@
 // Next-token logits for the sampling lesson.
 //
-// These are hand-written, illustrative numbers shaped like real model output
-// (one strong favourite, a long tail). They are NOT from a real model, and the
-// page says so. To swap in real ones, run:
+// source: "illustrative"  hand-written numbers shaped like real model output.
+//                         The lesson text and the tests quote these.
+// source: a model name    real logits, top 12 tokens. "shown" is the share of the
+//                         model's full probability those 12 hold at temperature 1.
 //
-//   python scripts/dump_logits.py --model gpt2 --prompt "The capital of Thailand is" > out.js
+// The page names the source under the bench. To add more real ones:
 //
-// and paste the printed object into this list (same shape).
+//   python scripts/dump_logits.py --model gpt2-xl --prompt "The capital of Thailand is"
+//
+// and paste the printed object into this list.
 window.SCENARIOS = [
   {
     id: "capital",
@@ -45,5 +48,42 @@ window.SCENARIOS = [
     source: "illustrative",
     tokens: ["吃", "回", "包", "看", "去", "过年", "守岁", "放", "贴", "拜年", "团聚", "旅游"],
     logits: [6.4, 6.0, 5.7, 5.3, 4.9, 4.4, 4.0, 3.8, 3.5, 3.3, 3.0, 2.7],
+  },
+  // ---- real model output below: GPT-2 XL (1.5B), float32
+  {
+    id: "capital-gpt2xl",
+    prompt: "The capital of Thailand is",
+    note: {
+      en: "The same prompt, asked of a real model from 2019. Bangkok still leads, but by far less than in the hand-written version.",
+      th: "พรอมต์เดิม แต่ถามโมเดลจริงจากปี 2019 Bangkok ยังนำอยู่ แต่นำน้อยกว่าชุดที่เขียนขึ้นเองมาก",
+      zh: "同一个提示，换成 2019 年的真实模型。Bangkok 仍然领先，但优势比手写的那组小得多。",
+    },
+    source: "GPT-2 XL", shown: 0.571,
+    tokens: [" Bangkok", " the", " also", " a", " Ch", " located", " often", " not", " known", " considered", " in", " always"],
+    logits: [9.98, 8.89, 8.43, 8.26, 8.07, 7.73, 7.49, 7.46, 7.09, 7.08, 7.07, 6.89],
+  },
+  {
+    id: "colour-gpt2xl",
+    prompt: "My favourite colour is",
+    note: {
+      en: "A real model has no favourite either: green and blue are almost tied.",
+      th: "โมเดลจริงก็ไม่มีสีโปรดเหมือนกัน green กับ blue แทบจะเสมอกัน",
+      zh: "真实模型也没有偏爱的颜色：green 和 blue 几乎打平。",
+    },
+    source: "GPT-2 XL", shown: 0.555,
+    tokens: [" green", " blue", " red", " purple", " pink", " black", " orange", " the", " white", " a", " yellow", " grey"],
+    logits: [8.55, 8.46, 8.26, 8.12, 8.02, 7.97, 7.58, 7.14, 7.13, 7.1, 7.09, 6.91],
+  },
+  {
+    id: "hamlet-gpt2xl",
+    prompt: "To be or not to",
+    note: {
+      en: "A line the model has seen many times. One token holds almost everything, so the knobs barely matter until the temperature gets high.",
+      th: "ประโยคที่โมเดลเคยเห็นมาหลายครั้ง token เดียวกินเกือบหมด หมุนปุ่มไหนก็แทบไม่เปลี่ยน จนกว่า temperature จะสูงมาก",
+      zh: "模型见过很多次的句子。一个 token 几乎占满全部概率，温度不够高时，旋钮几乎不起作用。",
+    },
+    source: "GPT-2 XL", shown: 0.998,
+    tokens: [" be", " to", " have", " become", " do", " BE", "be", " Be", " bee", "\n", " exist", " burn"],
+    logits: [15.01, 6.86, 6.8, 6.24, 5.94, 5.85, 5.43, 5.34, 5.23, 5.22, 4.88, 4.88],
   },
 ];

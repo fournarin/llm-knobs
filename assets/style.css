@@ -330,6 +330,7 @@ nav.pager a {
   transition: border-color .2s, background .2s, transform .2s var(--ease);
 }
 nav.pager a:hover { border-color: rgba(255, 107, 44, 0.4); background: rgba(255, 107, 44, 0.05); transform: translateY(-2px); color: var(--ink); }
+.helpline { color: var(--muted); font-size: 14px; text-align: center; margin: 0 0 40px; }
 nav.pager small { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
 nav.pager b { font-weight: 600; }
 nav.pager .next { text-align: right; grid-column: 2; }

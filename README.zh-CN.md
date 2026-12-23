@@ -12,7 +12,7 @@
 
 **这个模型放得进你的显卡吗？** [KV cache 计算器](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh&m=qwen3-8b&gpu=4090&ctx=32768&n=4#calcBench) 支持 Llama、Qwen、Mistral、Phi 和 Mixtral，任意上下文长度和并发用户数，链接会保存你的设置，可以直接分享。
 
-每节课一页：一段简短的讲解，一个可以动手调的互动区，以及这个话题常见的面试题。图表、大小和加速比都根据真实模型的配置和原始论文中的公式实时算出（第 1 课的 token 分数是手写的示例），没有一张是照搬别人的图。
+每节课一页：一段简短的讲解，一个可以动手调的互动区，以及这个话题常见的面试题。图表、大小和加速比都根据真实模型的配置和原始论文中的公式实时算出（第 1 课既有手写的示例分数，也有 GPT-2 XL 的真实分数，并标明了各自来源），没有一张是照搬别人的图。
 
 ## 课程
 
@@ -62,7 +62,7 @@ open index.html        # macOS。Linux 用 xdg-open index.html，Windows 用 sta
 node --test tests/*.test.js
 ```
 
-第 01 课里的 logit 是手写的，只是模仿真实模型输出的形状，页面上也写明了这一点。想换成真实数据，可以用 [`scripts/dump_logits.py`](scripts/dump_logits.py) 从任意 Hugging Face 因果语言模型导出同样格式的下一个 token 的 logit。
+第 01 课默认显示手写的 logit，页面上也写明了这一点；标有 GPT-2 XL 的提示用的是该模型的真实输出。想添加更多，可以用 [`scripts/dump_logits.py`](scripts/dump_logits.py) 从任意 Hugging Face 因果语言模型导出同样格式的下一个 token 的 logit。
 
 ## 语言
 
@@ -70,7 +70,7 @@ node --test tests/*.test.js
 
 ## 参与贡献
 
-发现数字错了，或者某句话容易误导？请开一个 issue，并指出与之矛盾的论文或资料。这是最有用的贡献。
+发现数字错了，或者某句话容易误导？请开一个 issue，并指出与之矛盾的论文或资料。这是最有用的贡献。具体做法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 也欢迎提议新课程。好的课程应该有一个旋钮，一转就能看到意想不到的变化。
 

@@ -57,8 +57,36 @@ window.MODELS = [
     layers: 32, heads: 32, kvHeads: 8, headDim: 128, params: 46.7e9, maxCtx: 32768,
     attn: "GQA",
   },
+  // params below are counted from the config (embeddings, attention, MLP, norms).
+  {
+    id: "llama32-3b", name: "Llama 3.2 3B",
+    layers: 28, heads: 24, kvHeads: 8, headDim: 128, params: 3.21e9, maxCtx: 131072,
+    attn: "GQA",
+  },
+  {
+    id: "qwen3-4b", name: "Qwen3 4B",
+    layers: 36, heads: 32, kvHeads: 8, headDim: 128, params: 4.02e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "qwen3-14b", name: "Qwen3 14B",
+    layers: 40, heads: 40, kvHeads: 8, headDim: 128, params: 14.77e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "mistral-small-24b", name: "Mistral Small 3 24B",
+    layers: 40, heads: 32, kvHeads: 8, headDim: 128, params: 23.57e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "llama33-70b", name: "Llama 3.3 70B",
+    layers: 80, heads: 64, kvHeads: 8, headDim: 128, params: 70.55e9, maxCtx: 131072,
+    attn: "GQA",
+  },
 ];
 
+// Both lists are append-only: the lesson goals refer to entries by position.
+// The menus sort them by size.
 // GPU memory in GiB (what nvidia-smi reports, roughly).
 window.GPUS = [
   { id: "3060", name: "RTX 3060 · 12 GiB", bytes: 12 * 1024 ** 3 },
@@ -67,4 +95,6 @@ window.GPUS = [
   { id: "h100x8", name: "8 × H100 · 640 GiB", bytes: 8 * 80 * 1024 ** 3 },
   { id: "5090", name: "RTX 5090 · 32 GiB", bytes: 32 * 1024 ** 3 },
   { id: "h100", name: "H100 · 80 GiB", bytes: 80 * 1024 ** 3 },
+  { id: "8gb", name: "RTX 4060 · 8 GiB", bytes: 8 * 1024 ** 3 },
+  { id: "16gb", name: "RTX 5080 / 4060 Ti 16GB · 16 GiB", bytes: 16 * 1024 ** 3 },
 ];

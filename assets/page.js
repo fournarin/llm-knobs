@@ -146,6 +146,23 @@
     if (a && a.parentNode.scrollWidth > a.parentNode.clientWidth) a.parentNode.scrollLeft = a.offsetLeft - 24;
   });
 
+  // end of a lesson: how to help, in one line
+  document.addEventListener("DOMContentLoaded", () => {
+    const pager = document.querySelector("nav.pager");
+    if (!pager) return;
+    const p = document.createElement("p"); p.className = "helpline";
+    const repo = "https://github.com/fournarin/llm-knobs";
+    const paint = () => {
+      p.innerHTML = t({
+        en: 'Found this useful? <a href="' + repo + '">Star it on GitHub</a> so others can find it. Spotted a wrong number? <a href="' + repo + '/issues/new/choose">Tell us</a>.',
+        th: 'ถ้ามีประโยชน์ <a href="' + repo + '">กดดาวบน GitHub</a> ให้คนอื่นหาเจอง่ายขึ้น เจอตัวเลขผิด <a href="' + repo + '/issues/new/choose">บอกเราได้เลย</a>',
+        zh: '觉得有用？<a href="' + repo + '">在 GitHub 上点个 star</a>，让更多人看到。发现数字有误？<a href="' + repo + '/issues/new/choose">告诉我们</a>。',
+      });
+    };
+    document.addEventListener("langchange", paint); paint();
+    pager.after(p);
+  });
+
   // svg("rect", {x: 1}) -> SVG element
   window.svg = function (name, attrs, text) {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);

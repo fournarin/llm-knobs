@@ -9,7 +9,10 @@
 <meta property="og:title" content="01 · Temperature, top-k, top-p · llm-knobs">
 <meta property="og:description" content="Move temperature, top-k and top-p and watch which next tokens survive. An interactive lesson.">
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/01-sampling/">
-<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/01.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/01-sampling/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
@@ -105,11 +108,7 @@
   <div id="missions"></div>
   <div class="bench-foot">
     <div class="formula" id="formula"></div>
-    <p class="note">
-      <span lang="en">These logits are hand-written to look like real model output, not taken from a model. <code>scripts/dump_logits.py</code> prints real ones from any Hugging Face model in the same format.</span>
-      <span lang="th">logit ชุดนี้เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง ไม่ได้ดึงจากโมเดลจริง ถ้าอยากใช้ของจริงให้รัน <code>scripts/dump_logits.py</code> กับโมเดลใดก็ได้บน Hugging Face</span>
-      <span lang="zh">这些 logit 是手写的，只是模仿真实模型输出的形状，并非来自真实模型。<code>scripts/dump_logits.py</code> 可以从任意 Hugging Face 模型导出同样格式的真实数据。</span>
-    </p>
+    <p class="note" id="sourceNote"></p>
   </div>
 </section>
 
@@ -180,6 +179,7 @@
 <ol class="sources">
   <li>Holtzman, Buys, Du, Forbes, Choi. <em>The Curious Case of Neural Text Degeneration.</em> ICLR 2020. <a href="https://arxiv.org/abs/1904.09751">arXiv:1904.09751</a> <span lang="en">(top-p / nucleus sampling)</span><span lang="th">(top-p / nucleus sampling)</span><span lang="zh">（top-p / nucleus sampling）</span></li>
   <li>Fan, Lewis, Dauphin. <em>Hierarchical Neural Story Generation.</em> ACL 2018. <a href="https://arxiv.org/abs/1805.04833">arXiv:1805.04833</a> <span lang="en">(top-k sampling)</span><span lang="th">(top-k sampling)</span><span lang="zh">（top-k sampling）</span></li>
+  <li>Radford, Wu, Child, Luan, Amodei, Sutskever. <em>Language Models are Unsupervised Multitask Learners.</em> 2019. <span lang="en">(GPT-2 XL, the model behind the prompts marked with its name)</span><span lang="th">(GPT-2 XL โมเดลที่ใช้กับพรอมต์ที่มีชื่อนี้กำกับ)</span><span lang="zh">（GPT-2 XL，标有该名称的提示所用的模型）</span></li>
 </ol>
 
 <nav class="pager">
