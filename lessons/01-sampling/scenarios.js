@@ -11,7 +11,7 @@ window.SCENARIOS = [
   {
     id: "capital",
     prompt: "The capital of Thailand is",
-    note: { en: "One obvious answer, plus a few other words that could still start a correct sentence.", th: "มีคำตอบที่ชัดมากหนึ่งคำ ที่เหลือเป็นทางอ้อมทางไวยากรณ์", zh: "一个明显的答案，加上一串语法上的绕路。" },
+    note: { en: "One obvious answer, plus a few other words that could still start a correct sentence.", th: "มีคำตอบที่ชัดมากหนึ่งคำ ที่เหลือเป็นคำที่ขึ้นต้นประโยคที่ถูกได้เหมือนกัน", zh: "一个明显的答案，另外几个词也能开头说出正确的句子。" },
     source: "illustrative",
     tokens: [" Bangkok", " the", " a", " located", " also", " not", " Krung", " home", " one", " known", " situated", " in"],
     logits: [7.6, 5.6, 4.9, 4.3, 3.6, 3.4, 3.1, 2.8, 2.6, 2.4, 2.2, 1.9],
@@ -27,7 +27,7 @@ window.SCENARIOS = [
   {
     id: "breakfast",
     lang: "th",
-    prompt: "อาหารเช้าวันนี้ผมกิน",
+    prompt: "อาหารเช้าวันนี้กิน",
     note: { en: "Thai prompt: \"For breakfast today I ate...\"", th: "พรอมต์ภาษาไทย คำถัดไปมีหลายตัวเลือกที่ฟังดูเป็นธรรมชาติ", zh: "泰语提示：“今天早餐我吃了……”" },
     source: "illustrative",
     tokens: ["ข้าว", "โจ๊ก", "ขนมปัง", "ไข่", "ข้าวต้ม", "กาแฟ", "ก๋วยเตี๋ยว", "ปาท่องโก๋", "แซนด์วิช", "ผลไม้", "สลัด", "อะไร"],

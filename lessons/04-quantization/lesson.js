@@ -9,6 +9,7 @@
   const PARAMS_8B = 8.03e9;
   const GPU_MARKS = [{ name: "8 GiB", gib: 8 }, { name: "12 GiB", gib: 12 }, { name: "24 GiB", gib: 24 }];
   let now = null, missions = null;
+  const q3d = window.Quant3D && $("#quant3d") ? Quant3D.create($("#quant3d")) : null;
 
   function weights() {
     const w = base.slice();
@@ -43,6 +44,7 @@
       " &nbsp;·&nbsp; " + bits + " + 16/" + (st.group || N) + " = <span class=hl>" + (+bpw.toFixed(3)) + "</span> bits/weight";
 
     drawChart(w, q);
+    if (q3d) q3d.update(w, q, st.outlier ? OUT_I : -1, t({ en: "the big weight", th: "weight ตัวใหญ่", zh: "那个大权重" }));
     drawMem(gib);
     if (missions) missions.check();
   }
@@ -53,7 +55,7 @@
     const el = $("#qChart");
     const W = el.clientWidth || 700;
     const bands = Math.ceil(N / q.groupSize);
-    const bandH = bands > 4 ? 40 : bands > 1 ? 54 : 96, gap = 8, padL = 34, padR = 10, axisH = 22;
+    const bandH = bands > 4 ? 46 : bands > 1 ? 64 : 150, gap = 8, padL = 34, padR = 10, axisH = 22;
     const H = bands * (bandH + gap) + axisH;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);

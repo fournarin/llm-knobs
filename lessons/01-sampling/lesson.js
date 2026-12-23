@@ -15,6 +15,11 @@
   let rows = [];       // DOM rows for the current prompt, reused so widths can animate
   let last = null;     // what the bench shows right now, for the missions below
   let missions = null;
+  // the 3D fan under the bars; dragging it moves the temperature slider
+  const fan = window.TokenFan3D && $("#fan3d") ? TokenFan3D.create($("#fan3d"), {
+    camPos: [-3.3, 1.3, 9.6], target: [0.65, 0, 0], fitWidth: 7.5,
+    onTemp: (tt) => { el.temp.value = (Math.round(tt * 20) / 20).toFixed(2); syncSliders(); knobMoved(); },
+  }) : null;
 
   S.forEach((s, i) => {
     const o = document.createElement("option");
@@ -37,6 +42,7 @@
   function buildRows(s) {
     el.chart.replaceChildren();
     const order = s.tokens.map((tok, i) => i).sort((a, b) => s.logits[b] - s.logits[a]);
+    $("#lgSpace").hidden = !s.tokens.some((tk) => tk.startsWith(" "));
     rows = order.map((i) => {
       const row = document.createElement("div");
       row.className = "bar-row";
@@ -102,6 +108,7 @@
     $("#lgTick").hidden = !(st.topK > 0 || st.topP < 1);
     $("#lgDrawn").hidden = !counts;
     last = { st, keep, after, keptN, topIdx };
+    if (fan) fan.set({ tokens: st.s.tokens, probs: after, temp: st.temperature });
     if (missions) missions.check();
   }
 
@@ -114,7 +121,9 @@
     const { after } = LK.samplingPipeline(st.s.logits, st);
     const rand = LK.rng(seed++);
     counts = after.map(() => 0);
-    for (let n = 0; n < 200; n++) counts[LK.sampleIndex(after, rand())]++;
+    let lastDraw = 0;
+    for (let n = 0; n < 200; n++) { lastDraw = LK.sampleIndex(after, rand()); counts[lastDraw]++; }
+    if (fan) fan.pulse(lastDraw);
     const distinct = counts.filter((c) => c > 0).length;
     render();
     el.sampleNote.textContent = t({
@@ -173,11 +182,24 @@
     zh: "从这里开始：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
   }, $("#bench"));
 
+  // the guess uses the prompt that opens in the reader's own language
   Predict.create($("#guess"), "sampling", {
-    q: { en: "\"The capital of Thailand is...\" At temperature 1, Bangkok gets 76%. What does it get at temperature 0.2?", th: "\"เมืองหลวงของประเทศไทยคือ...\" ที่ temperature 1 คำว่า Bangkok ได้ 76% ถ้าเป็น temperature 0.2 จะได้เท่าไหร่", zh: "“泰国的首都是……”在 temperature 1 时，Bangkok 有 76%。temperature 0.2 时呢？" },
-    options: [{ en: "about 50%", th: "ประมาณ 50%", zh: "约 50%" }, { en: "about 85%", th: "ประมาณ 85%", zh: "约 85%" }, { en: "over 99.9%", th: "มากกว่า 99.9%", zh: "超过 99.9%" }],
+    q: {
+      en: "\"The capital of Thailand is...\" At temperature 1, Bangkok gets 76%. What does it get at temperature 0.2?",
+      th: "\"อาหารเช้าวันนี้กิน...\" ที่ temperature 1 คำว่า ข้าว ได้ 46% ถ้าลดเป็น temperature 0.2 จะได้เท่าไหร่",
+      zh: "“春节我们全家一起……”在 temperature 1 时，“吃”有 31%。temperature 0.2 时呢？",
+    },
+    options: [
+      { en: "about 50%", th: "ประมาณ 50%", zh: "约 30%" },
+      { en: "about 85%", th: "ประมาณ 75%", zh: "约 60%" },
+      { en: "over 99.9%", th: "เกือบ 99%", zh: "约 85%" },
+    ],
     answer: 2,
-    why: { en: "Dividing by 0.2 multiplies every gap between scores by 5, so the 2-point lead becomes a 10-point lead and the runner-up drops to about 0.005%. Check it below with the capital-city prompt.", th: "การหารด้วย 0.2 ทำให้ช่องว่างระหว่างคะแนนกว้างขึ้น 5 เท่า คะแนนที่นำอยู่ 2 แต้มจึงกลายเป็นนำ 10 แต้ม ตัวอันดับสองเหลือประมาณ 0.005% ลองดูด้านล่างด้วยพรอมต์เมืองหลวง", zh: "除以 0.2 会把分数之间的差距放大 5 倍，领先 2 分变成领先 10 分，第二名只剩约 0.005%。下面选“首都”提示亲自看看。" },
+    why: {
+      en: "Dividing by 0.2 multiplies every gap between scores by 5, so the 2-point lead becomes a 10-point lead and the runner-up drops to about 0.005%. Check it below with the capital-city prompt.",
+      th: "98.8% การหารด้วย 0.2 ทำให้ช่องว่างระหว่างคะแนนกว้างขึ้น 5 เท่า ข้าวนำโจ๊กอยู่ 0.9 แต้มจึงกลายเป็นนำ 4.5 แต้ม โจ๊กเหลือราว 1% ลองเลื่อน temperature ด้านล่างดู",
+      zh: "85.5%。除以 0.2 会把分数差距放大 5 倍，“吃”领先“回”0.4 分变成领先 2 分，“回”降到约 12%。领先不多，所以还没到 99%。下面拖动 temperature 试试。",
+    },
   });
   document.addEventListener("langchange", () => {
     const want = scenarioForLang();

@@ -151,7 +151,7 @@
 <h2><span lang="en">Why it gets so big</span><span lang="th">ทำไมมันใหญ่ขนาดนี้</span><span lang="zh">为什么它会这么大</span></h2>
 <div class="analogy">
   <span lang="en"><b>The short version:</b> notes for every token, in every layer, for every person you serve at once. Three things multiply together, and none of them stays small for long.</span>
-  <span lang="th"><b>สรุปสั้น ๆ:</b> ต้องจดโน้ตของทุก token ในทุก layer ให้ทุกคนที่ใช้งานพร้อมกัน สามอย่างนี้คูณกัน และไม่มีอันไหนเล็กนาน</span><span lang="zh"><b>简单说：</b>每个 token、每一层、每个同时在用的人，都要一份笔记。这三样相乘，哪一样都不会一直很小。</span>
+  <span lang="th"><b>สรุปสั้น ๆ:</b> ต้องจดโน้ตของทุก token ในทุก layer ให้ทุกคนที่ใช้งานพร้อมกัน สามตัวนี้คูณกัน และทุกตัวโตขึ้นเรื่อย ๆ</span><span lang="zh"><b>简单说：</b>每个 token、每一层、每个同时在用的人，都要一份笔记。这三样相乘，哪一样都不会一直很小。</span>
 </div>
 <p>
   <span lang="en">Every layer keeps one key vector and one value vector per KV head, for every token, for every request in the batch. Nothing in that list shrinks as the conversation grows. Llama 3.1 8B in fp16 needs 128 KiB of cache per token. One 128k-token request is 16 GiB of cache, more than the 15 GiB its bf16 weights take.</span>
@@ -172,10 +172,11 @@
 
 <div class="callout">
   <span lang="en">The calculator counts weights and cache only. Real servers also need room for activations, the framework itself and fragmentation, so treat its answer as the best case. The int4 size also leaves out the small extra that quantization scales take. Paged allocation, as in vLLM's PagedAttention, exists to cut that waste.</span>
-  <span lang="th">เครื่องคำนวณนับแค่ weight กับ cache เซิร์ฟเวอร์จริงยังต้องเผื่อที่ให้ activation ตัว framework และ memory ที่แตกเป็นชิ้น ให้ถือว่าตัวเลขนี้เป็นกรณีดีที่สุด ขนาดแบบ int4 ก็ยังไม่ได้รวมส่วนเล็ก ๆ ที่ค่า scale ของ quantization ใช้ การจอง memory แบบ paged อย่าง PagedAttention ของ vLLM มีไว้ลดส่วนที่เสียเปล่านี้</span><span lang="zh">计算器只统计权重和缓存。真实的服务还要给激活值、框架本身和内存碎片留空间，所以请把结果当作最理想的情况。int4 的大小也没有算上量化缩放因子带来的少量额外开销。vLLM 的 PagedAttention 这类分页分配方式，就是为了减少这部分浪费。</span>
+  <span lang="th">เครื่องคำนวณนับแค่ weight กับ cache เซิร์ฟเวอร์จริงยังต้องเผื่อที่ให้ activation ตัว framework และ memory ที่แตกเป็นชิ้น ให้ถือว่าตัวเลขนี้เป็นกรณีดีที่สุด ขนาด int4 ยังไม่นับ memory เล็กน้อยที่ใช้เก็บค่า scale การจอง memory แบบ paged อย่าง PagedAttention ของ vLLM มีไว้ลดส่วนที่เสียเปล่านี้</span><span lang="zh">计算器只统计权重和缓存。真实的服务还要给激活值、框架本身和内存碎片留空间，所以请把结果当作最理想的情况。int4 的大小也没有算上量化缩放因子带来的少量额外开销。vLLM 的 PagedAttention 这类分页分配方式，就是为了减少这部分浪费。</span>
 </div>
 
-<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">Estimate the KV cache for Llama 3.1 8B at 8,192 tokens in fp16.</span><span lang="th">ประมาณ KV cache ของ Llama 3.1 8B ที่ 8,192 token แบบ fp16</span><span lang="zh">估算 Llama 3.1 8B 在 8,192 个 token、fp16 下的 KV cache。</span></summary>

@@ -10,6 +10,11 @@
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js"></script>
 <script src="scenarios.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
+<script src="../../assets/scene3d.js"></script>
+<script src="../../assets/hero3d.js"></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -74,6 +79,7 @@
       <div class="legend">
         <span><i style="background:var(--accent)"></i><span lang="en">chance after all three knobs</span><span lang="th">โอกาสหลังผ่านทั้งสามปุ่ม</span><span lang="zh">经过三个旋钮后的概率</span></span>
         <span id="lgTick" hidden><i class="tick"></i><span lang="en">chance before top-k and top-p cut anything</span><span lang="th">โอกาสก่อน top-k และ top-p ตัดออก</span><span lang="zh">top-k 和 top-p 剔除之前的概率</span></span>
+        <span id="lgSpace" hidden><b class="sp-key">·</b><span lang="en">a space before the word (models count it as part of the token)</span><span lang="th">มีเว้นวรรคหน้าคำ (โมเดลนับเว้นวรรคเป็นส่วนหนึ่งของ token)</span><span lang="zh">词前面有空格（模型把空格算作 token 的一部分）</span></span>
         <span id="lgDrawn" hidden><i style="background:var(--blue)"></i><span lang="en">how often it was drawn</span><span lang="th">จำนวนครั้งที่ถูกสุ่มได้</span><span lang="zh">被采到的次数</span></span>
       </div>
       <div class="stats">
@@ -82,6 +88,11 @@
         <div class="stat"><small><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></small><b id="rEnt"></b></div>
       </div>
       <p class="note" id="sampleNote"></p>
+      <div class="fan-head">
+        <b><span lang="en">The same choice in 3D</span><span lang="th">การเลือกเดียวกันในแบบ 3D</span><span lang="zh">同一个选择的 3D 视图</span></b>
+        <span><span lang="en">More threads means a higher chance. Drag sideways to change the temperature.</span><span lang="th">เส้นยิ่งเยอะ โอกาสยิ่งสูง ลากซ้ายขวาเพื่อเปลี่ยน temperature</span><span lang="zh">线越多，概率越高。左右拖动可以改变 temperature。</span></span>
+      </div>
+      <div class="scene fan" id="fan3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The bars above show the same numbers."></div>
     </div>
   </div>
   <div id="missions"></div>
@@ -99,20 +110,20 @@
 
 <h3>temperature</h3>
 <p>
-  <span lang="en"><b class="lead">In short: low means play it safe, high means take chances.</b> Before softmax turns the scores into chances, every logit is divided by <code>T</code>. Below 1, the scores spread further apart, so the favourite gets an even bigger share. Above 1, they move closer together, so tokens further down the list get a real chance. Near 0 the model picks its top token almost every time. Many APIs accept <code>T = 0</code> and read it as "just take the top token", since you can't divide by zero.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: ต่ำ = เล่นเซฟ เลือกตัวเต็ง สูง = กล้าเสี่ยง ตัวรองมีลุ้น</b> ก่อนที่ softmax จะเปลี่ยนคะแนนเป็นเปอร์เซ็นต์ คะแนน logit ทุกตัวจะถูกหารด้วย <code>T</code> ก่อน ถ้า T ต่ำกว่า 1 คะแนนจะห่างกันมากขึ้น ตัวเต็งเลยได้เปอร์เซ็นต์มากขึ้นอีก ถ้า T สูงกว่า 1 คะแนนจะเข้ามาใกล้กัน ตัวท้าย ๆ เริ่มมีโอกาสจริง ยิ่ง T ใกล้ 0 โมเดลยิ่งเลือกตัวอันดับหนึ่งเกือบทุกครั้ง หลาย API ให้ใส่ <code>T = 0</code> ได้ และถือว่าแปลว่า "เลือกตัวอันดับหนึ่งเลย" เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh"><b class="lead">一句话：低 = 求稳，选第一名；高 = 敢冒险，后面的也有机会。</b> 在 softmax 把分数变成概率之前，每个 logit 都先除以 <code>T</code>。T 小于 1，分数之间拉得更开，第一名分到更多；T 大于 1，分数靠得更近，排在后面的 token 才有真正的机会。T 越接近 0，模型几乎每次都选第一名。很多 API 允许 <code>T = 0</code>，并把它理解为“直接选第一名”，因为不能除以零。</span>
+  <span lang="en"><b class="lead">Low means play it safe, high means take chances.</b> Before softmax turns the scores into chances, every logit is divided by <code>T</code>. Below 1, the scores spread further apart, so the favourite gets an even bigger share. Above 1, they move closer together, so tokens further down the list get a real chance. Near 0 the model picks its top token almost every time. Many APIs accept <code>T = 0</code> and read it as "just take the top token", since you can't divide by zero.</span>
+  <span lang="th"><b class="lead">ต่ำ = เล่นเซฟ เลือกตัวเต็ง สูง = กล้าเสี่ยง ตัวรองมีลุ้น</b> ก่อนที่ softmax จะเปลี่ยนคะแนนเป็นเปอร์เซ็นต์ คะแนน logit ทุกตัวจะถูกหารด้วย <code>T</code> ก่อน ถ้า T ต่ำกว่า 1 คะแนนจะห่างกันมากขึ้น ตัวเต็งเลยได้เปอร์เซ็นต์มากขึ้นอีก ถ้า T สูงกว่า 1 คะแนนจะเข้ามาใกล้กัน ตัวท้าย ๆ เริ่มมีโอกาสจริง ยิ่ง T ใกล้ 0 โมเดลยิ่งเลือกตัวอันดับหนึ่งเกือบทุกครั้ง หลาย API ให้ใส่ <code>T = 0</code> ได้ และถือว่าแปลว่า "เลือกตัวอันดับหนึ่งเลย" เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh"><b class="lead">低 = 求稳，选第一名；高 = 敢冒险，后面的也有机会。</b> 在 softmax 把分数变成概率之前，每个 logit 都先除以 <code>T</code>。T 小于 1，分数之间拉得更开，第一名分到更多；T 大于 1，分数靠得更近，排在后面的 token 才有真正的机会。T 越接近 0，模型几乎每次都选第一名。很多 API 允许 <code>T = 0</code>，并把它理解为“直接选第一名”，因为不能除以零。</span>
 </p>
 
 <h3>top-k</h3>
 <p>
-  <span lang="en"><b class="lead">In short: only the top k tokens can be picked.</b> Keep the <code>k</code> most likely tokens, drop the rest, and scale the survivors back up so they add to 100%. The catch is that <code>k</code> is a fixed count and doesn't care how sure the model is: at temperature 1, <code>k = 5</code> throws away 4% on the capital-city prompt but 20% on the colour prompt.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: ให้ลุ้นได้แค่ k ตัวแรก</b> เก็บ token ที่โอกาสสูงสุด <code>k</code> ตัว ทิ้งที่เหลือ แล้วขยายเปอร์เซ็นต์ของตัวที่รอดให้รวมกันได้ 100% เหมือนเดิม ข้อเสียคือ <code>k</code> เป็นจำนวนตายตัว มันไม่ดูว่าโมเดลมั่นใจแค่ไหน ที่ temperature 1 ถ้าตั้ง <code>k = 5</code> พรอมต์เมืองหลวงเสียไปแค่ 4% แต่พรอมต์สีที่ชอบเสียไปถึง 20%</span><span lang="zh"><b class="lead">一句话：只有前 k 个 token 能被选中。</b> 只留下概率最高的 <code>k</code> 个，其余丢掉，再把留下的放大到总和 100%。问题是 <code>k</code> 是固定的个数，不管模型有多确定：temperature 为 1 时，<code>k = 5</code> 在“首都”提示上只丢掉 4%，在“颜色”提示上却丢掉 20%。</span>
+  <span lang="en"><b class="lead">Only the top k tokens can be picked.</b> Keep the <code>k</code> most likely tokens, drop the rest, and scale the survivors back up so they add to 100%. The catch is that <code>k</code> is a fixed count and doesn't care how sure the model is: at temperature 1, <code>k = 5</code> throws away 4% on the capital-city prompt but 20% on the colour prompt.</span>
+  <span lang="th"><b class="lead">ให้ลุ้นได้แค่ k ตัวแรก</b> เก็บ token ที่โอกาสสูงสุด <code>k</code> ตัว ทิ้งที่เหลือ แล้วขยายเปอร์เซ็นต์ของตัวที่รอดให้รวมกันได้ 100% เหมือนเดิม ข้อเสียคือ <code>k</code> เป็นจำนวนตายตัว มันไม่ดูว่าโมเดลมั่นใจแค่ไหน ที่ temperature 1 ถ้าตั้ง <code>k = 5</code> พรอมต์เมืองหลวงเสียไปแค่ 4% แต่พรอมต์สีที่ชอบเสียไปถึง 20%</span><span lang="zh"><b class="lead">只有前 k 个 token 能被选中。</b> 只留下概率最高的 <code>k</code> 个，其余丢掉，再把留下的放大到总和 100%。问题是 <code>k</code> 是固定的个数，不管模型有多确定：temperature 为 1 时，<code>k = 5</code> 在“首都”提示上只丢掉 4%，在“颜色”提示上却丢掉 20%。</span>
 </p>
 
 <h3>top-p (nucleus)</h3>
 <p>
-  <span lang="en"><b class="lead">In short: keep the top tokens until their chances add up to p.</b> Start at the most likely token and keep adding chances until the total reaches <code>p</code>. Drop everything after that. Because it counts chance, not tokens, it adjusts by itself: a confident model keeps one or two tokens, an unsure one keeps many.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: เก็บตัวท็อปไว้จนเปอร์เซ็นต์รวมกันถึง p</b> เริ่มจากตัวที่โอกาสสูงสุด บวกเปอร์เซ็นต์ลงไปเรื่อย ๆ พอรวมถึง <code>p</code> ก็หยุด ตัวที่เหลือตัดทิ้งหมด เพราะมันดูที่เปอร์เซ็นต์รวม ไม่ได้ดูจำนวนตัว มันจึงปรับตามสถานการณ์ได้เอง ถ้าโมเดลมั่นใจก็เหลือแค่ 1 ถึง 2 ตัว ถ้าไม่มั่นใจก็เหลือหลายตัว</span><span lang="zh"><b class="lead">一句话：从第一名往下留，直到概率加起来达到 p。</b> 从概率最高的 token 开始，一个个加上去，总和一到 <code>p</code> 就停，后面的全部丢掉。因为它看的是概率总和而不是个数，所以会自动调整：模型很确定时只剩一两个，不确定时会留下很多。</span>
+  <span lang="en"><b class="lead">Keep the top tokens until their chances add up to p.</b> Start at the most likely token and keep adding chances until the total reaches <code>p</code>. Drop everything after that. Because it counts chance, not tokens, it adjusts by itself: a confident model keeps one or two tokens, an unsure one keeps many.</span>
+  <span lang="th"><b class="lead">เก็บตัวท็อปไว้จนเปอร์เซ็นต์รวมกันถึง p</b> เริ่มจากตัวที่โอกาสสูงสุด บวกเปอร์เซ็นต์ลงไปเรื่อย ๆ พอรวมถึง <code>p</code> ก็หยุด ตัวที่เหลือตัดทิ้งหมด เพราะมันดูที่เปอร์เซ็นต์รวม ไม่ได้ดูจำนวนตัว มันจึงปรับตามสถานการณ์ได้เอง ถ้าโมเดลมั่นใจก็เหลือแค่ 1 ถึง 2 ตัว ถ้าไม่มั่นใจก็เหลือหลายตัว</span><span lang="zh"><b class="lead">从第一名往下留，直到概率加起来达到 p。</b> 从概率最高的 token 开始，一个个加上去，总和一到 <code>p</code> 就停，后面的全部丢掉。因为它看的是概率总和而不是个数，所以会自动调整：模型很确定时只剩一两个，不确定时会留下很多。</span>
 </p>
 
 <div class="callout">
@@ -120,7 +131,7 @@
   <span lang="th">หน้านี้ทำ temperature ก่อน แล้วค่อย top-k แล้วค่อย top-p เนื่องจาก temperature เปลี่ยนเปอร์เซ็นต์ของแต่ละตัวไปก่อนที่ top-p จะเอามาบวก ค่า <code>p</code> เดียวกันจึงเหลือ token ไม่เท่ากันเมื่อ temperature ต่างกัน ลองเลือกพรอมต์สีที่ชอบ ตั้ง <code>top-p = 0.9</code> แล้วเลื่อน temperature จาก 0.5 ไป 1.5 ดูว่าเหลือกี่ตัว</span><span lang="zh">本页先做 temperature，再做 top-k，最后做 top-p。temperature 先改变了每个 token 的概率，top-p 再去累加，所以同一个 <code>p</code> 在不同温度下留下的 token 数量不一样。试试“颜色”提示，设 <code>top-p = 0.9</code>，再把 temperature 从 0.5 拖到 1.5。</span>
 </div>
 
-<h2><span lang="en">Three things that surprise people</span><span lang="th">สามเรื่องที่คนมักเข้าใจผิด</span><span lang="zh">三个常让人意外的点</span></h2>
+<h2><span lang="en">Where people usually go wrong</span><span lang="th">จุดที่คนมักเข้าใจผิด</span><span lang="zh">常见的误解</span></h2>
 <ol class="facts">
   <li>
     <span lang="en"><b>Temperature never changes the ranking.</b> Dividing every score by the same positive number keeps their order, so top-k keeps exactly the same tokens at every temperature. Only their shares change. Set <code>k = 3</code> and sweep temperature to see it.</span>
@@ -136,7 +147,8 @@
   </li>
 </ol>
 
-<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
 
 <div class="qa-list">
 <details class="qa">

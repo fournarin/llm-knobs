@@ -230,6 +230,67 @@
     return out;
   }
 
+  // ------------------------------------------------------------ mixture of experts
+  // Toy router scores for a list of token kinds ("word", "code", "punct"):
+  // each kind leans toward a different part of the expert ring, one expert is
+  // a little more popular with everyone (as real routers drift without
+  // balancing), plus fixed-seed noise.
+  function toyRouterLogits(kinds, E, seed) {
+    const phase = { word: 0, code: 2.1, punct: 4.2 };
+    const noise = normals(kinds.length * E, 1, seed);
+    return kinds.map((k, t) => Array.from({ length: E }, (_, e) =>
+      1.2 * Math.cos((2 * Math.PI * e) / E - phase[k]) + (e === 0 ? 0.8 : 0) + 0.9 * noise[t * E + e]));
+  }
+
+  // Top-k routing. bias (one per expert) only changes which experts are chosen,
+  // as in DeepSeek-V3; the gate weights are a softmax over the chosen experts'
+  // original scores, as in Mixtral.
+  function routeTopK(scores, k, bias) {
+    return scores.map((row) => {
+      const order = row.map((v, e) => e).sort((a, b) => (row[b] + (bias ? bias[b] : 0)) - (row[a] + (bias ? bias[a] : 0)));
+      const pick = order.slice(0, k);
+      const m = Math.max(...pick.map((e) => row[e]));
+      const w = pick.map((e) => Math.exp(row[e] - m));
+      const sum = w.reduce((a, b) => a + b, 0);
+      return { experts: pick, weights: w.map((x) => x / sum) };
+    });
+  }
+
+  // Each expert takes at most `capacity` (token, expert) pairs, first come first
+  // served in token order. The rest are dropped: that token skips this expert.
+  function applyCapacity(routes, E, capacity) {
+    const load = new Array(E).fill(0), demand = new Array(E).fill(0);
+    let dropped = 0;
+    const kept = routes.map((r) => r.experts.map((e) => {
+      demand[e]++;
+      if (load[e] < capacity) { load[e]++; return true; }
+      dropped++; return false;
+    }));
+    return { load, demand, dropped, kept };
+  }
+
+  function capacityFor(nTokens, k, E, factor) { return Math.ceil((factor * nTokens * k) / E); }
+
+  // Auxiliary-loss-free balancing in the style of DeepSeek-V3: after each step,
+  // lower the bias of experts that got more than their share and raise the
+  // bias of those that got less, by a fixed step gamma.
+  function balanceBias(scores, k, E, steps, gamma) {
+    const bias = new Array(E).fill(0);
+    for (let s = 0; s < steps; s++) {
+      const load = new Array(E).fill(0);
+      routeTopK(scores, k, bias).forEach((r) => r.experts.forEach((e) => load[e]++));
+      const mean = (scores.length * k) / E;
+      for (let e = 0; e < E; e++) bias[e] -= gamma * Math.sign(load[e] - mean);
+    }
+    return bias;
+  }
+
+  // parameters in a model with `shared` always-on parameters and E experts of
+  // `perExpert` each, of which k run for every token
+  function moeParams(shared, perExpert, E, k) {
+    return { total: shared + E * perExpert, active: shared + k * perExpert };
+  }
+
   function fmtBytes(b) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let i = 0;
@@ -248,6 +309,7 @@
     BYTES, kvBytesPerToken, kvBytes, weightBytes, kvWorkWithoutCache, kvWorkWithCache, maxCachedTokens,
     expectedTokensPerRound, walltimeSpeedup, bestGamma, acceptanceRate, speculativeSample, simulateRound,
     quantize, relError, meanAbsRelError, bitsPerWeight, normals,
+    toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     fmtBytes, fmtInt,
   };
 

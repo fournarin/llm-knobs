@@ -9,6 +9,11 @@
 <script src="../../assets/glossary.js"></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
+<script src="../../assets/scene3d.js"></script>
+<script src="quant3d.js"></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -46,6 +51,7 @@
         <div class="control">
           <label for="bits"><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span> <output id="bitsOut"></output></label>
           <input id="bits" type="range" min="0" max="4" step="1" value="0">
+          <div class="range-ends"><span><span lang="en">more precise</span><span lang="th">แม่นกว่า</span><span lang="zh">更精确</span></span><span><span lang="en">smaller</span><span lang="th">เล็กกว่า</span><span lang="zh">更小</span></span></div>
         </div>
         <div class="control">
           <label><span lang="en">one scale for</span><span lang="th">ใช้ scale เดียวกันสำหรับ</span><span lang="zh">共用一个缩放系数的范围</span></label>
@@ -76,6 +82,11 @@
         <div class="stat"><small><span lang="en">Llama 3.1 8B weights</span><span lang="th">weight ของ Llama 3.1 8B</span><span lang="zh">Llama 3.1 8B 权重大小</span></small><b id="qSize"></b></div>
       </div>
       <div class="membar" id="qMem"></div>
+      <div class="fan-head">
+        <b><span lang="en">The same 128 weights in 3D</span><span lang="th">weight 128 ตัวเดียวกันในแบบ 3D</span><span lang="zh">同样的 128 个权重的 3D 视图</span></b>
+        <span><span lang="en">Each line is a weight, the dot is where it lands, the frames are the values its group can store.</span><span lang="th">แต่ละเส้นคือ weight หนึ่งตัว จุดคือค่าที่ถูกปัดไป กรอบบาง ๆ คือค่าที่กลุ่มนั้นเก็บได้</span><span lang="zh">每根线是一个权重，点是它被舍入到的位置，细框是这一组能存的值。</span></span>
+      </div>
+      <div class="scene quant" id="quant3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above shows the same numbers."></div>
     </div>
   </div>
   <div id="missions"></div>
@@ -96,20 +107,20 @@
 
 <h3><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span></h3>
 <p>
-  <span lang="en"><b class="lead">In short: fewer bits, fewer values to choose from.</b> With <code>b</code> bits a weight can only be one of about <code>2^b</code> values, evenly spaced. Every weight is rounded to the nearest one. 8 bits gives 255 steps and the error is under 1%. 4 bits gives 15 steps and the error is about 12% in this sample. Each bit you remove halves the number of steps, so the error roughly doubles.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: bit น้อยลง ค่าที่เลือกได้ก็น้อยลง</b> ถ้าใช้ <code>b</code> bit weight จะเป็นได้แค่ประมาณ <code>2^b</code> ค่าที่ห่างเท่า ๆ กัน แต่ละตัวถูกปัดไปหาค่าที่ใกล้ที่สุด 8 bit มี 255 ขั้น คลาดเคลื่อนไม่ถึง 1% 4 bit มี 15 ขั้น คลาดเคลื่อนประมาณ 12% ในตัวอย่างนี้ ทุก bit ที่ตัดออก จำนวนขั้นจะลดลงครึ่งหนึ่ง ความคลาดเคลื่อนจึงเพิ่มประมาณเท่าตัว</span><span lang="zh"><b class="lead">一句话：位数越少，能选的值越少。</b>用 <code>b</code> 位时，一个权重只能是大约 <code>2^b</code> 个等间距的值之一，每个权重都被舍入到最近的那个。8 位有 255 档，误差不到 1%；4 位只有 15 档，在这个样本里误差约 12%。每少一位，档数减半，误差大约翻倍。</span>
+  <span lang="en"><b class="lead">Fewer bits, fewer values to choose from.</b> With <code>b</code> bits a weight can only be one of about <code>2^b</code> values, evenly spaced. Every weight is rounded to the nearest one. 8 bits gives 255 steps and the error is under 1%. 4 bits gives 15 steps and the error is about 12% in this sample. Each bit you remove halves the number of steps, so the error roughly doubles.</span>
+  <span lang="th"><b class="lead">bit น้อยลง ค่าที่เลือกได้ก็น้อยลง</b> ถ้าใช้ <code>b</code> bit weight จะเป็นได้แค่ประมาณ <code>2^b</code> ค่าที่ห่างเท่า ๆ กัน แต่ละตัวถูกปัดไปหาค่าที่ใกล้ที่สุด 8 bit มี 255 ขั้น คลาดเคลื่อนไม่ถึง 1% 4 bit มี 15 ขั้น คลาดเคลื่อนประมาณ 12% ในตัวอย่างนี้ ทุก bit ที่ตัดออก จำนวนขั้นจะลดลงครึ่งหนึ่ง ความคลาดเคลื่อนจึงเพิ่มประมาณเท่าตัว</span><span lang="zh"><b class="lead">位数越少，能选的值越少。</b>用 <code>b</code> 位时，一个权重只能是大约 <code>2^b</code> 个等间距的值之一，每个权重都被舍入到最近的那个。8 位有 255 档，误差不到 1%；4 位只有 15 档，在这个样本里误差约 12%。每少一位，档数减半，误差大约翻倍。</span>
 </p>
 
 <h3><span lang="en">one scale per group</span><span lang="th">scale หนึ่งตัวต่อหนึ่งกลุ่ม</span><span lang="zh">每组一个缩放系数</span></h3>
 <p>
-  <span lang="en"><b class="lead">In short: let each small group pick its own ruler.</b> The steps are spread so the biggest weight in the group just fits: <code>scale = max|w| / (2^(b−1) − 1)</code>. One big weight therefore makes the steps wide for everyone who shares its scale. Giving each group of 16, 32 or 64 weights its own scale keeps that damage inside one group. It costs a little memory: one 16-bit scale per group, so groups of 32 add half a bit to every weight, and even "all 128" adds 16/128 of a bit.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: ให้แต่ละกลุ่มเล็ก ๆ มีไม้บรรทัดของตัวเอง</b> ช่วงห่างของขั้นจะถูกขยายให้ weight ที่ใหญ่ที่สุดในกลุ่มพอดี คือ <code>scale = max|w| / (2^(b−1) − 1)</code> weight ใหญ่ตัวเดียวจึงทำให้ขั้นกว้างขึ้นสำหรับทุกตัวที่ใช้ scale ร่วมกับมัน ถ้าให้กลุ่มละ 16, 32 หรือ 64 ตัวมี scale ของตัวเอง ความเสียหายก็อยู่แค่ในกลุ่มนั้น แลกกับ memory นิดหน่อย คือ scale 16 bit หนึ่งตัวต่อกลุ่ม ถ้ากลุ่มละ 32 ตัว ทุก weight จะเพิ่มอีกครึ่ง bit</span><span lang="zh"><b class="lead">一句话：让每个小组用自己的尺子。</b>档位会拉开到刚好装下组里最大的权重：<code>scale = max|w| / (2^(b−1) − 1)</code>。所以一个大权重会让共用这个缩放系数的所有权重档位都变宽。给每 16、32 或 64 个权重各自一个缩放系数，就能把损害限制在一组之内。代价是一点显存：每组一个 16 位的缩放系数，32 个一组时每个权重多出半位。</span>
+  <span lang="en"><b class="lead">Let each small group pick its own ruler.</b> The steps are spread so the biggest weight in the group just fits: <code>scale = max|w| / (2^(b−1) − 1)</code>. One big weight therefore makes the steps wide for everyone who shares its scale. Giving each group of 16, 32 or 64 weights its own scale keeps that damage inside one group. It costs a little memory: one 16-bit scale per group, so groups of 32 add half a bit to every weight, and even "all 128" adds 16/128 of a bit.</span>
+  <span lang="th"><b class="lead">ให้แต่ละกลุ่มเล็ก ๆ มีไม้บรรทัดของตัวเอง</b> ช่วงห่างของขั้นจะถูกขยายให้ weight ที่ใหญ่ที่สุดในกลุ่มพอดี คือ <code>scale = max|w| / (2^(b−1) − 1)</code> weight ใหญ่ตัวเดียวจึงทำให้ขั้นกว้างขึ้นสำหรับทุกตัวที่ใช้ scale ร่วมกับมัน ถ้าให้กลุ่มละ 16, 32 หรือ 64 ตัวมี scale ของตัวเอง ความเสียหายก็อยู่แค่ในกลุ่มนั้น แลกกับ memory นิดหน่อย คือ scale 16 bit หนึ่งตัวต่อกลุ่ม ถ้ากลุ่มละ 32 ตัว ทุก weight จะเพิ่มอีกครึ่ง bit</span><span lang="zh"><b class="lead">让每个小组用自己的尺子。</b>档位会拉开到刚好装下组里最大的权重：<code>scale = max|w| / (2^(b−1) − 1)</code>。所以一个大权重会让共用这个缩放系数的所有权重档位都变宽。给每 16、32 或 64 个权重各自一个缩放系数，就能把损害限制在一组之内。代价是一点显存：每组一个 16 位的缩放系数，32 个一组时每个权重多出半位。</span>
 </p>
 
 <h3><span lang="en">the outlier</span><span lang="th">ตัวที่ใหญ่ผิดปกติ (outlier)</span><span lang="zh">离群值</span></h3>
 <p>
-  <span lang="en"><b class="lead">In short: one huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem too. A few weights are much larger than the rest, and it is worse in the activations: Dettmers et al. found that in models above about 6.7B parameters, a handful of hidden dimensions carry huge values for almost every token. Their LLM.int8() method keeps those few dimensions in 16-bit and rounds the rest to 8-bit.</span>
-  <span lang="th"><b class="lead">สรุปสั้น ๆ: weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวกลายเป็น 0 โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัวที่ใหญ่กว่าตัวอื่นมาก และที่เจอบ่อยกว่าคือใน activation Dettmers และคณะพบว่าในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์ จะมีมิติภายในไม่กี่มิติที่มีค่าใหญ่มากแทบทุก token วิธี LLM.int8() ของพวกเขาจึงเก็บมิติพวกนั้นไว้แบบ 16 bit แล้วปัดที่เหลือเป็น 8 bit</span><span lang="zh"><b class="lead">一句话：一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题。少数权重比其他的大得多，而激活里更严重：Dettmers 等人发现，参数量超过约 6.7B 的模型里，有少数几个隐藏维度几乎在每个 token 上都取很大的值。他们的 LLM.int8() 方法把这几个维度保留为 16 位，其余舍入到 8 位。</span>
+  <span lang="en"><b class="lead">One huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem too. A few weights are much larger than the rest, and it is worse in the activations: Dettmers et al. found that in models above about 6.7B parameters, a handful of hidden dimensions carry huge values for almost every token. Their LLM.int8() method keeps those few dimensions in 16-bit and rounds the rest to 8-bit.</span>
+  <span lang="th"><b class="lead">weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวกลายเป็น 0 โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัวที่ใหญ่กว่าตัวอื่นมาก และที่เจอบ่อยกว่าคือใน activation Dettmers และคณะพบว่าในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์ จะมีมิติภายในไม่กี่มิติที่มีค่าใหญ่มากแทบทุก token วิธี LLM.int8() ของพวกเขาจึงเก็บมิติพวกนั้นไว้แบบ 16 bit แล้วปัดที่เหลือเป็น 8 bit</span><span lang="zh"><b class="lead">一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题。少数权重比其他的大得多，而激活里更严重：Dettmers 等人发现，参数量超过约 6.7B 的模型里，有少数几个隐藏维度几乎在每个 token 上都取很大的值。他们的 LLM.int8() 方法把这几个维度保留为 16 位，其余舍入到 8 位。</span>
 </p>
 
 <h2><span lang="en">How real formats deal with it</span><span lang="th">ฟอร์แมตจริงแก้ปัญหานี้ยังไง</span><span lang="zh">真实的格式怎么处理</span></h2>
@@ -124,7 +135,8 @@
   <span lang="th">quantize แค่ weight ก็ช่วยประหยัด memory และถ้า batch เล็กก็ทำให้ decode เร็วขึ้นด้วย เพราะตอนนั้น GPU ใช้เวลาส่วนใหญ่รออ่าน weight จาก memory ถ้า quantize activation ด้วย เช่นแบบ W8A8 GPU จะใช้การคำนวณ int8 ที่เร็วกว่าได้ แต่ activation ที่มีค่าผิดปกติทำให้ยากขึ้น</span><span lang="zh">只量化权重就能省显存；batch 小的时候还能加快解码，因为这时 GPU 大部分时间在等从显存读权重。连激活也一起量化（比如 W8A8）能让 GPU 用更快的 int8 运算，但激活里的离群值让这件事更难。</span>
 </p>
 
-<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">How much memory do Llama 2 70B's weights need in 4-bit with groups of 128?</span><span lang="th">weight ของ Llama 2 70B แบบ 4 bit กลุ่มละ 128 ใช้ memory เท่าไหร่</span><span lang="zh">Llama 2 70B 的权重用 4 位、每组 128 个，需要多少显存？</span></summary>

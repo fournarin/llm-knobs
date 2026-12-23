@@ -9,6 +9,11 @@
 <script src="../../assets/glossary.js"></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
+<script src="../../assets/scene3d.js"></script>
+<script src="spec3d.js"></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -26,12 +31,15 @@
 <span class="chip"><span class="dot"></span><span lang="en">Lesson 03</span><span lang="th">บทที่ 03</span><span lang="zh">第 03 课</span></span>
 <h1><span lang="en">Speculative decoding: guess fast, check once</span><span lang="th">Speculative decoding: เดาเร็ว ตรวจทีเดียว</span><span lang="zh">投机解码：猜得快，一次验完</span></h1>
 <p class="lede">
-  <span lang="en">A small model drafts a few tokens. The big model checks all of them in one forward pass and keeps the ones it agrees with. You get several tokens for the price of one big-model step, and the output is exactly what the big model would have written anyway.</span>
-  <span lang="th">ให้โมเดลเล็กร่างมาก่อนหลาย token แล้วให้โมเดลใหญ่ตรวจทั้งหมดในการรันรอบเดียว เก็บเฉพาะตัวที่มันเห็นด้วย ได้หลาย token ในราคาของการรันโมเดลใหญ่หนึ่งรอบ และผลลัพธ์ก็เหมือนกับที่โมเดลใหญ่จะเขียนเองทุกประการ</span><span lang="zh">小模型先草拟几个 token，大模型用一次前向计算把它们全部检查一遍，留下认同的部分。你用大模型一步的代价拿到好几个 token，而输出和大模型自己写的完全一样。</span>
+  <span lang="en">A small model drafts a few tokens. The big model checks all of them in one forward pass and keeps the ones it agrees with. You get several tokens for the price of one big-model step, and what comes out follows exactly the same probabilities as the big model on its own.</span>
+  <span lang="th">ให้โมเดลเล็กร่างมาก่อนหลาย token แล้วให้โมเดลใหญ่ตรวจทั้งหมดในการรันรอบเดียว เก็บเฉพาะตัวที่มันเห็นด้วย ได้หลาย token ในราคาของการรันโมเดลใหญ่หนึ่งรอบ และผลลัพธ์ยังมีโอกาสออกแต่ละคำเท่ากับให้โมเดลใหญ่เขียนเองทุกประการ</span><span lang="zh">小模型先草拟几个 token，大模型用一次前向计算把它们全部检查一遍，留下认同的部分。你用大模型一步的代价拿到好几个 token，而输出的概率分布和大模型自己写完全相同。</span>
 </p>
 </header>
 
 <div id="guess"></div>
+
+<div class="scene spec" id="spec3d" data-fallback="WebGL is off in this browser, so this animation is hidden. The race below shows the same idea."></div>
+<p class="note spec-under"><span lang="en">One round, on repeat. It follows the α and γ you set below.</span><span lang="th">หนึ่งรอบ เล่นวนซ้ำ ใช้ค่า α และ γ ที่คุณตั้งด้านล่าง</span><span lang="zh">循环播放一轮。使用你在下面设置的 α 和 γ。</span></p>
 
 <section class="bench" id="raceBench">
   <div class="bench-head">
@@ -149,7 +157,8 @@
   <span lang="th">วิธีใหม่ ๆ ยังใช้การตรวจแบบเดิม แต่เปลี่ยนที่มาของคำเดา เช่นเพิ่มหัวทำนายบนโมเดลใหญ่เอง (Medusa) หรือใช้หัวเล็ก ๆ ที่ร่างจาก hidden state ของโมเดลใหญ่ (EAGLE)</span><span lang="zh">较新的方法保留同样的验证方式，只是换了猜测的来源：在大模型上加额外的预测头（Medusa），或用一个轻量头基于大模型自己的隐藏状态来草拟（EAGLE）。</span>
 </p>
 
-<h2><span lang="en">Interview questions</span><span lang="th">คำถามสัมภาษณ์</span><span lang="zh">面试题</span></h2>
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">α = 0.8, γ = 4. How many tokens does one round give on average?</span><span lang="th">α = 0.8, γ = 4 หนึ่งรอบได้กี่ token โดยเฉลี่ย</span><span lang="zh">α = 0.8，γ = 4，平均每轮能产出几个 token？</span></summary>

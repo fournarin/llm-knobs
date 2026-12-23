@@ -7,6 +7,9 @@
   let raceSeed = 11, rounds = [], anim = null, now = 0;
   let mRace = null, mExact = null, raceDone = null, theoryNow = null;
 
+  const spec = window.Spec3D && $("#spec3d") ? Spec3D.create($("#spec3d")) : null;
+  function syncSpec() { if (spec) { const p = params(); spec.set({ alpha: p.alpha, gamma: p.gamma }); } }
+
   function params() {
     return { alpha: +$("#alpha").value, gamma: +$("#gamma").value, c: +$("#cost").value };
   }
@@ -30,7 +33,7 @@
   function drawRace() {
     const el = $("#race");
     const W = el.clientWidth || 700, padL = 40, padR = 12, padT = 12;
-    const chartH = 190, stripY = padT + chartH + 26, H = stripY + 30;
+    const chartH = 190, stripY = padT + chartH + 46, H = stripY + 30;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
     el.replaceChildren();
@@ -49,6 +52,8 @@
       el.appendChild(svg("line", { x1: x(k), x2: x(k), y1: padT, y2: padT + chartH, stroke: "var(--line)" }));
       el.appendChild(svg("text", { x: x(k), y: padT + chartH + 14, "font-size": 10, "text-anchor": "middle", class: "muted" }, k));
     }
+    el.appendChild(svg("text", { x: (padL + W - padR) / 2, y: padT + chartH + 30, "font-size": 10.5, "text-anchor": "middle", class: "muted" },
+      t({ en: "time, counted in big-model steps →", th: "เวลา นับเป็นจำนวนครั้งที่โมเดลใหญ่รัน →", zh: "时间（以大模型运行次数计）→" })));
     [0, yMax / 2, yMax].forEach((n) => {
       el.appendChild(svg("text", { x: padL - 6, y: y(n) + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, n));
     });
@@ -145,7 +150,7 @@
 
     // speedup for gamma = 1..12
     const el = $("#curve");
-    const W = el.clientWidth || 700, H = 140, padL = 36, padB = 22, padT = 20;
+    const W = el.clientWidth || 700, H = 150, padL = 36, padB = 22, padT = 30;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
     el.replaceChildren();
@@ -155,7 +160,7 @@
     const bx = (i) => padL + (i / gs.length) * (W - padL - 4);
     const by = (v) => padT + (1 - v / maxV) * (H - padT - padB);
     const bw = (W - padL - 4) / gs.length - 6;
-    el.appendChild(svg("text", { x: padL + 4, y: padT + 2, "font-size": 11, class: "muted" },
+    el.appendChild(svg("text", { x: padL + 4, y: 13, "font-size": 11, class: "muted" },
       t({ en: "expected speedup for each γ", th: "ความเร็วที่คาดไว้ของแต่ละ γ", zh: "每个 γ 的理论加速比" })));
     // 1x reference line
     el.appendChild(svg("line", { x1: padL, x2: W - 4, y1: by(1), y2: by(1), stroke: "var(--muted)", "stroke-dasharray": "4 4" }));
@@ -186,7 +191,7 @@
     const q = Q[preset];
     $("#rAccTheory").textContent = (LK.acceptanceRate(P, q) * 100).toFixed(1) + "%";
     const el = $("#exact");
-    const W = el.clientWidth || 700, H = 190, padB = 26, padT = 18;
+    const W = el.clientWidth || 700, H = 190, padB = 26, padT = W < 520 ? 36 : 18;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
     el.replaceChildren();
@@ -196,7 +201,7 @@
       { vals: q, fill: "var(--blue)", name: t({ en: "draft q", th: "ร่าง q", zh: "草稿 q" }) },
       { vals: P, fill: "var(--accent)", name: t({ en: "big model p", th: "โมเดลใหญ่ p", zh: "大模型 p" }) },
     ];
-    if (result) series.push({ vals: result.freq, fill: "var(--ink)", name: t({ en: "speculative output", th: "ผลจาก speculative", zh: "投机解码输出" }) });
+    if (result) series.push({ vals: result.freq, fill: "var(--ink)", name: t({ en: "what came out", th: "ผลที่ได้", zh: "实际输出" }) });
     TOKENS.forEach((tok, i) => {
       const gx = i * groupW + groupW / 2 - (series.length * (bw + 3)) / 2;
       series.forEach((s, k) => {
@@ -205,12 +210,20 @@
       });
       el.appendChild(svg("text", { x: i * groupW + groupW / 2, y: H - 8, "font-size": 12, "text-anchor": "middle" }, tok));
     });
-    // legend
+    // legend (the white "what came out" entry is there from the start, so the goals can name it)
     let lx = 0;
-    series.forEach((s) => {
-      el.appendChild(svg("rect", { x: lx, y: 2, width: 10, height: 10, rx: 2, fill: s.fill }));
-      const label = el.appendChild(svg("text", { x: lx + 14, y: 11, "font-size": 11 }, s.name));
-      lx += 14 + label.getComputedTextLength() + 16;
+    const legend = result ? series : series.concat([{ fill: "var(--ink)", name: t({ en: "what came out (after you sample)", th: "ผลที่ได้ (หลังกดสุ่ม)", zh: "实际输出（采样后显示）" }), ghost: true }]);
+    let ly = 0;
+    legend.forEach((s) => {
+      const sq = el.appendChild(svg("rect", { x: lx, y: 2 + ly, width: 10, height: 10, rx: 2, fill: s.fill, opacity: s.ghost ? 0.35 : 1 }));
+      const label = el.appendChild(svg("text", { x: lx + 14, y: 11 + ly, "font-size": 11 }, s.name));
+      const w = 14 + label.getComputedTextLength();
+      if (lx > 0 && lx + w > W) {            // no room left on this line: start a new one
+        lx = 0; ly += 16;
+        sq.setAttribute("x", 0); sq.setAttribute("y", 2 + ly);
+        label.setAttribute("x", 14); label.setAttribute("y", 11 + ly);
+      }
+      lx += w + 16;
     });
   }
 
@@ -241,9 +254,13 @@
 
   // ----------------------------------------------------------- wiring
   ["#alpha", "#gamma", "#cost"].forEach((s) => $(s).addEventListener("input", () => {
-    drawTheory();
+    drawTheory(); syncSpec();
     cancelAnimationFrame(anim); now = 0; rounds = []; raceDone = null; drawRace();
+    clearTimeout(rerun); rerun = setTimeout(runRace, 350);   // run again with the new settings
   }));
+  let rerun = 0;
+  // run the first race as soon as the bench comes into view, so it never opens empty
+  new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); runRace(); } }, { threshold: 0.35 }).observe($("#race"));
   $("#raceBtn").addEventListener("click", runRace);
   seg($("#draftPreset"), (v) => {
     preset = v; result = null;
@@ -280,7 +297,7 @@
     },
     {
       text: { en: "Now pick the awful draft and sample again.", th: "ทีนี้เลือกโมเดลร่างที่แย่มาก แล้วสุ่มอีกรอบ", zh: "现在换成很差的草稿，再采样一次。" },
-      hint: { en: "Does the white bar still match the orange one?", th: "แท่งขาวยังตรงกับแท่งส้มอยู่ไหม", zh: "白色柱还和橙色柱一样吗？" },
+      hint: { en: "Does the white bar (what came out) still match the orange one (the big model)?", th: "แท่งขาว (ผลที่ได้) ยังตรงกับแท่งส้ม (โมเดลใหญ่) อยู่ไหม", zh: "白色柱（实际输出）还和橙色柱（大模型）一样吗？" },
       after: { en: "Acceptance crashed, but the output still matches the big model. A bad draft costs you speed, never quality.", th: "อัตราผ่านตกฮวบ แต่ผลลัพธ์ยังตรงกับโมเดลใหญ่ โมเดลร่างแย่ทำให้เสียแค่ความเร็ว ไม่เสียคุณภาพ", zh: "接受率暴跌，但输出仍然和大模型一致。草稿差只会损失速度，绝不会损失质量。" },
       check: () => preset === "awful" && !!result,
     },
@@ -301,5 +318,6 @@
   });
   document.addEventListener("langchange", all);
   window.addEventListener("resize", all);
+  syncSpec();
   all();
 })();

@@ -238,3 +238,43 @@ test("bits per weight and model sizes quoted in lesson 04", () => {
   close((8.03e9 * LK.bitsPerWeight(4, 128)) / 8 / 2 ** 30, 3.86, 0.01);
   close((68.98e9 * LK.bitsPerWeight(4, 128)) / 8 / 2 ** 30, 33.1, 0.05);
 });
+
+// ---------------------------------------------------------------- lesson 05
+const MOE_KINDS = ["word", "word", "word", "word", "word", "word", "punct", "code", "code", "punct", "code", "punct", "code", "punct", "punct", "code"];
+function moeRun(E, k, balanced, factor) {
+  const sc = LK.toyRouterLogits(MOE_KINDS, E, 7);
+  const bias = balanced ? LK.balanceBias(sc, k, E, 40, 0.05) : null;
+  const r = LK.routeTopK(sc, k, bias);
+  return LK.applyCapacity(r, E, LK.capacityFor(MOE_KINDS.length, k, E, factor));
+}
+
+test("routeTopK: picks k distinct experts, gate weights sum to 1, bias changes the pick but not the weights' source", () => {
+  const sc = [[3, 1, 2, 0]];
+  const r = LK.routeTopK(sc, 2)[0];
+  assert.deepEqual(r.experts, [0, 2]);
+  close(r.weights[0] + r.weights[1], 1, 1e-12);
+  close(r.weights[0], 1 / (1 + Math.exp(-1)), 1e-12);
+  const b = LK.routeTopK(sc, 2, [-5, 0, 0, 0])[0];
+  assert.deepEqual(b.experts, [2, 1]);
+  close(b.weights[0], 1 / (1 + Math.exp(-1)), 1e-12);   // softmax over original scores 2 and 1
+});
+
+test("Mixtral-shaped parameter count: 8 experts, top-2 gives about 46.7B total and 12.9B active", () => {
+  const p = LK.moeParams(1.63e9, 5.6333e9, 8, 2);
+  close(p.total / 1e9, 46.7, 0.05);
+  close(p.active / 1e9, 12.9, 0.05);
+  close(LK.moeParams(1.63e9, 5.6333e9, 32, 2).total / LK.moeParams(1.63e9, 5.6333e9, 8, 2).total, 3.9, 0.05);
+});
+
+test("lesson 05 text: default (8 experts, top-2, capacity 1.25, no balancing) drops 2, one expert wants 7 slots of 5", () => {
+  const a = moeRun(8, 2, false, 1.25);
+  assert.equal(a.dropped, 2);
+  assert.equal(Math.max(...a.demand), 7);
+  assert.equal(LK.capacityFor(16, 2, 8, 1.25), 5);
+});
+
+test("lesson 05 goals: balancing removes the drops at 1.25; without it you need capacity 1.75", () => {
+  assert.equal(moeRun(8, 2, true, 1.25).dropped, 0);
+  assert.equal(moeRun(8, 2, false, 1.5).dropped, 1);
+  assert.equal(moeRun(8, 2, false, 1.75).dropped, 0);
+});

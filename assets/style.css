@@ -362,7 +362,10 @@ footer.bottom a { color: var(--ink-2); }
 }
 .card:hover { border-color: rgba(255, 107, 44, 0.4); transform: translateY(-3px); box-shadow: 0 24px 60px -30px var(--accent-glow); color: var(--ink); }
 .card .thumb { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--line); background: radial-gradient(100% 120% at 50% 0%, #151520, #08080c); }
-.card .thumb svg { width: 100%; height: 100%; display: block; }
+.card .thumb svg, .card .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.card .thumb { overflow: hidden; }
+.card .thumb img { transition: transform .5s var(--ease); }
+.card:hover .thumb img { transform: scale(1.04); }
 .card .body { padding: 18px 20px 22px; }
 .card .n { font: 500 12px/1 var(--mono); color: var(--accent-ink); }
 .card h3 { margin: 10px 0 8px; font-size: 18px; }
@@ -454,10 +457,10 @@ svg .glow { filter: drop-shadow(0 0 6px var(--accent-glow)); }
 b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
 .analogy {
   margin: 6px 0 18px; padding: 14px 18px; border-radius: 14px;
-  background: linear-gradient(135deg, rgba(90, 162, 255, 0.08), rgba(90, 162, 255, 0.02));
-  border: 1px solid rgba(90, 162, 255, 0.22); color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); color: var(--ink-2);
 }
-.analogy b { color: #a9cbff; }
+.analogy b { color: var(--accent-ink); }
 
 /* ---------------------------------------------------------- hero 3D overlays */
 .hero-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -580,4 +583,101 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
   #quantBench .panel .controls { gap: 8px; }
   #quantBench .panel .control .seg { margin-top: 5px; }
   #quantBench .panel .coach-bubble { font-size: 12.5px; padding: 7px 10px; }
+}
+
+/* lesson 05: routing chart */
+#moeChart .tok { cursor: pointer; outline: none; }
+#moeChart .tok rect { fill: rgba(255, 255, 255, 0.04); stroke: var(--line); transition: fill .15s, stroke .15s; }
+#moeChart .tok:hover rect, #moeChart .tok:focus-visible rect { fill: rgba(255, 255, 255, 0.09); stroke: var(--line-strong); }
+#moeChart .tok.on rect { fill: rgba(255, 107, 44, 0.16); stroke: rgba(255, 154, 94, 0.8); }
+#moeChart path.route { stroke-dasharray: 1; stroke-dashoffset: 0; animation: route-in .6s var(--ease) both; }
+@keyframes route-in { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { #moeChart path.route { animation: none; } }
+@media (max-width: 900px) {
+  #moeBench .stage { order: -1; }
+  #moeBench .panel {
+    position: sticky; bottom: 0; z-index: 6; gap: 10px; padding: 12px 14px 14px;
+    background: rgba(12, 12, 18, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line-strong); border-bottom: 0; box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, 0.9);
+  }
+  #moeBench .panel .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  #moeBench .panel .control label { font-size: 12.5px; margin-bottom: 2px; }
+  #moeBench .panel .control .seg { margin-top: 5px; }
+  #moeBench .panel input[type="range"] { margin: 6px 0 2px; }
+  #moeBench .panel .coach-bubble { grid-column: 1 / -1; font-size: 12.5px; padding: 7px 10px; }
+}
+
+/* hero: the token fan */
+.hero-tok b { font-weight: 600; }
+.hero-tok small { margin-left: 7px; font: 500 10.5px/1 var(--mono); color: rgba(255, 220, 200, 0.62); text-shadow: none; }
+.hero-tok.hot small { color: #ffd2b0; }
+.hero .scene.hero-live { overflow: visible; }
+.hero .scene.hero-live canvas {
+  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 75%, transparent 100%);
+  mask-image: radial-gradient(50% 50% at 50% 50%, #000 75%, transparent 100%);
+}
+.hero .scene.hero-live::before { display: none; }
+
+/* lesson 01: the token fan under the bars */
+.fan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 22px 0 8px; font-size: 13px; color: var(--muted); }
+.fan-head b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.scene.fan { aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+.scene.fan .hero-tok { font-size: 11.5px; }
+.hero-tok.faint b { color: rgba(220, 210, 255, 0.75); text-shadow: none; font-weight: 500; }
+
+/* lesson 03: one round in 3D */
+.scene.spec { aspect-ratio: 16 / 7; margin: 6px 0 4px; }
+.spec-under { margin: 0 0 22px; }
+.spec-tok { position: absolute; left: 0; top: 0; font: 600 11.5px/1 var(--mono); color: #e8eeff; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); transition: opacity .2s; }
+.spec-text { position: absolute; top: 12px; left: 14px; right: 14px; font: 500 14px/1.45 var(--sans); color: var(--ink-2); pointer-events: none; min-height: 1.4em; }
+.spec-text i { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); opacity: .8; animation: blink 1s steps(1) infinite; }
+.spec-cap { position: absolute; left: 14px; right: 14px; bottom: 10px; font: 500 12px/1.4 var(--mono); color: var(--muted); text-align: center; pointer-events: none; }
+@media (max-width: 560px) { .scene.spec { aspect-ratio: 4 / 3; } .spec-text { font-size: 13px; } .spec-cap { font-size: 11px; } }
+.scene.quant { aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+.range-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); margin-top: 2px; }
+
+/* ---------------------------------------------------------- phones: lesson strip, bigger targets, wrapped formulas */
+@media (max-width: 900px) {
+  .nav .wrap { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 8px; row-gap: 6px; }
+  .nav-links { display: flex; order: 3; flex-basis: 100%; margin: 0 -6px; padding: 0 2px; }
+  .nav-links a { padding: 9px 11px; font-size: 13.5px; }
+  .nav-right { margin-left: auto; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .langswitch button, .seg button { min-height: 40px; padding-top: 10px; padding-bottom: 10px; }
+  input[type="range"] { height: 36px; }
+  .icon-link { width: 40px; height: 40px; }
+}
+@media (max-width: 560px) {
+  .formula { white-space: normal; overflow-x: visible; font-size: 12.5px; line-height: 1.75; overflow-wrap: anywhere; }
+}
+.legend .sp-key { color: var(--accent-ink); margin-right: 7px; font-family: var(--mono); }
+
+/* home: lessons on the way */
+.soon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.soon-item { padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--line-strong); background: rgba(255, 255, 255, 0.015); }
+.soon-item .n { display: block; font: 600 11.5px/1 var(--mono); color: var(--accent-ink); margin-bottom: 8px; }
+.soon-item b { display: block; font-weight: 600; color: var(--ink); font-size: 14.5px; }
+.soon-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+@media (max-width: 900px) { .soon { grid-template-columns: 1fr 1fr; } }
+
+/* desktop: the knobs stay in view while you watch the result below them */
+@media (min-width: 901px) {
+  .bench-body > .panel { position: sticky; top: 76px; align-self: start; border-right: 0; background: transparent; }
+  .bench-body > .stage { border-left: 1px solid var(--line); }
+}
+/* phones: the race controls dock under the chart too */
+@media (max-width: 900px) {
+  #raceBench .stage { order: -1; }
+  #raceBench .panel {
+    position: sticky; bottom: 0; z-index: 6; gap: 10px; padding: 12px 14px 14px;
+    background: rgba(12, 12, 18, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line-strong); border-bottom: 0; box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, 0.9);
+  }
+  #raceBench .panel .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  #raceBench .panel .control:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .scene.fan, .scene.quant { aspect-ratio: 1 / 1; }
+  #kv3d { aspect-ratio: 4 / 3 !important; }
 }

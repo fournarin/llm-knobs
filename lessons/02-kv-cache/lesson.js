@@ -154,7 +154,7 @@
         layers: m.layers + t({ en: " layers", th: " layer", zh: " 层" }),
         weights: t({ en: "weights " + LK.fmtBytes(w), th: "น้ำหนักโมเดล " + LK.fmtBytes(w), zh: "权重 " + LK.fmtBytes(w) }),
         free: fit > 0
-          ? t({ en: "room for " + LK.fmtInt(fit), th: "ใส่ได้ " + LK.fmtInt(fit), zh: "可放 " + LK.fmtInt(fit) })
+          ? t({ en: "GPU holds up to " + LK.fmtInt(fit) + " tokens", th: "GPU ใส่ได้สูงสุด " + LK.fmtInt(fit) + " token", zh: "GPU 最多放 " + LK.fmtInt(fit) + " 个 token" })
           : t({ en: "no room left", th: "ไม่เหลือที่", zh: "没有剩余空间" }),
       },
     });

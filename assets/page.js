@@ -54,6 +54,11 @@
   window.syncSliders = function () { document.querySelectorAll('input[type="range"]').forEach(fill); };
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches('input[type="range"]')) fill(e.target); }, true);
   document.addEventListener("DOMContentLoaded", window.syncSliders);
+  // on phones the lesson links are a sideways strip: start it at the current lesson
+  document.addEventListener("DOMContentLoaded", () => {
+    const a = document.querySelector(".nav-links a[aria-current]");
+    if (a && a.parentNode.scrollWidth > a.parentNode.clientWidth) a.parentNode.scrollLeft = a.offsetLeft - 24;
+  });
 
   // svg("rect", {x: 1}) -> SVG element
   window.svg = function (name, attrs, text) {

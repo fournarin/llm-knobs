@@ -10,7 +10,7 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 
 **[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
 
-Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. Every number on the page is computed live, from real model configs and the formulas in the original papers. Nothing is a screenshot of someone else's chart.
+Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. The bars, sizes and speedups are computed live from real model configs and the formulas in the original papers (lesson 01's token scores are hand-written examples). Nothing is a screenshot of someone else's chart.
 
 ## Lessons
 
