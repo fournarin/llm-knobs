@@ -144,7 +144,7 @@
         vPick = (abs(aTok - uPulseTok) < 0.5) ? 1.0 : 0.0;
         // keep crowded parts from piling up into a white blob: fewer, brighter threads read better
         float crowd = mix(1.0, clamp(2.3 / sqrt(prob * uCount + 1.0), 0.04, 1.0), k);
-        float waist = mix(1.0, 0.11, exp(-pow((u - 0.5) * 4.2, 2.0)));
+        float waist = mix(1.0, 0.07, exp(-pow((u - 0.5) * 3.6, 2.0)));
         vCrowd = crowd;
         vA = ((0.5 + 0.5 * k * heat) * crowd + uFlash[ti] * 0.5 * k * crowd) * waist;
         vU = u; vSeed = aSeed;
@@ -186,7 +186,7 @@
     ringGroup.add(m); segs.push(m);
   }
   const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xffb27a, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
-  coreGlow.scale.set(1.1, 1.1, 1); coreGlow.position.copy(CORE); scene.add(coreGlow);
+  coreGlow.scale.set(0.8, 0.8, 1); coreGlow.position.copy(CORE); scene.add(coreGlow);
 
   // ---------------------------------------------------------------- token orbs
   const orbs = anchors.map((p) => {
@@ -333,7 +333,7 @@
       m.scale.y = i === tip ? 1.7 : 1;      // the lit end is the reading
     });
     uniforms.uWaist.value = 0.1 + f * 0.28;      // hotter: a looser bundle
-    coreGlow.material.opacity = 0.22 + 0.06 * Math.sin(time * 2.2);
+    coreGlow.material.opacity = 0.12 + 0.04 * Math.sin(time * 2.2);
 
     // sample a token now and then: its threads light up from the ring outward
     nextPulse -= dt;

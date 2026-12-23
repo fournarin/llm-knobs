@@ -165,8 +165,54 @@
     return dotTex;
   }
 
+  // A faint deep network with twinkling nodes, plus out-of-focus specks, for
+  // behind a scene. o: { nodes, spread:[x,y], z:[near,far], seed }
+  function backdrop(ctx, o) {
+    const THREE = ctx.THREE, scene = ctx.scene, rnd = window.LK ? LK.rng(o.seed || 21) : Math.random;
+    const n = ctx.small ? Math.round(o.nodes / 2) : o.nodes, pts = [];
+    const sx = (o.spread || [24, 12])[0], sy = (o.spread || [24, 12])[1], z0 = (o.z || [-6, -16])[0], z1 = (o.z || [-6, -16])[1];
+    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * sx, (rnd() - 0.5) * sy + (o.y || 0), z0 + rnd() * (z1 - z0)));
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const ph = new Float32Array(n); for (let i = 0; i < n; i++) ph[i] = rnd() * 6.283;
+    g.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
+    const time = { value: 0 };
+    scene.add(new THREE.Points(g, new THREE.ShaderMaterial({
+      uniforms: { uTime: time, uMap: { value: softDot(THREE) }, uPx: { value: ctx.renderer.getPixelRatio() } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: "attribute float aPh; uniform float uTime; uniform float uPx; varying float vB;" +
+        "void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float tw = 0.5 + 0.5 * sin(uTime * 0.9 + aPh * 3.0);" +
+        "vB = 0.35 + 0.65 * pow(tw, 3.0); gl_PointSize = (2.0 + 5.0 * pow(tw, 4.0)) * uPx * (9.0 / -mv.z); gl_Position = projectionMatrix * mv; }",
+      fragmentShader: "uniform sampler2D uMap; varying float vB;" +
+        "void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * 0.9, 1.0); }",
+    })));
+    const seg = [];
+    pts.forEach((p, i) => {
+      pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, 3)
+        .forEach((x) => { if (x.j > i) seg.push(p, pts[x.j]); });
+    });
+    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),
+      new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: o.lines ?? 0.11, depthWrite: false, blending: THREE.AdditiveBlending })));
+    // big soft out-of-focus dots in front, and smaller ones in the middle distance
+    function blur(count, zA, zB, size, opacity, color) {
+      const bg = new THREE.BufferGeometry(), pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) { pos[i * 3] = (rnd() - 0.5) * sx * 0.6; pos[i * 3 + 1] = (rnd() - 0.5) * sy * 0.7 + (o.y || 0); pos[i * 3 + 2] = zA + rnd() * (zB - zA); }
+      bg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const p = new THREE.Points(bg, new THREE.PointsMaterial({ color, size, map: softDot(THREE), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+      scene.add(p); return p;
+    }
+    const near = o.near === false ? null : blur(ctx.small ? 8 : 16, o.nearZ ? o.nearZ[0] : 3, o.nearZ ? o.nearZ[1] : 6, 1.1, 0.12, 0x5f8fff);
+    const warm = o.near === false ? null : blur(ctx.small ? 5 : 10, o.nearZ ? o.nearZ[0] : 3, o.nearZ ? o.nearZ[1] : 6, 1.0, 0.1, 0xff8a4c);
+    const mid = blur(ctx.small ? 18 : 36, z0 + 2, -2, 0.3, 0.2, 0x8fb0ff);
+    ctx.onFrame((dt, t) => {
+      time.value = t;
+      if (near) near.position.x = Math.sin(t * 0.07) * 0.4;
+      if (warm) warm.position.x = -Math.sin(t * 0.06) * 0.4;
+      mid.rotation.y = Math.sin(t * 0.05) * 0.05;
+    });
+  }
+
   // ease a value toward a target each frame
   function approach(cur, to, dt, speed) { return cur + (to - cur) * Math.min(1, dt * (speed || 6)); }
 
-  window.Scene3D = { createScene, approach, softDot };
+  window.Scene3D = { createScene, approach, softDot, backdrop };
 })();

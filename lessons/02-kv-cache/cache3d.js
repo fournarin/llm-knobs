@@ -56,11 +56,11 @@
           // the newest tokens glow while they are written
           col = mix(col, hot, smoothstep(0.92, 1.0, f) * (0.35 + 0.65 * uWrite));
           float over = step(uGpuEnd, vW.x);
-          col = mix(col, vec3(1.0, 0.16, 0.16), over);
+          col = mix(col, vec3(0.85, 0.12, 0.12), over);
           // a read sweep: each new token reads the whole cache
           float sweep = exp(-pow((f - fract(uTime * 0.45)) * 14.0, 2.0));
           float top = abs(vN.y) > 0.5 ? 1.0 : 0.55;
-          float a = (0.07 + 0.12 * tick + 0.45 * edge + 0.28 * sweep) * top;
+          float a = (0.07 + 0.12 * tick + 0.45 * edge + 0.28 * sweep * (1.0 - 0.7 * over)) * top * (1.0 - 0.55 * over);
           gl_FragColor = vec4(col * a, 1.0);
         }`,
     });
@@ -165,7 +165,7 @@
 
     // ---------------------------------------------------------- labels
     function tag(cls) { const d = document.createElement("div"); d.className = "tag " + (cls || ""); host.appendChild(d); return d; }
-    const tTokens = tag(), tLayers = tag("dim"), tFree = tag("free"), tW = tag("dim");
+    const tTokens = tag(), tLayers = tag("dim"), tFree = tag("free"), tW = tag("dim"), tOver = tag("over");
 
     const cur = { cache: 0, w: 1, free: 3, z: 1 };
     let goal = { cache: 1, w: 1, free: 3, z: 1, layers: 32, labels: {}, over: false };
@@ -226,6 +226,8 @@
       place(tFree, new THREE.Vector3(gpuEnd, -0.3, zOff + cur.z), goal.labels.free, "right");
       place(tW, new THREE.Vector3(x0 + cur.w / 2, H + 0.32, zOff + cur.z / 2), cur.w > 0.6 ? goal.labels.weights : "");
       apart(tW, tTokens);
+      place(tOver, new THREE.Vector3(gpuEnd + 0.15, H * 0.5, zOff + cur.z), goal.over ? goal.labels.over : "", "left");
+      apart(tOver, tTokens); apart(tOver, tW);
     });
 
     function place(el, v, text, align) {
@@ -235,7 +237,7 @@
       el.style.display = p.behind || !text ? "none" : "";
       if (el.style.display === "none") return;
       const w = el.offsetWidth, h = el.offsetHeight, W = host.clientWidth, Hh = host.clientHeight;
-      let x = align === "right" ? p.x - w : p.x - w / 2;
+      let x = align === "right" ? p.x - w : align === "left" ? p.x : p.x - w / 2;
       x = Math.max(6, Math.min(W - w - 6, x));
       const y = Math.max(6, Math.min(Hh - h - 6, p.y - h / 2));
       el.style.left = x + "px"; el.style.top = y + "px";

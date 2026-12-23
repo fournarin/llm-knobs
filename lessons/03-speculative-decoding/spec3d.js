@@ -13,6 +13,13 @@
     zh: "老 灯塔 守护人 每天 晚上 都 爬 上 楼梯 看 船 从 礁石 旁 经过 然后 把 每 一 艘 都 记 在 小 本子 上".split(" "),
   };
 
+  // what a weaker draft model might plausibly guess at each position instead
+  const MISS = {
+    en: "a lonely lamp guard walked his steps each evening for see some boats go past near cliffs after dusk so kept every single up into his little notebook".split(" "),
+    th: "บาง วัน คน ดูแล ท่าเรือ ก็ วิ่ง ลง ทาง เพื่อ มอง คลื่น ซึ่ง พัด เข้า ฝั่ง ทราย และ เขียน เลข นก บาง ตัว ไว้ บน กระดาษ แผ่น ใหญ่".split(" "),
+    zh: "年轻 码头 看守 每周 早上 也 走 下 台阶 等 鸟 在 海浪 边 飞过 于是 将 这 两 只 也 写 进 大 日记 里".split(" "),
+  };
+
   function create(host) {
     const ctx = Scene3D.createScene({
       container: host, fitWidth: 11.5, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
@@ -46,7 +53,7 @@
     const big = block(2.0, 2.4, 1.6, 0xff8a4c, 3.2);
 
     // the slots where guesses wait to be checked
-    const ROW_Y = -0.15, X0 = -3.0, X1 = 1.7;
+    const ROW_Y = -0.15, X0 = -3.0, X1 = 1.05;
     const MAXG = 12;
     const tiles = [];
     const tileGeo = new THREE.BoxGeometry(1, 0.34, 0.34);
@@ -68,7 +75,14 @@
     bGeo.setAttribute("color", new THREE.BufferAttribute(bCol, 3));
     const beams = new THREE.LineSegments(bGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(beams);
-    const beamSeed = Array.from({ length: BEAMS }, () => [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]);
+    const beamSeed = Array.from({ length: BEAMS }, () => [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd()]);
+    // bright packets travelling along the checking beams
+    const pkPos = new Float32Array(BEAMS * 3), pkGeo = new THREE.BufferGeometry();
+    pkGeo.setAttribute("position", new THREE.BufferAttribute(pkPos, 3));
+    const packets = new THREE.Points(pkGeo, new THREE.PointsMaterial({ color: 0xffd2b0, size: 0.09, map: dot, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(packets);
+
+    Scene3D.backdrop(ctx, { nodes: 380, spread: [26, 12], z: [-5, -15], seed: 33, nearZ: [3.5, 6] });
 
     // specks
     const dg = new THREE.BufferGeometry(), DN = ctx.small ? 80 : 160, dp = new Float32Array(DN * 3);
@@ -98,7 +112,8 @@
       const base = wordAt;
       const W = WORDS[lang()];
       // kept guesses match the sentence; the first miss and the ones after it are other words
-      for (let i = 0; i < g; i++) round.words.push(i < acc ? W[(base + i) % W.length] : W[(base + i + 5 + Math.floor(rnd() * 9)) % W.length]);
+      const M = MISS[lang()];
+      for (let i = 0; i < g; i++) round.words.push(i < acc ? W[(base + i) % W.length] : M[(base + i) % M.length]);
       tiles.forEach((tl, i) => {
         tl.m.visible = false; tl.lab.style.opacity = "0"; tl.state = "idle";
         if (i < g) {
@@ -166,7 +181,7 @@
             const tl = tiles[g];
             tl.state = "bonus"; tl.word = WORDS[lang()][(wordAt + g) % WORDS[lang()].length];
             tl.lab.textContent = tl.word;
-            tl.from.set(big.x - big.w / 2, 0.9, 0); tl.to.set(slotX(g - 1, g) + (g > 1 ? (X1 - X0) / (g - 1) : 0.9) * 0.9, ROW_Y, 0);
+            tl.from.set(big.x - big.w / 2, 0.9, 0); tl.to.set(Math.min(slotX(g - 1, g) + (g > 1 ? (X1 - X0) / (g - 1) : 0.9) * 0.9, 1.75), ROW_Y, 0);
             tl.m.scale.copy(tiles[0].m.scale);
           }
         }
@@ -231,9 +246,15 @@
           const a = checking * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 9 + n)));
           bCol[n * 6] = a; bCol[n * 6 + 1] = a * 0.6; bCol[n * 6 + 2] = a * 0.3;
           bCol[n * 6 + 3] = a * 0.25; bCol[n * 6 + 4] = a * 0.2; bCol[n * 6 + 5] = a * 0.15;
+          const u = (time * 0.9 + sd[3]) % 1;
+          pkPos[n * 3] = bPos[n * 6] + (bPos[n * 6 + 3] - bPos[n * 6]) * u;
+          pkPos[n * 3 + 1] = bPos[n * 6 + 1] + (bPos[n * 6 + 4] - bPos[n * 6 + 1]) * u;
+          pkPos[n * 3 + 2] = bPos[n * 6 + 2] + (bPos[n * 6 + 5] - bPos[n * 6 + 2]) * u;
         }
       }
-      for (let k = n; k < BEAMS; k++) for (let j = 0; j < 6; j++) bCol[k * 6 + j] = 0;
+      for (let k = n; k < BEAMS; k++) { for (let j = 0; j < 6; j++) bCol[k * 6 + j] = 0; pkPos[k * 3 + 1] = -99; }
+      packets.material.opacity = checking * 0.9;
+      pkGeo.attributes.position.needsUpdate = true;
       bGeo.attributes.position.needsUpdate = true; bGeo.attributes.color.needsUpdate = true;
 
       // layers inside the big model light up in turn while it checks

@@ -159,9 +159,9 @@
   ]);
 
   Coach.attach($("#bits").closest(".control"), {
-    en: "Start here: drag right to 4 bits and watch the dots snap to a coarser grid.",
-    th: "เริ่มตรงนี้: ลากไปทางขวาจนถึง 4 bit แล้วดูจุดกระโดดไปเกาะตารางที่หยาบขึ้น",
-    zh: "从这里开始：往右拖到 4 位，看点被吸到更粗的网格上。",
+    en: "Drag right to 4 bits and watch the dots snap to a coarser grid.",
+    th: "ลากไปทางขวาจนถึง 4 bit แล้วดูจุดกระโดดไปเกาะตารางที่หยาบขึ้น",
+    zh: "往右拖到 4 位，看点被吸到更粗的网格上。",
   }, $("#quantBench"));
 
   Predict.create($("#guess"), "quantization", {

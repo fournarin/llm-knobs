@@ -39,7 +39,13 @@
 <div id="guess"></div>
 
 <div class="scene spec" id="spec3d" data-fallback="WebGL is off in this browser, so this animation is hidden. The race below shows the same idea."></div>
-<p class="note spec-under"><span lang="en">One round, on repeat. It follows the α and γ you set below.</span><span lang="th">หนึ่งรอบ เล่นวนซ้ำ ใช้ค่า α และ γ ที่คุณตั้งด้านล่าง</span><span lang="zh">循环播放一轮。使用你在下面设置的 α 和 γ。</span></p>
+<div class="legend spec-under">
+  <span><i style="background:#5aa2ff"></i><span lang="en">small model's guess</span><span lang="th">คำที่โมเดลเล็กร่าง</span><span lang="zh">小模型的草稿</span></span>
+  <span><i style="background:#46e08a"></i><span lang="en">kept</span><span lang="th">ผ่าน</span><span lang="zh">保留</span></span>
+  <span><i style="background:#ff4d4d"></i><span lang="en">first wrong guess</span><span lang="th">คำแรกที่เดาผิด</span><span lang="zh">第一个猜错的</span></span>
+  <span><i style="background:#ff8a4c"></i><span lang="en">the big model's own token</span><span lang="th">คำของโมเดลใหญ่เอง</span><span lang="zh">大模型自己的 token</span></span>
+  <span class="spec-loop"><span lang="en">One round on repeat, using the α and γ you set below.</span><span lang="th">เล่นวนซ้ำทีละรอบ ใช้ค่า α และ γ ที่คุณตั้งด้านล่าง</span><span lang="zh">循环播放一轮，使用你在下面设置的 α 和 γ。</span></span>
+</div>
 
 <section class="bench" id="raceBench">
   <div class="bench-head">
@@ -72,7 +78,7 @@
       <div class="stats">
     <div class="stat"><small><span lang="en">tokens per big-model step</span><span lang="th">token ต่อการรันโมเดลใหญ่หนึ่งรอบ</span><span lang="zh">大模型每步产出的 token</span></small><b id="rTok"></b></div>
     <div class="stat hot"><small><span lang="en">expected speedup</span><span lang="th">เร็วขึ้นตามทฤษฎี</span><span lang="zh">理论加速比</span></small><b id="rSpeed"></b></div>
-    <div class="stat"><small><span lang="en">best γ for this α and c</span><span lang="th">γ ที่ดีที่สุดสำหรับ α และ c นี้</span><span lang="zh">当前 α 和 c 下最佳的 γ</span></small><b id="rBest"></b></div>
+    <div class="stat"><small><span lang="en">best γ here</span><span lang="th">γ ที่ดีที่สุด</span><span lang="zh">最佳 γ</span></small><b id="rBest"></b></div>
   </div>
       <svg id="curve" width="100%" role="img" aria-label="Expected speedup for each number of draft tokens"></svg>
     </div>
@@ -90,8 +96,8 @@
 
 <h2><span lang="en">How one round works</span><span lang="th">หนึ่งรอบทำงานยังไง</span><span lang="zh">一轮是怎么运作的</span></h2>
 <div class="analogy">
-  <span lang="en"><b>Think of a junior and a senior writer.</b> The junior quickly writes the next few words. The senior reads them all at once, keeps everything up to the first word they would have written differently, and fixes that word. The senior reading four words takes about as long as writing one.</span>
-  <span lang="th"><b>ลองนึกถึงนักเขียนรุ่นน้องกับรุ่นพี่</b> รุ่นน้องรีบเขียนคำถัดไปมาหลายคำ รุ่นพี่อ่านทั้งหมดในทีเดียว เก็บไว้จนถึงคำแรกที่ตัวเองจะเขียนต่างออกไป แล้วแก้คำนั้น การที่รุ่นพี่อ่านสี่คำใช้เวลาพอ ๆ กับเขียนเองหนึ่งคำ</span><span lang="zh"><b>想象一个新手和一个资深作者。</b>新手先飞快地写出接下来几个词，资深作者一次读完，保留到第一个自己会写得不一样的词为止，并把那个词改掉。资深作者读四个词，花的时间和自己写一个词差不多。</span>
+  <span lang="en"><b>A junior and a senior writer.</b> The junior quickly writes the next few words. The senior reads them all at once, keeps everything up to the first word they would have written differently, and fixes that word. The senior reading four words takes about as long as writing one.</span>
+  <span lang="th"><b>นักเขียนรุ่นน้องกับรุ่นพี่</b> รุ่นน้องรีบเขียนคำถัดไปมาหลายคำ รุ่นพี่อ่านทั้งหมดในทีเดียว เก็บไว้จนถึงคำแรกที่ตัวเองจะเขียนต่างออกไป แล้วแก้คำนั้น การที่รุ่นพี่อ่านสี่คำใช้เวลาพอ ๆ กับเขียนเองหนึ่งคำ</span><span lang="zh"><b>一个新手和一个资深作者。</b>新手先飞快地写出接下来几个词，资深作者一次读完，保留到第一个自己会写得不一样的词为止，并把那个词改掉。资深作者读四个词，花的时间和自己写一个词差不多。</span>
 </div>
 <ol class="facts">
   <li><span lang="en">The draft model writes γ tokens, one after another. It is small, so this is cheap.</span><span lang="th">โมเดลร่างเขียน γ token ต่อกันไป มันเล็กจึงถูก</span><span lang="zh">草稿模型一个接一个地写出 γ 个 token。它很小，所以很便宜。</span></li>
@@ -106,8 +112,8 @@
 
 <h2><span lang="en">Why the output doesn't change</span><span lang="th">ทำไมผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出不会变</span></h2>
 <div class="analogy">
-  <span lang="en"><b>The short version:</b> the check is designed so the big model always has the final say. When the draft guesses a word too often, some of those guesses get thrown out; when it guesses too rarely, the big model adds the missing share back. You can skip the algebra and test it below.</span>
-  <span lang="th"><b>สรุปสั้น ๆ:</b> การตรวจถูกออกแบบให้โมเดลใหญ่เป็นคนตัดสินสุดท้ายเสมอ ถ้าโมเดลร่างเดาคำไหนบ่อยเกินไป บางครั้งที่เดาจะถูกโยนทิ้ง ถ้าเดาน้อยเกินไป โมเดลใหญ่จะเติมส่วนที่ขาดกลับเข้าไป ข้ามพีชคณิตไปลองสุ่มดูด้านล่างก็ได้</span><span lang="zh"><b>简单说：</b>这个检查的设计保证大模型永远说了算。草稿把某个词猜得太多，多出来的那部分会被扔掉；猜得太少，大模型会把缺的那部分补回来。不想看推导，可以直接在下面试。</span>
+  <span lang="en">The check is designed so the big model always has the final say. When the draft guesses a word too often, some of those guesses get thrown out; when it guesses too rarely, the big model adds the missing share back. You can skip the algebra and test it below.</span>
+  <span lang="th">การตรวจถูกออกแบบให้โมเดลใหญ่เป็นคนตัดสินสุดท้ายเสมอ ถ้าโมเดลร่างเดาคำไหนบ่อยเกินไป บางครั้งที่เดาจะถูกโยนทิ้ง ถ้าเดาน้อยเกินไป โมเดลใหญ่จะเติมส่วนที่ขาดกลับเข้าไป ข้ามพีชคณิตไปลองสุ่มดูด้านล่างก็ได้</span><span lang="zh">这个检查的设计保证大模型永远说了算。草稿把某个词猜得太多，多出来的那部分会被扔掉；猜得太少，大模型会把缺的那部分补回来。不想看推导，可以直接在下面试。</span>
 </div>
 <p>
   <span lang="en">The draft samples token x with probability q(x). The big model would have picked it with probability p(x). Keep x with probability min(1, p(x)/q(x)). If it is rejected, sample again from what is left over, max(0, p − q), rescaled. Do the algebra and the token you end up with follows p exactly. Do it below with 20,000 samples instead.</span>

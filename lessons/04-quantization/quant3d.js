@@ -12,7 +12,7 @@
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fitWidth: 7, fov: 30, camPos: [6.0, 4.6, 10.4], target: [0, 0.6, 0],
+      container: host, fitWidth: 6.4, fov: 30, camPos: [4.6, 3.6, 7.6], target: [0, 0.45, 0],
       bloom: { strength: 0.95, radius: 0.65, threshold: 0.15 }, autoRotate: 0.04, parallax: 0.8,
       environment: false,
     });
@@ -22,6 +22,8 @@
     const N = COLS * ROWS;
     const pos = (i) => ({ x: ((i % COLS) - (COLS - 1) / 2) * GAP, z: (Math.floor(i / COLS) - (ROWS - 1) / 2) * GAP });
     const yOf = (v) => Math.sign(v) * Math.min(Math.abs(v) * Y_PER, Y_MAX);
+
+    Scene3D.backdrop(ctx, { nodes: 360, spread: [26, 14], z: [-6, -16], seed: 44, nearZ: [3, 5.5], y: 1 });
 
     // zero plane
     const W = COLS * GAP, D = ROWS * GAP;
@@ -46,6 +48,10 @@
     capGeo.setAttribute("position", new THREE.BufferAttribute(capPos, 3));
     capGeo.setAttribute("color", new THREE.BufferAttribute(capCol, 3));
     scene.add(new THREE.Points(capGeo, new THREE.PointsMaterial({ size: 0.2, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    // weights rounded all the way to zero get a bigger red marker on the zero plane
+    const zGeo = new THREE.BufferGeometry(), zPos = new Float32Array(N * 3);
+    zGeo.setAttribute("position", new THREE.BufferAttribute(zPos, 3));
+    scene.add(new THREE.Points(zGeo, new THREE.PointsMaterial({ color: 0xff4a4a, size: 0.34, map: dot, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
     // the rounding error: a short line from the real value to where it landed
     const errGeo = new THREE.BufferGeometry(), errPos = new Float32Array(N * 6), errCol = new Float32Array(N * 6);
     errGeo.setAttribute("position", new THREE.BufferAttribute(errPos, 3));
@@ -53,8 +59,9 @@
     scene.add(new THREE.LineSegments(errGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
 
     // allowed values per group: faint frames at each level
-    const levelMat = new THREE.LineBasicMaterial({ color: 0x9fb9ff, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
-    let levels = null;
+    const levelMat = new THREE.LineBasicMaterial({ color: 0x9fb9ff, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending });
+    const levelDim = new THREE.LineBasicMaterial({ color: 0x6f86c9, transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending });
+    let levels = null, levelsDim = null;
 
     // specks
     const rnd = LK.rng(9);
@@ -70,23 +77,41 @@
     const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), c3 = new THREE.Color();
 
     function rebuildLevels(q) {
-      if (levels) { scene.remove(levels); levels.geometry.dispose(); }
-      const pts = [];
+      [levels, levelsDim].forEach((l) => { if (l) { scene.remove(l); l.geometry.dispose(); } });
+      const used = [], dim = [];
       const g = q.groupSize, rowsPer = Math.max(1, g / COLS);
       for (let b = 0; b < q.scales.length; b++) {
-        const z0 = (b * rowsPer - ROWS / 2) * GAP, z1 = z0 + rowsPer * GAP;
+        const z0 = (b * rowsPer - ROWS / 2) * GAP + 0.03, z1 = z0 + rowsPer * GAP - 0.06;
         const step = q.scales[b] * Y_PER;
         if (step < 0.07) continue;    // too fine to draw one by one
+        const codes = new Set();
+        for (let i = b * g; i < Math.min(N, (b + 1) * g); i++) codes.add(q.codes[i]);
         for (let k = -q.qmax; k <= q.qmax; k++) {
           const y = k * step;
           if (Math.abs(y) > Y_MAX || k === 0) continue;
-          const x0 = -W / 2 - 0.1, x1 = W / 2 + 0.1;
-          pts.push(new THREE.Vector3(x0, y, z0), new THREE.Vector3(x1, y, z0), new THREE.Vector3(x1, y, z0), new THREE.Vector3(x1, y, z1),
-            new THREE.Vector3(x1, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z0));
+          const pts = codes.has(k) ? used : dim;
+          if (q.scales.length <= 2) {
+            // one or two groups: whole frames, so you see the weights snap onto planes
+            const x0 = -W / 2 - 0.08, x1 = W / 2 + 0.08;
+            pts.push(new THREE.Vector3(x0, y, z0), new THREE.Vector3(x1, y, z0), new THREE.Vector3(x1, y, z0), new THREE.Vector3(x1, y, z1),
+              new THREE.Vector3(x1, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z0));
+          } else {
+            // many groups: a small ruler beside each group's rows keeps it readable
+            const xr = -W / 2 - 0.2, zm = (z0 + z1) / 2;
+            pts.push(new THREE.Vector3(xr - 0.16, y, zm), new THREE.Vector3(xr + 0.16, y, zm));
+          }
         }
       }
-      levels = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), levelMat);
-      scene.add(levels);
+      if (q.scales.length > 2) {
+        for (let b = 0; b < q.scales.length; b++) {     // the ruler's spine for each group
+          const z0 = (b * rowsPer - ROWS / 2) * GAP + 0.03, z1 = z0 + rowsPer * GAP - 0.06, zm = (z0 + z1) / 2;
+          const top = Math.min(Y_MAX, q.qmax * q.scales[b] * Y_PER);
+          used.push(new THREE.Vector3(-W / 2 - 0.2, -top, zm), new THREE.Vector3(-W / 2 - 0.2, top, zm));
+        }
+      }
+      levels = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(used), levelMat);
+      levelsDim = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dim), levelDim);
+      scene.add(levels, levelsDim);
     }
 
     ctx.onFrame((dt) => {
@@ -96,6 +121,7 @@
         m4.compose(p3.set(p.x, h < 0 ? h : 0, p.z), q4, s3.set(1, Math.max(0.001, Math.abs(h)), 1));
         fil.setMatrixAt(i, m4);
         capPos[i * 3] = p.x; capPos[i * 3 + 1] = curY[i]; capPos[i * 3 + 2] = p.z;
+        zPos[i * 3] = p.x; zPos[i * 3 + 1] = zeroed[i] ? 0.01 : -99; zPos[i * 3 + 2] = p.z;
         if (zeroed[i]) c3.setRGB(1, 0.25, 0.25); else if (i === outI) c3.setRGB(1, 0.85, 0.6); else c3.setRGB(1, 0.62, 0.32);
         capCol[i * 3] = c3.r; capCol[i * 3 + 1] = c3.g; capCol[i * 3 + 2] = c3.b;
         errPos[i * 6] = p.x; errPos[i * 6 + 1] = h; errPos[i * 6 + 2] = p.z;
@@ -106,6 +132,7 @@
       }
       fil.instanceMatrix.needsUpdate = true;
       capGeo.attributes.position.needsUpdate = true; capGeo.attributes.color.needsUpdate = true;
+      zGeo.attributes.position.needsUpdate = true;
       errGeo.attributes.position.needsUpdate = true; errGeo.attributes.color.needsUpdate = true;
       if (outI >= 0) {
         const p = pos(outI), s = ctx.toScreen(new THREE.Vector3(p.x, realY[outI] + 0.25, p.z));

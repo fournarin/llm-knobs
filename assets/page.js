@@ -54,6 +54,14 @@
   window.syncSliders = function () { document.querySelectorAll('input[type="range"]').forEach(fill); };
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches('input[type="range"]')) fill(e.target); }, true);
   document.addEventListener("DOMContentLoaded", window.syncSliders);
+  // pictures with words in them come in each language
+  function swapImages() {
+    const l = document.documentElement.getAttribute("data-lang") || "en";
+    document.querySelectorAll("img[data-src-en]").forEach((im) => { const src = im.getAttribute("data-src-" + l) || im.getAttribute("data-src-en"); if (im.getAttribute("src") !== src) im.setAttribute("src", src); });
+  }
+  document.addEventListener("DOMContentLoaded", swapImages);
+  document.addEventListener("langchange", swapImages);
+
   // on phones the lesson links are a sideways strip: start it at the current lesson
   document.addEventListener("DOMContentLoaded", () => {
     const a = document.querySelector(".nav-links a[aria-current]");

@@ -72,15 +72,15 @@
 
 <h2><span lang="en">What gets cached</span><span lang="th">อะไรถูกเก็บไว้ใน cache</span><span lang="zh">缓存里存的是什么</span></h2>
 <div class="analogy">
-  <span lang="en"><b>Think of it like notes.</b> Writing an essay one word at a time, you wouldn't reread the whole book before every word. You keep notes on what you've read and glance at them. The KV cache is the model's notes: one small entry per token, written once and read again for every new word.</span>
-  <span lang="th"><b>ลองนึกถึงการจดโน้ต</b> ถ้าเราเขียนเรียงความทีละคำ เราคงไม่อ่านหนังสือทั้งเล่มใหม่ก่อนเขียนทุกคำ เราจดโน้ตสิ่งที่อ่านแล้วไว้ แล้วเหลือบดูโน้ตแทน KV cache ก็คือโน้ตของโมเดล token ละหนึ่งรายการ เขียนครั้งเดียว แล้วอ่านซ้ำทุกครั้งที่เขียนคำใหม่</span><span lang="zh"><b>可以把它想成笔记。</b>一个字一个字写文章时，你不会每写一个字都把整本书重读一遍，而是把读过的内容记成笔记，写的时候瞄一眼。KV cache 就是模型的笔记：每个 token 一条，只写一次，之后每写一个新字都会再读一遍。</span>
+  <span lang="en"><b>It works like notes.</b> Writing an essay one word at a time, you wouldn't reread the whole book before every word. You keep notes on what you've read and glance at them. The KV cache is the model's notes: one small entry per token, written once and read again for every new word.</span>
+  <span lang="th"><b>มันทำงานเหมือนการจดโน้ต</b> ถ้าเราเขียนเรียงความทีละคำ เราคงไม่อ่านหนังสือทั้งเล่มใหม่ก่อนเขียนทุกคำ เราจดโน้ตสิ่งที่อ่านแล้วไว้ แล้วเหลือบดูโน้ตแทน KV cache ก็คือโน้ตของโมเดล token ละหนึ่งรายการ เขียนครั้งเดียว แล้วอ่านซ้ำทุกครั้งที่เขียนคำใหม่</span><span lang="zh"><b>它的作用就像笔记。</b>一个字一个字写文章时，你不会每写一个字都把整本书重读一遍，而是把读过的内容记成笔记，写的时候瞄一眼。KV cache 就是模型的笔记：每个 token 一条，只写一次，之后每写一个新字都会再读一遍。</span>
 </div>
 <p>
   <span lang="en">In attention, the newest token builds a query and compares it with a key for every earlier token, then mixes their values by how well they matched. The earlier tokens' keys and values never change when a new token arrives, because a token can only look backwards. So recomputing them is wasted work. Keep them in memory instead. That store is the KV cache.</span>
   <span lang="th">ใน attention token ล่าสุดสร้าง query ขึ้นมาเทียบกับ key ของทุก token ก่อนหน้า แล้วผสม value ของพวกนั้นตามว่าเข้ากันแค่ไหน key กับ value ของ token เก่าไม่เปลี่ยนเลยเมื่อมี token ใหม่ เพราะ token มองย้อนหลังได้อย่างเดียว การคำนวณซ้ำจึงเสียเปล่า เก็บไว้ใน memory ดีกว่า ที่เก็บนั้นคือ KV cache</span><span lang="zh">在 attention 里，最新的 token 生成一个 query，与之前每个 token 的 key 做比较，再按匹配程度混合它们的 value。新 token 到来时，旧 token 的 key 和 value 完全不变，因为 token 只能往回看。所以重新计算纯属浪费，不如存在显存里。这个存储就是 KV cache。</span>
 </p>
 
-<section class="bench">
+<section class="bench" id="calcBench">
   <div class="bench-head">
     <span class="lights"><i></i><i></i><i></i></span>
     <div class="bench-title"><span lang="en">KV cache calculator</span><span lang="th">เครื่องคำนวณ KV cache</span><span lang="zh">KV cache 计算器</span></div>
@@ -150,8 +150,8 @@
 
 <h2><span lang="en">Why it gets so big</span><span lang="th">ทำไมมันใหญ่ขนาดนี้</span><span lang="zh">为什么它会这么大</span></h2>
 <div class="analogy">
-  <span lang="en"><b>The short version:</b> notes for every token, in every layer, for every person you serve at once. Three things multiply together, and none of them stays small for long.</span>
-  <span lang="th"><b>สรุปสั้น ๆ:</b> ต้องจดโน้ตของทุก token ในทุก layer ให้ทุกคนที่ใช้งานพร้อมกัน สามตัวนี้คูณกัน และทุกตัวโตขึ้นเรื่อย ๆ</span><span lang="zh"><b>简单说：</b>每个 token、每一层、每个同时在用的人，都要一份笔记。这三样相乘，哪一样都不会一直很小。</span>
+  <span lang="en">Notes for every token, in every layer, for every person you serve at once. Three things multiply together, and none of them stays small for long.</span>
+  <span lang="th">ต้องจดโน้ตของทุก token ในทุก layer ให้ทุกคนที่ใช้งานพร้อมกัน สามตัวนี้คูณกัน และทุกตัวโตขึ้นเรื่อย ๆ</span><span lang="zh">每个 token、每一层、每个同时在用的人，都要一份笔记。这三样相乘，哪一样都不会一直很小。</span>
 </div>
 <p>
   <span lang="en">Every layer keeps one key vector and one value vector per KV head, for every token, for every request in the batch. Nothing in that list shrinks as the conversation grows. Llama 3.1 8B in fp16 needs 128 KiB of cache per token. One 128k-token request is 16 GiB of cache, more than the 15 GiB its bf16 weights take.</span>

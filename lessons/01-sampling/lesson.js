@@ -152,34 +152,34 @@
   missions = Missions.create($("#missions"), "sampling", [
     {
       text: { en: "Make the top token almost certain: 95% or more.", th: "ทำให้ token อันดับหนึ่งเกือบแน่นอน คือ 95% ขึ้นไป", zh: "让第一名的 token 几乎必选：95% 以上。" },
-      hint: { en: "Hint: lower the temperature.", th: "ใบ้: ลด temperature", zh: "提示：调低 temperature。" },
+      hint: { en: "Hint: lower the temperature.", th: "คำใบ้: ลด temperature", zh: "提示：调低 temperature。" },
       after: { en: "A low temperature widens the gaps between scores, so the favourite takes almost everything.", th: "temperature ต่ำทำให้ช่องว่างระหว่างคะแนนห่างขึ้น ตัวเต็งเลยกินเกือบหมด", zh: "温度低会拉大分数之间的差距，第一名几乎拿走全部概率。" },
       check: () => last.after[last.topIdx] >= 0.95,
     },
     {
       text: { en: "Give all 12 tokens at least a 2% chance.", th: "ทำให้ token ทั้ง 12 ตัวมีโอกาสอย่างน้อย 2%", zh: "让全部 12 个 token 都至少有 2% 的机会。" },
-      hint: { en: "Hint: turn top-k and top-p off, then raise the temperature.", th: "ใบ้: ปิด top-k กับ top-p แล้วเพิ่ม temperature", zh: "提示：关掉 top-k 和 top-p，再调高 temperature。" },
+      hint: { en: "Hint: turn top-k and top-p off, then raise the temperature.", th: "คำใบ้: ปิด top-k กับ top-p แล้วเพิ่ม temperature", zh: "提示：关掉 top-k 和 top-p，再调高 temperature。" },
       after: { en: "A high temperature squashes the scores together, so even the last token gets a real chance.", th: "temperature สูงบีบคะแนนให้ใกล้กัน ตัวท้ายสุดก็เริ่มมีลุ้นจริง ๆ", zh: "温度高会把分数挤到一起，连最后一名也有了真实的机会。" },
       check: () => last.keptN === last.after.length && Math.min(...last.after) >= 0.02,
     },
     {
       text: { en: "Leave exactly 1 token in play, using top-p but not top-k.", th: "ให้เหลือ token ที่มีสิทธิ์ถูกเลือกแค่ 1 ตัว โดยใช้ top-p ไม่ใช้ top-k", zh: "只用 top-p、不用 top-k，让可选的 token 只剩 1 个。" },
-      hint: { en: "Hint: set top-p to 0.9, then slide the temperature down slowly.", th: "ใบ้: ตั้ง top-p เป็น 0.9 แล้วค่อย ๆ ลด temperature", zh: "提示：把 top-p 设为 0.9，再慢慢调低 temperature。" },
+      hint: { en: "Hint: set top-p to 0.9, then slide the temperature down slowly.", th: "คำใบ้: ตั้ง top-p เป็น 0.9 แล้วค่อย ๆ ลด temperature", zh: "提示：把 top-p 设为 0.9，再慢慢调低 temperature。" },
       after: { en: "Once the top token alone is over p, top-p keeps only that one. That's greedy decoding in disguise.", th: "พอ token อันดับหนึ่งตัวเดียวเกิน p แล้ว top-p ก็เหลือแค่ตัวนั้น ซึ่งก็คือการเลือกตัวท็อปทุกครั้งนั่นเอง", zh: "当第一名单独就超过 p，top-p 只会留下它，这其实就是变相的贪心解码。" },
       check: () => last.st.topK === 0 && last.st.topP < 1 && last.keptN === 1,
     },
     {
       text: { en: "Sample 200 times and get something other than the top token at least 60 times.", th: "สุ่ม 200 ครั้ง ให้ได้ตัวที่ไม่ใช่อันดับหนึ่งอย่างน้อย 60 ครั้ง", zh: "采样 200 次，让非第一名的 token 至少出现 60 次。" },
-      hint: { en: "Hint: pick a prompt with no single right answer, or raise the temperature, then press Sample.", th: "ใบ้: เลือกพรอมต์ที่ไม่มีคำตอบเดียว หรือเพิ่ม temperature แล้วกดสุ่ม", zh: "提示：选一个没有唯一答案的提示，或调高 temperature，然后点采样。" },
+      hint: { en: "Hint: pick a prompt with no single right answer, or raise the temperature, then press Sample.", th: "คำใบ้: เลือกพรอมต์ที่ไม่มีคำตอบเดียว หรือเพิ่ม temperature แล้วกดสุ่ม", zh: "提示：选一个没有唯一答案的提示，或调高 temperature，然后点采样。" },
       after: { en: "Same prompt, same settings, different words. This is why chatbots don't repeat themselves word for word.", th: "พรอมต์เดิม ค่าเดิม แต่ได้คำต่างกัน นี่คือเหตุผลที่แชตบอตไม่ตอบซ้ำคำต่อคำ", zh: "同样的提示、同样的设置，却得到不同的词。这就是聊天机器人不会一字不差重复自己的原因。" },
       check: () => counts && counts.reduce((a, c, i) => a + (i === last.topIdx ? 0 : c), 0) >= 60,
     },
   ]);
   missions.check();
   Coach.attach($("#temp").closest(".control"), {
-    en: "Start here: drag temperature down to 0.2 and watch the top token take over.",
-    th: "เริ่มตรงนี้: ลาก temperature ลงไปที่ 0.2 แล้วดูตัวอันดับหนึ่งกินเปอร์เซ็นต์เกือบหมด",
-    zh: "从这里开始：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
+    en: "Try this first: drag temperature down to 0.2 and watch the top token take over.",
+    th: "ลองอันนี้ก่อน: ลาก temperature ลงไปที่ 0.2 แล้วดูตัวอันดับหนึ่งกินเปอร์เซ็นต์เกือบหมด",
+    zh: "先试这个：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
   }, $("#bench"));
 
   // the guess uses the prompt that opens in the reader's own language

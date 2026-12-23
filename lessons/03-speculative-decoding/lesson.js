@@ -33,7 +33,7 @@
   function drawRace() {
     const el = $("#race");
     const W = el.clientWidth || 700, padL = 40, padR = 12, padT = 12;
-    const chartH = 190, stripY = padT + chartH + 46, H = stripY + 30;
+    const chartH = W < 520 ? 140 : 190, stripY = padT + chartH + 46, H = stripY + 30;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
     el.replaceChildren();
@@ -43,7 +43,7 @@
     // Headroom above the expected total covers lucky runs.
     const expected = RACE_STEPS * LK.expectedTokensPerRound(alpha, gamma);
     const total = rounds.reduce((a, r) => (r.end <= RACE_STEPS ? a + r.accepted + 1 : a), 0);
-    const yMax = Math.min(RACE_STEPS * (gamma + 1), Math.ceil((Math.max(expected * 1.25, total * 1.08)) / 20) * 20);
+    const yMax = Math.min(RACE_STEPS * (gamma + 1), Math.ceil((Math.max(expected * 1.1, total * 1.06)) / 10) * 10);
     const x = (time) => padL + (time / RACE_STEPS) * (W - padL - padR);
     const y = (n) => padT + (1 - n / yMax) * chartH;
 
@@ -142,7 +142,7 @@
     $("#rTok").textContent = perRound.toFixed(2);
     $("#rSpeed").textContent = speed.toFixed(2) + "×";
     $("#rSpeed").style.color = speed < 1 ? "var(--bad)" : "";
-    $("#rBest").textContent = "γ = " + best.gamma + "  (" + best.speedup.toFixed(2) + "×)";
+    $("#rBest").textContent = "γ\u202F=\u202F" + best.gamma + " · " + best.speedup.toFixed(2) + "×";
 
     $("#specFormula").innerHTML =
       "(1 − <span class=hl>" + alpha.toFixed(2) + "</span>^" + (gamma + 1) + ") / ((1 − " + alpha.toFixed(2) + ") · (" +
@@ -174,6 +174,9 @@
         class: g === gamma ? "glow" : null,
       }));
       el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: H - 6, "font-size": 10, "text-anchor": "middle", class: "muted" }, "γ" + g));
+      if (g === gamma || g === best.gamma) {
+        el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: by(v) - 4, "font-size": 10, "text-anchor": "middle", fill: g === gamma ? "var(--accent-ink)" : "var(--blue)" }, v.toFixed(2) + "×"));
+      }
     });
   }
 
@@ -201,7 +204,7 @@
       { vals: q, fill: "var(--blue)", name: t({ en: "draft q", th: "ร่าง q", zh: "草稿 q" }) },
       { vals: P, fill: "var(--accent)", name: t({ en: "big model p", th: "โมเดลใหญ่ p", zh: "大模型 p" }) },
     ];
-    if (result) series.push({ vals: result.freq, fill: "var(--ink)", name: t({ en: "what came out", th: "ผลที่ได้", zh: "实际输出" }) });
+    if (result) series.push({ vals: result.freq, fill: "#ffffff", name: t({ en: "what came out", th: "ผลที่ได้", zh: "实际输出" }) });
     TOKENS.forEach((tok, i) => {
       const gx = i * groupW + groupW / 2 - (series.length * (bw + 3)) / 2;
       series.forEach((s, k) => {
@@ -212,7 +215,7 @@
     });
     // legend (the white "what came out" entry is there from the start, so the goals can name it)
     let lx = 0;
-    const legend = result ? series : series.concat([{ fill: "var(--ink)", name: t({ en: "what came out (after you sample)", th: "ผลที่ได้ (หลังกดสุ่ม)", zh: "实际输出（采样后显示）" }), ghost: true }]);
+    const legend = result ? series : series.concat([{ fill: "#ffffff", name: t({ en: "what came out (after you sample)", th: "ผลที่ได้ (หลังกดสุ่ม)", zh: "实际输出（采样后显示）" }), ghost: true }]);
     let ly = 0;
     legend.forEach((s) => {
       const sq = el.appendChild(svg("rect", { x: lx, y: 2 + ly, width: 10, height: 10, rx: 2, fill: s.fill, opacity: s.ghost ? 0.35 : 1 }));
@@ -272,7 +275,7 @@
   mRace = Missions.create($("#missionsRace"), "spec-race", [
     {
       text: { en: "Make speculative decoding slower than plain decoding.", th: "ทำให้ speculative decoding ช้ากว่าการ decode แบบปกติ", zh: "让投机解码比普通解码还慢。" },
-      hint: { en: "Hint: a draft that's often wrong (low α) and not cheap (high c).", th: "ใบ้: โมเดลร่างที่เดาผิดบ่อย (α ต่ำ) และไม่ถูก (c สูง)", zh: "提示：草稿经常猜错（α 低），又不便宜（c 高）。" },
+      hint: { en: "Hint: a draft that's often wrong (low α) and not cheap (high c).", th: "คำใบ้: โมเดลร่างที่เดาผิดบ่อย (α ต่ำ) และไม่ถูก (c สูง)", zh: "提示：草稿经常猜错（α 低），又不便宜（c 高）。" },
       after: { en: "Under 1× means you'd be faster without the trick. In real systems people measure α before turning it on.", th: "ต่ำกว่า 1× แปลว่าไม่ใช้เทคนิคนี้จะเร็วกว่า ระบบจริงจึงวัด α ก่อนเปิดใช้", zh: "低于 1× 表示不用这个技巧反而更快。实际系统会先测 α 再决定是否开启。" },
       check: () => theoryNow.speed < 1,
     },
@@ -303,10 +306,10 @@
     },
   ]);
 
-  Coach.attach($("#raceBtn"), {
-    en: "Start here: press to race the two methods, then move α and race again.",
-    th: "เริ่มตรงนี้: กดให้สองวิธีแข่งกัน แล้วลองเลื่อน α แล้วแข่งใหม่",
-    zh: "从这里开始：点一下让两种方法赛跑，再拖动 α 重新比一次。",
+  Coach.attach($("#alpha").closest(".control"), {
+    en: "Move α and the race runs again. Lower it and watch the orange lead shrink.",
+    th: "เลื่อน α แล้วการแข่งจะเริ่มใหม่ ลองลดลงแล้วดูเส้นส้มนำน้อยลง",
+    zh: "拖动 α，比赛会重新开始。把它调低，看橙线的领先变小。",
   }, $("#raceBench"));
 
   function all() { drawTheory(); drawRace(); drawExact(); }

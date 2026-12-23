@@ -150,7 +150,12 @@
       layers: m.layers, kvHeads: m.kvHeads, headDim: m.headDim, bytes: LK.BYTES[st.kvDtype],
       tokens: ctx * batch, fitTokens: Math.max(0, fit), weightTokens: w / per,
       labels: {
-        tokens: LK.fmtInt(ctx * batch) + t({ en: " tokens", th: " token", zh: " 个 token" }),
+        tokens: (batch > 1 ? batch + " × " + LK.fmtInt(ctx) : LK.fmtInt(ctx)) + t({ en: " tokens", th: " token", zh: " 个 token" }),
+        over: ctx * batch > fit
+          ? (fit > 0
+            ? t({ en: "doesn't fit: " + (ctx * batch / fit).toFixed(1) + "× too big", th: "ใส่ไม่ลง: ใหญ่เกิน " + (ctx * batch / fit).toFixed(1) + " เท่า", zh: "放不下：超出 " + (ctx * batch / fit).toFixed(1) + " 倍" })
+            : t({ en: "doesn't fit: no room for any cache", th: "ใส่ไม่ลง: ไม่เหลือที่ให้ cache เลย", zh: "放不下：没有空间放缓存" }))
+          : "",
         layers: m.layers + t({ en: " layers", th: " layer", zh: " 层" }),
         weights: t({ en: "weights " + LK.fmtBytes(w), th: "น้ำหนักโมเดล " + LK.fmtBytes(w), zh: "权重 " + LK.fmtBytes(w) }),
         free: fit > 0
@@ -214,9 +219,9 @@
   ]);
 
   Coach.attach($("#stepBtn"), {
-    en: "Start here: press to write the next word, and compare the two rows.",
-    th: "เริ่มตรงนี้: กดเพื่อเขียนคำถัดไป แล้วเทียบสองแถว",
-    zh: "从这里开始：点一下写出下一个词，比较上下两行。",
+    en: "Press this to write one more word, then compare the two rows.",
+    th: "กดเพื่อเขียนคำต่อไปอีกหนึ่งคำ แล้วเทียบสองแถว",
+    zh: "点一下再写一个词，然后比较上下两行。",
   }, $("#stepBtn").closest(".bench"));
   // play the first few steps by itself the first time the demo scrolls into view
   let autoplayed = false;
