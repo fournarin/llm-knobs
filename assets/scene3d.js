@@ -83,10 +83,14 @@
 
     // drag to orbit, gently springs back toward a slow auto-rotation
     let dragging = false, lastX = 0, lastY = 0, idle = 0;
+    // idle motion is a slow sway around where the camera was left, so it never ends up
+    // looking at a scene edge-on after someone leaves the page open
+    let swayHome = null, swayT = 0;
+    const SWAY = 0.32;
     renderer.domElement.style.touchAction = "pan-y";
     renderer.domElement.style.cursor = "grab";
     renderer.domElement.addEventListener("pointerdown", (e) => {
-      dragging = true; lastX = e.clientX; lastY = e.clientY; idle = 0;
+      dragging = true; lastX = e.clientX; lastY = e.clientY; idle = 0; swayHome = null;
       renderer.domElement.setPointerCapture(e.pointerId);
       renderer.domElement.style.cursor = "grabbing";
     });
@@ -133,7 +137,11 @@
       }
       if (!dragging) {
         idle += dt;
-        if (opts.autoRotate && !reduced && idle > 1.2) goal.theta += dt * opts.autoRotate;
+        if (opts.autoRotate && !reduced && idle > 1.2) {
+          if (swayHome === null) { swayHome = goal.theta; swayT = 0; }
+          swayT += dt;
+          goal.theta = swayHome + SWAY * Math.sin(swayT * opts.autoRotate / SWAY);
+        }
       }
       orbit.theta += (goal.theta - orbit.theta) * Math.min(1, dt * 6);
       orbit.phi += (goal.phi - orbit.phi) * Math.min(1, dt * 6);

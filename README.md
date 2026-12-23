@@ -29,6 +29,8 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the six lessons.">
 </p>
 
+Each lesson has a short clip in [docs/clips](docs/clips) that you can post anywhere, and every bench has a Copy link button that keeps your settings.
+
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
 </p>

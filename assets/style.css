@@ -874,3 +874,6 @@ ol.facts li::before { background: none; border: 0; color: var(--muted); font: 50
 /* no WebGL: show a still of the home scene instead of an empty panel */
 #hero3d.fallback { background: url(thumbs/hero.png) center / contain no-repeat; }
 #hero3d.fallback::after, #hero3d.fallback .hint, #hero3d.fallback .hero-prompt, #hero3d.fallback .temp-chip { display: none; }
+
+/* share and reset buttons stay on one line in the bench header */
+.bench-head .btn { white-space: nowrap; flex-shrink: 0; }

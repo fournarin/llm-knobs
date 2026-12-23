@@ -29,6 +29,8 @@
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของทั้ง 6 บท">
 </p>
 
+แต่ละบทมีคลิปสั้นอยู่ใน [docs/clips](docs/clips) เอาไปโพสต์ที่ไหนก็ได้ และทุกเครื่องทดลองมีปุ่มคัดลอกลิงก์ที่จำค่าที่ตั้งไว้
+
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
 </p>

@@ -393,4 +393,64 @@
       paint();
     },
   };
+
+  // ------------------------------------------------------------- share links
+  // A bench marked data-share keeps its knobs in the address bar, so a link opens the
+  // lesson exactly as the sender left it: sliders, dropdowns and button groups, by id.
+  //   lessons/06-rope/?dist=140&stretch=4#ropeBench
+  function shareKnobs(bench) {
+    return Array.from(bench.querySelectorAll('input[type="range"][id], select[id], .seg[id]'));
+  }
+  function knobValue(el) {
+    if (el.classList.contains("seg")) { const b = el.querySelector('[aria-pressed="true"]'); return b ? b.dataset.v : null; }
+    return el.value;
+  }
+  function applyKnob(el, v) {
+    if (el.classList.contains("seg")) {
+      const b = Array.from(el.querySelectorAll("button")).find((x) => x.dataset.v === v);
+      if (b && b.getAttribute("aria-pressed") !== "true") b.click();
+    } else if (el.tagName === "SELECT") {
+      if (Array.from(el.options).some((o) => o.value === v)) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); }
+    } else if (v !== "" && !isNaN(+v) && +v >= +el.min && +v <= +el.max) {
+      el.value = v; el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+  function initShare(bench) {
+    const head = bench.querySelector(".bench-head");
+    const btn = document.createElement("button");
+    btn.className = "btn ghost share-btn"; btn.type = "button";
+    btn.innerHTML = '<span lang="en">Copy link</span><span lang="th">คัดลอกลิงก์</span><span lang="zh">复制链接</span>';
+    const reset = head.querySelector(".btn");
+    head.insertBefore(btn, reset || null);
+
+    let touched = false;
+    function write() {
+      const q = new URLSearchParams(location.search);
+      shareKnobs(bench).forEach((el) => { const v = knobValue(el); if (v != null) q.set(el.id, v); });
+      history.replaceState(null, "", location.pathname + "?" + q.toString() + "#" + bench.id);
+    }
+    bench.addEventListener("input", () => { touched = true; write(); });
+    bench.addEventListener("change", () => { touched = true; write(); });
+    bench.addEventListener("click", (e) => {
+      if (e.target.closest(".seg button")) { touched = true; setTimeout(write, 0); }
+    });
+    btn.addEventListener("click", () => {
+      write();
+      const old = btn.innerHTML;
+      const done = () => { btn.textContent = t({ en: "Link copied", th: "คัดลอกแล้ว", zh: "已复制" }); setTimeout(() => { btn.innerHTML = old; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
+    });
+
+    // apply a shared link once the lesson has wired up its knobs
+    const q = new URLSearchParams(location.search);
+    const mine = shareKnobs(bench).filter((el) => q.has(el.id));
+    if (mine.length) {
+      mine.forEach((el) => applyKnob(el, q.get(el.id)));
+      if (window.syncSliders) window.syncSliders();
+    }
+    void touched;
+  }
+  window.addEventListener("load", () => {
+    document.querySelectorAll(".bench[data-share][id]").forEach((b) => { try { initShare(b); } catch (e) { /* a broken link should never break the page */ } });
+  });
 })();

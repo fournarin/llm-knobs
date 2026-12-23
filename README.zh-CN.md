@@ -29,6 +29,8 @@
   <img src="docs/lessons.jpg" width="720" alt="六节课各自的 3D 场景。">
 </p>
 
+每节课在 [docs/clips](docs/clips) 里都有一段短视频，可以随意转发；每个实验台都有“复制链接”按钮，链接会保存你的设置。
+
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
 </p>
