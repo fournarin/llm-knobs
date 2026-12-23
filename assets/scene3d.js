@@ -38,6 +38,7 @@
     const target = new THREE.Vector3().fromArray(opts.target || [0, 0, 0]);
     const start = new THREE.Vector3().fromArray(opts.camPos || [0, 4, 12]).sub(target);
     const orbit = { r: start.length(), theta: Math.atan2(start.x, start.z), phi: Math.acos(start.y / start.length()) };
+    const baseR = orbit.r;
     const goal = { theta: orbit.theta, phi: orbit.phi };
 
     let composer = null, bloom = null;
@@ -52,6 +53,14 @@
         v.uniforms.offset.value = 1.05; v.uniforms.darkness.value = 1.0;
         composer.addPass(v);
       }
+      // glow-only scenes: turn black into see-through so the page shows behind
+      if (opts.alphaFromLuma) {
+        composer.addPass(new THREE.ShaderPass({
+          uniforms: { tDiffuse: { value: null } },
+          vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+          fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); float a = clamp(max(max(c.r, c.g), c.b) * 1.15, 0.0, 1.0); gl_FragColor = vec4(min(c.rgb, vec3(a)), a); }",
+        }));
+      }
     }
 
     function resize() {
@@ -61,6 +70,11 @@
       if (composer) composer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      // keep a given world width in view on narrow screens by stepping back
+      if (opts.fitWidth) {
+        const need = (opts.fitWidth / 2) / (Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+        orbit.r = Math.max(baseR, need);
+      }
     }
     new ResizeObserver(resize).observe(host);
     resize();

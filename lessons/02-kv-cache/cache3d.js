@@ -1,166 +1,249 @@
-// Lesson 02: the KV cache in 3D, built from cells.
-//   x: tokens. Each column of cells stands for a slice of the tokens in the cache.
-//   y: layers. One row of cells per layer (every layer keeps its own keys and values).
+// Lesson 02: the KV cache in 3D.
+//   x: tokens. The cache grows to the right, one token after another.
+//   y: layers. Every layer keeps its own keys and values, so the cache is a
+//      stack of thin plates, one per layer.
 //   z: bytes each layer stores per token (2 x KV heads x head size x bytes).
-// The glass chamber is the GPU's memory on the same scale: a dim block for the
-// weights, then room for the cache. Columns that don't fit spill out in red.
+// The outlined box is the GPU's memory on the same scale: the weights sit at
+// the start, the cache fills the rest, and whatever doesn't fit turns red.
+// Thin threads run from the whole cache to the newest token: to write one
+// more token, the model reads every key and value it has stored.
 (function () {
   "use strict";
 
   const WIDTH = 10;         // world units for the longest of (cache, GPU memory)
-  const MAX_COLS = 140;     // columns drawn for the whole span
   const MAX_LAYERS = 80;
-  const STACK_H = 2.4;      // the tallest stack (80 layers) is this high
+  const STACK_H = 3.0;      // the tallest stack (80 layers) is this high
   const Z_REF = 16384;      // bytes/token/layer of Llama 2 7B in fp16 -> depth Z_DEPTH
-  const Z_DEPTH = 2.2;
+  const Z_DEPTH = 2.4;
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fov: 30, camPos: [5.2, 4.6, 11.6], target: [0, 0.9, 0],
-      bloom: { strength: 0.75, radius: 0.6, threshold: 0.5 }, autoRotate: 0.06, parallax: 0.7,
+      container: host, fitWidth: 12.5, fov: 28, camPos: [3.4, 6.4, 12.6], target: [0.1, 1.05, 0],
+      bloom: { strength: 0.95, radius: 0.7, threshold: 0.16 }, autoRotate: 0.035, parallax: 0.8,
+      environment: false, vignette: true,
     });
     if (!ctx) return { update() {} };
     const { THREE, scene } = ctx;
 
-    scene.fog = new THREE.FogExp2(0x070812, 0.035);
-    scene.add(new THREE.AmbientLight(0xbfd4ff, 0.18));
-    const key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(5, 9, 6); scene.add(key);
-    const warm = new THREE.PointLight(0xff6b2c, 1.0, 16, 1.5); warm.position.set(-2, 1.2, 3); scene.add(warm);
-    const cool = new THREE.PointLight(0x5aa2ff, 1.2, 18, 1.5); cool.position.set(4, 3, -4); scene.add(cool);
+    const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0.5, 0.5, 0.5);
+    const U = {
+      uTime: { value: 0 },
+      uX0: { value: 0 },        // cache start
+      uLen: { value: 1 },       // cache length drawn so far
+      uGpuEnd: { value: 5 },    // end of GPU memory
+      uWrite: { value: 0 },     // 1 while new tokens are being written
+      uOver: { value: 0 },
+    };
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 96),
-      new THREE.MeshStandardMaterial({ color: 0x06060b, metalness: 0.2, roughness: 0.9, envMapIntensity: 0.1 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.012; scene.add(floor);
-    const grid = new THREE.GridHelper(28, 56, 0x262636, 0x14141d);
-    grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
-
-    // ---------------------------------------------------------- cells
-    const cellGeo = new THREE.BoxGeometry(1, 1, 1); cellGeo.translate(0.5, 0.5, 0.5);
-    const cellMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff, emissive: 0xff5a1a, emissiveIntensity: 0.08, roughness: 0.3, metalness: 0.05,
-      clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.3,
+    // ---------------------------------------------------------- layer plates
+    const plateMat = new THREE.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `
+        varying vec3 vW; varying vec2 vUv; varying vec3 vN;
+        void main() { vUv = uv; vN = normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform float uTime, uX0, uLen, uGpuEnd, uWrite;
+        varying vec3 vW; varying vec2 vUv; varying vec3 vN;
+        void main() {
+          float f = clamp((vW.x - uX0) / max(uLen, 1e-3), 0.0, 1.0);
+          // token ticks along the plate
+          float tick = smoothstep(0.82, 1.0, abs(fract(vW.x * 9.0) - 0.5) * 2.0);
+          // a bright frame at the plate's edges
+          vec2 e = min(vUv, 1.0 - vUv);
+          float edge = 1.0 - smoothstep(0.0, 0.06, min(e.x, e.y));
+          vec3 old = vec3(0.45, 0.1, 0.02), fresh = vec3(1.0, 0.5, 0.16), hot = vec3(1.0, 0.86, 0.7);
+          vec3 col = mix(old, fresh, pow(f, 1.6));
+          // the newest tokens glow while they are written
+          col = mix(col, hot, smoothstep(0.92, 1.0, f) * (0.35 + 0.65 * uWrite));
+          float over = step(uGpuEnd, vW.x);
+          col = mix(col, vec3(1.0, 0.16, 0.16), over);
+          // a read sweep: each new token reads the whole cache
+          float sweep = exp(-pow((f - fract(uTime * 0.45)) * 14.0, 2.0));
+          float top = abs(vN.y) > 0.5 ? 1.0 : 0.55;
+          float a = (0.07 + 0.12 * tick + 0.45 * edge + 0.28 * sweep) * top;
+          gl_FragColor = vec4(col * a, 1.0);
+        }`,
     });
-    const cells = new THREE.InstancedMesh(cellGeo, cellMat, MAX_COLS * MAX_LAYERS);
-    cells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    // create the per-instance colour buffer before the first render, so the shader is built with it
-    for (let i = 0; i < MAX_COLS * MAX_LAYERS; i++) cells.setColorAt(i, new THREE.Color(0xff7a32));
-    cells.count = 0;
-    scene.add(cells);
-    const ORANGE = new THREE.Color(0xff7a32), DEEP = new THREE.Color(0x9a3410), RED = new THREE.Color(0xff3838), DEEP_RED = new THREE.Color(0x7a1414), HOT = new THREE.Color(0xfff0dc);
+    const plates = [];
+    for (let l = 0; l < MAX_LAYERS; l++) {
+      const m = new THREE.Mesh(box, plateMat); m.visible = false; scene.add(m); plates.push(m);
+    }
 
-    // weights: a dim, solid block at the start of the GPU
-    const weights = new THREE.Mesh(cellGeo, new THREE.MeshPhysicalMaterial({ color: 0x161924, roughness: 0.45, metalness: 0.5, clearcoat: 0.5, envMapIntensity: 0.25 }));
-    scene.add(weights);
-    const wGridTex = (() => {
-      const c = document.createElement("canvas"); c.width = c.height = 64;
-      const g = c.getContext("2d"); g.fillStyle = "#11131b"; g.fillRect(0, 0, 64, 64);
-      g.strokeStyle = "rgba(140,160,210,0.28)"; g.lineWidth = 2; g.strokeRect(1, 1, 62, 62);
-      const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
-    })();
-    weights.material.map = wGridTex; weights.material.emissive = new THREE.Color(0x3a4c7a); weights.material.emissiveMap = wGridTex; weights.material.emissiveIntensity = 0.6;
-    const wEdges = new THREE.LineSegments(new THREE.EdgesGeometry(cellGeo), new THREE.LineBasicMaterial({ color: 0x5c6478, transparent: true, opacity: 0.6 }));
-    scene.add(wEdges);
+    // ---------------------------------------------------------- weights
+    const weightMat = new THREE.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `varying vec3 vW; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform float uTime; varying vec3 vW; varying vec2 vUv;
+        float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        void main() {
+          // a chip-like surface: tiles of tiny lit cells, a few of them blinking
+          vec2 g = vec2(vW.x + vW.z * 0.7, vW.y) * 16.0;
+          vec2 cell = floor(g), fr = fract(g) - 0.5;
+          float sq = 1.0 - smoothstep(0.26, 0.34, max(abs(fr.x), abs(fr.y)));
+          float r = h(cell);
+          float tw = 0.25 + 0.75 * step(0.82, fract(r * 7.0 + floor(uTime * 0.7 + r * 5.0) * 0.37));
+          vec2 tile = abs(fract(g / 8.0) - 0.5);
+          float lane = 1.0 - smoothstep(0.47, 0.5, max(tile.x, tile.y));
+          vec2 e = min(vUv, 1.0 - vUv);
+          float edge = 1.0 - smoothstep(0.0, 0.02, min(e.x, e.y));
+          vec3 col = mix(vec3(0.28, 0.4, 1.0), vec3(0.6, 0.75, 1.0), tw);
+          float a = sq * lane * 0.16 * tw + (1.0 - lane) * 0.1 + edge * 0.35 + 0.015;
+          gl_FragColor = vec4(col * a, 1.0);
+        }`,
+    });
+    const weights = new THREE.Mesh(box, weightMat); scene.add(weights);
 
-    // the GPU: a glass chamber with glowing edges
-    const glass = new THREE.Mesh(cellGeo, new THREE.MeshPhysicalMaterial({
-      color: 0x5aa2ff, transparent: true, opacity: 0.07, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02,
-      envMapIntensity: 1.4, depthWrite: false,
-    }));
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(cellGeo), new THREE.LineBasicMaterial({ color: 0x8cc2ff, transparent: true, opacity: 0.9 }));
-    scene.add(glass, edges);
+    // ---------------------------------------------------------- GPU outline
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x8cc2ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+    const gpu = new THREE.LineSegments(new THREE.EdgesGeometry(box), edgeMat); scene.add(gpu);
+    const floorMat = new THREE.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv;
+        void main() { float d = length(vUv - 0.5); float a = smoothstep(0.5, 0.0, d) * 0.07; gl_FragColor = vec4(vec3(0.35, 0.55, 1.0) * a, 1.0); }`,
+    });
+    const glowFloor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), floorMat); glowFloor.rotation.x = -Math.PI / 2; scene.add(glowFloor);
 
-    // reading the cache: a light that sweeps along it once per generated token
-    const sweep = new THREE.Mesh(cellGeo, new THREE.MeshBasicMaterial({ color: 0xffe2c8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-    scene.add(sweep);
+    // ---------------------------------------------------------- attention threads
+    const N_TH = ctx.small ? 180 : 360, TSEG = 24;
+    const tBase = new Float32Array(TSEG * 2);
+    for (let s = 0; s < TSEG; s++) { tBase[s * 2] = s / TSEG; tBase[s * 2 + 1] = (s + 1) / TSEG; }
+    const tGeo = new THREE.InstancedBufferGeometry();
+    tGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(TSEG * 2 * 3), 3));
+    tGeo.setAttribute("aU", new THREE.BufferAttribute(tBase, 1));
+    const rnd = LK.rng(5), aR = new Float32Array(N_TH * 4);
+    for (let i = 0; i < N_TH; i++) { aR[i * 4] = Math.pow(rnd(), 0.8); aR[i * 4 + 1] = rnd(); aR[i * 4 + 2] = rnd(); aR[i * 4 + 3] = rnd(); }
+    tGeo.setAttribute("aR", new THREE.InstancedBufferAttribute(aR, 4));
+    tGeo.instanceCount = N_TH;
+    const TU = {
+      uTime: U.uTime,
+      uA: { value: new THREE.Vector3() },   // cache box min corner
+      uB: { value: new THREE.Vector3() },   // cache box size
+      uQ: { value: new THREE.Vector3() },   // the newest token
+      uGain: { value: 1 },
+    };
+    const threadMat = new THREE.ShaderMaterial({
+      uniforms: TU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aU; attribute vec4 aR;
+        uniform vec3 uA, uB, uQ; uniform float uTime;
+        varying float vU; varying float vS;
+        void main() {
+          vec3 s = uA + vec3(aR.x, aR.y, aR.z) * uB;
+          vec3 mid = mix(s, uQ, 0.5) + vec3(0.0, 0.9 + aR.w * 0.8, 0.0);
+          float t = aU, m = 1.0 - t;
+          vec3 p = m * m * s + 2.0 * m * t * mid + t * t * uQ;
+          vU = aU; vS = aR.w;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `
+        uniform float uTime, uGain; varying float vU; varying float vS;
+        void main() {
+          float head = fract(uTime * (0.35 + vS * 0.3) + vS * 9.0);
+          float d = vU - head;
+          float packet = exp(-d * d * 500.0);
+          float ends = smoothstep(0.0, 0.08, vU) * smoothstep(1.0, 0.9, vU);
+          vec3 col = mix(vec3(1.0, 0.45, 0.15), vec3(1.0, 0.9, 0.8), vU);
+          float a = (0.03 + packet * 0.55) * ends * uGain;
+          gl_FragColor = vec4(col * a, 1.0);
+        }`,
+    });
+    const threads = new THREE.LineSegments(tGeo, threadMat); threads.frustumCulled = false; scene.add(threads);
+    const qGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xffc9a0, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+    qGlow.scale.set(0.5, 0.5, 1); scene.add(qGlow);
+    const qCore = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xffffff, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+    qCore.scale.set(0.14, 0.14, 1); scene.add(qCore);
 
-    // dust
-    const dg = new THREE.BufferGeometry(), DN = ctx.small ? 120 : 260, dp = new Float32Array(DN * 3);
-    for (let i = 0; i < DN; i++) { dp[i * 3] = (Math.random() - 0.5) * 26; dp[i * 3 + 1] = Math.random() * 8 - 0.5; dp[i * 3 + 2] = (Math.random() - 0.5) * 18; }
+    // ---------------------------------------------------------- specks
+    const dg = new THREE.BufferGeometry(), DN = ctx.small ? 90 : 200, dp = new Float32Array(DN * 3);
+    for (let i = 0; i < DN; i++) { dp[i * 3] = (rnd() - 0.5) * 24; dp[i * 3 + 1] = rnd() * 7 - 1; dp[i * 3 + 2] = (rnd() - 0.5) * 14 - 2; }
     dg.setAttribute("position", new THREE.BufferAttribute(dp, 3));
-    const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x9cc4ff, size: 0.07, map: Scene3D.softDot(THREE), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x9cc4ff, size: 0.05, map: Scene3D.softDot(THREE), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(dust);
 
-    // HTML labels
+    // ---------------------------------------------------------- labels
     function tag(cls) { const d = document.createElement("div"); d.className = "tag " + (cls || ""); host.appendChild(d); return d; }
-    const tTokens = tag(), tLayers = tag(), tFree = tag("free"), tW = tag("dim");
+    const tTokens = tag(), tLayers = tag("dim"), tFree = tag("free"), tW = tag("dim");
 
-    // cur eases toward goal so changes animate; cols grows one column at a time
-    const cur = { cache: 1, w: 1, free: 3, z: 1, cols: 0 };
-    let goal = { cache: 1, w: 1, free: 3, z: 1, cols: 1, layers: 32, labels: {}, over: false };
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3(), col = new THREE.Color();
-    let x0 = -WIDTH / 2, flash = 0;
+    const cur = { cache: 0, w: 1, free: 3, z: 1 };
+    let goal = { cache: 1, w: 1, free: 3, z: 1, layers: 32, labels: {}, over: false };
+    let writing = 0, first = true;
 
     ctx.onFrame((dt, time) => {
-      for (const k of ["cache", "w", "free", "z"]) cur[k] = Scene3D.approach(cur[k], goal[k], dt, 4);
-      // write new columns at a steady pace so you see the cache being filled
-      if (cur.cols < goal.cols) cur.cols = Math.min(goal.cols, cur.cols + dt * Math.max(30, goal.cols * 0.9));
-      else cur.cols = goal.cols;
+      const grow = goal.cache > cur.cache + 1e-3;
+      // write new tokens at a steady pace so you see the cache being filled
+      if (grow) cur.cache = Math.min(goal.cache, cur.cache + dt * Math.max(1.6, goal.cache * 0.9));
+      else cur.cache = Scene3D.approach(cur.cache, goal.cache, dt, 6);
+      for (const k of ["w", "free", "z"]) cur[k] = Scene3D.approach(cur[k], goal[k], dt, 4);
+      writing = Scene3D.approach(writing, grow ? 1 : 0, dt, grow ? 10 : 2);
 
       const L = goal.layers;
-      const rowH = Math.min(0.075, STACK_H / L);
-      const H = rowH * L;
-      const total = cur.w + cur.cache, span = Math.max(total, cur.w + cur.free);
-      x0 = -span / 2;
-      const zOff = -cur.z / 2;
-      const nCols = Math.floor(cur.cols);
-      const colW = goal.cols > 0 ? cur.cache / goal.cols : 0;
-      const gpuEnd = x0 + cur.w + cur.free;
-      let n = 0;
-      for (let c = 0; c < nCols; c++) {
-        const x = x0 + cur.w + c * colW;
-        const overflow = x + colW * 0.5 > gpuEnd + 1e-6;
-        const newest = c >= nCols - 2;
-        for (let l = 0; l < L; l++) {
-          m4.compose(p3.set(x + colW * 0.08, l * rowH, zOff), q, s3.set(Math.max(0.002, colW * 0.84), rowH * 0.72, cur.z));
-          cells.setMatrixAt(n, m4);
-          const k = l / Math.max(1, L - 1);
-          if (newest && cur.cols < goal.cols) col.copy(HOT);
-          else if (overflow) col.copy(DEEP_RED).lerp(RED, 0.35 + 0.65 * k);
-          else col.copy(DEEP).lerp(ORANGE, 0.3 + 0.7 * k);
-          cells.setColorAt(n, col);
-          n++;
-        }
+      const pitch = Math.min(0.1, STACK_H / L);
+      const H = pitch * L, thick = pitch * 0.34;
+      const span = Math.max(cur.w + cur.cache, cur.w + cur.free);
+      const x0 = -span / 2, zOff = -cur.z / 2;
+      const cacheX = x0 + cur.w, gpuEnd = x0 + cur.w + cur.free;
+      const len = Math.max(0.0005, cur.cache);
+
+      for (let l = 0; l < MAX_LAYERS; l++) {
+        const p = plates[l];
+        p.visible = l < L && cur.cache > 0.002;
+        if (!p.visible) continue;
+        p.position.set(cacheX, l * pitch, zOff);
+        p.scale.set(len, thick, cur.z);
       }
-      cells.count = n;
-      cells.instanceMatrix.needsUpdate = true;
-      if (cells.instanceColor) cells.instanceColor.needsUpdate = true;
+      U.uTime.value = time; U.uX0.value = cacheX; U.uLen.value = len; U.uGpuEnd.value = gpuEnd; U.uWrite.value = writing;
 
-      // weights block and GPU chamber
-      weights.position.set(x0 + 0.02, 0, zOff + 0.02);
-      weights.scale.set(Math.max(0.001, cur.w - 0.04), H, Math.max(0.001, cur.z - 0.04));
-      wEdges.position.copy(weights.position); wEdges.scale.copy(weights.scale);
-      wGridTex.repeat.set(Math.max(1, Math.round(cur.w * 6)), Math.max(1, Math.round(H * 6)));
+      weights.position.set(x0, 0, zOff);
+      weights.scale.set(Math.max(0.001, cur.w - 0.03), H, cur.z);
       const pad = 0.08;
-      glass.position.set(x0 - pad, -0.001, zOff - pad);
-      glass.scale.set(cur.w + cur.free + pad * 2, H + pad * 2, cur.z + pad * 2);
-      edges.position.copy(glass.position); edges.scale.copy(glass.scale);
-      if (goal.over) flash = Math.min(1, flash + dt * 2); else flash = Math.max(0, flash - dt * 2);
-      const pulse = 0.5 + 0.5 * Math.sin(time * (goal.over ? 6 : 2));
-      edges.material.color.setRGB(0.55 + 0.45 * flash, 0.76 - 0.4 * flash, 1 - 0.75 * flash);
-      edges.material.opacity = 0.55 + 0.35 * pulse;
-      glass.material.color.setRGB(0.35 + 0.6 * flash, 0.64 - 0.4 * flash, 1 - 0.7 * flash);
+      gpu.position.set(x0 - pad, -pad * 0.5, zOff - pad);
+      gpu.scale.set(cur.w + cur.free + pad * 2, H + pad * 1.5, cur.z + pad * 2);
+      const over = goal.over ? 1 : 0;
+      U.uOver.value = Scene3D.approach(U.uOver.value, over, dt, 3);
+      const pulse = 0.5 + 0.5 * Math.sin(time * (goal.over ? 6 : 1.6));
+      const o = U.uOver.value;
+      edgeMat.color.setRGB(0.55 + 0.45 * o, 0.76 - 0.5 * o, 1 - 0.8 * o);
+      edgeMat.opacity = 0.5 + 0.3 * pulse;
+      glowFloor.position.set(0, -0.02, 0); glowFloor.scale.set(span + 6, cur.z + 6, 1);
 
-      // sweep: reading the whole cache for the next token
-      const u = (time * 0.5) % 1, cacheX = x0 + cur.w, len = Math.min(cur.cache, colW * nCols);
-      sweep.visible = len > 0.05;
-      sweep.position.set(cacheX + u * len - 0.03, -0.004, zOff - 0.02);
-      sweep.scale.set(0.06, H + 0.008, cur.z + 0.04);
-      sweep.material.opacity = 0.6 * Math.sin(Math.PI * u);
-      warm.position.set(cacheX + len, 1.2, 2.5);
-      warm.intensity = goal.over ? 0.6 : 1.0;
+      // threads: from all over the cache to the newest token, just past its end
+      TU.uA.value.set(cacheX, 0, zOff);
+      TU.uB.value.set(len, H, cur.z);
+      TU.uQ.value.set(cacheX + len + 0.25, H + 0.55, zOff + cur.z / 2);
+      TU.uGain.value = Math.min(1, len * 1.2) * (goal.over ? 0.7 : 1);
+      threads.visible = len > 0.05;
+      qGlow.position.copy(TU.uQ.value); qCore.position.copy(TU.uQ.value);
+      const qs = 0.45 + 0.12 * Math.sin(time * 3) + writing * 0.2;
+      qGlow.scale.set(qs, qs, 1);
+      qGlow.visible = qCore.visible = threads.visible;
       dust.rotation.y = time * 0.01;
 
-      place(tTokens, new THREE.Vector3(cacheX + len, H + 0.4, zOff + cur.z), goal.labels.tokens);
-      place(tLayers, new THREE.Vector3(x0 - 0.35, H / 2, zOff + cur.z), goal.labels.layers);
-      place(tFree, new THREE.Vector3(gpuEnd, -0.4, zOff + cur.z), goal.labels.free);
-      place(tW, new THREE.Vector3(x0 + cur.w / 2, H / 2, zOff + cur.z + 0.05), cur.w > 0.6 ? goal.labels.weights : "");
+      place(tTokens, new THREE.Vector3(cacheX + len + 0.25, H + 0.95, zOff + cur.z / 2), goal.labels.tokens);
+      place(tLayers, new THREE.Vector3(x0 - 0.2, H * 0.5, zOff + cur.z), goal.labels.layers, "right");
+      place(tFree, new THREE.Vector3(gpuEnd, -0.3, zOff + cur.z), goal.labels.free, "right");
+      place(tW, new THREE.Vector3(x0 + cur.w / 2, H + 0.32, zOff + cur.z / 2), cur.w > 0.6 ? goal.labels.weights : "");
+      apart(tW, tTokens);
     });
 
-    function place(el, v, text) {
+    function place(el, v, text, align) {
       const p = ctx.toScreen(v);
       el.textContent = text || "";
-      el.style.left = p.x + "px"; el.style.top = p.y + "px";
+      el.style.transform = "none";
       el.style.display = p.behind || !text ? "none" : "";
+      if (el.style.display === "none") return;
+      const w = el.offsetWidth, h = el.offsetHeight, W = host.clientWidth, Hh = host.clientHeight;
+      let x = align === "right" ? p.x - w : p.x - w / 2;
+      x = Math.max(6, Math.min(W - w - 6, x));
+      const y = Math.max(6, Math.min(Hh - h - 6, p.y - h / 2));
+      el.style.left = x + "px"; el.style.top = y + "px";
+    }
+    function apart(a, b) {
+      if (a.style.display === "none" || b.style.display === "none") return;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      if (ra.right > rb.left && ra.left < rb.right && ra.bottom > rb.top && ra.top < rb.bottom) a.style.top = (parseFloat(a.style.top) + rb.bottom - ra.top + 4) + "px";
     }
 
     // cfg: { layers, kvHeads, headDim, bytes, tokens, fitTokens, weightTokens, labels }
@@ -169,18 +252,17 @@
       const perLayer = 2 * cfg.kvHeads * cfg.headDim * cfg.bytes;
       const wT = Math.max(0, cfg.weightTokens || 0), fT = Math.max(0, cfg.fitTokens);
       const span = Math.max(cfg.tokens + wT, fT + wT, 1);
-      const cache = (cfg.tokens / span) * WIDTH;
       goal = {
-        cache,
+        cache: (cfg.tokens / span) * WIDTH,
         w: (wT / span) * WIDTH,
         free: (fT / span) * WIDTH,
         z: Math.max(0.12, (perLayer / Z_REF) * Z_DEPTH),
-        cols: Math.max(1, Math.min(MAX_COLS, Math.round((cache / WIDTH) * MAX_COLS))),
         layers: Math.min(MAX_LAYERS, cfg.layers),
         labels: cfg.labels,
         over: cfg.tokens > fT,
       };
-      if (cur.cols > goal.cols) cur.cols = goal.cols;
+      if (cur.cache > goal.cache) cur.cache = goal.cache;
+      if (first) { Object.assign(cur, { cache: goal.cache, w: goal.w, free: goal.free, z: goal.z }); first = false; }
     }
     return { update };
   }

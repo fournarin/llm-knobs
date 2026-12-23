@@ -1,172 +1,254 @@
-// Home page hero: a temperature knob in the middle, the 12 candidate next
-// tokens standing around it as glass pillars, and a pulse that samples one of
-// them every second or so and writes it after the prompt.
+// Home page hero: the next-token fan.
 //
-// Pillar heights follow softmax(logits / T), square-rooted so the tail stays
-// visible. The prompts and logits are the same hand-written ones lesson 01
-// uses. Drag sideways to turn the knob; left alone it turns by itself.
+// Hundreds of thin light threads come in from the prompt on the left, squeeze
+// through the temperature ring in the middle, and fan out to the 12 candidate
+// next tokens on the right. Each token gets a share of the threads equal to
+// its probability, softmax(logits / T), so turning the temperature up visibly
+// spreads the fan and turning it down funnels almost everything into one
+// token. Every second or so one token is sampled, its threads light up, and it
+// is written after the prompt.
+//
+// The prompts and logits are the same hand-written ones lesson 01 uses. Drag
+// sideways to turn the temperature; left alone it sweeps by itself.
 (function () {
   "use strict";
-  const host = document.getElementById("hero3d");
-  if (!host || !window.SCENARIOS) return;
-
   const T_MIN = 0.2, T_MAX = 2.0;
+
+  // opts.auto: sweep the temperature and sample by itself (home page).
+  // Otherwise call fan.set({ tokens, probs, temp }) and fan.pulse(index);
+  // opts.onTemp(t) is called when the learner drags the fan sideways.
+  function create(host, opts) {
+  opts = opts || {};
   let temp = 0.8, manualUntil = 0;
+  let ext = null;
 
   const ctx = Scene3D.createScene({
-    container: host, fov: 32, camPos: [0, 5.2, 9.4], target: [0, 0.75, 0],
-    bloom: { strength: 0.85, radius: 0.6, threshold: 0.55 }, autoRotate: 0.05, parallax: 0.9,
+    container: host, fitWidth: opts.fitWidth, fov: 30, camPos: opts.camPos || [-4.0, 1.6, 8.3], target: opts.target || [0.3, 0, 0],
+    bloom: { strength: 1.05, radius: 0.75, threshold: 0.12 }, autoRotate: 0, parallax: 1.1,
+    environment: false, alphaFromLuma: true, vignette: false,
     onDrag: (dx) => {
       temp = Math.min(T_MAX, Math.max(T_MIN, temp + dx * 0.006));
       manualUntil = performance.now() + 5000;
+      if (opts.onTemp) opts.onTemp(temp);
     },
   });
-  if (!ctx) return;
+  if (!ctx) return null;
   const { THREE, scene } = ctx;
+  host.classList.add("hero-live");
 
-  scene.fog = new THREE.FogExp2(0x07070d, 0.022);   // a little haze for depth
+  const N_TOK = 12;
+  const N_FIL = ctx.small ? 520 : 1100;       // threads
+  const SEG = 40;                              // segments per thread
+  const CORE = new THREE.Vector3(-1.05, 0, 0);
+  const rnd = LK.rng(11);
 
-  // ---------------------------------------------------------------- light
-  scene.add(new THREE.AmbientLight(0xffffff, 0.08));
-  const key = new THREE.DirectionalLight(0xfff1e6, 1.0); key.position.set(4, 9, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x5aa2ff, 0.7); rim.position.set(-7, 3, -6); scene.add(rim);
-  const warm = new THREE.PointLight(0xff6b2c, 1.2, 9, 1.6); warm.position.set(0, 0.25, 0); scene.add(warm);
-
-  // ---------------------------------------------------------------- plate
-  const plate = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.9, 4.0, 0.14, 160),
-    new THREE.MeshStandardMaterial({ color: 0x08080d, metalness: 0.1, roughness: 0.7, envMapIntensity: 0.12 }));
-  plate.position.y = -0.07; scene.add(plate);
-  // a thin bright edge so the plate reads against the dark page
-  const edge = new THREE.Mesh(new THREE.TorusGeometry(3.95, 0.012, 6, 220), new THREE.MeshBasicMaterial({ color: 0x3a3a48 }));
-  edge.rotation.x = Math.PI / 2; scene.add(edge);
-
-  // engraved ticks, and a 270° scale for temperature around the knob
-  const tickMat = new THREE.MeshBasicMaterial({ color: 0x2c2c38 });
-  for (let i = 0; i < 96; i++) {
-    const a = (i / 96) * Math.PI * 2, long = i % 8 === 0;
-    const tk = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.01, long ? 0.24 : 0.12), tickMat);
-    tk.position.set(Math.sin(a) * 3.62, 0.006, Math.cos(a) * 3.62); tk.rotation.y = a; scene.add(tk);
-  }
-  const SCALE_START = Math.PI * 0.75, SCALE_SPAN = Math.PI * 1.5;   // 0.2 at -135°, 2.0 at +135°
-  const scaleGroup = new THREE.Group(); scene.add(scaleGroup);
-  const SEG = 54, segs = [];
-  for (let i = 0; i < SEG; i++) {
-    const a = SCALE_START - (i + 0.5) / SEG * SCALE_SPAN;
-    const c = new THREE.Color(0x5aa2ff).lerp(new THREE.Color(0xff6b2c), i / (SEG - 1));
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.16), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.18 }));
-    m.position.set(Math.sin(a) * 1.62, 0.01, Math.cos(a) * 1.62); m.rotation.y = a;
-    scaleGroup.add(m); segs.push({ m, c });
+  // ---------------------------------------------------------------- token anchors
+  // ranked top to bottom on a gentle arc that curves away from the camera
+  const anchors = [];
+  for (let i = 0; i < N_TOK; i++) {
+    const s = i / (N_TOK - 1) - 0.5;                   // -0.5 .. 0.5
+    anchors.push(new THREE.Vector3(1.35 + 0.5 * Math.cos(s * Math.PI), 2.05 - (i / (N_TOK - 1)) * 4.1, -3.2 * s * s));
   }
 
-  // ---------------------------------------------------------------- knob
-  const knob = new THREE.Group(); scene.add(knob);
-  const metal = new THREE.MeshPhysicalMaterial({ color: 0x23232b, metalness: 0.95, roughness: 0.26, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 1.1 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.22, 0.78, 128), metal);
-  body.position.y = 0.39; knob.add(body);
-  const knurl = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.6, 0.07), metal, 60);
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < 60; i++) {
-    const a = (i / 60) * Math.PI * 2;
-    dummy.position.set(Math.sin(a) * 1.185, 0.38, Math.cos(a) * 1.185); dummy.rotation.set(0, a, 0); dummy.updateMatrix();
-    knurl.setMatrixAt(i, dummy.matrix);
-  }
-  knob.add(knurl);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.08, 0.1, 128),
-    new THREE.MeshPhysicalMaterial({ color: 0x15151b, metalness: 1, roughness: 0.22, envMapIntensity: 0.9 }));
-  cap.position.y = 0.83; knob.add(cap);
-  // fine concentric rings on the cap, like turned aluminium
-  for (let r = 0.2; r < 0.98; r += 0.13) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.004, 4, 96), new THREE.MeshBasicMaterial({ color: 0x2f2f3a }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.885; knob.add(ring);
-  }
-  const indicator = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, 0.5), new THREE.MeshBasicMaterial({ color: 0xffa06a }));
-  indicator.position.set(0, 0.9, -0.66); knob.add(indicator);
-  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.016, 8, 200), new THREE.MeshBasicMaterial({ color: 0xff7a3a }));
-  glowRing.rotation.x = Math.PI / 2; glowRing.position.y = 0.012; scene.add(glowRing);
+  // ---------------------------------------------------------------- threads
+  const base = new THREE.BufferGeometry();
+  const uArr = new Float32Array(SEG * 2);
+  for (let s = 0; s < SEG; s++) { uArr[s * 2] = s / SEG; uArr[s * 2 + 1] = (s + 1) / SEG; }
+  base.setAttribute("aU", new THREE.BufferAttribute(uArr, 1));
+  base.setAttribute("position", new THREE.BufferAttribute(new Float32Array(SEG * 2 * 3), 3));   // unused, keeps three happy
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.index = null;
+  geo.attributes.aU = base.attributes.aU;
+  geo.attributes.position = base.attributes.position;
+  geo.instanceCount = N_FIL;
 
-  // ---------------------------------------------------------------- pillars
-  const N = 12, R = 2.7;
-  const pillarGeo = new THREE.CylinderGeometry(0.13, 0.13, 1, 32); pillarGeo.translate(0, 0.5, 0);
-  const capGeo = new THREE.CylinderGeometry(0.135, 0.135, 0.03, 32);
-  const labels = document.createElement("div"); labels.className = "hero-labels"; host.appendChild(labels);
-  const pillars = [];
-  const CAP_DIM = new THREE.Color(0x4a1e0a), CAP_HOT = new THREE.Color(0xffd2ae);
-  for (let i = 0; i < N; i++) {
-    // most likely token stands at the back, the rest go round both sides
-    const k = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2);
-    const a = Math.PI + (k / N) * Math.PI * 2;
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: 0x120804, emissive: 0xff6b2c, emissiveIntensity: 0.3, metalness: 0.1, roughness: 0.12,
-      clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.9, transparent: true, opacity: 0.6,
-    });
-    const m = new THREE.Mesh(pillarGeo, mat);
-    m.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
-    m.rotation.y = a;
-    scene.add(m);
-    const top = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({ color: 0xffc9a0 }));
-    scene.add(top);
-    const lab = document.createElement("span"); lab.className = "hero-tok"; labels.appendChild(lab);
-    pillars.push({ m, top, lab, h: 0.05, flash: 0, x: m.position.x, z: m.position.z });
+  const aStart = new Float32Array(N_FIL * 3), aEnd = new Float32Array(N_FIL * 3), aSeed = new Float32Array(N_FIL), aTok = new Float32Array(N_FIL);
+  const endGoal = new Float32Array(N_FIL * 3), jitter = new Float32Array(N_FIL * 3), quant = new Float32Array(N_FIL);
+  for (let f = 0; f < N_FIL; f++) {
+    // the prompt side: threads arrive from a wide, deep cloud
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+    aStart[f * 3] = -4.6 - rnd() * 1.4;
+    aStart[f * 3 + 1] = Math.sin(a) * r * 2.3;
+    aStart[f * 3 + 2] = Math.cos(a) * r * 2.0 - 0.4;
+    aSeed[f] = rnd();
+    const ja = rnd() * Math.PI * 2, jr = Math.sqrt(rnd());
+    jitter[f * 3] = 0; jitter[f * 3 + 1] = Math.sin(ja) * jr; jitter[f * 3 + 2] = Math.cos(ja) * jr;
+    quant[f] = (f + 0.5) / N_FIL;
+    aTok[f] = 0;
+    aEnd[f * 3] = anchors[0].x; aEnd[f * 3 + 1] = anchors[0].y; aEnd[f * 3 + 2] = anchors[0].z;
   }
+  // shuffle the quantiles so neighbouring starts don't all go to the same token
+  for (let i = N_FIL - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = quant[i]; quant[i] = quant[j]; quant[j] = t; }
+  const attStart = new THREE.InstancedBufferAttribute(aStart, 3);
+  const attEnd = new THREE.InstancedBufferAttribute(aEnd, 3); attEnd.setUsage(THREE.DynamicDrawUsage);
+  const attSeed = new THREE.InstancedBufferAttribute(aSeed, 1);
+  const attTok = new THREE.InstancedBufferAttribute(aTok, 1); attTok.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute("aStart", attStart);
+  geo.setAttribute("aEnd", attEnd);
+  geo.setAttribute("aSeed", attSeed);
+  geo.setAttribute("aTok", attTok);
 
-  // halos on the plate under each pillar, and threads of light from the knob out to them
-  const haloGeo = new THREE.CircleGeometry(0.42, 40);
-  pillars.forEach((p) => {
-    p.halo = new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color: 0xff7a3a, map: Scene3D.softDot(THREE), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    p.halo.rotation.x = -Math.PI / 2; p.halo.position.set(p.x, 0.012, p.z); scene.add(p.halo);
+  const uniforms = {
+    uTime: { value: 0 },
+    uCore: { value: CORE },
+    uProb: { value: new Array(N_TOK).fill(0) },
+    uPulseTok: { value: -1 },
+    uPulseHead: { value: -1 },
+    uFlash: { value: new Array(N_TOK).fill(0) },
+    uWaist: { value: 0.16 },
+    uGain: { value: ctx.small ? 1.4 : 1.0 },
+    uCount: { value: N_FIL },
+  };
+  const threadMat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
+      attribute float aU; attribute vec3 aStart; attribute vec3 aEnd; attribute float aSeed; attribute float aTok;
+      uniform float uTime; uniform vec3 uCore; uniform float uProb[${N_TOK}]; uniform float uFlash[${N_TOK}];
+      uniform float uPulseTok; uniform float uPulseHead; uniform float uWaist;
+      uniform float uCount;
+      varying float vU; varying vec3 vCol; varying float vA; varying float vSeed; varying float vPick; varying float vCrowd;
+      vec3 bez(vec3 a, vec3 b, vec3 c, vec3 d, float t) {
+        float m = 1.0 - t;
+        return m*m*m*a + 3.0*m*m*t*b + 3.0*m*t*t*c + t*t*t*d;
+      }
+      void main() {
+        float u = aU;
+        // each thread passes the ring at its own spot inside a small waist
+        float wa = aSeed * 6.2831, wr = sqrt(fract(aSeed * 13.7));
+        vec3 core = uCore + vec3(0.0, sin(wa), cos(wa)) * wr * uWaist;
+        vec3 p;
+        if (u < 0.5) {
+          float t = u * 2.0;
+          p = bez(aStart, aStart + vec3(1.9, 0.0, 0.0), core - vec3(1.35, 0.0, 0.0), core, t);
+        } else {
+          float t = (u - 0.5) * 2.0;
+          p = bez(core, core + vec3(1.15, 0.0, 0.0), aEnd - vec3(1.1, 0.0, 0.0), aEnd, t);
+        }
+        // a slow drift so the bundle breathes
+        float env = sin(3.14159 * u);
+        p.y += sin(u * 9.0 + uTime * 0.7 + aSeed * 40.0) * 0.035 * env;
+        p.z += cos(u * 7.0 + uTime * 0.6 + aSeed * 23.0) * 0.045 * env;
+
+        int ti = int(aTok + 0.5);
+        float prob = uProb[ti];
+        float heat = clamp(sqrt(prob) * 1.25, 0.0, 1.0);
+        vec3 cold = vec3(0.22, 0.48, 1.0);
+        vec3 hot = mix(vec3(1.0, 0.36, 0.1), vec3(1.0, 0.78, 0.45), smoothstep(0.55, 1.0, heat));
+        vec3 outCol = mix(vec3(0.42, 0.36, 1.0), hot, smoothstep(0.05, 0.6, heat));
+        vec3 inCol = cold;
+        float k = smoothstep(0.38, 0.62, u);
+        vCol = mix(inCol, outCol, k);
+        // near the ring everything runs white hot
+        vCol = mix(vCol, vec3(1.0, 0.92, 0.85), exp(-pow((u - 0.5) * 9.0, 2.0)) * 0.35);
+        vPick = (abs(aTok - uPulseTok) < 0.5) ? 1.0 : 0.0;
+        // keep crowded parts from piling up into a white blob: fewer, brighter threads read better
+        float crowd = mix(1.0, clamp(2.3 / sqrt(prob * uCount + 1.0), 0.04, 1.0), k);
+        float waist = mix(1.0, 0.11, exp(-pow((u - 0.5) * 4.2, 2.0)));
+        vCrowd = crowd;
+        vA = ((0.5 + 0.5 * k * heat) * crowd + uFlash[ti] * 0.5 * k * crowd) * waist;
+        vU = u; vSeed = aSeed;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `
+      uniform float uTime; uniform float uPulseHead; uniform float uGain;
+      varying float vU; varying vec3 vCol; varying float vA; varying float vSeed; varying float vPick; varying float vCrowd;
+      void main() {
+        float ends = smoothstep(0.0, 0.12, vU) * smoothstep(1.0, 0.93, vU);
+        // data packets running along each thread
+        float head = fract(uTime * (0.10 + vSeed * 0.12) + vSeed * 7.0);
+        float d = vU - head;
+        float packet = exp(-d * d * 900.0) * (0.6 + 0.4 * step(0.5, fract(vSeed * 31.0)));
+        float base = 0.075 + packet * 0.9;
+        // the sampled token's threads light up as the pulse passes
+        float pick = vPick * smoothstep(uPulseHead - 0.35, uPulseHead, vU) * (1.0 - smoothstep(uPulseHead, uPulseHead + 0.03, vU)) * 0.9 * vCrowd;
+        float a = (base * vA + pick) * ends * uGain;
+        gl_FragColor = vec4(vCol * a, 1.0);
+      }`,
   });
-  const PER = 7, flowPos = new Float32Array(N * PER * 3), flowCol = new Float32Array(N * PER * 3), flowGeo = new THREE.BufferGeometry();
-  flowGeo.setAttribute("position", new THREE.BufferAttribute(flowPos, 3));
-  flowGeo.setAttribute("color", new THREE.BufferAttribute(flowCol, 3));
-  const flow = new THREE.Points(flowGeo, new THREE.PointsMaterial({
-    size: 0.14, vertexColors: true, map: Scene3D.softDot(THREE), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
-  scene.add(flow);
-  const flowPhase = Array.from({ length: N * PER }, (_, i) => (i % PER) / PER + Math.random() * 0.05);
+  const threads = new THREE.LineSegments(geo, threadMat);
+  threads.frustumCulled = false;
+  scene.add(threads);
 
-  // ---------------------------------------------------------------- dust
-  function dustLayer(count, rMin, rMax, size, opacity, color) {
-    const g = new THREE.BufferGeometry(), pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = rMin + Math.random() * (rMax - rMin), a = Math.random() * Math.PI * 2;
-      pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.random() * 5 - 1; pos[i * 3 + 2] = Math.sin(a) * r;
-    }
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({
-      color, size, map: Scene3D.softDot(THREE), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
-    }));
-    scene.add(pts);
-    return pts;
+  // ---------------------------------------------------------------- the ring
+  const ringGroup = new THREE.Group(); ringGroup.position.copy(CORE); ringGroup.rotation.y = -Math.PI / 2; scene.add(ringGroup);
+  const ringMetal = new THREE.MeshStandardMaterial({ color: 0x15151d, metalness: 0.9, roughness: 0.35 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.07, 24, 160), ringMetal); ringGroup.add(ring);
+  const ringEdge = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 8, 200), new THREE.MeshBasicMaterial({ color: 0xff8a4c, transparent: true, opacity: 0.9 }));
+  ringEdge.position.z = 0.07; ringGroup.add(ringEdge);
+  // a 270° temperature scale around the ring, cool to hot
+  const SCALE_START = Math.PI * 1.25, SCALE_SPAN = Math.PI * 1.5, SEGS = 48, segs = [];
+  for (let i = 0; i < SEGS; i++) {
+    const a = SCALE_START - (i + 0.5) / SEGS * SCALE_SPAN;
+    const c = new THREE.Color(0x4f8dff).lerp(new THREE.Color(0xff6b2c), i / (SEGS - 1));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.11, 0.01), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.2 }));
+    m.position.set(Math.cos(a) * 0.82, Math.sin(a) * 0.82, 0.02); m.rotation.z = a - Math.PI / 2;
+    ringGroup.add(m); segs.push(m);
   }
-  const dustNear = dustLayer(ctx.small ? 90 : 180, 3, 7, 0.07, 0.7, 0xffb38a);
-  const dustFar = dustLayer(ctx.small ? 30 : 60, 7, 14, 0.5, 0.12, 0x8fb8ff);   // big and dim: reads as out-of-focus
+  const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xffb27a, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
+  coreGlow.scale.set(1.1, 1.1, 1); coreGlow.position.copy(CORE); scene.add(coreGlow);
 
-  // ---------------------------------------------------------------- sampling pulse
-  const comet = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff0e0 }));
-  comet.visible = false; scene.add(comet);
-  const TRAIL = 22, trailPos = new Float32Array(TRAIL * 3), trailGeo = new THREE.BufferGeometry();
-  trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-  // each trail dot fades with its age, so overlapping dots never add up to a white blob
-  const trailCol = new Float32Array(TRAIL * 3);
-  for (let i = 0; i < TRAIL; i++) { const f = Math.pow(1 - i / TRAIL, 1.6) * 0.5; trailCol[i * 3] = f; trailCol[i * 3 + 1] = f * 0.6; trailCol[i * 3 + 2] = f * 0.35; }
-  trailGeo.setAttribute("color", new THREE.BufferAttribute(trailCol, 3));
-  const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({
-    size: 0.15, vertexColors: true, map: Scene3D.softDot(THREE), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
-  trail.visible = false; scene.add(trail);
-  const history = [];
-  let pulse = null, nextPulse = 1.2, seed = 3;
-  const rand = LK.rng(seed);
+  // ---------------------------------------------------------------- token orbs
+  const orbs = anchors.map((p) => {
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xff8a4c, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+    glow.position.copy(p); scene.add(glow);
+    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: Scene3D.softDot(THREE), color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+    dot.position.copy(p); scene.add(dot);
+    return { glow, dot, flash: 0, scale: 0.2 };
+  });
+  const labels = document.createElement("div"); labels.className = "hero-labels"; host.appendChild(labels);
+  orbs.forEach((o) => {
+    o.lab = document.createElement("span"); o.lab.className = "hero-tok";
+    o.word = document.createElement("b"); o.pct = document.createElement("small");
+    o.lab.append(o.word, o.pct); labels.appendChild(o.lab);
+  });
+
+  // ---------------------------------------------------------------- background
+  // a faint deep network behind everything, and out-of-focus specks in front
+  (function backdrop() {
+    const n = ctx.small ? 260 : 560, pts = [];
+    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * 24, (rnd() - 0.5) * 12, -6 - rnd() * 10));
+    const nodeGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const ph = new Float32Array(n); for (let i = 0; i < n; i++) ph[i] = rnd() * 6.283;
+    nodeGeo.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
+    scene.add(new THREE.Points(nodeGeo, new THREE.ShaderMaterial({
+      uniforms: { uTime: uniforms.uTime, uMap: { value: Scene3D.softDot(THREE) }, uPx: { value: ctx.renderer.getPixelRatio() } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute float aPh; uniform float uTime; uniform float uPx; varying float vB;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float tw = 0.5 + 0.5 * sin(uTime * 0.9 + aPh * 3.0);
+          vB = 0.35 + 0.65 * pow(tw, 3.0); gl_PointSize = (2.0 + 5.0 * pow(tw, 4.0)) * uPx * (9.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform sampler2D uMap; varying float vB;
+        void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * 0.9, 1.0); }`,
+    })));
+    const seg = [];
+    pts.forEach((p, i) => {
+      const near = pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, 3);
+      near.forEach((x) => { if (x.j > i) seg.push(p, pts[x.j]); });
+    });
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(seg);
+    scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: 0.11, depthWrite: false, blending: THREE.AdditiveBlending })));
+  })();
+  function bokeh(count, zMin, zMax, sMin, sMax, opacity, color) {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) { pos[i * 3] = (rnd() - 0.5) * 14; pos[i * 3 + 1] = (rnd() - 0.5) * 8; pos[i * 3 + 2] = zMin + rnd() * (zMax - zMin); }
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size: sMin + rnd() * (sMax - sMin), map: Scene3D.softDot(THREE), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(pts); return pts;
+  }
+  const specks = bokeh(ctx.small ? 70 : 140, -3, 3, 0.03, 0.05, 0.75, 0x9cc2ff);
+  const bigBlue = bokeh(ctx.small ? 12 : 22, 3.0, 6.5, 1.0, 1.5, 0.16, 0x5f8fff);
+  const bigWarm = bokeh(ctx.small ? 8 : 14, 3.0, 6.5, 0.9, 1.3, 0.13, 0xff8a4c);
+  const midBokeh = bokeh(ctx.small ? 20 : 40, -6, -2, 0.25, 0.4, 0.2, 0x8fb0ff);
 
   // ---------------------------------------------------------------- prompt + chip
-  const promptEl = document.getElementById("heroPrompt");
-  const chip = document.getElementById("heroChip");
+  const promptEl = opts.auto ? document.getElementById("heroPrompt") : null;
+  const chip = opts.auto ? document.getElementById("heroChip") : null;
   let S = null, written = "";
   function pickScenario() {
+    if (!opts.auto) return;
     const lang = document.documentElement.getAttribute("data-lang");
     S = window.SCENARIOS.find((s) => s.lang === lang) || window.SCENARIOS[0];
-    pillars.forEach((p, i) => { p.lab.textContent = S.tokens[i].trim(); });
+    orbs.forEach((o, i) => { o.word.textContent = S.tokens[i].trim(); });
     written = "";
     drawPrompt();
   }
@@ -182,90 +264,114 @@
   document.addEventListener("langchange", pickScenario);
 
   // ---------------------------------------------------------------- frame
-  let knobAngle = 0;
+  let pulse = null, nextPulse = 1.4;
+  const rand = LK.rng(3);
+  const cum = new Float64Array(N_TOK);
   const v = new THREE.Vector3();
+  const tokCol = new THREE.Color(), cold = new THREE.Color(0x6a5cff), hot = new THREE.Color(0xff7a3a), gold = new THREE.Color(0xffc98f);
+
   ctx.onFrame((dt, time) => {
-    if (performance.now() > manualUntil) {
-      const goalT = T_MIN + (T_MAX - T_MIN) * (0.5 - 0.5 * Math.cos(time * 0.32));
-      temp = Scene3D.approach(temp, goalT, dt, 1.2);
-    }
-    const probs = LK.softmax(S.logits, temp);
-    const maxH = 2.5;
-    pillars.forEach((p, i) => {
-      const target = Math.max(0.05, Math.sqrt(probs[i]) * maxH);
-      p.h = Scene3D.approach(p.h, target, dt, 7);
-      p.flash = Math.max(0, p.flash - dt * 1.6);
-      p.m.scale.y = p.h;
-      p.m.material.emissiveIntensity = Math.min(1.1, 0.2 + probs[i] * 1.6) + p.flash * 0.45;
-      p.m.material.opacity = Math.min(1, 0.5 + probs[i] * 3 + p.flash);
-      p.top.position.set(p.x, p.h + 0.015, p.z);
-      p.top.material.color.copy(CAP_DIM).lerp(CAP_HOT, Math.min(1, probs[i] * 2.5 + p.flash * 0.6));
-      // label floats just above the pillar
-      v.set(p.x, p.h + 0.32, p.z);
-      const s = ctx.toScreen(v);
-      // labels only for tokens with a real chance (2% or more), so the ring stays readable
-      const op = probs[i] < 0.02 && p.flash < 0.05 ? 0 : Math.min(1, 0.45 + probs[i] * 3 + p.flash);
-      p.halo.material.opacity = Math.min(0.7, probs[i] * 2 + p.flash * 0.25);
-      // particles flow outward faster and brighter toward likely tokens
-      const r0 = 1.35, r1 = R - 0.18, bright = Math.min(1, 0.3 + probs[i] * 2.5);
-      for (let j = 0; j < PER; j++) {
-        const id = i * PER + j;
-        flowPhase[id] = (flowPhase[id] + dt * (0.15 + probs[i] * 1.2)) % 1;
-        const f = flowPhase[id], rr = r0 + (r1 - r0) * f, ang = Math.atan2(p.x, p.z);
-        flowPos[id * 3] = Math.sin(ang) * rr; flowPos[id * 3 + 1] = 0.05 + Math.sin(Math.PI * f) * 0.08; flowPos[id * 3 + 2] = Math.cos(ang) * rr;
-        const fade = Math.sin(Math.PI * f) * bright;
-        flowCol[id * 3] = fade; flowCol[id * 3 + 1] = fade * 0.55; flowCol[id * 3 + 2] = fade * 0.25;
+    let probs;
+    if (opts.auto) {
+      if (performance.now() > manualUntil) {
+        const goalT = T_MIN + (T_MAX - T_MIN) * (0.5 - 0.5 * Math.cos(time * 0.3));
+        temp = Scene3D.approach(temp, goalT, dt, 1.2);
       }
-      p.lab.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) translate(-50%,-100%)";
-      p.lab.style.opacity = op.toFixed(2);
-      p.lab.classList.toggle("hot", p.flash > 0.05);
+      probs = LK.softmax(S.logits, temp);
+    } else {
+      if (!ext) return;
+      probs = ext.probs; temp = ext.temp;
+    }
+    let c = 0;
+    for (let i = 0; i < N_TOK; i++) { c += probs[i]; cum[i] = c; uniforms.uProb.value[i] = probs[i]; }
+
+    // hand each thread to a token by its quantile, and glide its end there
+    let changed = false;
+    for (let f = 0; f < N_FIL; f++) {
+      let t = 0; while (t < N_TOK - 1 && cum[t] < quant[f]) t++;
+      if (aTok[f] !== t) { aTok[f] = t; changed = true; }
+      const spread = 0.04 + Math.sqrt(probs[t]) * 0.22;
+      const g = anchors[t];
+      const gx = g.x, gy = g.y + jitter[f * 3 + 1] * spread, gz = g.z + jitter[f * 3 + 2] * spread;
+      const k = Math.min(1, dt * 5);
+      aEnd[f * 3] += (gx - aEnd[f * 3]) * k;
+      aEnd[f * 3 + 1] += (gy - aEnd[f * 3 + 1]) * k;
+      aEnd[f * 3 + 2] += (gz - aEnd[f * 3 + 2]) * k;
+    }
+    attEnd.needsUpdate = true;
+    if (changed) attTok.needsUpdate = true;
+
+    // orbs and labels
+    orbs.forEach((o, i) => {
+      const p = probs[i];
+      o.flash = Math.max(0, o.flash - dt * 1.4);
+      uniforms.uFlash.value[i] = o.flash;
+      const heat = Math.min(1, Math.sqrt(p) * 1.25);
+      tokCol.copy(cold).lerp(hot, Math.min(1, heat * 1.6)).lerp(gold, Math.max(0, heat - 0.6) * 2);
+      o.scale = Scene3D.approach(o.scale, 0.22 + Math.sqrt(p) * 0.75 + o.flash * 0.5, dt, 6);
+      o.glow.scale.set(o.scale, o.scale, 1);
+      o.glow.material.color.copy(tokCol);
+      o.glow.material.opacity = Math.min(0.6, 0.2 + p * 0.8 + o.flash * 0.3);
+      const ds = 0.06 + Math.sqrt(p) * 0.16 + o.flash * 0.1;
+      o.dot.scale.set(ds, ds, 1);
+      o.dot.material.opacity = Math.min(1, 0.35 + p * 3 + o.flash);
+      v.copy(anchors[i]);
+      const s = ctx.toScreen(v);
+      const lx = Math.min(s.x + 12 + o.scale * 10, host.clientWidth - (o.lab.offsetWidth || 60) - 6);
+      o.lab.style.transform = "translate(" + lx.toFixed(1) + "px," + s.y.toFixed(1) + "px) translateY(-50%)";
+      o.lab.style.opacity = Math.min(1, 0.38 + p * 3 + o.flash).toFixed(2);
+      o.lab.classList.toggle("faint", p < 0.02 && o.flash < 0.05);
+      o.pct.textContent = p >= 0.995 ? ">99%" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
+      o.lab.classList.toggle("hot", o.flash > 0.05);
     });
 
-    // temperature scale lights up to the current value
-    const f = (temp - T_MIN) / (T_MAX - T_MIN);
-    segs.forEach((sg, i) => { sg.m.material.opacity = i / SEG <= f ? 0.95 : 0.14; });
-    const goalAngle = SCALE_START - f * SCALE_SPAN - Math.PI;   // indicator points at the lit end of the scale
-    knobAngle = Scene3D.approach(knobAngle, goalAngle, dt, 8);
-    knob.rotation.y = knobAngle;
+    // ring: scale lights up to the current temperature, the needle points at it
+    const f = Math.min(1, Math.max(0, (temp - T_MIN) / (T_MAX - T_MIN)));
+    const tip = Math.min(SEGS - 1, Math.floor(f * SEGS));
+    segs.forEach((m, i) => {
+      m.material.opacity = i <= tip ? 0.95 : 0.12;
+      m.scale.y = i === tip ? 1.7 : 1;      // the lit end is the reading
+    });
+    uniforms.uWaist.value = 0.1 + f * 0.28;      // hotter: a looser bundle
+    coreGlow.material.opacity = 0.22 + 0.06 * Math.sin(time * 2.2);
 
-    // sample a token now and then, and fly a pulse to it
+    // sample a token now and then: its threads light up from the ring outward
     nextPulse -= dt;
-    if (!pulse && nextPulse <= 0) {
-      const idx = LK.sampleIndex(probs, rand());
-      pulse = { idx, t: 0, from: new THREE.Vector3(0, 0.95, 0), to: new THREE.Vector3(pillars[idx].x, pillars[idx].h + 0.05, pillars[idx].z) };
-      history.length = 0;
-      for (let i = 0; i < TRAIL; i++) { trailPos[i * 3] = 0; trailPos[i * 3 + 1] = 0.95; trailPos[i * 3 + 2] = 0; }
-      trailGeo.attributes.position.needsUpdate = true;
-      comet.visible = trail.visible = true;
+    if (opts.auto && !pulse && nextPulse <= 0) {
+      pulse = { idx: LK.sampleIndex(probs, rand()), t: 0 };
+      uniforms.uPulseTok.value = pulse.idx;
     }
     if (pulse) {
-      pulse.t += dt / 0.75;
-      const u = Math.min(1, pulse.t), e = 1 - Math.pow(1 - u, 3);
-      comet.position.lerpVectors(pulse.from, pulse.to, e);
-      comet.position.y += Math.sin(Math.PI * e) * 1.4;
-      history.unshift(comet.position.clone()); if (history.length > TRAIL) history.pop();
-      for (let i = 0; i < TRAIL; i++) {
-        const h = history[Math.min(i, history.length - 1)];
-        trailPos[i * 3] = h.x; trailPos[i * 3 + 1] = i < history.length ? h.y : -50; trailPos[i * 3 + 2] = h.z;
-      }
-      trailGeo.attributes.position.needsUpdate = true;
-      if (u >= 1) {
-        pillars[pulse.idx].flash = 1;
-        written = S.tokens[pulse.idx];
-        drawPrompt();
-        comet.visible = trail.visible = false;
-        pulse = null; nextPulse = 1.1;
+      pulse.t += dt / 0.9;
+      uniforms.uPulseHead.value = 0.45 + pulse.t * 0.6;
+      if (pulse.t >= 1) {
+        orbs[pulse.idx].flash = 1;
+        if (opts.auto) { written = S.tokens[pulse.idx]; drawPrompt(); }
+        pulse = null; nextPulse = 1.0;
+        uniforms.uPulseTok.value = -1;
       }
     }
 
-    flowGeo.attributes.position.needsUpdate = true; flowGeo.attributes.color.needsUpdate = true;
-    dustNear.rotation.y = time * 0.015;
-    dustFar.rotation.y = -time * 0.006;
-    warm.intensity = 0.7 + probs[0] * 1.2;
-    glowRing.material.color.setHSL(0.06, 1, 0.5 + 0.08 * Math.sin(time * 2));
+    uniforms.uTime.value = time;
+    specks.rotation.y = Math.sin(time * 0.05) * 0.08;
+    bigBlue.position.x = Math.sin(time * 0.07) * 0.4;
+    bigWarm.position.x = -Math.sin(time * 0.06) * 0.4;
     if (chip) {
       chip.innerHTML = "temperature <b>" + temp.toFixed(2) + "</b> &nbsp;·&nbsp; " +
         t({ en: "top token", th: "token อันดับหนึ่ง", zh: "第一名" }) + " <b>" + Math.round(probs[0] * 100) + "%</b>";
     }
   });
+
+  return {
+    set(st) {
+      ext = { probs: st.probs, temp: st.temp };
+      if (st.tokens) orbs.forEach((o, i) => { o.word.textContent = (st.tokens[i] || "").trim(); });
+    },
+    pulse(idx) { pulse = { idx, t: 0 }; uniforms.uPulseTok.value = idx; },
+  };
+  }
+
+  window.TokenFan3D = { create };
+  const heroHost = document.getElementById("hero3d");
+  if (heroHost && window.SCENARIOS) create(heroHost, { auto: true });
 })();
