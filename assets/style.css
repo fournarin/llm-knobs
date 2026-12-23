@@ -833,3 +833,16 @@ html[data-lang="zh"] h1 { word-break: keep-all; text-wrap: balance; }
 .card.next-card .soon-item .n { grid-row: span 2; margin: 0; }
 .card.next-card .soon-item small { grid-column: 2; color: var(--muted); }
 .card.next-card .soon-item { background: transparent; border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 10px 0; }
+/* plainer reading blocks: no coloured bar or badge in front of the text */
+.analogy { border-left: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); }
+.analogy b { color: var(--ink); }
+ol.facts li { padding-left: 46px; }
+ol.facts li::before { background: none; border: 0; color: var(--muted); font: 500 13px/25px var(--mono); width: auto; left: 20px; }
+/* smoother scrolling: no live blur over animating canvases or big panels */
+.bench { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.hero-prompt, .hero .temp-chip { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 10, 16, 0.86); }
+@media (max-width: 900px) {
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(6, 6, 10, 0.94); }
+  body::before { display: none; }
+  #bench .panel, #quantBench .panel, #raceBench .panel, #calcBench .panel, #exactBench .panel, #moeBench .panel { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

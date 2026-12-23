@@ -144,9 +144,10 @@
         vPick = (abs(aTok - uPulseTok) < 0.5) ? 1.0 : 0.0;
         // keep crowded parts from piling up into a white blob: fewer, brighter threads read better
         float crowd = mix(1.0, clamp(min(2.4 / sqrt(prob * uCount + 1.0), 34.0 / (prob * uCount + 1.0)), 0.02, 1.0), k);
-        float waist = mix(1.0, 0.1, exp(-pow((u - 0.5) * 6.5, 2.0)));
+        float waist = mix(1.0, 0.1, exp(-pow((u - 0.5) * 5.2, 2.0)));
         vCrowd = crowd;
-        vA = ((0.5 + 0.9 * k * heat) * crowd + uFlash[ti] * 0.5 * k * crowd) * waist;
+        // the incoming bundle is every thread at once, so it gets a lower base, or it burns white before the ring
+        vA = ((mix(0.26, 0.5, k) + 0.9 * k * heat) * crowd + uFlash[ti] * 0.5 * k * crowd) * waist;
         vU = u; vSeed = aSeed;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,

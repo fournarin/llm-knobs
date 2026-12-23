@@ -18,9 +18,11 @@
       return null;
     }
     const THREE = window.THREE;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;   // phones: lighter settings
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2));
+    // a sharp canvas costs a lot with bloom on top; 1.5x looks the same on a phone and keeps 60 fps
+    let pr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(pr);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -67,7 +69,7 @@
       const w = host.clientWidth, h = host.clientHeight;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
-      if (composer) composer.setSize(w, h);
+      if (composer) { composer.setPixelRatio && composer.setPixelRatio(pr); composer.setSize(w, h); }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       // keep a given world width in view on narrow screens by stepping back
@@ -116,10 +118,19 @@
     let visible = true;
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(host);
 
+    // if frames come slowly for a couple of seconds, draw fewer pixels
+    let slow = 0, sampled = 0;
     function frame() {
       requestAnimationFrame(frame);
-      if (!visible) return;
-      const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+      if (!visible || document.hidden) { clock.getDelta(); return; }
+      const raw = clock.getDelta(), dt = Math.min(raw, 0.05), time = clock.elapsedTime;
+      if (raw < 0.25) {
+        sampled++; if (raw > 1 / 42) slow++;
+        if (sampled >= 120) {
+          if (slow > 60 && pr > 1) { pr = Math.max(1, pr - 0.25); renderer.setPixelRatio(pr); resize(); }
+          sampled = 0; slow = 0;
+        }
+      }
       if (!dragging) {
         idle += dt;
         if (opts.autoRotate && !reduced && idle > 1.2) goal.theta += dt * opts.autoRotate;
