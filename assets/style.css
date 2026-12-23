@@ -870,3 +870,7 @@ ol.facts li::before { background: none; border: 0; color: var(--muted); font: 50
   .nav-links a:not([aria-current]) .nm { display: none; }
   .nav-links a:not([aria-current]) { padding-left: 9px; padding-right: 9px; }
 }
+
+/* no WebGL: show a still of the home scene instead of an empty panel */
+#hero3d.fallback { background: url(thumbs/hero.png) center / contain no-repeat; }
+#hero3d.fallback::after, #hero3d.fallback .hint, #hero3d.fallback .hero-prompt, #hero3d.fallback .temp-chip { display: none; }
