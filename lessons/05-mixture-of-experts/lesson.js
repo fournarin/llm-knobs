@@ -15,7 +15,7 @@
   const m3d = window.MoE3D && $("#moe3d") ? MoE3D.create($("#moe3d")) : null;
   const SCENE_TEXT = {
     get router() { return t({ en: "router", th: "router", zh: "路由器" }); },
-    over: (e, asked, room) => t({ en: "E" + (e + 1) + ": asked " + asked + "×, room for " + room, th: "E" + (e + 1) + ": ถูกเรียก " + asked + " ครั้ง มีที่ " + room, zh: "E" + (e + 1) + "：被请求 " + asked + " 次，容量 " + room }),
+    over: (e, asked, room) => t({ en: "E" + (e + 1) + ": asked " + asked + "×, room for " + room, th: "E" + (e + 1) + ": ถูกเรียก " + asked + " ครั้ง รับได้ " + room, zh: "E" + (e + 1) + "：被请求 " + asked + " 次，容量 " + room }),
   };
 
   function billions(n) { return (n / 1e9).toFixed(n < 1e11 ? 1 : 0) + "B"; }
@@ -41,7 +41,7 @@
     $("#mActive").textContent = billions(c.params.active);
     $("#mTotal").textContent = billions(c.params.total) + " · " + Math.round((c.params.total * 2) / 2 ** 30) + " GiB";
     $("#moeFormula").innerHTML =
-      "capacity = ⌈<span class=hl>" + st.cap.toFixed(2) + "</span> × 16 tokens × <span class=hl>" + st.k + "</span> / <span class=hl>" + st.E +
+      "capacity = ⌈<span class=hl>" + st.cap.toFixed(2) + "</span> × 16" + t({ en: " tokens", th: " token", zh: " 个 token" }) + " × <span class=hl>" + st.k + "</span> / <span class=hl>" + st.E +
       "</span>⌉ = <span class=hl>" + c.capacity + "</span> " + t({ en: "slots per expert", th: "ช่องต่อ expert", zh: "个位置 / 专家" });
     $("#moeNote").innerHTML = note(c);
     drawChart(c);
@@ -59,7 +59,7 @@
     if (!over.length) return t({ en: "Every token got the experts it asked for. Tap a token to see where it went.", th: "ทุก token ได้ expert ที่ต้องการครบ แตะที่ token เพื่อดูว่าไปหาใคร", zh: "每个 token 都去了它想去的专家。点一个 token 看它去了哪里。" });
     const w = over.sort((a, b) => b.d - a.d)[0];
     return t({
-      en: "E" + (w.e + 1) + " was asked for " + w.d + " times but has room for " + c.capacity + ". Tap a token to see where it went.",
+      en: "E" + (w.e + 1) + " was asked " + w.d + " times but has room for " + c.capacity + ". Tap a token to see where it went.",
       th: "E" + (w.e + 1) + " ถูกเรียก " + w.d + " ครั้ง แต่มีที่แค่ " + c.capacity + " ช่อง แตะที่ token เพื่อดูว่าไปหาใคร",
       zh: "E" + (w.e + 1) + " 被请求了 " + w.d + " 次，但只有 " + c.capacity + " 个位置。点一个 token 看它去了哪里。",
     });
@@ -189,7 +189,7 @@
     q: { en: "Mixtral 8x7B has 46.7B parameters. How many of them does each token actually run through?", th: "Mixtral 8x7B มีพารามิเตอร์ 46.7B แต่ละ token ใช้จริงกี่ตัว", zh: "Mixtral 8x7B 有 46.7B 参数。每个 token 实际经过其中多少？" },
     options: [{ en: "about 7B", th: "ประมาณ 7B", zh: "约 7B" }, { en: "about 13B", th: "ประมาณ 13B", zh: "约 13B" }, { en: "all 46.7B", th: "ทั้งหมด 46.7B", zh: "全部 46.7B" }],
     answer: 1,
-    why: { en: "12.9B: the shared attention plus 2 of the 8 experts. All 46.7B still have to sit in memory, which the bench below shows.", th: "12.9B คือ attention ที่ใช้ร่วมกัน บวก expert 2 จาก 8 ตัว แต่ทั้ง 46.7B ยังต้องอยู่ใน memory ลองดูในเครื่องทดลองด้านล่าง", zh: "12.9B：共享的 attention 加上 8 个专家中的 2 个。但全部 46.7B 仍要放在显存里，下面的实验台会展示。" },
+    why: { en: "12.9B: the shared parts (attention, embeddings) plus 2 of the 8 experts. All 46.7B still have to sit in memory, which the bench below shows.", th: "12.9B คือส่วนที่ใช้ร่วมกัน (attention, embedding) บวก expert 2 จาก 8 ตัว แต่ทั้ง 46.7B ยังต้องอยู่ใน memory ลองดูในเครื่องทดลองด้านล่าง", zh: "12.9B：共享部分（attention、embedding）加上 8 个专家中的 2 个。但全部 46.7B 仍要放在显存里，下面的实验台会展示。" },
   });
 
   document.addEventListener("langchange", draw);

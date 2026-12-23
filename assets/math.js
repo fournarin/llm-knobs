@@ -276,13 +276,19 @@
   // bias of those that got less, by a fixed step gamma.
   function balanceBias(scores, k, E, steps, gamma) {
     const bias = new Array(E).fill(0);
-    for (let s = 0; s < steps; s++) {
+    const mean = (scores.length * k) / E;
+    // the updates can swing back and forth on a small batch, so keep the
+    // bias from the step whose busiest expert was least busy
+    let best = bias.slice(), bestMax = Infinity;
+    for (let s = 0; s <= steps; s++) {
       const load = new Array(E).fill(0);
       routeTopK(scores, k, bias).forEach((r) => r.experts.forEach((e) => load[e]++));
-      const mean = (scores.length * k) / E;
+      const max = Math.max(...load);
+      if (max < bestMax) { bestMax = max; best = bias.slice(); }
+      if (s === steps) break;
       for (let e = 0; e < E; e++) bias[e] -= gamma * Math.sign(load[e] - mean);
     }
-    return bias;
+    return best;
   }
 
   // parameters in a model with `shared` always-on parameters and E experts of

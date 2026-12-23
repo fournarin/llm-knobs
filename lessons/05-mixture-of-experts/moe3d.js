@@ -12,7 +12,7 @@
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fitWidth: 9.6, fov: 30, camPos: [1.4, 2.6, 10.4], target: [0.45, -0.25, 0],
+      container: host, fitWidth: 10.6, fov: 30, camPos: [1.4, 2.6, 10.4], target: [0.45, -0.25, 0],
       bloom: { strength: 0.9, radius: 0.65, threshold: 0.15 }, autoRotate: 0.03, parallax: 0.8,
       environment: false,
     });
@@ -83,10 +83,10 @@
     function towerPos(e, n) {
       const cols = n <= 8 ? n : 8, rows = Math.ceil(n / cols);
       const cx = e % cols, rz = Math.floor(e / cols);
-      const dx = n <= 4 ? 1.05 : 0.62, dz = rows > 1 ? Math.min(0.9, 3.0 / rows) : 0;
+      const dx = n <= 4 ? 1.05 : 0.62, dz = rows > 1 ? Math.min(1.05, 3.2 / rows) : 0;
       return new THREE.Vector3(1.9 + (cx - (cols - 1) / 2) * dx, FLOOR_Y, (rz - (rows - 1) / 2) * dz);
     }
-    function slotSize(n) { return n <= 4 ? 0.5 : n <= 8 ? 0.36 : n <= 16 ? 0.3 : 0.24; }
+    function slotSize(n) { return n <= 4 ? 0.5 : n <= 8 ? 0.38 : n <= 16 ? 0.34 : 0.3; }
     // a point on token i's thread to its expert at t in 0..1, through the ring
     function curve(i, r, t, out) {
       const p0 = a.set(TOK_X + 0.12, tokY(i), 0);
