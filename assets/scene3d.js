@@ -169,29 +169,35 @@
   // behind a scene. o: { nodes, spread:[x,y], z:[near,far], seed }
   function backdrop(ctx, o) {
     const THREE = ctx.THREE, scene = ctx.scene, rnd = window.LK ? LK.rng(o.seed || 21) : Math.random;
-    const n = ctx.small ? Math.round(o.nodes / 2) : o.nodes, pts = [];
     const sx = (o.spread || [24, 12])[0], sy = (o.spread || [24, 12])[1], z0 = (o.z || [-6, -16])[0], z1 = (o.z || [-6, -16])[1];
-    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * sx, (rnd() - 0.5) * sy + (o.y || 0), z0 + rnd() * (z1 - z0)));
-    const g = new THREE.BufferGeometry().setFromPoints(pts);
-    const ph = new Float32Array(n); for (let i = 0; i < n; i++) ph[i] = rnd() * 6.283;
-    g.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
     const time = { value: 0 };
-    scene.add(new THREE.Points(g, new THREE.ShaderMaterial({
-      uniforms: { uTime: time, uMap: { value: softDot(THREE) }, uPx: { value: ctx.renderer.getPixelRatio() } },
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: "attribute float aPh; uniform float uTime; uniform float uPx; varying float vB;" +
-        "void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float tw = 0.5 + 0.5 * sin(uTime * 0.9 + aPh * 3.0);" +
-        "vB = 0.35 + 0.65 * pow(tw, 3.0); gl_PointSize = (2.0 + 5.0 * pow(tw, 4.0)) * uPx * (9.0 / -mv.z); gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "uniform sampler2D uMap; varying float vB;" +
-        "void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * 0.9, 1.0); }",
-    })));
-    const seg = [];
-    pts.forEach((p, i) => {
-      pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, 3)
-        .forEach((x) => { if (x.j > i) seg.push(p, pts[x.j]); });
-    });
-    scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),
-      new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: o.lines ?? 0.11, depthWrite: false, blending: THREE.AdditiveBlending })));
+    // one twinkling node net; drawn twice, the second one wider, denser and dimmer far behind, for depth
+    function net(n, wx, wy, za, zb, lineOp, bright, k) {
+      const pts = [];
+      for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * wx, (rnd() - 0.5) * wy + (o.y || 0), za + rnd() * (zb - za)));
+      const g = new THREE.BufferGeometry().setFromPoints(pts);
+      const ph = new Float32Array(n); for (let i = 0; i < n; i++) ph[i] = rnd() * 6.283;
+      g.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
+      scene.add(new THREE.Points(g, new THREE.ShaderMaterial({
+        uniforms: { uTime: time, uMap: { value: softDot(THREE) }, uPx: { value: ctx.renderer.getPixelRatio() } },
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: "attribute float aPh; uniform float uTime; uniform float uPx; varying float vB;" +
+          "void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float tw = 0.5 + 0.5 * sin(uTime * 0.9 + aPh * 3.0);" +
+          "vB = 0.35 + 0.65 * pow(tw, 3.0); gl_PointSize = (2.0 + 5.0 * pow(tw, 4.0)) * uPx * (9.0 / -mv.z); gl_Position = projectionMatrix * mv; }",
+        fragmentShader: "uniform sampler2D uMap; varying float vB;" +
+          "void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * " + bright.toFixed(2) + ", 1.0); }",
+      })));
+      const seg = [];
+      pts.forEach((p, i) => {
+        pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, k)
+          .forEach((x) => { if (x.j > i) seg.push(p, pts[x.j]); });
+      });
+      scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),
+        new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: lineOp, depthWrite: false, blending: THREE.AdditiveBlending })));
+    }
+    const n = ctx.small ? Math.round(o.nodes / 2) : o.nodes;
+    net(n, sx, sy, z0, z1, o.lines ?? 0.11, 0.9, 3);
+    if (o.far !== false) net(Math.round(n * 1.5), sx * 1.9, sy * 1.9, z1 - 1, z1 - 14, (o.lines ?? 0.11) * 0.5, 0.5, 4);
     // big soft out-of-focus dots in front, and smaller ones in the middle distance
     function blur(count, zA, zB, size, opacity, color) {
       const bg = new THREE.BufferGeometry(), pos = new Float32Array(count * 3);

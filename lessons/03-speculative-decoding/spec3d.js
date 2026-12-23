@@ -53,7 +53,7 @@
     const big = block(2.0, 2.4, 1.6, 0xff8a4c, 3.2);
 
     // the slots where guesses wait to be checked
-    const ROW_Y = -0.15, X0 = -2.7, X1 = 0.9;
+    const ROW_Y = -0.15, X0 = ctx.small ? -2.45 : -2.7, X1 = ctx.small ? 0.8 : 0.9;   // a little more room from the boxes on phones
     const MAXG = 12;
     const tiles = [];
     const tileGeo = new THREE.BoxGeometry(1, 0.34, 0.34);

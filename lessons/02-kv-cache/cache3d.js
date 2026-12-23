@@ -24,6 +24,8 @@
     });
     if (!ctx) return { update() {} };
     const { THREE, scene } = ctx;
+    // the same deep network as the other scenes, low and behind the GPU
+    Scene3D.backdrop(ctx, { nodes: 380, spread: [34, 16], z: [-7, -18], seed: 22, nearZ: [5, 8], y: 1.2, lines: 0.1 });
 
     const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0.5, 0.5, 0.5);
     const U = {

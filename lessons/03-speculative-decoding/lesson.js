@@ -263,6 +263,8 @@
   }));
   let rerun = 0;
   // run the first race as soon as the bench comes into view, so it never opens empty
+  // until it scrolls into view, show the finished race so the chart is never empty
+  planRace(); now = RACE_STEPS; drawRace(); raceDone = null;
   new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); runRace(); } }, { threshold: 0.35 }).observe($("#race"));
   $("#raceBtn").addEventListener("click", runRace);
   seg($("#draftPreset"), (v) => {
