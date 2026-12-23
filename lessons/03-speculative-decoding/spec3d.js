@@ -282,11 +282,14 @@
       draft.layers.forEach((l, i) => { l.material.opacity = phase === "draft" ? 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(time * 18 + i)) : 0.2; });
 
       // labels on the tiles
+      // on a narrow screen every other label goes under its tile, so long words don't collide
+      const row = tiles.filter((x) => x.m.visible).sort((a, b) => a.m.position.x - b.m.position.x);
       tiles.forEach((tl) => {
         if (!tl.m.visible) { tl.lab.style.opacity = "0"; return; }
-        v.copy(tl.m.position); v.y += 0.36;
+        const below = ctx.small && row.indexOf(tl) % 2 === 1;
+        v.copy(tl.m.position); v.y += below ? -0.3 : 0.36;
         const s = ctx.toScreen(v);
-        tl.lab.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) translate(-50%,-100%)";
+        tl.lab.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px) translate(-50%," + (below ? "0" : "-100%") + ")";
       });
       capEl.textContent = phase === "resolve" || phase === "slide" ? caption() : phase === "check"
         ? t({ en: "the big model checks all " + g + " guesses in one pass", th: "โมเดลใหญ่ตรวจทั้ง " + g + " คำในการรันครั้งเดียว", zh: "大模型一次检查全部 " + g + " 个草稿" })
