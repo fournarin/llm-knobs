@@ -57,7 +57,7 @@
   <a class="card" href="lessons/01-sampling/index.html">
     <div class="thumb"><img src="assets/thumbs/01-en.jpg" data-src-en="assets/thumbs/01-en.jpg" data-src-th="assets/thumbs/01-th.jpg" data-src-zh="assets/thumbs/01-zh.jpg" alt="Light threads fanning out from a temperature ring to the next-token candidates" loading="lazy" width="800" height="450"></div>
     <div class="body">
-      <span class="n">01</span>
+      <span class="n">01</span><span class="card-progress" data-mission="sampling:4"></span>
       <h3><span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></h3>
       <p><span lang="en">Watch which next tokens survive each knob, then sample 200 times to feel the randomness.</span><span lang="th">ดูว่า token ไหนรอดจากแต่ละปุ่ม แล้วลองสุ่ม 200 ครั้งให้เห็นความสุ่มจริง ๆ</span><span lang="zh">看看每个旋钮之后哪些候选 token 能留下，再采样 200 次感受随机性。</span></p>
     </div>
@@ -65,7 +65,7 @@
   <a class="card" href="lessons/02-kv-cache/index.html">
     <div class="thumb"><img src="assets/thumbs/02.jpg" alt="The KV cache as glowing layer plates next to the model weights inside GPU memory" loading="lazy" width="800" height="450"></div>
     <div class="body">
-      <span class="n">02</span>
+      <span class="n">02</span><span class="card-progress" data-mission="kv-cache:4"></span>
       <h3><span lang="en">The KV cache, in 3D</span><span lang="th">KV cache แบบ 3 มิติ</span><span lang="zh">立体的 KV cache</span></h3>
       <p><span lang="en">See the cache as a block that grows with every token, and whether it still fits on your GPU.</span><span lang="th">เห็น cache เป็นก้อนที่โตขึ้นทุก token และดูว่ายังใส่ GPU ของคุณได้ไหม</span><span lang="zh">把缓存看成一个随 token 增长的方块，看它还能不能放进你的 GPU。</span></p>
     </div>
@@ -73,7 +73,7 @@
   <a class="card" href="lessons/03-speculative-decoding/index.html">
     <div class="thumb"><img src="assets/thumbs/03-en.jpg" data-src-en="assets/thumbs/03-en.jpg" data-src-th="assets/thumbs/03-th.jpg" data-src-zh="assets/thumbs/03-zh.jpg" alt="A small model drafting tokens that a big model checks in one pass" loading="lazy" width="800" height="450"></div>
     <div class="body">
-      <span class="n">03</span>
+      <span class="n">03</span><span class="card-progress" data-mission="spec-race:3,spec-exact:2"></span>
       <h3><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></h3>
       <p><span lang="en">Race it against plain decoding, then check with 20,000 samples that the output really doesn't change.</span><span lang="th">ให้แข่งกับการ decode แบบปกติ แล้วสุ่ม 20,000 ครั้งดูว่าผลลัพธ์ไม่เปลี่ยนจริง</span><span lang="zh">让它和普通解码赛跑，再用 20,000 次采样验证输出确实没有改变。</span></p>
     </div>
@@ -81,7 +81,7 @@
   <a class="card" href="lessons/04-quantization/index.html">
     <div class="thumb"><img src="assets/thumbs/04.jpg" alt="128 weights as light filaments snapping to the values a 4-bit group can store" loading="lazy" width="800" height="450"></div>
     <div class="body">
-      <span class="n">04</span>
+      <span class="n">04</span><span class="card-progress" data-mission="quantization:4"></span>
       <h3><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></h3>
       <p><span lang="en">Round 128 weights to fewer bits, add one outlier, and see why 4-bit models use small groups.</span><span lang="th">ปัด weight 128 ตัวให้เหลือ bit น้อยลง ใส่ตัวที่ใหญ่ผิดปกติ แล้วดูว่าทำไมโมเดล 4 bit ต้องแบ่งกลุ่มเล็ก</span><span lang="zh">把 128 个权重舍入到更少的位，加一个离群值，看看 4 位模型为什么要用小分组。</span></p>
     </div>

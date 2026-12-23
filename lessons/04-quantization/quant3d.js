@@ -36,6 +36,13 @@
     for (let r = 0; r <= ROWS; r++) { const z = (r - ROWS / 2) * GAP; gridPts.push(new THREE.Vector3(-W / 2, 0, z), new THREE.Vector3(W / 2, 0, z)); }
     scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPts), new THREE.LineBasicMaterial({ color: 0x2c3f7a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending })));
 
+    // a faint tint under every other group, so you can see which rows share a scale
+    const strips = [];
+    for (let r = 0; r < ROWS; r++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.4, GAP), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.set(0, 0.002, (r + 0.5 - ROWS / 2) * GAP); scene.add(m); strips.push(m);
+    }
+
     // filaments: one thin glowing stick per weight, from 0 to its real value
     const fil = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 1, 0.03).translate(0, 0.5, 0),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }), N);
@@ -51,7 +58,9 @@
     // weights rounded all the way to zero get a bigger red marker on the zero plane
     const zGeo = new THREE.BufferGeometry(), zPos = new Float32Array(N * 3);
     zGeo.setAttribute("position", new THREE.BufferAttribute(zPos, 3));
-    scene.add(new THREE.Points(zGeo, new THREE.PointsMaterial({ color: 0xff4a4a, size: 0.34, map: dot, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })));
+    const zPts = new THREE.Points(zGeo, new THREE.PointsMaterial({ color: 0xff4a4a, size: 0.42, map: dot, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending }));
+    zPts.frustumCulled = false;   // its points move a lot; the first bounding box would be wrong
+    scene.add(zPts);
     // the rounding error: a short line from the real value to where it landed
     const errGeo = new THREE.BufferGeometry(), errPos = new Float32Array(N * 6), errCol = new Float32Array(N * 6);
     errGeo.setAttribute("position", new THREE.BufferAttribute(errPos, 3));
@@ -97,8 +106,9 @@
               new THREE.Vector3(x1, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z1), new THREE.Vector3(x0, y, z0));
           } else {
             // many groups: a small ruler beside each group's rows keeps it readable
-            const xr = -W / 2 - 0.2, zm = (z0 + z1) / 2;
-            pts.push(new THREE.Vector3(xr - 0.16, y, zm), new THREE.Vector3(xr + 0.16, y, zm));
+            // many groups: short ticks on the group's own edge of the plate
+            const xr = -W / 2 - 0.2;
+            pts.push(new THREE.Vector3(xr, y, z0 + 0.04), new THREE.Vector3(xr, y, z1 - 0.04), new THREE.Vector3(xr, y, (z0 + z1) / 2), new THREE.Vector3(xr + 0.22, y, (z0 + z1) / 2));
           }
         }
       }
@@ -107,8 +117,10 @@
           const z0 = (b * rowsPer - ROWS / 2) * GAP + 0.03, z1 = z0 + rowsPer * GAP - 0.06, zm = (z0 + z1) / 2;
           const top = Math.min(Y_MAX, q.qmax * q.scales[b] * Y_PER);
           used.push(new THREE.Vector3(-W / 2 - 0.2, -top, zm), new THREE.Vector3(-W / 2 - 0.2, top, zm));
+          used.push(new THREE.Vector3(-W / 2 - 0.2, 0, zm), new THREE.Vector3(-W / 2, 0, zm));   // tie it to the plate
         }
       }
+      strips.forEach((m, r) => { m.material.opacity = q.scales.length > 1 && Math.floor(r / rowsPer) % 2 === 0 ? 0.07 : 0; });
       levels = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(used), levelMat);
       levelsDim = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dim), levelDim);
       scene.add(levels, levelsDim);

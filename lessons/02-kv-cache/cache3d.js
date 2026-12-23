@@ -226,7 +226,8 @@
       place(tFree, new THREE.Vector3(gpuEnd, -0.3, zOff + cur.z), goal.labels.free, "right");
       place(tW, new THREE.Vector3(x0 + cur.w / 2, H + 0.32, zOff + cur.z / 2), cur.w > 0.6 ? goal.labels.weights : "");
       apart(tW, tTokens);
-      place(tOver, new THREE.Vector3(gpuEnd + 0.15, H * 0.5, zOff + cur.z), goal.over ? goal.labels.over : "", "left");
+      // the red tag sits over the part of the cache that doesn't fit
+      place(tOver, new THREE.Vector3((Math.max(gpuEnd, cacheX) + cacheX + len) / 2, H * 0.5, zOff + cur.z), goal.over ? goal.labels.over : "");
       apart(tOver, tTokens); apart(tOver, tW);
     });
 

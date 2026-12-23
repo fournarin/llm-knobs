@@ -98,11 +98,11 @@
           <label for="gpu">GPU</label>
           <select id="gpu"></select>
         </div>
-        <div class="control">
+        <div class="control" data-dock>
           <label for="ctx"><span lang="en">tokens per request</span><span lang="th">token ต่อคำขอ</span><span lang="zh">每个请求的 token 数</span> <output id="ctxOut"></output></label>
           <input id="ctx" type="range" min="0" max="9" step="1" value="7">
         </div>
-        <div class="control">
+        <div class="control" data-dock>
           <label for="batch"><span lang="en">requests at once</span><span lang="th">คำขอพร้อมกัน</span><span lang="zh">同时处理的请求数</span> <output id="batchOut"></output></label>
           <input id="batch" type="range" min="0" max="6" step="1" value="0">
         </div>
@@ -176,7 +176,7 @@
 </div>
 
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
-<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
+<p class="section-sub"><span lang="en">If you work on serving, expect at least one of these. Most need a quick calculation, which the bench above can check.</span><span lang="th">ถ้าทำงานด้าน serving โมเดล น่าจะเจออย่างน้อยหนึ่งข้อ ส่วนใหญ่ต้องคิดเลขนิดหน่อย ใช้เครื่องคำนวณด้านบนตรวจคำตอบได้</span><span lang="zh">做模型部署的话，至少会碰到其中一题。大多需要算一算，可以用上面的计算器核对。</span></p>
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">Estimate the KV cache for Llama 3.1 8B at 8,192 tokens in fp16.</span><span lang="th">ประมาณ KV cache ของ Llama 3.1 8B ที่ 8,192 token แบบ fp16</span><span lang="zh">估算 Llama 3.1 8B 在 8,192 个 token、fp16 下的 KV cache。</span></summary>

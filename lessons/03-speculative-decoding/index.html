@@ -55,11 +55,11 @@
   <div class="bench-body">
     <div class="panel">
       <div class="controls">
-    <div class="control">
+    <div class="control" data-dock>
       <label for="alpha"><span lang="en">acceptance rate α</span><span lang="th">อัตราที่ร่างผ่าน α</span><span lang="zh">接受率 α</span> <output id="alphaOut"></output></label>
       <input id="alpha" type="range" min="0.3" max="0.95" step="0.05" value="0.8">
     </div>
-    <div class="control">
+    <div class="control" data-dock>
       <label for="gamma"><span lang="en">draft tokens per round γ</span><span lang="th">จำนวนที่ร่างต่อรอบ γ</span><span lang="zh">每轮草拟 token 数 γ</span> <output id="gammaOut"></output></label>
       <input id="gamma" type="range" min="1" max="12" step="1" value="4">
     </div>
@@ -131,7 +131,7 @@
     <div class="control">
       <label><span lang="en">draft model</span><span lang="th">โมเดลร่าง</span><span lang="zh">草稿模型</span></label>
       <div class="seg" id="draftPreset">
-        <button data-v="good" aria-pressed="true"><span lang="en">close to the big one</span><span lang="th">ใกล้โมเดลใหญ่</span><span lang="zh">接近大模型</span></button><button data-v="bad" aria-pressed="false"><span lang="en">pretty bad</span><span lang="th">ค่อนข้างแย่</span><span lang="zh">比较差</span></button><button data-v="awful" aria-pressed="false"><span lang="en">awful</span><span lang="th">แย่มาก</span><span lang="zh">非常差</span></button>
+        <button data-v="good" aria-pressed="true"><span lang="en">close</span><span lang="th">ใกล้เคียง</span><span lang="zh">接近</span></button><button data-v="bad" aria-pressed="false"><span lang="en">bad</span><span lang="th">แย่</span><span lang="zh">较差</span></button><button data-v="awful" aria-pressed="false"><span lang="en">awful</span><span lang="th">แย่มาก</span><span lang="zh">非常差</span></button>
       </div>
     </div>
   </div>
@@ -164,7 +164,7 @@
 </p>
 
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
-<p class="section-sub"><span lang="en">These come up in AI engineering interviews. Try answering before you open each one.</span><span lang="th">คำถามเหล่านี้เจอบ่อยในการสัมภาษณ์งาน AI engineer ลองตอบในใจก่อนกดเปิดดู</span><span lang="zh">这些在 AI 工程师面试中很常见。先自己想一想再点开。</span></p>
+<p class="section-sub"><span lang="en">The last one trips up a lot of people. Try it before you peek.</span><span lang="th">ข้อสุดท้ายหลายคนตอบพลาด ลองคิดก่อนเปิดดู</span><span lang="zh">最后一题很多人会答错。先试试再看答案。</span></p>
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">α = 0.8, γ = 4. How many tokens does one round give on average?</span><span lang="th">α = 0.8, γ = 4 หนึ่งรอบได้กี่ token โดยเฉลี่ย</span><span lang="zh">α = 0.8，γ = 4，平均每轮能产出几个 token？</span></summary>

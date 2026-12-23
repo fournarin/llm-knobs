@@ -54,6 +54,40 @@
   window.syncSliders = function () { document.querySelectorAll('input[type="range"]').forEach(fill); };
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches('input[type="range"]')) fill(e.target); }, true);
   document.addEventListener("DOMContentLoaded", window.syncSliders);
+  // phones: a docked panel shows only its main knobs; this button shows the rest
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".panel").forEach((panel) => {
+      const hidden = panel.querySelectorAll(".control:not([data-dock])").length;
+      if (!panel.querySelector("[data-dock]") || !hidden) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "dock-more";
+      const paint = () => {
+        const open = panel.classList.contains("open");
+        b.textContent = open ? t({ en: "Fewer knobs", th: "ซ่อนปุ่มอื่น", zh: "收起" }) : t({ en: "More knobs (" + hidden + ")", th: "ปุ่มอื่น (" + hidden + ")", zh: "更多选项（" + hidden + "）" });
+        b.setAttribute("aria-expanded", String(open));
+      };
+      b.addEventListener("click", () => { panel.classList.toggle("open"); paint(); });
+      document.addEventListener("langchange", paint);
+      panel.appendChild(b); paint();
+    });
+  });
+
+  // home cards: how many "Try it" goals you've finished in each lesson
+  function paintProgress() {
+    document.querySelectorAll("[data-mission]").forEach((el) => {
+      let done = 0, total = 0;
+      el.getAttribute("data-mission").split(",").forEach((part) => {
+        const [key, n] = part.split(":");
+        total += +n;
+        try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
+      });
+      el.textContent = done ? t({ en: done + " / " + total + " goals done", th: "ทำได้ " + done + " / " + total + " ข้อ", zh: "完成 " + done + " / " + total }) : "";
+      el.classList.toggle("all", done >= total);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", paintProgress);
+  document.addEventListener("langchange", paintProgress);
+
   // pictures with words in them come in each language
   function swapImages() {
     const l = document.documentElement.getAttribute("data-lang") || "en";

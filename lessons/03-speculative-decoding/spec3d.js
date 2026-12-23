@@ -22,7 +22,7 @@
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fitWidth: 11.5, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
+      container: host, fitWidth: 9.6, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
       bloom: { strength: 1.0, radius: 0.7, threshold: 0.18 }, autoRotate: 0, parallax: 0.9,
       environment: false,
     });
@@ -36,12 +36,12 @@
       const g = new THREE.Group(); g.position.x = x; scene.add(g);
       const geo = new THREE.BoxGeometry(w, h, d);
       const face = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending }));
-      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }));
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
       // a few layers inside, like a stack of transformer blocks
       const layers = [];
       const n = Math.round(h * 5);
       for (let i = 0; i < n; i++) {
-        const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w * 0.86, d * 0.86)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending }));
+        const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(w * 0.86, d * 0.86)), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
         l.rotation.x = -Math.PI / 2; l.position.y = -h / 2 + (i + 0.5) * (h / n); g.add(l); layers.push(l);
       }
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -74,13 +74,13 @@
     bGeo.setAttribute("position", new THREE.BufferAttribute(bPos, 3));
     bGeo.setAttribute("color", new THREE.BufferAttribute(bCol, 3));
     const beams = new THREE.LineSegments(bGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    scene.add(beams);
+    beams.frustumCulled = false; scene.add(beams);
     const beamSeed = Array.from({ length: BEAMS }, () => [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5, rnd()]);
     // bright packets travelling along the checking beams
     const pkPos = new Float32Array(BEAMS * 3), pkGeo = new THREE.BufferGeometry();
     pkGeo.setAttribute("position", new THREE.BufferAttribute(pkPos, 3));
     const packets = new THREE.Points(pkGeo, new THREE.PointsMaterial({ color: 0xffd2b0, size: 0.09, map: dot, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    scene.add(packets);
+    packets.frustumCulled = false; scene.add(packets);
 
     Scene3D.backdrop(ctx, { nodes: 380, spread: [26, 12], z: [-5, -15], seed: 33, nearZ: [3.5, 6] });
 
@@ -96,8 +96,19 @@
 
     const BLUE = new THREE.Color(0x5aa2ff), GREEN = new THREE.Color(0x46e08a), RED = new THREE.Color(0xff4d4d), ORANGE = new THREE.Color(0xff8a4c), GREY = new THREE.Color(0x3a3f55);
     let alpha = 0.8, gamma = 4;
-    let phase = "draft", pt = 0, round = null, roundNo = 0, wordAt = 0;
-    let written = [];
+    let phase = "draft", pt = 0, round = null, roundNo = 0, wordAt = 2;
+    let written = WORDS[document.documentElement.getAttribute("data-lang")] ? WORDS[document.documentElement.getAttribute("data-lang")].slice(0, 2) : WORDS.en.slice(0, 2);
+
+    function drawText(added) {
+      textEl.innerHTML = "";
+      const label = document.createElement("small");
+      label.textContent = t({ en: "written so far", th: "เขียนได้แล้ว", zh: "已经写出" });
+      const old = document.createElement("span"), fresh = document.createElement("b");
+      old.textContent = written.slice(0, written.length - added).join(sep()) + (written.length > added ? sep() : "");
+      fresh.textContent = written.slice(written.length - added).join(sep());
+      const c = document.createElement("i");
+      textEl.append(label, old, fresh, c);
+    }
 
     function lang() { const l = document.documentElement.getAttribute("data-lang"); return WORDS[l] ? l : "en"; }
       function slotX(i, g) { return g <= 1 ? (X0 + X1) / 2 : X0 + (i / (g - 1)) * (X1 - X0); }
@@ -108,6 +119,7 @@
       const g = gamma;
       // accept each guess with probability alpha, stop at the first miss
       let acc = 0; while (acc < g && rnd() < alpha) acc++;
+      if (roundNo === 1 && g >= 2) acc = Math.min(acc, g - 2 >= 1 ? g - 2 : 1);   // the first round always shows a miss
       round = { g, acc, words: [] };
       const base = wordAt;
       const W = WORDS[lang()];
@@ -144,7 +156,7 @@
 
     startRound();
     const v = new THREE.Vector3();
-    const T_DRAFT = 0.22, T_FLY = 0.45, T_CHECK = 0.9, T_RESOLVE = 0.9, T_SLIDE = 0.7;
+    const T_DRAFT = 0.22, T_FLY = 0.45, T_CHECK = 0.9, T_RESOLVE = 1.1, T_SLIDE = 0.55;
 
     ctx.onFrame((dt, time) => {
       pt += dt;
@@ -214,8 +226,8 @@
         const u = Math.min(1, pt / T_SLIDE);
         tiles.forEach((tl) => {
           if (tl.state === "ok" || tl.state === "bad" || tl.state === "bonus") {
-            tl.m.position.x += dt * 6 * u;
-            tl.m.position.y = ROW_Y + u * 1.4;
+            tl.m.position.x += (-2.4 - tl.m.position.x) * Math.min(1, dt * 3);
+            tl.m.position.y = ROW_Y + u * u * 2.6;
             const op = Math.max(0, 1 - u * 1.2);
             tl.m.material.opacity = op; tl.gl.material.opacity = op * 0.5; tl.e.material.opacity = op * 0.6;
             tl.lab.style.opacity = String(op);
@@ -224,10 +236,9 @@
         if (u >= 1) {
           const kept = tiles.filter((tl) => tl.state === "ok" || tl.state === "bad" || tl.state === "bonus");
           kept.sort((a, b) => a.to.x - b.to.x).forEach((tl) => written.push(tl.word));
-          if (written.length > 18) written = written.slice(-18);
-          textEl.innerHTML = "";
-          const s = document.createElement("span"); s.textContent = written.join(sep()); textEl.appendChild(s);
-          const c = document.createElement("i"); textEl.appendChild(c);
+          const added = kept.length;
+          if (written.length > 14) written = written.slice(-14);
+          drawText(added);
           wordAt += round.acc + 1;
           tiles.forEach((tl) => { tl.swapped = false; });
           startRound();
@@ -254,6 +265,7 @@
       }
       for (let k = n; k < BEAMS; k++) { for (let j = 0; j < 6; j++) bCol[k * 6 + j] = 0; pkPos[k * 3 + 1] = -99; }
       packets.material.opacity = checking * 0.9;
+      beams.visible = packets.visible = checking > 0.01;
       pkGeo.attributes.position.needsUpdate = true;
       bGeo.attributes.position.needsUpdate = true; bGeo.attributes.color.needsUpdate = true;
 
@@ -276,7 +288,8 @@
         : t({ en: "the small model guesses " + g + " tokens, one at a time", th: "โมเดลเล็กร่าง " + g + " คำ ทีละคำ", zh: "小模型一个一个地草拟 " + g + " 个 token" });
     });
 
-    document.addEventListener("langchange", () => { written = []; textEl.innerHTML = ""; });
+    document.addEventListener("langchange", () => { written = WORDS[lang()].slice(0, 2); wordAt = 2; drawText(0); });
+    drawText(0);
 
     return {
       set(p) {

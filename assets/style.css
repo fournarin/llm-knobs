@@ -629,7 +629,9 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
 .scene.spec { aspect-ratio: 16 / 7; margin: 6px 0 4px; }
 .spec-under { margin: 0 0 22px; }
 .spec-tok { position: absolute; left: 0; top: 0; font: 600 11.5px/1 var(--mono); color: #e8eeff; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); transition: opacity .2s; }
-.spec-text { position: absolute; top: 12px; left: 14px; right: 14px; font: 500 14px/1.45 var(--sans); color: var(--ink-2); pointer-events: none; min-height: 1.4em; }
+.spec-text { position: absolute; top: 12px; left: 14px; right: 14px; font: 500 16px/1.45 var(--sans); color: var(--ink-2); pointer-events: none; min-height: 1.4em; padding: 8px 12px; border-radius: 10px; background: rgba(8, 8, 14, 0.6); border: 1px solid var(--line); }
+.spec-text small { display: block; font: 600 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+.spec-text b { color: #7ff0ae; font-weight: 600; text-shadow: 0 0 12px rgba(70, 224, 138, 0.45); }
 .spec-text i { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); opacity: .8; animation: blink 1s steps(1) infinite; }
 .spec-cap { position: absolute; left: 14px; right: 14px; bottom: 10px; font: 500 12px/1.4 var(--mono); color: var(--muted); text-align: center; pointer-events: none; }
 @media (max-width: 560px) { .scene.spec { aspect-ratio: 4 / 3; } .spec-text { font-size: 13px; } .spec-cap { font-size: 11px; } }
@@ -725,3 +727,25 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
 .scene .tag.over { color: #ffd0d0; background: rgba(60, 8, 8, 0.85); border-color: rgba(255, 77, 77, 0.6); }
 #curve { margin-top: 18px; }
 @media (max-width: 560px) { .hero .scene .hint { display: none; } }
+
+/* phones: docks are short and solid; extra knobs open on demand */
+.dock-more { display: none; }
+@media (max-width: 900px) {
+  #bench .panel, #quantBench .panel, #raceBench .panel, #calcBench .panel, #exactBench .panel {
+    background: #0c0c12; backdrop-filter: none; -webkit-backdrop-filter: none; max-height: 62vh; overflow-y: auto;
+  }
+  .panel:not(.open) .control:not([data-dock]) { display: none; }
+  .panel:not(.open) > .note { display: none; }
+  .dock-more {
+    display: block; width: 100%; margin-top: 2px; padding: 8px 10px; border-radius: 9px; border: 1px dashed var(--line-strong);
+    background: transparent; color: var(--muted); font: 500 12.5px/1 var(--sans); cursor: pointer;
+  }
+  #bench .panel .controls { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #bench .panel .control:nth-child(2) { grid-column: auto !important; }
+  #bench .panel .control label { font-size: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  #bench .panel .control label output { margin-left: 0; }
+  #calcBench .panel .controls, #quantBench .panel .controls, #raceBench .panel .controls { grid-template-columns: 1fr 1fr !important; }
+  #raceBench .panel .control:first-child { grid-column: auto !important; }
+}
+.card-progress { float: right; font: 500 11.5px/1 var(--mono); color: var(--muted); }
+.card-progress.all { color: #7ff0ae; }
