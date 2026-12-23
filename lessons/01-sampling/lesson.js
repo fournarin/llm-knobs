@@ -24,7 +24,7 @@
   S.forEach((s, i) => {
     const o = document.createElement("option");
     o.value = i;
-    o.textContent = "\u201C" + s.prompt + " \u2026\u201D";
+    o.textContent = (s.source === "illustrative" ? "" : s.source + " \u00B7 ") + "\u201C" + s.prompt + " \u2026\u201D";
     el.scenario.appendChild(o);
   });
 
@@ -52,7 +52,7 @@
       if (t0.startsWith(" ")) {           // show a leading space as a faint dot
         const sp = document.createElement("span"); sp.className = "sp"; sp.textContent = "\u00B7";
         tok.append(sp, document.createTextNode(t0.slice(1)));
-      } else tok.textContent = t0;
+      } else tok.textContent = t0 === "\n" ? "\u21B5" : t0;
       tok.title = JSON.stringify(t0);
       const track = document.createElement("div"); track.className = "bar-track";
       const fill = document.createElement("div"); fill.className = "bar-fill";
@@ -75,6 +75,7 @@
     el.topkOut.textContent = st.topK === 0 ? t({ en: "off", th: "ปิด", zh: "关" }) : st.topK;
     el.toppOut.textContent = st.topP >= 1 ? t({ en: "off", th: "ปิด", zh: "关" }) : st.topP.toFixed(2);
     el.note.textContent = t(st.s.note);
+    $("#sourceNote").innerHTML = sourceText(st.s);
 
     const maxCount = counts ? Math.max(...counts) : 0;
     rows.forEach((r) => {
@@ -110,6 +111,22 @@
     last = { st, keep, after, keptN, topIdx };
     if (fan) fan.set({ tokens: st.s.tokens, probs: after, temp: st.temperature });
     if (missions) missions.check();
+  }
+
+  // where this prompt's numbers come from
+  function sourceText(s) {
+    const script = "<code>scripts/dump_logits.py</code>";
+    if (s.source === "illustrative") return t({
+      en: "These logits are hand-written to look like real model output. Prompts marked GPT-2 XL in the list use real ones, and " + script + " prints them for any Hugging Face model.",
+      th: "logit ชุดนี้เขียนขึ้นให้หน้าตาเหมือนของโมเดลจริง ส่วนพรอมต์ที่มีคำว่า GPT-2 XL ในรายการใช้ค่าจากโมเดลจริง และ " + script + " ดึงค่าจากโมเดลใดก็ได้บน Hugging Face",
+      zh: "这些 logit 是手写的，模仿真实模型输出的形状。列表中标有 GPT-2 XL 的提示用的是真实数据，" + script + " 可以从任意 Hugging Face 模型导出。",
+    });
+    const share = (s.shown * 100).toFixed(s.shown > 0.99 ? 1 : 0) + "%";
+    return t({
+      en: "Real logits from " + s.source + ". Only its top 12 tokens are shown. At temperature 1 they hold " + share + " of the model's full probability, and the bars rescale them to add up to 100%.",
+      th: "logit จริงจาก " + s.source + " แสดงเฉพาะ 12 token แรก ที่ temperature 1 ทั้ง 12 ตัวรวมกันได้ " + share + " ของความน่าจะเป็นทั้งหมด กราฟปรับให้รวมกันเป็น 100%",
+      zh: "来自 " + s.source + " 的真实 logit，只显示前 12 个 token。temperature 为 1 时，它们占模型全部概率的 " + share + "，图中按总和 100% 重新归一化。",
+    });
   }
 
   function escapeHtml(s) {

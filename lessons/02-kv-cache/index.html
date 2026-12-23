@@ -6,10 +6,13 @@
 <title>02 · KV cache · llm-knobs</title>
 <meta name="description" content="Why LLMs cache keys and values, and how much GPU memory that cache eats. Interactive calculator with real model shapes.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="02 · KV cache · llm-knobs">
-<meta property="og:description" content="Why LLMs cache keys and values, and how much GPU memory that cache eats. Interactive calculator with real model shapes.">
+<meta property="og:title" content="Will it fit on your GPU? KV cache calculator · llm-knobs">
+<meta property="og:description" content="Pick a model, a GPU, a context length and a number of users. Why LLMs cache keys and values, and how much GPU memory that cache eats. Interactive calculator with real model shapes.">
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/">
-<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/02.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
@@ -206,7 +209,7 @@
 
 <h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
-  <li><span lang="en">Model shapes: <code>config.json</code> of Llama 2 7B, Llama 3.1 8B and Llama 2 70B on Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>).</span><span lang="th">ขนาดโมเดล: <code>config.json</code> ของ Llama 2 7B, Llama 3.1 8B และ Llama 2 70B บน Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>)</span><span lang="zh">模型结构：Hugging Face 上 Llama 2 7B、Llama 3.1 8B 和 Llama 2 70B 的 <code>config.json</code>（<code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>num_key_value_heads</code>、<code>hidden_size</code>）。</span></li>
+  <li><span lang="en">Model shapes: <code>config.json</code> of each model in the calculator, on Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>).</span><span lang="th">ขนาดโมเดล: <code>config.json</code> ของแต่ละโมเดลในเครื่องคำนวณ บน Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>)</span><span lang="zh">模型结构：Hugging Face 上计算器中各模型的 <code>config.json</code>（<code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>num_key_value_heads</code>、<code>hidden_size</code>）。</span></li>
   <li>Ainslie et al. <em>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.</em> 2023. <a href="https://arxiv.org/abs/2305.13245">arXiv:2305.13245</a></li>
   <li>Shazeer. <em>Fast Transformer Decoding: One Write-Head is All You Need.</em> 2019. <a href="https://arxiv.org/abs/1911.02150">arXiv:1911.02150</a></li>
   <li>Kwon et al. <em>Efficient Memory Management for Large Language Model Serving with PagedAttention.</em> SOSP 2023. <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a></li>

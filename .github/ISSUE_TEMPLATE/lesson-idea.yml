@@ -1,0 +1,11 @@
+name: Lesson or model idea
+description: Suggest a lesson, or a model or GPU for the calculator
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+      description: For a lesson, name the one knob and the surprising thing it changes. For a model, link its config.json.
+    validations:
+      required: true

@@ -40,6 +40,8 @@ def main() -> None:
         "prompt": args.prompt,
         "note": {"en": "", "th": "", "zh": ""},
         "source": args.model,
+        # share of the full probability these tokens hold at temperature 1
+        "shown": round(logits.float().softmax(-1)[ids].sum().item(), 3),
         "tokens": tokens,
         "logits": [round(v, 2) for v in values.tolist()],
     }

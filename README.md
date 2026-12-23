@@ -12,7 +12,7 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 
 **Will a model fit on your GPU?** The [KV cache calculator](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?m=qwen3-8b&gpu=4090&ctx=32768&n=4#calcBench) answers for Llama, Qwen, Mistral, Phi and Mixtral at any context length and number of users, and the link keeps your settings so you can share it.
 
-Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. The bars, sizes and speedups are computed live from real model configs and the formulas in the original papers (lesson 01's token scores are hand-written examples). Nothing is a screenshot of someone else's chart.
+Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. The bars, sizes and speedups are computed live from real model configs and the formulas in the original papers (lesson 01 mixes hand-written example scores with real ones from GPT-2 XL, and labels which is which). Nothing is a screenshot of someone else's chart.
 
 ## Lessons
 
@@ -64,7 +64,7 @@ Plain HTML, CSS and JavaScript. No install, no build step, no network requests, 
 node --test tests/*.test.js
 ```
 
-The logits in lesson 01 are hand-written to look like real model output, and the page says so. [`scripts/dump_logits.py`](scripts/dump_logits.py) prints real next-token logits from any Hugging Face causal LM in the same format if you want to swap them in.
+Lesson 01 opens on hand-written logits, and the page says so. The prompts marked GPT-2 XL use that model's real output. [`scripts/dump_logits.py`](scripts/dump_logits.py) prints real next-token logits from any Hugging Face causal LM in the same format if you want to add more.
 
 ## Languages
 
@@ -72,7 +72,7 @@ Every page has an EN / ไทย / 中文 switch in the top right. It picks your
 
 ## Contributing
 
-Found a wrong number or a sentence that's misleading? Please open an issue and point to the paper or source that disagrees. That's the most useful contribution there is.
+Found a wrong number or a sentence that's misleading? Please open an issue and point to the paper or source that disagrees. That's the most useful contribution there is. [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add a model to the calculator, a translation or a lesson.
 
 Ideas for new lessons are welcome too. A good one has a single knob that changes something surprising.
 

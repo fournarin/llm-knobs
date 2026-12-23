@@ -1,0 +1,22 @@
+name: Something is wrong or misleading
+description: A number, formula or sentence that disagrees with a source
+labels: ["accuracy"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      placeholder: "Lesson 02, KV cache calculator, Qwen3 8B"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it say, and what should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source that disagrees
+      description: A paper, a config.json or official docs
