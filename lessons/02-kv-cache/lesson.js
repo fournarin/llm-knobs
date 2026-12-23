@@ -178,9 +178,11 @@
     bar.appendChild(svg("rect", { x: sx(w), y: 14, width: Math.max(0, sx(kv)), height: 26, fill: w + kv > cap ? "var(--bad)" : "var(--accent)" }));
     // GPU capacity line
     bar.appendChild(svg("line", { x1: sx(cap), x2: sx(cap), y1: 6, y2: 48, stroke: "var(--ink)", "stroke-width": 2 }));
-    bar.appendChild(svg("text", { x: Math.min(sx(cap), W) - 4, y: 59, "font-size": 11, "text-anchor": "end" }, "GPU " + LK.fmtBytes(cap)));
+    // when the GPU line sits near the left edge, its label goes to the right of it
+    const gx = Math.min(sx(cap), W), gLeft = gx > 90;
+    bar.appendChild(svg("text", { x: gLeft ? gx - 4 : gx + 4, y: 59, "font-size": 11, "text-anchor": gLeft ? "end" : "start" }, "GPU " + LK.fmtBytes(cap)));
     bar.appendChild(svg("text", { x: 2, y: 10, "font-size": 11, class: "muted" }, t({ en: "weights", th: "weight", zh: "权重" })));
-    if (sx(kv) > 40) bar.appendChild(svg("text", { x: sx(w) + 4, y: 10, "font-size": 11, fill: "var(--accent)" }, "KV cache"));
+    if (sx(kv) > 40) bar.appendChild(svg("text", { x: Math.max(sx(w) + 4, 64), y: 10, "font-size": 11, fill: "var(--accent)" }, "KV cache"));
   }
 
   $("#model").addEventListener("change", (e) => { st.model = +e.target.value; drawCalc(); });

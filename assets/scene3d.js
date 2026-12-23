@@ -149,7 +149,7 @@
       return { x: (p.x * 0.5 + 0.5) * host.clientWidth, y: (-p.y * 0.5 + 0.5) * host.clientHeight, behind: p.z > 1 };
     }
 
-    return { THREE, scene, camera, renderer, onFrame: (fn) => callbacks.push(fn), toScreen, orbit, goal, small };
+    return { THREE, scene, camera, renderer, onFrame: (fn) => callbacks.push(fn), toScreen, orbit, goal, small, bloom };
   }
 
   // a soft round dot, drawn once on a canvas, for particle sprites

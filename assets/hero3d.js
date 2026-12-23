@@ -328,6 +328,8 @@
 
     // ring: scale lights up to the current temperature, the needle points at it
     const f = Math.min(1, Math.max(0, (temp - T_MIN) / (T_MAX - T_MIN)));
+    // low temperature piles every thread onto one path; ease the glow there so it doesn't turn into a white blob
+    if (ctx.bloom) ctx.bloom.strength = (opts.auto ? 1.05 : 0.95) * (0.62 + 0.38 * Math.min(1, f * 2.2));
     const tip = Math.min(SEGS - 1, Math.floor(f * SEGS));
     segs.forEach((m, i) => {
       m.material.opacity = i <= tip ? 0.95 : 0.12;

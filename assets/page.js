@@ -67,6 +67,8 @@
         // name what's folded away, so a goal that needs it can be found
         const lang = document.documentElement.getAttribute("data-lang") || "en";
         const names = Array.from(panel.querySelectorAll(".control:not([data-dock]) > label")).map((l) => {
+          const short = l.parentElement.getAttribute("data-short");   // "en|th|zh", for labels that only make sense next to their buttons
+          if (short) return short.split("|")[["en", "th", "zh"].indexOf(lang)] || short.split("|")[0];
           const sp = l.querySelector('[lang="' + lang + '"]');
           return (sp ? sp.textContent : l.childNodes[0].textContent).trim();
         }).filter(Boolean);
@@ -85,14 +87,17 @@
     document.querySelectorAll(".panel[data-read]").forEach((panel) => {
       const line = document.createElement("div"); line.className = "dock-read";
       panel.insertBefore(line, panel.firstChild);
-      const els = panel.getAttribute("data-read").split(",").map((s) => document.querySelector(s)).filter(Boolean);
+      // data-read="#id:en label:th label:zh label,..." (short labels written for the dock)
+      const items = panel.getAttribute("data-read").split(",").map((part) => {
+        const [sel, en, th, zh] = part.split(":");
+        return { el: document.querySelector(sel), lab: { en, th, zh } };
+      }).filter((x) => x.el);
+      const els = items.map((x) => x.el);
       const paint = () => {
         line.replaceChildren();
-        els.forEach((el) => {
-          const lab = el.parentElement.querySelector("small");
-          const sp = lab && lab.querySelector('[lang="' + (document.documentElement.getAttribute("data-lang") || "en") + '"]');
+        items.forEach(({ el, lab }) => {
           const item = document.createElement("span");
-          const k = document.createElement("i"); k.textContent = (sp || lab || {}).textContent || "";
+          const k = document.createElement("i"); k.textContent = t(lab);
           const v = document.createElement("b"); v.textContent = el.textContent;
           item.append(k, v); line.appendChild(item);
         });

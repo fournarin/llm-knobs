@@ -799,3 +799,7 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
   .dock-read i { max-width: 8.5em; }
   .panel label output { white-space: nowrap; }
 }
+@media (max-width: 560px) { .scene .tag { font-size: 10px; padding: 4px 5px; } }
+html[data-lang="zh"] h1 { word-break: keep-all; text-wrap: balance; }
+.scene .tag.corner { left: 12px; top: 12px; transform: none; color: var(--muted); font-weight: 500; white-space: normal; max-width: calc(100% - 24px); }
+@media (max-width: 560px) { #calcBench .stats { grid-template-columns: 1fr 1fr !important; } }

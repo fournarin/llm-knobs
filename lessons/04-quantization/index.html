@@ -46,14 +46,14 @@
     <button class="btn ghost" id="qReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
   </div>
   <div class="bench-body">
-    <div data-read="#qErr,#qZero,#qSize" class="panel">
+    <div data-read="#qErr:error:คลาดเคลื่อน:误差,#qZero:to 0:เป็น 0:变成 0,#qSize:size:ขนาด:大小" class="panel">
       <div class="controls">
         <div class="control" data-dock>
           <label for="bits"><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span> <output id="bitsOut"></output></label>
           <input id="bits" type="range" min="0" max="4" step="1" value="0">
           <div class="range-ends"><span><span lang="en">more precise</span><span lang="th">แม่นกว่า</span><span lang="zh">更精确</span></span><span><span lang="en">smaller</span><span lang="th">เล็กกว่า</span><span lang="zh">更小</span></span></div>
         </div>
-        <div class="control">
+        <div class="control" data-short="group size|ขนาดกลุ่ม|分组大小">
           <label><span lang="en">one scale for</span><span lang="th">ใช้ scale เดียวกันสำหรับ</span><span lang="zh">共用一个缩放系数的范围</span></label>
           <div class="seg" id="group">
             <button data-v="0" aria-pressed="true"><span lang="en">all 128</span><span lang="th">ทั้ง 128 ตัว</span><span lang="zh">全部 128 个</span></button><button data-v="64" aria-pressed="false">64</button><button data-v="32" aria-pressed="false">32</button><button data-v="16" aria-pressed="false">16</button>

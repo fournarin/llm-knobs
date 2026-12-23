@@ -222,7 +222,7 @@
       dust.rotation.y = time * 0.01;
 
       place(tTokens, new THREE.Vector3(cacheX + len + 0.25, H + 0.95, zOff + cur.z / 2), goal.labels.tokens);
-      place(tLayers, new THREE.Vector3(x0 - 0.2, H * 0.5, zOff + cur.z), goal.labels.layers, "right");
+      place(tLayers, new THREE.Vector3(x0 - 0.2, H * 0.5, zOff + cur.z), goal.over && ctx.small ? "" : goal.labels.layers, "right");   // small screens: the warning wins the space
       place(tFree, new THREE.Vector3(gpuEnd, -0.3, zOff + cur.z), goal.labels.free, "right");
       place(tW, new THREE.Vector3(x0 + cur.w / 2, H + 0.32, zOff + cur.z / 2), cur.w > 0.6 ? goal.labels.weights : "");
       apart(tW, tTokens);

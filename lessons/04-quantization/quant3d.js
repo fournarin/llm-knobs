@@ -80,6 +80,17 @@
     scene.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x9cc4ff, size: 0.04, map: dot, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })));
 
     const tag = document.createElement("div"); tag.className = "tag"; host.appendChild(tag);
+    // a corner note: how the 128 weights are split, and how many values each group can use
+    const note = document.createElement("div"); note.className = "tag corner"; host.appendChild(note);
+    let lastQ = null;
+    const paintNote = () => {
+      if (!lastQ) return;
+      const n = lastQ.scales.length, g = lastQ.groupSize, v = 2 * lastQ.qmax + 1;
+      note.textContent = n === 1
+        ? t({ en: "one scale for all 128 · " + v + " values", th: "scale เดียวทั้ง 128 ตัว · " + v + " ค่า", zh: "128 个共用一个 scale · " + v + " 个值" })
+        : t({ en: n + " groups of " + g + ", each with its own scale · " + v + " values", th: n + " กลุ่ม กลุ่มละ " + g + " ตัว แต่ละกลุ่มมี scale ของตัวเอง · " + v + " ค่า", zh: n + " 组，每组 " + g + " 个，各有自己的 scale · " + v + " 个值" });
+    };
+    document.addEventListener("langchange", paintNote);
 
     const curY = new Float32Array(N), goalY = new Float32Array(N), realY = new Float32Array(N);
     let zeroed = new Uint8Array(N), outI = -1, first = true;
@@ -165,6 +176,7 @@
         if (first) curY[i] = goalY[i];
       }
       first = false;
+      lastQ = q; paintNote();
       fil.instanceColor.needsUpdate = true;
       rebuildLevels(q);
     }
