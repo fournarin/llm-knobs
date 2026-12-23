@@ -8,7 +8,7 @@
   "use strict";
   const COLS = 16, ROWS = 8, GAP = 0.36;
   const Y_PER = 30;        // world units per unit of weight
-  const Y_MAX = 3.3;       // tallest a filament is drawn
+  const Y_MAX = 2.5;       // tallest a filament is drawn
 
   function create(host) {
     const ctx = Scene3D.createScene({
@@ -46,7 +46,7 @@
     // filaments: one thin glowing stick per weight, from 0 to its real value
     const fil = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 1, 0.03).translate(0, 0.5, 0),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }), N);
-    const cBlue = new THREE.Color(0x3f7cff), cWarm = new THREE.Color(0xff8a4c);
+    const cBlue = new THREE.Color(0x3f7cff), cWarm = new THREE.Color(0xff8a4c), cGone = new THREE.Color(0x3a1418);   // rounded to 0: the stick fades to a dark ghost
     for (let i = 0; i < N; i++) fil.setColorAt(i, cBlue);
     scene.add(fil);
 
@@ -107,7 +107,7 @@
           } else {
             // many groups: a small ruler beside each group's rows keeps it readable
             // many groups: short ticks on the group's own edge of the plate
-            const xr = -W / 2 - 0.2;
+            const xr = -W / 2 - 0.06;
             pts.push(new THREE.Vector3(xr, y, z0 + 0.04), new THREE.Vector3(xr, y, z1 - 0.04), new THREE.Vector3(xr, y, (z0 + z1) / 2), new THREE.Vector3(xr + 0.22, y, (z0 + z1) / 2));
           }
         }
@@ -116,11 +116,10 @@
         for (let b = 0; b < q.scales.length; b++) {     // the ruler's spine for each group
           const z0 = (b * rowsPer - ROWS / 2) * GAP + 0.03, z1 = z0 + rowsPer * GAP - 0.06, zm = (z0 + z1) / 2;
           const top = Math.min(Y_MAX, q.qmax * q.scales[b] * Y_PER);
-          used.push(new THREE.Vector3(-W / 2 - 0.2, -top, zm), new THREE.Vector3(-W / 2 - 0.2, top, zm));
-          used.push(new THREE.Vector3(-W / 2 - 0.2, 0, zm), new THREE.Vector3(-W / 2, 0, zm));   // tie it to the plate
+          used.push(new THREE.Vector3(-W / 2 - 0.06, -top, zm), new THREE.Vector3(-W / 2 - 0.06, top, zm));   // stands on the plate's edge
         }
       }
-      strips.forEach((m, r) => { m.material.opacity = q.scales.length > 1 && Math.floor(r / rowsPer) % 2 === 0 ? 0.07 : 0; });
+      strips.forEach((m, r) => { m.material.opacity = q.scales.length > 1 && Math.floor(r / rowsPer) % 2 === 0 ? 0.16 : 0.03; });
       levels = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(used), levelMat);
       levelsDim = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(dim), levelDim);
       scene.add(levels, levelsDim);
@@ -149,7 +148,8 @@
       if (outI >= 0) {
         const p = pos(outI), s = ctx.toScreen(new THREE.Vector3(p.x, realY[outI] + 0.25, p.z));
         tag.style.display = s.behind ? "none" : "";
-        tag.style.left = s.x + "px"; tag.style.top = s.y + "px";
+        tag.style.left = Math.max(60, Math.min(host.clientWidth - 60, s.x)) + "px";
+        tag.style.top = Math.max(26, s.y) + "px";
       } else tag.style.display = "none";
     });
 
@@ -161,7 +161,7 @@
         realY[i] = yOf(w[i]);
         goalY[i] = yOf(q.deq[i]);
         zeroed[i] = q.codes[i] === 0 && w[i] !== 0 ? 1 : 0;
-        fil.setColorAt(i, i === outlier ? cWarm : cBlue);
+        fil.setColorAt(i, i === outlier ? cWarm : zeroed[i] ? cGone : cBlue);
         if (first) curY[i] = goalY[i];
       }
       first = false;

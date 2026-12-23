@@ -732,7 +732,7 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
 .dock-more { display: none; }
 @media (max-width: 900px) {
   #bench .panel, #quantBench .panel, #raceBench .panel, #calcBench .panel, #exactBench .panel {
-    background: #0c0c12; backdrop-filter: none; -webkit-backdrop-filter: none; max-height: 62vh; overflow-y: auto;
+    background: #0c0c12; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .panel:not(.open) .control:not([data-dock]) { display: none; }
   .panel:not(.open) > .note { display: none; }
@@ -749,3 +749,11 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
 }
 .card-progress { float: right; font: 500 11.5px/1 var(--mono); color: var(--muted); }
 .card-progress.all { color: #7ff0ae; }
+@media (max-width: 900px) {
+  .panel.open { max-height: 70vh; overflow-y: auto; }
+  .dock-more { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  #quantBench .panel .controls { grid-template-columns: 1fr 1fr !important; }
+  #quantBench .panel .control:nth-child(3) { grid-column: 1 / -1; }
+  #raceBench .panel .control:nth-child(3) { grid-column: 1 / -1; }
+}
+.spec-text b.big { color: #ffb07c; text-shadow: 0 0 12px rgba(255, 138, 76, 0.45); }

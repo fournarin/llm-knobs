@@ -59,7 +59,7 @@
             <button data-v="0" aria-pressed="true"><span lang="en">all 128</span><span lang="th">ทั้ง 128 ตัว</span><span lang="zh">全部 128 个</span></button><button data-v="64" aria-pressed="false">64</button><button data-v="32" aria-pressed="false">32</button><button data-v="16" aria-pressed="false">16</button>
           </div>
         </div>
-        <div class="control">
+        <div class="control" data-dock>
           <label><span lang="en">one weight 16× a typical one</span><span lang="th">มี weight ตัวหนึ่งใหญ่กว่าปกติ 16 เท่า</span><span lang="zh">有一个权重是常见大小的 16 倍</span></label>
           <div class="seg" id="outlier">
             <button data-v="off" aria-pressed="true"><span lang="en">no</span><span lang="th">ไม่มี</span><span lang="zh">没有</span></button><button data-v="on" aria-pressed="false"><span lang="en">yes, add it</span><span lang="th">มี ใส่เข้าไป</span><span lang="zh">有，加进去</span></button>
@@ -119,8 +119,8 @@
 
 <h3><span lang="en">the outlier</span><span lang="th">ตัวที่ใหญ่ผิดปกติ (outlier)</span><span lang="zh">离群值</span></h3>
 <p>
-  <span lang="en"><b class="lead">One huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem too. A few weights are much larger than the rest, and it is worse in the activations: Dettmers et al. found that in models above about 6.7B parameters, a handful of hidden dimensions carry huge values for almost every token. Their LLM.int8() method keeps those few dimensions in 16-bit and rounds the rest to 8-bit.</span>
-  <span lang="th"><b class="lead">weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวกลายเป็น 0 โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัวที่ใหญ่กว่าตัวอื่นมาก และที่เจอบ่อยกว่าคือใน activation Dettmers และคณะพบว่าในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์ จะมีมิติภายในไม่กี่มิติที่มีค่าใหญ่มากแทบทุก token วิธี LLM.int8() ของพวกเขาจึงเก็บมิติพวกนั้นไว้แบบ 16 bit แล้วปัดที่เหลือเป็น 8 bit</span><span lang="zh"><b class="lead">一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题。少数权重比其他的大得多，而激活里更严重：Dettmers 等人发现，参数量超过约 6.7B 的模型里，有少数几个隐藏维度几乎在每个 token 上都取很大的值。他们的 LLM.int8() 方法把这几个维度保留为 16 位，其余舍入到 8 位。</span>
+  <span lang="en"><b class="lead">One huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem too. A few weights are much larger than the rest, and it is worse in the activations: Dettmers et al. found that in models above about 6.7B parameters, a handful of hidden dimensions carry huge values for most tokens (about three quarters of positions at 6.7B). Their LLM.int8() method keeps those few dimensions in 16-bit and rounds the rest to 8-bit.</span>
+  <span lang="th"><b class="lead">weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวกลายเป็น 0 โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัวที่ใหญ่กว่าตัวอื่นมาก และที่เจอบ่อยกว่าคือใน activation Dettmers และคณะพบว่าในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์ จะมีมิติภายในไม่กี่มิติที่มีค่าใหญ่มากใน token ส่วนใหญ่ (ราวสามในสี่ของตำแหน่งที่ขนาด 6.7B) วิธี LLM.int8() ของพวกเขาจึงเก็บมิติพวกนั้นไว้แบบ 16 bit แล้วปัดที่เหลือเป็น 8 bit</span><span lang="zh"><b class="lead">一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题。少数权重比其他的大得多，而激活里更严重：Dettmers 等人发现，参数量超过约 6.7B 的模型里，有少数几个隐藏维度在大多数 token 上都取很大的值（6.7B 时约四分之三的位置）。他们的 LLM.int8() 方法把这几个维度保留为 16 位，其余舍入到 8 位。</span>
 </p>
 
 <h2><span lang="en">How real formats deal with it</span><span lang="th">ฟอร์แมตจริงแก้ปัญหานี้ยังไง</span><span lang="zh">真实的格式怎么处理</span></h2>

@@ -63,7 +63,13 @@
       b.type = "button"; b.className = "dock-more";
       const paint = () => {
         const open = panel.classList.contains("open");
-        b.textContent = open ? t({ en: "Fewer knobs", th: "ซ่อนปุ่มอื่น", zh: "收起" }) : t({ en: "More knobs (" + hidden + ")", th: "ปุ่มอื่น (" + hidden + ")", zh: "更多选项（" + hidden + "）" });
+        // name what's folded away, so a goal that needs it can be found
+        const lang = document.documentElement.getAttribute("data-lang") || "en";
+        const names = Array.from(panel.querySelectorAll(".control:not([data-dock]) > label")).map((l) => {
+          const sp = l.querySelector('[lang="' + lang + '"]');
+          return (sp ? sp.textContent : l.childNodes[0].textContent).trim();
+        }).filter(Boolean);
+        b.textContent = open ? t({ en: "Fewer knobs", th: "ซ่อนปุ่มอื่น", zh: "收起" }) : t({ en: "More: ", th: "ปุ่มอื่น: ", zh: "更多：" }) + names.join(" · ");
         b.setAttribute("aria-expanded", String(open));
       };
       b.addEventListener("click", () => { panel.classList.toggle("open"); paint(); });

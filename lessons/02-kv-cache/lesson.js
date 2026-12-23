@@ -153,7 +153,7 @@
         tokens: (batch > 1 ? batch + " × " + LK.fmtInt(ctx) : LK.fmtInt(ctx)) + t({ en: " tokens", th: " token", zh: " 个 token" }),
         over: ctx * batch > fit
           ? (fit > 0
-            ? t({ en: "doesn't fit: " + (ctx * batch / fit).toFixed(1) + "× too big", th: "ใส่ไม่ลง: ใหญ่เกิน " + (ctx * batch / fit).toFixed(1) + " เท่า", zh: "放不下：超出 " + (ctx * batch / fit).toFixed(1) + " 倍" })
+            ? t({ en: "doesn't fit: the cache needs " + (ctx * batch / fit).toFixed(1) + "× the free memory", th: "ใส่ไม่ลง: cache ต้องใช้ " + (ctx * batch / fit).toFixed(1) + " เท่าของที่เหลือ", zh: "放不下：缓存需要剩余显存的 " + (ctx * batch / fit).toFixed(1) + " 倍" })
             : t({ en: "doesn't fit: no room for any cache", th: "ใส่ไม่ลง: ไม่เหลือที่ให้ cache เลย", zh: "放不下：没有空间放缓存" }))
           : "",
         layers: m.layers + t({ en: " layers", th: " layer", zh: " 层" }),

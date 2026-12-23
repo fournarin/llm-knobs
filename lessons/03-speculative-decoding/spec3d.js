@@ -22,7 +22,7 @@
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fitWidth: 9.6, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
+      container: host, fitWidth: 10.8, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
       bloom: { strength: 1.0, radius: 0.7, threshold: 0.18 }, autoRotate: 0, parallax: 0.9,
       environment: false,
     });
@@ -53,7 +53,7 @@
     const big = block(2.0, 2.4, 1.6, 0xff8a4c, 3.2);
 
     // the slots where guesses wait to be checked
-    const ROW_Y = -0.15, X0 = -3.0, X1 = 1.05;
+    const ROW_Y = -0.15, X0 = -2.7, X1 = 0.9;
     const MAXG = 12;
     const tiles = [];
     const tileGeo = new THREE.BoxGeometry(1, 0.34, 0.34);
@@ -97,17 +97,22 @@
     const BLUE = new THREE.Color(0x5aa2ff), GREEN = new THREE.Color(0x46e08a), RED = new THREE.Color(0xff4d4d), ORANGE = new THREE.Color(0xff8a4c), GREY = new THREE.Color(0x3a3f55);
     let alpha = 0.8, gamma = 4;
     let phase = "draft", pt = 0, round = null, roundNo = 0, wordAt = 2;
-    let written = WORDS[document.documentElement.getAttribute("data-lang")] ? WORDS[document.documentElement.getAttribute("data-lang")].slice(0, 2) : WORDS.en.slice(0, 2);
+    const startWords = (l) => (WORDS[l] || WORDS.en).slice(0, 2).map((w) => ({ w, big: false, old: true }));
+    let written = startWords(document.documentElement.getAttribute("data-lang"));
 
     function drawText(added) {
       textEl.innerHTML = "";
       const label = document.createElement("small");
       label.textContent = t({ en: "written so far", th: "เขียนได้แล้ว", zh: "已经写出" });
-      const old = document.createElement("span"), fresh = document.createElement("b");
-      old.textContent = written.slice(0, written.length - added).join(sep()) + (written.length > added ? sep() : "");
-      fresh.textContent = written.slice(written.length - added).join(sep());
-      const c = document.createElement("i");
-      textEl.append(label, old, fresh, c);
+      textEl.appendChild(label);
+      written.forEach((x, i) => {
+        const fresh = i >= written.length - added;
+        const el = document.createElement(fresh ? "b" : "span");
+        if (fresh && x.big) el.className = "big";
+        el.textContent = (i ? sep() : "") + x.w;
+        textEl.appendChild(el);
+      });
+      textEl.appendChild(document.createElement("i"));
     }
 
     function lang() { const l = document.documentElement.getAttribute("data-lang"); return WORDS[l] ? l : "en"; }
@@ -193,7 +198,7 @@
             const tl = tiles[g];
             tl.state = "bonus"; tl.word = WORDS[lang()][(wordAt + g) % WORDS[lang()].length];
             tl.lab.textContent = tl.word;
-            tl.from.set(big.x - big.w / 2, 0.9, 0); tl.to.set(Math.min(slotX(g - 1, g) + (g > 1 ? (X1 - X0) / (g - 1) : 0.9) * 0.9, 1.75), ROW_Y, 0);
+            tl.from.set(big.x - big.w / 2, 0.9, 0); tl.to.set(Math.min(slotX(g - 1, g) + (g > 1 ? (X1 - X0) / (g - 1) : 0.9) * 0.9, 1.55), ROW_Y, 0);
             tl.m.scale.copy(tiles[0].m.scale);
           }
         }
@@ -230,12 +235,12 @@
             tl.m.position.y = ROW_Y + u * u * 2.6;
             const op = Math.max(0, 1 - u * 1.2);
             tl.m.material.opacity = op; tl.gl.material.opacity = op * 0.5; tl.e.material.opacity = op * 0.6;
-            tl.lab.style.opacity = String(op);
+            tl.lab.style.opacity = String(Math.max(0, 1 - u * 4));
           }
         });
         if (u >= 1) {
           const kept = tiles.filter((tl) => tl.state === "ok" || tl.state === "bad" || tl.state === "bonus");
-          kept.sort((a, b) => a.to.x - b.to.x).forEach((tl) => written.push(tl.word));
+          kept.sort((a, b) => a.to.x - b.to.x).forEach((tl) => written.push({ w: tl.word, big: tl.state !== "ok" }));
           const added = kept.length;
           if (written.length > 14) written = written.slice(-14);
           drawText(added);
@@ -288,7 +293,7 @@
         : t({ en: "the small model guesses " + g + " tokens, one at a time", th: "โมเดลเล็กร่าง " + g + " คำ ทีละคำ", zh: "小模型一个一个地草拟 " + g + " 个 token" });
     });
 
-    document.addEventListener("langchange", () => { written = WORDS[lang()].slice(0, 2); wordAt = 2; drawText(0); });
+    document.addEventListener("langchange", () => { written = startWords(lang()); wordAt = 2; drawText(0); });
     drawText(0);
 
     return {

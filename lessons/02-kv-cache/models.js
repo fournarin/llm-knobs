@@ -27,8 +27,8 @@ window.MODELS = [
 
 // GPU memory in GiB (what nvidia-smi reports, roughly).
 window.GPUS = [
-  { id: "3060", name: "RTX 3060 · 12 GB", bytes: 12 * 1024 ** 3 },
-  { id: "4090", name: "RTX 4090 · 24 GB", bytes: 24 * 1024 ** 3 },
-  { id: "a100", name: "A100 · 80 GB", bytes: 80 * 1024 ** 3 },
-  { id: "h100x8", name: "8 × H100 · 640 GB", bytes: 8 * 80 * 1024 ** 3 },
+  { id: "3060", name: "RTX 3060 · 12 GiB", bytes: 12 * 1024 ** 3 },
+  { id: "4090", name: "RTX 4090 · 24 GiB", bytes: 24 * 1024 ** 3 },
+  { id: "a100", name: "A100 · 80 GiB", bytes: 80 * 1024 ** 3 },
+  { id: "h100x8", name: "8 × H100 · 640 GiB", bytes: 8 * 80 * 1024 ** 3 },
 ];
