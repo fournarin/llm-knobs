@@ -5,7 +5,7 @@
 [English](README.md) · [ไทย](README.th.md) · **中文**
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="首页：temperature 旋钮自己转动，每个候选 token 的玻璃柱随概率升降，一道光选中一个词并写在提示后面。">
+  <img src="docs/hero.gif" width="480" alt="首页：光线穿过显示 temperature 的圆环，再散开连到各个候选的下一个 token。temperature 变化时光束随之张开或收拢，一道光脉冲选中一个词，写在提示后面。">
 </p>
 
 **[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
@@ -24,10 +24,14 @@
 | 06 | [RoPE：模型怎么知道每个 token 在哪里](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=zh) | 为什么注意力只关心两个 token 相隔多远？为什么在 4,096 个 token 上训练的模型到了 16,000 会迷路？ |
 
 <p align="center">
+  <img src="docs/lessons.jpg" width="720" alt="六节课各自的 3D 场景。">
+</p>
+
+<p align="center">
   <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
 </p>
 
-计划中的下一批：RoPE 与长上下文、混合专家路由、prompt caching、RAG 的检索。
+计划中的下一课：prompt caching，然后是 RAG 的检索。
 
 ## 运行
 

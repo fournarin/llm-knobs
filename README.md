@@ -5,7 +5,7 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 **English** · [ไทย](README.th.md) · [中文](README.zh-CN.md)
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="The home page: a temperature knob turns by itself, glass pillars for each candidate next token grow and shrink with their probability, and a glowing pulse picks one and writes it after the prompt The capital of Thailand is.">
+  <img src="docs/hero.gif" width="480" alt="The home page: threads of light pour through a ring that shows the temperature and fan out to the candidate next tokens. As the temperature drifts the fan widens and narrows, and a pulse picks one token and writes it after the prompt The capital of Thailand is.">
 </p>
 
 **[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
@@ -24,10 +24,14 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 | 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |
 
 <p align="center">
+  <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the six lessons.">
+</p>
+
+<p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
 </p>
 
-Planned next: RoPE and long context, mixture-of-experts routing, prompt caching, retrieval for RAG.
+Planned next: prompt caching, then retrieval for RAG.
 
 ## Run it
 

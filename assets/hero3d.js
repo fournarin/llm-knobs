@@ -143,9 +143,10 @@
         vCol = mix(vCol, vec3(1.0, 0.92, 0.85), exp(-pow((u - 0.5) * 9.0, 2.0)) * 0.35);
         vPick = (abs(aTok - uPulseTok) < 0.5) ? 1.0 : 0.0;
         // keep crowded parts from piling up into a white blob: fewer, brighter threads read better
-        float crowd = mix(1.0, clamp(min(2.4 / sqrt(prob * uCount + 1.0), 34.0 / (prob * uCount + 1.0)), 0.02, 1.0), k);
+        float crowdAll = clamp(min(2.4 / sqrt(prob * uCount + 1.0), 34.0 / (prob * uCount + 1.0)), 0.02, 1.0);
+        float crowd = mix(1.0, crowdAll, k);
         float waist = mix(1.0, 0.1, exp(-pow((u - 0.5) * 5.2, 2.0)));
-        vCrowd = crowd;
+        vCrowd = crowdAll;   // the pick pulse runs along every one of a token's threads, before the ring too
         // the incoming bundle is every thread at once, so it gets a lower base, or it burns white before the ring
         vA = ((mix(0.26, 0.5, k) + 0.9 * k * heat) * crowd + uFlash[ti] * 0.5 * k * crowd) * waist;
         vU = u; vSeed = aSeed;
@@ -163,6 +164,9 @@
         float base = 0.075 + packet * 0.9;
         // the sampled token's threads light up as the pulse passes
         float pick = vPick * smoothstep(uPulseHead - 0.35, uPulseHead, vU) * (1.0 - smoothstep(uPulseHead, uPulseHead + 0.03, vU)) * 0.9 * vCrowd;
+        // keep the pulse from flaring where every thread squeezes through the ring
+        float kf = smoothstep(0.38, 0.62, vU);
+        pick *= mix(1.0, 0.1, exp(-pow((vU - 0.5) * 5.2, 2.0))) * mix(0.35, 1.0, kf);
         float a = (base * vA + pick) * ends * uGain;
         gl_FragColor = vec4(vCol * a, 1.0);
       }`,

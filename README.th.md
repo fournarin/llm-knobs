@@ -5,7 +5,7 @@
 [English](README.md) · **ไทย** · [中文](README.zh-CN.md)
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="หน้าแรก: ปุ่ม temperature หมุนเอง แท่งแก้วของ token ที่อาจเป็นคำถัดไปสูงต่ำตามความน่าจะเป็น และลูกไฟเลือกคำหนึ่งมาเขียนต่อท้ายพรอมต์">
+  <img src="docs/hero.gif" width="480" alt="หน้าแรก: เส้นแสงไหลผ่านวงแหวนที่บอกค่า temperature แล้วแตกออกไปหาคำถัดไปที่เป็นไปได้ พอ temperature เปลี่ยน เส้นก็กระจายกว้างขึ้นหรือรวมแคบลง แล้วมีแสงวิ่งไปเลือกคำหนึ่งมาเขียนต่อท้ายพรอมต์">
 </p>
 
 **[เปิดบทเรียนในเบราว์เซอร์ →](https://fournarin.github.io/llm-knobs/?lang=th)** ใช้บนมือถือได้ ไม่ต้องติดตั้งอะไร
@@ -24,10 +24,14 @@
 | 06 | [RoPE: โมเดลรู้ได้ยังไงว่า token แต่ละตัวอยู่ตรงไหน](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=th) | ทำไม attention สนใจแค่ว่า token สองตัวห่างกันแค่ไหน และทำไมโมเดลที่เทรนมา 4,096 token ถึงหลงทางที่ 16,000 |
 
 <p align="center">
+  <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของทั้ง 6 บท">
+</p>
+
+<p align="center">
   <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
 </p>
 
-บทต่อไปที่วางไว้: RoPE กับ context ยาว, การเลือก expert ใน mixture-of-experts, prompt caching และการค้นเอกสารสำหรับ RAG
+บทต่อไปที่วางไว้: prompt caching แล้วต่อด้วยการค้นเอกสารสำหรับ RAG
 
 ## วิธีเปิด
 
