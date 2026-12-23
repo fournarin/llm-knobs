@@ -205,9 +205,10 @@
 
   // ---------------------------------------------------------------- background
   // a faint deep network behind everything, and out-of-focus specks in front
-  (function backdrop() {
-    const n = ctx.small ? 260 : 560, pts = [];
-    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * 24, (rnd() - 0.5) * 12, -6 - rnd() * 10));
+  // two layers: a nearer one, and a wider, denser, dimmer one far back, so the net has depth
+  [[ctx.small ? 260 : 560, 24, 12, -6, 10, 0.11, 0.9, 3], [ctx.small ? 380 : 900, 46, 24, -17, 14, 0.055, 0.5, 4]].forEach(([n, sx, sy, z0, zr, lineOp, nodeB, k]) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) pts.push(new THREE.Vector3((rnd() - 0.5) * sx, (rnd() - 0.5) * sy, z0 - rnd() * zr));
     const nodeGeo = new THREE.BufferGeometry().setFromPoints(pts);
     const ph = new Float32Array(n); for (let i = 0; i < n; i++) ph[i] = rnd() * 6.283;
     nodeGeo.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
@@ -218,19 +219,19 @@
         void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float tw = 0.5 + 0.5 * sin(uTime * 0.9 + aPh * 3.0);
           vB = 0.35 + 0.65 * pow(tw, 3.0); gl_PointSize = (2.0 + 5.0 * pow(tw, 4.0)) * uPx * (9.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `uniform sampler2D uMap; varying float vB;
-        void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * 0.9, 1.0); }`,
+        void main() { float a = texture2D(uMap, gl_PointCoord).a; gl_FragColor = vec4(vec3(0.45, 0.62, 1.0) * a * vB * ` + nodeB.toFixed(2) + `, 1.0); }`,
     })));
     const seg = [];
     pts.forEach((p, i) => {
-      const near = pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, 3);
+      const near = pts.map((q, j) => ({ j, d: p.distanceToSquared(q) })).filter((x) => x.j !== i).sort((a, b) => a.d - b.d).slice(0, k);
       near.forEach((x) => { if (x.j > i) seg.push(p, pts[x.j]); });
     });
     const lineGeo = new THREE.BufferGeometry().setFromPoints(seg);
-    scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: 0.11, depthWrite: false, blending: THREE.AdditiveBlending })));
-  })();
+    scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x3f66d6, transparent: true, opacity: lineOp, depthWrite: false, blending: THREE.AdditiveBlending })));
+  });
   function bokeh(count, zMin, zMax, sMin, sMax, opacity, color) {
     const g = new THREE.BufferGeometry(), pos = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) { pos[i * 3] = (rnd() - 0.5) * 14; pos[i * 3 + 1] = (rnd() - 0.5) * 8; pos[i * 3 + 2] = zMin + rnd() * (zMax - zMin); }
+    for (let i = 0; i < count; i++) { pos[i * 3] = (rnd() - 0.5) * (zMin > 2 && !opts.auto ? 8 : 14); pos[i * 3 + 1] = (rnd() - 0.5) * 8; pos[i * 3 + 2] = zMin + rnd() * (zMax - zMin); }
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size: sMin + rnd() * (sMax - sMin), map: Scene3D.softDot(THREE), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(pts); return pts;
