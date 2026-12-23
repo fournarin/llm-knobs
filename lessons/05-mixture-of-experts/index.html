@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Mixture of experts · llm-knobs</title>
+<meta name="description" content="Route 16 tokens to 4 to 32 experts and watch popular experts overflow. Why a 47B mixture-of-experts model costs about 13B per token, and how DeepSeek-V3 balances its experts without dropping tokens.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js"></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
+<script src="../../assets/scene3d.js"></script>
+<script src="moe3d.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a><a aria-current="page" href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson">
+
+<header class="page-head">
+<span class="chip"><span class="dot"></span><span lang="en">Lesson 05</span><span lang="th">บทที่ 05</span><span lang="zh">第 05 课</span></span>
+<h1><span lang="en">Mixture of experts: a huge model that only uses a slice per token</span><span lang="th">Mixture of experts: โมเดลใหญ่มาก แต่ใช้แค่ส่วนเดียวต่อ token</span><span lang="zh">混合专家：很大的模型，每个 token 只用一小部分</span></h1>
+<p class="lede">
+  <span lang="en">Instead of one feed-forward block per layer, a mixture-of-experts model has many, called experts, and a small router that sends each token to just a few of them. The model can hold far more knowledge while each token costs about the same as a much smaller model. The catch is keeping the experts evenly busy.</span>
+  <span lang="th">แทนที่แต่ละ layer จะมีบล็อก feed-forward แค่ชุดเดียว โมเดลแบบ mixture of experts จะมีหลายชุดเรียกว่า expert และมีตัวจัดเส้นทาง (router) เล็ก ๆ ที่ส่ง token แต่ละตัวไปหา expert แค่ไม่กี่ตัว โมเดลจึงเก็บความรู้ได้มากขึ้นมาก ขณะที่แต่ละ token ใช้งานพอ ๆ กับโมเดลที่เล็กกว่ามาก ส่วนที่ยากคือทำให้ expert ทุกตัวมีงานพอ ๆ กัน</span><span lang="zh">混合专家模型的每一层不是只有一个前馈块，而是有很多个，叫作专家（expert），再由一个小小的路由器（router）把每个 token 只送给其中几个。这样模型能装下多得多的知识，而每个 token 的计算量只相当于一个小得多的模型。难点在于让各个专家的工作量保持均匀。</span>
+</p>
+</header>
+
+<div id="guess"></div>
+
+<section class="bench" id="moeBench">
+  <div class="bench-head">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <div class="bench-title"><span lang="en">Route 16 tokens to the experts</span><span lang="th">ส่ง token 16 ตัวไปหา expert</span><span lang="zh">把 16 个 token 路由给专家</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="moeReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#mDrop:dropped:ถูกทิ้ง:丢弃,#mImb:busiest:งานมากสุด:最忙">
+      <div class="controls">
+        <div class="control" data-short="experts|จำนวน expert|专家数">
+          <label><span lang="en">experts per layer</span><span lang="th">จำนวน expert ต่อ layer</span><span lang="zh">每层专家数</span></label>
+          <div class="seg" id="nExperts">
+            <button data-v="4" aria-pressed="false">4</button><button data-v="8" aria-pressed="true">8</button><button data-v="16" aria-pressed="false">16</button><button data-v="32" aria-pressed="false">32</button>
+          </div>
+        </div>
+        <div class="control" data-short="top-k|top-k|top-k">
+          <label><span lang="en">experts each token uses (top-k)</span><span lang="th">expert ที่แต่ละ token ใช้ (top-k)</span><span lang="zh">每个 token 用几个专家（top-k）</span></label>
+          <div class="seg" id="topK">
+            <button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="true">2</button><button data-v="4" aria-pressed="false">4</button>
+          </div>
+        </div>
+        <div class="control" data-dock>
+          <label for="cap"><span lang="en">room per expert (capacity factor)</span><span lang="th">ที่ว่างต่อ expert (capacity factor)</span><span lang="zh">每个专家的容量（capacity factor）</span> <output id="capOut"></output></label>
+          <input id="cap" type="range" min="1" max="2" step="0.25" value="1.25">
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">load balancing</span><span lang="th">การกระจายงาน</span><span lang="zh">负载均衡</span></label>
+          <div class="seg" id="balance">
+            <button data-v="off" aria-pressed="true"><span lang="en">off</span><span lang="th">ปิด</span><span lang="zh">关</span></button><button data-v="on" aria-pressed="false"><span lang="en">on</span><span lang="th">เปิด</span><span lang="zh">开</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="moeNote" style="margin-top:0"></p>
+      <svg id="moeChart" width="100%" role="img" aria-label="Lines from each token to the experts it was sent to, and how full each expert is"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">sent to an expert (thicker = bigger share)</span><span lang="th">ส่งไปหา expert (เส้นหนา = น้ำหนักมาก)</span><span lang="zh">送到专家（越粗 = 权重越大）</span></span>
+        <span><i style="background:var(--bad)"></i><span lang="en">dropped: the expert was full</span><span lang="th">ถูกทิ้ง: expert เต็มแล้ว</span><span lang="zh">被丢弃：专家已满</span></span>
+        <span><i class="tick"></i><span lang="en">room per expert</span><span lang="th">ที่ว่างต่อ expert</span><span lang="zh">每个专家的容量</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">dropped token slots</span><span lang="th">ช่อง token ที่ถูกทิ้ง</span><span lang="zh">被丢弃的 token 次数</span></small><b id="mDrop"></b></div>
+        <div class="stat"><small><span lang="en">busiest expert vs average</span><span lang="th">expert ที่งานเยอะสุดเทียบค่าเฉลี่ย</span><span lang="zh">最忙专家 / 平均</span></small><b id="mImb"></b></div>
+        <div class="stat"><small><span lang="en">parameters used per token</span><span lang="th">พารามิเตอร์ที่ใช้ต่อ token</span><span lang="zh">每个 token 用到的参数</span></small><b id="mActive"></b></div>
+        <div class="stat"><small><span lang="en">parameters in memory</span><span lang="th">พารามิเตอร์ที่ต้องอยู่ใน memory</span><span lang="zh">要放在显存里的参数</span></small><b id="mTotal"></b></div>
+      </div>
+      <div class="fan-head">
+        <b><span lang="en">The same routing in 3D</span><span lang="th">การส่ง token เดียวกันในแบบ 3D</span><span lang="zh">同样的路由的 3D 视图</span></b>
+        <span><span lang="en">Each thread is one choice. It passes the router ring and lands on an expert. A wire frame is the expert's room; anything above it is red and turned away.</span><span lang="th">แต่ละเส้นคือการเลือกหนึ่งครั้ง ผ่านวงแหวน router แล้วไปลงที่ expert กรอบลวดคือที่ว่างของ expert นั้น ส่วนที่เกินขึ้นไปเป็นสีแดงและถูกปฏิเสธ</span><span lang="zh">每条线是一次选择：穿过路由环，落到某个专家上。线框是这个专家的容量，超出框的部分是红色，被拒收。</span></span>
+      </div>
+      <div class="scene moe" id="moe3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above shows the same routing."></div>
+    </div>
+  </div>
+  <div id="missions"></div>
+  <div class="bench-foot">
+    <div class="formula" id="moeFormula"></div>
+    <p class="note">
+      <span lang="en">The router scores are made up for this page: words, code and punctuation each lean toward different experts, one expert is a bit more popular with everyone, plus fixed random noise. The parameter counts use a Mixtral-shaped model (1.63B shared, 5.63B per expert across all layers), which gives Mixtral 8x7B's published 46.7B total and 12.9B active at 8 experts and top-2.</span>
+      <span lang="th">คะแนนของ router ในหน้านี้สร้างขึ้นเอง คำทั่วไป โค้ด และเครื่องหมายวรรคตอน เอนไปหา expert คนละกลุ่ม มี expert ตัวหนึ่งที่ทุกคนชอบมากกว่านิดหน่อย บวกกับ noise แบบสุ่มที่ตายตัว จำนวนพารามิเตอร์คิดจากโมเดลรูปทรงแบบ Mixtral (ส่วนที่ใช้ร่วม 1.63B, expert ละ 5.63B รวมทุก layer) ซึ่งที่ 8 expert แบบ top-2 จะได้ตัวเลขที่ Mixtral 8x7B ประกาศไว้คือ 46.7B ทั้งหมด และใช้จริง 12.9B</span><span lang="zh">本页的路由分数是构造的：普通词、代码和标点各自偏向不同的专家，有一个专家大家都稍微更偏爱，再加上固定种子的随机噪声。参数量按 Mixtral 的结构计算（共享部分 1.63B，每个专家在所有层合计 5.63B），在 8 个专家、top-2 时正好得到 Mixtral 8x7B 公布的总量 46.7B、激活 12.9B。</span>
+    </p>
+  </div>
+</section>
+
+<h2><span lang="en">How a token picks its experts</span><span lang="th">token เลือก expert ยังไง</span><span lang="zh">token 怎样选专家</span></h2>
+<div class="analogy">
+  <span lang="en"><b>Think of a hospital front desk.</b> Every patient gets sent to two specialists out of eight, and only those two see them. The hospital can employ many specialists, but each visit only costs two appointments. If the desk sends everyone to the same doctor, a queue forms and some patients get turned away.</span>
+  <span lang="th"><b>ลองนึกถึงเคาน์เตอร์ของโรงพยาบาล</b> ผู้ป่วยแต่ละคนถูกส่งไปหาหมอเฉพาะทาง 2 คนจาก 8 คน และมีแค่ 2 คนนั้นที่ตรวจ โรงพยาบาลจ้างหมอได้หลายคน แต่การมาแต่ละครั้งใช้แค่ 2 คิว ถ้าเคาน์เตอร์ส่งทุกคนไปหาหมอคนเดียวกัน คิวจะยาว และผู้ป่วยบางคนจะถูกปฏิเสธ</span><span lang="zh"><b>可以想象医院的分诊台。</b>每位病人被分到 8 位专科医生中的 2 位，只有这 2 位给他看病。医院可以雇很多专科医生，但每次就诊只占 2 个号。如果分诊台把所有人都送到同一位医生那里，就会排起长队，有些病人会被拒之门外。</span>
+</div>
+<ol class="facts">
+  <li><span lang="en"><b>Only the feed-forward part is split.</b> Attention is shared by every token as usual. In each layer, the single feed-forward block is replaced by several copies with their own weights.</span><span lang="th"><b>แบ่งแค่ส่วน feed-forward</b> attention ยังใช้ร่วมกันทุก token เหมือนเดิม ในแต่ละ layer บล็อก feed-forward ชุดเดียวถูกแทนด้วยหลายชุดที่มี weight ของตัวเอง</span><span lang="zh"><b>只拆分前馈部分。</b>attention 照常由所有 token 共用。每一层里，原来唯一的前馈块被换成好几份各有权重的副本。</span></li>
+  <li><span lang="en"><b>The router scores every expert.</b> It's one small linear layer: a score per expert for this token, in this layer.</span><span lang="th"><b>router ให้คะแนน expert ทุกตัว</b> มันเป็นแค่ linear layer เล็ก ๆ ชั้นเดียว ให้คะแนนแต่ละ expert สำหรับ token นี้ใน layer นี้</span><span lang="zh"><b>路由器给每个专家打分。</b>它只是一个小小的线性层：在这一层、为这个 token，给每个专家一个分数。</span></li>
+  <li><span lang="en"><b>The top k win.</b> The token goes to the k highest-scoring experts (Mixtral uses 2 of 8). Their outputs are mixed using a softmax over just those k scores.</span><span lang="th"><b>k ตัวที่คะแนนสูงสุดได้ไป</b> token ถูกส่งไปหา expert k ตัวที่คะแนนสูงสุด (Mixtral ใช้ 2 จาก 8) แล้วผสมผลลัพธ์ด้วย softmax ของคะแนนเฉพาะ k ตัวนั้น</span><span lang="zh"><b>得分最高的 k 个胜出。</b>token 被送到得分最高的 k 个专家（Mixtral 是 8 选 2），它们的输出按这 k 个分数的 softmax 加权混合。</span></li>
+  <li><span lang="en"><b>Experts aren't topic experts.</b> The Mixtral team found no clear pattern by subject. What they did see was syntax: indentation in code, or words like <code>self</code>, tend to go to the same expert.</span><span lang="th"><b>expert ไม่ได้เชี่ยวชาญตามหัวข้อ</b> ทีม Mixtral ไม่พบรูปแบบที่ชัดเจนตามเนื้อหา สิ่งที่เห็นคือเรื่องไวยากรณ์ เช่นการย่อหน้าในโค้ด หรือคำอย่าง <code>self</code> มักไปหา expert ตัวเดิม</span><span lang="zh"><b>专家并不按主题分工。</b>Mixtral 团队没有发现按主题的明显规律，倒是看到了语法上的规律：代码里的缩进、<code>self</code> 这样的词，往往会被送到同一个专家。</span></li>
+</ol>
+
+<h2><span lang="en">Keeping the experts evenly busy</span><span lang="th">ทำให้ expert มีงานพอ ๆ กัน</span><span lang="zh">让专家的工作量保持均匀</span></h2>
+<p>
+  <span lang="en"><b class="lead">Popular experts overflow, and overflow costs you.</b> Each expert gets a fixed number of slots per batch, its capacity: the average share times a capacity factor. A router left alone drifts toward a few favourites. Tokens that arrive after an expert is full are dropped for that expert and skip it through the residual connection, which is what the Switch Transformer does. Raising the capacity stops the drops but leaves slots empty on the quiet experts, so memory and compute go to waste.</span>
+  <span lang="th"><b class="lead">expert ที่คนนิยมจะงานล้น และงานล้นมีราคา</b> expert แต่ละตัวมีจำนวนช่องต่อ batch ที่ตายตัว เรียกว่า capacity คือส่วนแบ่งเฉลี่ยคูณ capacity factor ถ้าปล่อย router ไว้เฉย ๆ มันจะเอนไปหา expert ตัวโปรดไม่กี่ตัว token ที่มาถึงตอน expert เต็มแล้วจะถูกทิ้งสำหรับ expert ตัวนั้น และข้ามไปทาง residual connection แบบที่ Switch Transformer ทำ ถ้าเพิ่ม capacity ก็ไม่มีอะไรถูกทิ้ง แต่ expert ที่งานน้อยจะมีช่องว่างเปล่า memory และการคำนวณก็เสียเปล่า</span><span lang="zh"><b class="lead">热门专家会溢出，溢出是有代价的。</b>每个专家每个 batch 有固定数量的位置，叫容量：平均份额乘以容量系数。放任不管的路由器会偏向少数几个“红人”。专家满了之后才到的 token 会被这个专家丢弃，通过残差连接直接跳过它，Switch Transformer 就是这么做的。提高容量可以不丢 token，但冷门专家的位置会空着，显存和算力都被浪费。</span>
+</p>
+<p>
+  <span lang="en">So models push the router toward balance. Switch Transformer, and many models after it, add a small extra loss that rewards an even spread. DeepSeek-V3 skips the extra loss: it adds a bias to each expert's score that is used only for choosing experts, lowers it a little after every step for experts that got too much, and raises it for experts that got too little. That's what the balancing switch on this bench does, and with it DeepSeek-V3 drops no tokens in training or inference.</span>
+  <span lang="th">โมเดลจึงต้องดัน router ให้กระจายงาน Switch Transformer และอีกหลายโมเดลหลังจากนั้นเพิ่ม loss เล็ก ๆ ที่ให้รางวัลเมื่อกระจายงานเท่า ๆ กัน DeepSeek-V3 ไม่ใช้ loss เพิ่ม แต่เพิ่มค่า bias ให้คะแนนของแต่ละ expert โดยใช้แค่ตอนเลือก expert หลังแต่ละขั้นจะลด bias ลงนิดหน่อยให้ expert ที่ได้งานมากเกินไป และเพิ่มให้ตัวที่ได้น้อยเกินไป ปุ่มการกระจายงานในเครื่องทดลองนี้ทำแบบนั้น และด้วยวิธีนี้ DeepSeek-V3 ไม่ทิ้ง token เลยทั้งตอนเทรนและตอนใช้งาน</span><span lang="zh">所以模型要推动路由器趋向均衡。Switch Transformer 以及之后的很多模型会加一个小的额外损失，奖励均匀分配。DeepSeek-V3 不加额外损失：它给每个专家的分数加一个只用于选择专家的偏置，每一步之后把分到太多的专家的偏置调低一点，分到太少的调高一点。本实验台的负载均衡开关就是这么做的，DeepSeek-V3 靠这个在训练和推理时都不丢 token。</span>
+</p>
+
+<h2><span lang="en">Memory vs compute</span><span lang="th">memory กับการคำนวณ</span><span lang="zh">显存与计算</span></h2>
+<p>
+  <span lang="en"><b class="lead">MoE saves compute, not memory.</b> Every expert has to sit in GPU memory, because the next token might need any of them. Mixtral 8x7B holds 46.7B parameters, about 87 GiB in bf16, but each token only runs through 12.9B of them. DeepSeek-V3 takes this further: 671B parameters in total, 37B used per token, with 256 routed experts per layer plus one shared expert that every token uses, and 8 routed experts chosen per token.</span>
+  <span lang="th"><b class="lead">MoE ประหยัดการคำนวณ ไม่ได้ประหยัด memory</b> expert ทุกตัวต้องอยู่ใน memory ของ GPU เพราะ token ถัดไปอาจต้องใช้ตัวไหนก็ได้ Mixtral 8x7B มีพารามิเตอร์ 46.7B ประมาณ 87 GiB แบบ bf16 แต่แต่ละ token ใช้จริงแค่ 12.9B DeepSeek-V3 ไปไกลกว่านั้น มีพารามิเตอร์ทั้งหมด 671B ใช้ต่อ token 37B มี expert ที่ router เลือก 256 ตัวต่อ layer กับ expert ที่ใช้ร่วมกันอีก 1 ตัวที่ทุก token ใช้ และแต่ละ token เลือก 8 ตัว</span><span lang="zh"><b class="lead">MoE 省的是计算，不是显存。</b>所有专家都得放在显存里，因为下一个 token 可能用到其中任何一个。Mixtral 8x7B 有 46.7B 参数，bf16 下约 87 GiB，但每个 token 只经过其中 12.9B。DeepSeek-V3 走得更远：总共 671B 参数，每个 token 用 37B，每层有 256 个路由专家，外加 1 个所有 token 都用的共享专家，每个 token 选 8 个路由专家。</span>
+</p>
+
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">The first one is a favourite, because the answer is not 8 × 7.</span><span lang="th">ข้อแรกถูกถามบ่อย เพราะคำตอบไม่ใช่ 8 × 7</span><span lang="zh">第一题很常见，因为答案不是 8 × 7。</span></p>
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Mixtral 8x7B: why is it 46.7B parameters and not 56B?</span><span lang="th">Mixtral 8x7B ทำไมมี 46.7B ไม่ใช่ 56B</span><span lang="zh">Mixtral 8x7B 为什么是 46.7B 而不是 56B？</span></summary>
+  <p><span lang="en">Only the feed-forward blocks are copied 8 times. Attention, embeddings and norms exist once and are shared, so the total is less than 8 × 7B. Each token uses the shared part plus 2 experts, about 12.9B.</span><span lang="th">มีแค่บล็อก feed-forward ที่ถูกคูณ 8 ส่วน attention, embedding และ norm มีชุดเดียวและใช้ร่วมกัน ยอดรวมจึงน้อยกว่า 8 × 7B แต่ละ token ใช้ส่วนที่ใช้ร่วมบวก expert 2 ตัว ประมาณ 12.9B</span><span lang="zh">只有前馈块复制了 8 份。attention、embedding 和归一化层只有一份、是共享的，所以总量小于 8 × 7B。每个 token 用到共享部分加 2 个专家，约 12.9B。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Can an MoE model run on a GPU sized for its active parameters?</span><span lang="th">โมเดล MoE รันบน GPU ที่ขนาดพอแค่พารามิเตอร์ที่ใช้จริงได้ไหม</span><span lang="zh">MoE 模型能在只够装下激活参数的 GPU 上跑吗？</span></summary>
+  <p><span lang="en">Not by itself. Every expert must be loaded, because routing changes from token to token. You either need memory for the total, or you offload experts to CPU memory and pay for moving them.</span><span lang="th">ทำตรง ๆ ไม่ได้ ต้องโหลด expert ทุกตัว เพราะการเลือก expert เปลี่ยนไปทุก token ต้องมี memory พอสำหรับยอดรวม หรือย้าย expert ไปเก็บใน memory ของ CPU แล้วยอมเสียเวลาขนย้าย</span><span lang="zh">直接不行。每个专家都要加载，因为每个 token 选的专家都不一样。要么显存够装下全部参数，要么把专家放到 CPU 内存里，承担来回搬运的代价。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">What goes wrong if the router sends most tokens to a few experts?</span><span lang="th">ถ้า router ส่ง token ส่วนใหญ่ไปหา expert ไม่กี่ตัว จะเกิดอะไรขึ้น</span><span lang="zh">如果路由器把大部分 token 送给少数几个专家，会出什么问题？</span></summary>
+  <p><span lang="en">Those experts overflow and tokens get dropped or queued, while the others sit idle and learn little, so the model wastes most of its size. It can also snowball: experts that get more tokens train faster and look even better to the router.</span><span lang="th">expert พวกนั้นงานล้น token ถูกทิ้งหรือต้องรอ ขณะที่ตัวอื่นว่างและแทบไม่ได้เรียนรู้ โมเดลเลยเสียขนาดส่วนใหญ่ไปเปล่า ๆ และอาจเป็นวงจร expert ที่ได้ token มากจะเรียนเร็วขึ้น แล้ว router ก็ยิ่งชอบมัน</span><span lang="zh">这些专家会溢出，token 被丢弃或排队，其他专家闲着几乎学不到东西，模型大部分容量被浪费。还可能滚雪球：分到更多 token 的专家训练得更快，在路由器眼里就显得更好。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why does DeepSeek-V3 use the bias only for choosing experts, not for mixing their outputs?</span><span lang="th">ทำไม DeepSeek-V3 ใช้ bias แค่ตอนเลือก expert ไม่ใช้ตอนผสมผลลัพธ์</span><span lang="zh">DeepSeek-V3 为什么只在选专家时用偏置，混合输出时不用？</span></summary>
+  <p><span lang="en">The bias exists to even out the load, not to change what the model computes. Keeping the mixing weights on the original scores means balancing only changes which experts are picked, without adding a loss that pulls against the main training goal.</span><span lang="th">bias มีไว้กระจายงาน ไม่ได้มีไว้เปลี่ยนสิ่งที่โมเดลคำนวณ ถ้าน้ำหนักการผสมยังคิดจากคะแนนเดิม การกระจายงานจะเปลี่ยนแค่ว่าเลือก expert ตัวไหน โดยไม่ต้องเพิ่ม loss ที่ดึงสวนกับเป้าหมายหลักของการเทรน</span><span lang="zh">偏置是为了均衡负载，而不是改变模型算什么。混合权重仍按原始分数计算，均衡只改变选哪些专家，也不需要加一个和主要训练目标相互拉扯的损失。</span></p>
+</details>
+</div>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Jiang et al. <em>Mixtral of Experts.</em> 2024. <a href="https://arxiv.org/abs/2401.04088">arXiv:2401.04088</a> <span lang="en">(top-2 of 8, softmax over the top-k logits, routing analysis)</span><span lang="th">(เลือก 2 จาก 8, softmax ของ top-k, การวิเคราะห์การเลือก expert)</span><span lang="zh">（8 选 2、top-k logits 上的 softmax、路由分析）</span></li>
+  <li>Mistral AI. <em>Mixtral of experts.</em> 2023. <a href="https://mistral.ai/news/mixtral-of-experts/">mistral.ai/news/mixtral-of-experts</a> <span lang="en">(46.7B total, 12.9B per token)</span><span lang="th">(ทั้งหมด 46.7B, ต่อ token 12.9B)</span><span lang="zh">（总量 46.7B，每个 token 12.9B）</span></li>
+  <li>DeepSeek-AI. <em>DeepSeek-V3 Technical Report.</em> 2024. <a href="https://arxiv.org/abs/2412.19437">arXiv:2412.19437</a> <span lang="en">(671B / 37B, auxiliary-loss-free balancing, no token dropping)</span><span lang="th">(671B / 37B, การกระจายงานแบบไม่ใช้ loss เพิ่ม, ไม่ทิ้ง token)</span><span lang="zh">（671B / 37B、无辅助损失的负载均衡、不丢 token）</span></li>
+  <li>Fedus, Zoph, Shazeer. <em>Switch Transformers.</em> JMLR 2022. <a href="https://arxiv.org/abs/2101.03961">arXiv:2101.03961</a> <span lang="en">(capacity factor, dropped tokens, balancing loss)</span><span lang="th">(capacity factor, token ที่ถูกทิ้ง, loss สำหรับกระจายงาน)</span><span lang="zh">（容量系数、丢弃 token、均衡损失）</span></li>
+  <li>Shazeer et al. <em>Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer.</em> ICLR 2017. <a href="https://arxiv.org/abs/1701.06538">arXiv:1701.06538</a></li>
+</ol>
+
+<nav class="pager">
+  <a href="../04-quantization/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 04 · <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></b></a>
+  <a class="next" href="../../index.html"><small><span lang="en">Back to</span><span lang="th">กลับไปที่</span><span lang="zh">返回</span></small><b><span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span> →</b></a>
+</nav>
+
+</main>
+</body>
+</html>

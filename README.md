@@ -20,6 +20,7 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 | 02 | [The KV cache, and where your GPU memory goes](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
 | 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
 | 04 | [Quantization: the same model in fewer bits](https://fournarin.github.io/llm-knobs/lessons/04-quantization/) | Why does one big weight make most of the others round to zero, and how do 4-bit formats avoid it? |
+| 05 | [Mixture of experts: a huge model that only uses a slice per token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/) | Why does Mixtral hold 46.7B parameters but run only 12.9B per token, and what happens when every token wants the same expert? |
 
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
@@ -81,6 +82,9 @@ Ideas for new lessons are welcome too. A good one has a single knob that changes
 - Frantar et al., *GPTQ*, ICLR 2023. [arXiv:2210.17323](https://arxiv.org/abs/2210.17323)
 - Lin et al., *AWQ*, MLSys 2024. [arXiv:2306.00978](https://arxiv.org/abs/2306.00978)
 - Dettmers et al., *QLoRA*, NeurIPS 2023. [arXiv:2305.14314](https://arxiv.org/abs/2305.14314)
+- Jiang et al., *Mixtral of Experts*, 2024. [arXiv:2401.04088](https://arxiv.org/abs/2401.04088)
+- DeepSeek-AI, *DeepSeek-V3 Technical Report*, 2024. [arXiv:2412.19437](https://arxiv.org/abs/2412.19437)
+- Fedus, Zoph, Shazeer, *Switch Transformers*, JMLR 2022. [arXiv:2101.03961](https://arxiv.org/abs/2101.03961)
 
 ## License
 

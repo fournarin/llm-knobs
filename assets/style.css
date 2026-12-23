@@ -352,7 +352,7 @@ footer.bottom a { color: var(--ink-2); }
 }
 .hero .temp-chip b { color: var(--accent-ink); font-weight: 650; }
 
-.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 30px 0 16px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 30px 0 16px; }
 @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card {
   display: flex; flex-direction: column; text-decoration: none; color: var(--ink);
@@ -811,4 +811,16 @@ html[data-lang="zh"] h1 { word-break: keep-all; text-wrap: balance; }
 @media (max-width: 900px) {
   #raceBench .panel .controls, #bench .panel .controls { align-items: end; }
   #raceBench .panel .control label, #bench .panel .control label { min-height: 0; }
+}
+/* lesson 05 scene */
+.scene.moe { aspect-ratio: 16 / 8.5; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+@media (max-width: 560px) { .scene.moe { aspect-ratio: 4 / 3.4; } }
+.moe-tok { position: absolute; left: 0; top: 0; font: 500 11px/1 var(--mono); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); transition: opacity .2s; }
+.moe-tok.dim { opacity: 0.25; }
+@media (max-width: 560px) { .moe-tok { font-size: 9.5px; } }
+.scene .tag.moe-exp { font-size: 10px; padding: 3px 5px; }
+@media (max-width: 900px) {
+  #moeBench .panel { background: #0c0c12; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #moeBench .panel .coach-bubble { position: static; order: -2; margin: 0 0 4px; }
+  #moeBench .panel .coach-bubble::before { display: none; }
 }

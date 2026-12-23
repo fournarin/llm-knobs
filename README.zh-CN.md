@@ -20,6 +20,7 @@
 | 02 | [KV cache，以及你的显存都去哪了](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh)（附 3D 视图） | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
 | 03 | [投机解码：猜得快，一次验完](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=zh) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
 | 04 | [量化：同一个模型，用更少的位](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=zh) | 为什么一个大权重会让其他大部分权重被舍入成 0，4 位格式又是怎么避免的？ |
+| 05 | [混合专家：一个巨大的模型，每个 token 只用一小部分](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/?lang=zh) | 为什么 Mixtral 有 46.7B 参数，每个 token 却只算 12.9B？所有 token 都想去同一个专家时会怎样？ |
 
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
