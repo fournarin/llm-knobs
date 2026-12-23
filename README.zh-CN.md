@@ -10,6 +10,8 @@
 
 **[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
 
+**这个模型放得进你的显卡吗？** [KV cache 计算器](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh&m=qwen3-8b&gpu=4090&ctx=32768&n=4#calcBench) 支持 Llama、Qwen、Mistral、Phi 和 Mixtral，任意上下文长度和并发用户数，链接会保存你的设置，可以直接分享。
+
 每节课一页：一段简短的讲解，一个可以动手调的互动区，以及这个话题常见的面试题。图表、大小和加速比都根据真实模型的配置和原始论文中的公式实时算出（第 1 课的 token 分数是手写的示例），没有一张是照搬别人的图。
 
 ## 课程
@@ -18,7 +20,7 @@
 |---|---|---|
 | 01 | [Temperature、top-k 与 top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/?lang=zh) | 为什么同样是 `top-p = 0.9`，一个提示留下 3 个 token，另一个留下 8 个？ |
 | 02 | [KV cache，以及你的显存都去哪了](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=zh)（附 3D 视图） | 给 Llama 3.1 8B 发一个 128k token 的请求需要多少显存？（16 GiB 缓存，比它 15 GiB 的权重还多） |
-| 03 | [投机解码：猜得快，一次验完](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=zh) | 一个小模型怎样让大模型快 2 到 3 倍，而输出一个字都不变？ |
+| 03 | [投机解码：猜得快，一次验完](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=zh) | 一个小模型怎样让大模型快 2 到 3 倍，而输出分布和大模型完全一样？ |
 | 04 | [量化：同一个模型，用更少的位](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=zh) | 为什么一个大权重会让其他大部分权重被舍入成 0，4 位格式又是怎么避免的？ |
 | 05 | [混合专家：一个巨大的模型，每个 token 只用一小部分](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/?lang=zh) | 为什么 Mixtral 有 46.7B 参数，每个 token 却只算 12.9B？所有 token 都想去同一个专家时会怎样？ |
 | 06 | [RoPE：模型怎么知道每个 token 在哪里](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=zh) | 为什么注意力只关心两个 token 相隔多远？为什么在 4,096 个 token 上训练的模型到了 16,000 会迷路？ |

@@ -10,6 +10,8 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 
 **[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
 
+**Will a model fit on your GPU?** The [KV cache calculator](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?m=qwen3-8b&gpu=4090&ctx=32768&n=4#calcBench) answers for Llama, Qwen, Mistral, Phi and Mixtral at any context length and number of users, and the link keeps your settings so you can share it.
+
 Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. The bars, sizes and speedups are computed live from real model configs and the formulas in the original papers (lesson 01's token scores are hand-written examples). Nothing is a screenshot of someone else's chart.
 
 ## Lessons
@@ -18,7 +20,7 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 |---|---|---|
 | 01 | [Temperature, top-k and top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/) | Why does the same `top-p = 0.9` keep 3 tokens on one prompt and 8 on another? |
 | 02 | [The KV cache, and where your GPU memory goes](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/) (with a 3D view of the cache) | How much memory does one 128k-token request to Llama 3.1 8B need? (16 GiB of cache, more than its 15 GiB of weights) |
-| 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
+| 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster while keeping exactly the big model's output distribution? |
 | 04 | [Quantization: the same model in fewer bits](https://fournarin.github.io/llm-knobs/lessons/04-quantization/) | Why does one big weight make most of the others round to zero, and how do 4-bit formats avoid it? |
 | 05 | [Mixture of experts: a huge model that only uses a slice per token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/) | Why does Mixtral hold 46.7B parameters but run only 12.9B per token, and what happens when every token wants the same expert? |
 | 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |

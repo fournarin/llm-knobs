@@ -11,6 +11,7 @@
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/">
 <meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
 <script src="../../assets/glossary.js"></script>
 <script src="../../assets/page.js"></script>
@@ -116,7 +117,7 @@
   <span lang="th">แต่ละรอบจึงได้อย่างน้อย 1 token และไม่เกิน γ + 1 ถ้าอัตราที่ร่างผ่านคือ α ค่าเฉลี่ยคือ <code>(1 − α^(γ+1)) / (1 − α)</code> ซึ่งเป็นสมการที่ 1 ในเปเปอร์</span><span lang="zh">所以每轮至少产出 1 个 token，最多 γ + 1 个。接受率为 α 时，平均值是 <code>(1 − α^(γ+1)) / (1 − α)</code>，即论文中的公式 1。</span>
 </p>
 
-<h2><span lang="en">Why the output doesn't change</span><span lang="th">ทำไมผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出不会变</span></h2>
+<h2><span lang="en">Why the output odds don't change</span><span lang="th">ทำไมโอกาสของผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出的概率不会变</span></h2>
 <div class="analogy">
   <span lang="en">The check is designed so the big model always has the final say. When the draft guesses a word too often, some of those guesses get thrown out; when it guesses too rarely, the big model adds the missing share back. You can skip the algebra and test it below.</span>
   <span lang="th">การตรวจถูกออกแบบให้โมเดลใหญ่เป็นคนตัดสินสุดท้ายเสมอ ถ้าโมเดลร่างเดาคำไหนบ่อยเกินไป บางครั้งที่เดาจะถูกโยนทิ้ง ถ้าเดาน้อยเกินไป โมเดลใหญ่จะเติมส่วนที่ขาดกลับเข้าไป ข้ามพีชคณิตไปลองสุ่มดูด้านล่างก็ได้</span><span lang="zh">这个检查的设计保证大模型永远说了算。草稿把某个词猜得太多，多出来的那部分会被扔掉；猜得太少，大模型会把缺的那部分补回来。不想看推导，可以直接在下面试。</span>
@@ -160,7 +161,7 @@
 
 <h2><span lang="en">When it stops helping</span><span lang="th">เมื่อไหร่ที่มันไม่ช่วย</span><span lang="zh">什么时候它不再有用</span></h2>
 <ul>
-  <li><span lang="en"><b>The draft disagrees a lot.</b> Low α means most rounds end after one token, and you paid for the drafting anyway. Set α to 0.4 and c to 0.2 above and the speedup falls under 1: you are slower than not speculating at all.</span><span lang="th"><b>โมเดลร่างเดาผิดบ่อย</b> α ต่ำแปลว่าหลายรอบได้แค่ token เดียว แต่จ่ายค่าร่างไปแล้ว ลองตั้ง α เป็น 0.4 และ c เป็น 0.2 ด้านบน ความเร็วจะตกต่ำกว่า 1 คือช้ากว่าไม่ใช้เทคนิคนี้เลย</span><span lang="zh"><b>草稿经常猜错。</b>α 低意味着大多数轮次只产出一个 token，草拟的成本却已经付了。把上面的 α 设为 0.4、c 设为 0.2，加速比会跌到 1 以下，比不用投机解码还慢。</span></li>
+  <li><span lang="en"><b>The draft disagrees a lot.</b> Low α means most rounds end after one token, and you paid for the drafting anyway. Keep γ at 4, set α to 0.4 and c to 0.2 above, and the speedup falls under 1 (0.92×): you are slower than not speculating at all.</span><span lang="th"><b>โมเดลร่างเดาผิดบ่อย</b> α ต่ำแปลว่าหลายรอบได้แค่ token เดียว แต่จ่ายค่าร่างไปแล้ว ให้ γ เป็น 4 แล้วตั้ง α เป็น 0.4 และ c เป็น 0.2 ด้านบน ความเร็วจะตกต่ำกว่า 1 (0.92 เท่า) คือช้ากว่าไม่ใช้เทคนิคนี้เลย</span><span lang="zh"><b>草稿经常猜错。</b>α 低意味着大多数轮次只产出一个 token，草拟的成本却已经付了。保持 γ 为 4，把上面的 α 设为 0.4、c 设为 0.2，加速比会跌到 1 以下（0.92 倍），比不用投机解码还慢。</span></li>
   <li><span lang="en"><b>The draft isn't cheap.</b> When c grows, drafting eats the time you saved. The best γ shrinks with it.</span><span lang="th"><b>โมเดลร่างไม่ถูกจริง</b> พอ c สูงขึ้น เวลาที่ใช้ร่างกินเวลาที่ประหยัดได้ γ ที่ดีที่สุดก็เล็กลงตาม</span><span lang="zh"><b>草稿并不便宜。</b>c 变大时，草拟本身吃掉了省下的时间，最佳 γ 也跟着变小。</span></li>
   <li><span lang="en"><b>The GPU is already busy.</b> The trick works because a single decoding step leaves the GPU waiting on memory, so checking several tokens costs about the same as one. With big batches the GPU has less spare compute, and the gains usually shrink.</span><span lang="th"><b>GPU ยุ่งอยู่แล้ว</b> เทคนิคนี้ได้ผลเพราะการ decode ทีละ token ทำให้ GPU นั่งรอ memory การตรวจหลาย token เลยแทบไม่แพงกว่าตรวจตัวเดียว ถ้า batch ใหญ่ GPU เหลือพลังคำนวณน้อยลง ส่วนที่ได้เพิ่มมักจะลดลง</span><span lang="zh"><b>GPU 已经很忙。</b>这个技巧之所以有效，是因为单步解码时 GPU 在等显存，检查几个 token 和检查一个差不多贵。batch 很大时 GPU 的空闲算力变少，收益通常会缩小。</span></li>
 </ul>

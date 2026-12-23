@@ -97,6 +97,39 @@
     $("#gpu").appendChild(o);
   });
   const kv3d = KVCache3D.create($("#kv3d"));
+
+  // The calculator's settings live in the address bar, so a setup can be shared as a link:
+  // ?m=qwen3-8b&gpu=4090&ctx=32768&n=4&w=int4&kv=fp8#calcBench
+  const DT_W = ["bf16", "fp8", "int4"], DT_KV = ["fp16", "fp8"];
+  (function readUrl() {
+    const q = new URLSearchParams(location.search);
+    const mi = MODELS.findIndex((m) => m.id === q.get("m")); if (mi >= 0) st.model = mi;
+    const gi = GPUS.findIndex((g) => g.id === q.get("gpu")); if (gi >= 0) st.gpu = gi;
+    const ci = CTX.indexOf(+q.get("ctx")); if (ci >= 0) $("#ctx").value = ci;
+    const bi = BATCH.indexOf(+q.get("n")); if (bi >= 0) $("#batch").value = bi;
+    if (DT_W.includes(q.get("w"))) st.wDtype = q.get("w");
+    if (DT_KV.includes(q.get("kv"))) st.kvDtype = q.get("kv");
+    [["#wDtype", st.wDtype], ["#kvDtype", st.kvDtype]].forEach(([sel, v]) =>
+      $(sel).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))));
+    syncSliders();
+  })();
+  let urlTouched = false;
+  function writeUrl(ctx, batch) {
+    if (!urlTouched) return;   // leave the address alone until someone actually turns a knob
+    const q = new URLSearchParams(location.search);
+    q.set("m", MODELS[st.model].id); q.set("gpu", GPUS[st.gpu].id);
+    q.set("ctx", ctx); q.set("n", batch); q.set("w", st.wDtype); q.set("kv", st.kvDtype);
+    history.replaceState(null, "", location.pathname + "?" + q.toString() + "#calcBench");
+  }
+  $("#calcBench").addEventListener("input", () => { urlTouched = true; }, true);
+  $("#calcBench").addEventListener("click", (e) => { if (e.target.closest(".seg button")) urlTouched = true; }, true);
+  $("#calcLink").addEventListener("click", () => {
+    urlTouched = true; drawCalc();
+    const b = $("#calcLink"), old = b.innerHTML;
+    const done = () => { b.textContent = t({ en: "Link copied", th: "คัดลอกแล้ว", zh: "已复制" }); setTimeout(() => { b.innerHTML = old; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(done, done); else done();
+  });
+
   $("#model").value = st.model;
   $("#gpu").value = st.gpu;
 
@@ -144,6 +177,7 @@
     $("#kvWarn").innerHTML = warns.join("<br>");
 
     calcNow = { model: st.model, gpu: st.gpu, ctx, batch, fits: w + kv <= gpu.bytes, mha: st.mha };
+    writeUrl(ctx, batch);
     if (missions) missions.check();
     drawBar(w, kv, gpu.bytes);
     kv3d.update({

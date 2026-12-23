@@ -23,6 +23,40 @@ window.MODELS = [
     layers: 80, heads: 64, kvHeads: 8, headDim: 128, params: 68.98e9, maxCtx: 4096,
     attn: "GQA",
   },
+  // Newer open-weight models. Same source: config.json on Hugging Face.
+  // Qwen3 sets head_dim = 128 explicitly (for Qwen3-32B that is not hidden_size / heads).
+  // maxCtx is the native context from the model card, before YaRN-style stretching.
+  {
+    id: "mistral-7b", name: "Mistral 7B v0.3",
+    layers: 32, heads: 32, kvHeads: 8, headDim: 128, params: 7.25e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "qwen25-7b", name: "Qwen2.5 7B",
+    layers: 28, heads: 28, kvHeads: 4, headDim: 128, params: 7.61e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "qwen3-8b", name: "Qwen3 8B",
+    layers: 36, heads: 32, kvHeads: 8, headDim: 128, params: 8.19e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    id: "phi4-14b", name: "Phi-4 14B",
+    layers: 40, heads: 40, kvHeads: 10, headDim: 128, params: 14.7e9, maxCtx: 16384,
+    attn: "GQA",
+  },
+  {
+    id: "qwen3-32b", name: "Qwen3 32B",
+    layers: 64, heads: 64, kvHeads: 8, headDim: 128, params: 32.8e9, maxCtx: 32768,
+    attn: "GQA",
+  },
+  {
+    // every expert's weights sit in memory even though only 2 run per token (lesson 05)
+    id: "mixtral-8x7b", name: "Mixtral 8x7B",
+    layers: 32, heads: 32, kvHeads: 8, headDim: 128, params: 46.7e9, maxCtx: 32768,
+    attn: "GQA",
+  },
 ];
 
 // GPU memory in GiB (what nvidia-smi reports, roughly).
@@ -31,4 +65,6 @@ window.GPUS = [
   { id: "4090", name: "RTX 4090 · 24 GiB", bytes: 24 * 1024 ** 3 },
   { id: "a100", name: "A100 · 80 GiB", bytes: 80 * 1024 ** 3 },
   { id: "h100x8", name: "8 × H100 · 640 GiB", bytes: 8 * 80 * 1024 ** 3 },
+  { id: "5090", name: "RTX 5090 · 32 GiB", bytes: 32 * 1024 ** 3 },
+  { id: "h100", name: "H100 · 80 GiB", bytes: 80 * 1024 ** 3 },
 ];

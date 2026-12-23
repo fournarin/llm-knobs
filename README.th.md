@@ -10,6 +10,8 @@
 
 **[เปิดบทเรียนในเบราว์เซอร์ →](https://fournarin.github.io/llm-knobs/?lang=th)** ใช้บนมือถือได้ ไม่ต้องติดตั้งอะไร
 
+**โมเดลนี้ใส่ GPU ของคุณได้ไหม** [เครื่องคำนวณ KV cache](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=th&m=qwen3-8b&gpu=4090&ctx=32768&n=4#calcBench) ตอบได้ทั้ง Llama, Qwen, Mistral, Phi และ Mixtral ที่ context ยาวเท่าไหร่ ผู้ใช้กี่คนก็ได้ และลิงก์จะจำค่าที่ตั้งไว้ ส่งให้คนอื่นดูต่อได้
+
 แต่ละบทคือหนึ่งหน้า มีคำอธิบายสั้น ๆ มีเครื่องให้ลองหมุน และมีคำถามสัมภาษณ์ที่มักเจอในหัวข้อนั้น กราฟ ขนาด และความเร็วคำนวณสด ๆ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ (คะแนน token ในบทที่ 1 เป็นตัวอย่างที่เขียนขึ้นเอง) ไม่มีภาพกราฟที่ก๊อปมาจากที่อื่น
 
 ## บทเรียน
@@ -18,7 +20,7 @@
 |---|---|---|
 | 01 | [Temperature, top-k และ top-p](https://fournarin.github.io/llm-knobs/lessons/01-sampling/?lang=th) | ทำไม `top-p = 0.9` ค่าเดียวกัน พรอมต์หนึ่งเหลือ 3 token แต่อีกพรอมต์เหลือ 8 |
 | 02 | [KV cache และ memory ของ GPU หายไปไหน](https://fournarin.github.io/llm-knobs/lessons/02-kv-cache/?lang=th) (มีภาพ cache แบบ 3 มิติ) | คำขอเดียวยาว 128k token กับ Llama 3.1 8B ใช้ memory เท่าไหร่ (cache 16 GiB มากกว่า weight ของมันเองที่ 15 GiB) |
-| 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
+| 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยการแจกแจงความน่าจะเป็นของผลลัพธ์ยังเหมือนโมเดลใหญ่เป๊ะสักตัว |
 | 04 | [Quantization: โมเดลเดิม แต่ใช้ bit น้อยลง](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=th) | ทำไม weight ใหญ่ตัวเดียวทำให้ตัวอื่นส่วนใหญ่ถูกปัดเป็นศูนย์ และฟอร์แมต 4 bit แก้ยังไง |
 | 05 | [Mixture of experts: โมเดลใหญ่มาก แต่ใช้แค่ส่วนเดียวต่อ token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/?lang=th) | ทำไม Mixtral มีพารามิเตอร์ 46.7B แต่ใช้จริงแค่ 12.9B ต่อ token และจะเกิดอะไรขึ้นถ้าทุก token อยากไปหา expert ตัวเดียวกัน |
 | 06 | [RoPE: โมเดลรู้ได้ยังไงว่า token แต่ละตัวอยู่ตรงไหน](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=th) | ทำไม attention สนใจแค่ว่า token สองตัวห่างกันแค่ไหน และทำไมโมเดลที่เทรนมา 4,096 token ถึงหลงทางที่ 16,000 |

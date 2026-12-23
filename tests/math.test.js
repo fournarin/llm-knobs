@@ -128,8 +128,10 @@ test("Theorem 3.8 speedup formula", () => {
   close(LK.walltimeSpeedup(0.8, 4, 0.05), ((1 - 0.8 ** 5) / 0.2) / (4 * 0.05 + 1));
 });
 
-test("lesson 03 prose: alpha 0.4 with c 0.2 drops the speedup below 1", () => {
+test("lesson 03 prose: gamma 4, alpha 0.4, c 0.2 drops the speedup below 1 (but gamma 1 does not)", () => {
   assert.ok(LK.walltimeSpeedup(0.4, 4, 0.2) < 1);
+  assert.ok(Math.abs(LK.walltimeSpeedup(0.4, 4, 0.2) - 0.92) < 0.005);
+  assert.ok(LK.walltimeSpeedup(0.4, 1, 0.2) > 1);
 });
 
 test("simulated rounds average out to Eq. 1", () => {
