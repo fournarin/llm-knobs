@@ -296,7 +296,8 @@ test("lesson 06 text: base 10,000 with 128 numbers per head: fastest pair turns 
   assert.equal(n, 18);
 });
 
-test("lesson 06 guess: Llama 2 (base 10,000, trained on 4,096) at 16,000 tokens apart: 13 pairs show an unseen angle; position interpolation x4 fixes it", () => {
+test("lesson 06 guess: Llama 2 (base 10,000, trained on 4,096) at 16,384 tokens apart: 12 of its 18 slow pairs show an unseen angle; position interpolation x4 fixes it", () => {
+  assert.equal(LK.ropeUnseen(16384, 1e4, 4096, 128).length, 12);
   assert.equal(LK.ropeUnseen(16000, 1e4, 4096, 128).length, 13);
   assert.equal(LK.ropeUnseen(4096, 1e4, 4096, 128).length, 0);
   assert.equal(LK.ropeUnseen(16000, 1e4, 4096, 128, 0.25).length, 0);

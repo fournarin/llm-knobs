@@ -3,7 +3,7 @@
   "use strict";
 
   const D = 128, PAIRS = D / 2;
-  const SHOW = [0, 9, 18, 27, 36, 45, 54, 63];       // the 8 pairs drawn as dials
+  const SHOW = [0, 16, 32, 46, 50, 54, 58, 63];    // more slow pairs, since those are the ones that go wrong       // the 8 pairs drawn as dials
   const TRAINED = { 10000: 4096, 500000: 8192 };
   const MAX_DIST = 32768;
   const DEF = { v: 60, shift: 0, base: 10000, stretch: 1 };
@@ -15,7 +15,10 @@
   // the distance slider is logarithmic: small distances need fine control
   const distOf = (v) => (v <= 0 ? 0 : Math.round(Math.pow(MAX_DIST, v / 150)));
   const fmt = (n) => LK.fmtInt(n);
-  const fmtTok = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1000) + "k" : fmt(n));
+  const fmtTok = (n) => {
+    if (document.documentElement.getAttribute("data-lang") === "zh" && n >= 1e4) return n >= 1e8 ? (n / 1e8).toFixed(1) + " 亿" : (n / 1e4).toFixed(n >= 1e5 ? 0 : 1) + " 万";
+    return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1000) + "k" : fmt(n);
+  };
 
   function compute() {
     const dist = distOf(st.v), trained = TRAINED[st.base], s = 1 / st.stretch;
@@ -35,9 +38,9 @@
     $("#rUnseen").style.color = c.unseen.length ? "var(--bad)" : "";
     $("#rWave").textContent = fmtTok(LK.ropeWavelength(PAIRS - 1, st.base, D) * st.stretch) + t({ en: " tokens", th: " token", zh: " 个 token" });
     const i = 63, th = Math.pow(st.base, (-2 * i) / D);
-    $("#ropeFormula").innerHTML = "θ<sub>63</sub> = <span class=hl>" + fmt(st.base) + "</span><sup>−126/128</sup> = " + th.toExponential(2) +
+    $("#ropeFormula").innerHTML = t({ en: "pair 64: ", th: "คู่ 64: ", zh: "第 64 对：" }) + "θ = <span class=hl>" + fmt(st.base) + "</span><sup>−126/128</sup> = " + th.toPrecision(3) +
       " &nbsp;·&nbsp; " + t({ en: "angle", th: "มุม", zh: "角度" }) + " = " + fmt(c.dist) + (st.stretch > 1 ? " ÷ <span class=hl>" + st.stretch + "</span>" : "") +
-      " × θ<sub>63</sub> = <span class=hl>" + ((c.dist * c.s * th * 180) / Math.PI).toFixed(1) + "°</span>";
+      " × θ = <span class=hl>" + ((c.dist * c.s * th * 180) / Math.PI).toFixed(1) + "°</span>";
     $("#ropeNote").innerHTML = note(c);
     drawDials(c);
     drawChart(c);
@@ -46,6 +49,11 @@
   }
 
   function note(c) {
+    if (c.unseen.length && st.base === 500000) return t({
+      en: "Llama 3 itself trained on 8,192 tokens, so past that its slow pairs go off the map too (" + c.unseen.length + " of 64 here). Llama 3.1 fixes it by stretching just the slow pairs 8×; try ÷4 for a rough version.",
+      th: "Llama 3 เองเทรนมาแค่ 8,192 token เมื่อเกินนั้นคู่ที่หมุนช้าก็หลุดช่วงเหมือนกัน (ตอนนี้ " + c.unseen.length + " จาก 64 คู่) Llama 3.1 แก้ด้วยการยืดเฉพาะคู่ที่ช้า 8 เท่า ลองกด ÷4 เพื่อดูแบบคร่าว ๆ",
+      zh: "Llama 3 本身只在 8,192 个 token 上训练，超过之后慢的对一样会越界（这里 64 对中有 " + c.unseen.length + " 对）。Llama 3.1 的办法是只把慢的对拉伸 8 倍；按 ÷4 可以看个大概。",
+    });
     if (c.unseen.length) return t({
       en: "The key is " + fmt(c.dist) + " tokens back but this model only trained on " + fmt(c.trained) + ". " + c.unseen.length + " of the 64 pairs point to angles it never saw.",
       th: "key อยู่ห่างไป " + fmt(c.dist) + " token แต่โมเดลนี้เทรนมาแค่ " + fmt(c.trained) + " token มี " + c.unseen.length + " จาก 64 คู่ที่ชี้ไปในมุมที่ไม่เคยเห็น",
@@ -162,7 +170,7 @@
     },
     {
       text: { en: "Switch to Llama 3 and compare how fast the score falls off.", th: "เปลี่ยนเป็น Llama 3 แล้วเทียบว่าคะแนนลดลงเร็วแค่ไหน", zh: "切换到 Llama 3，比较分数下降得有多快。" },
-      hint: { en: "The model buttons are in the bench (on phones, under More).", th: "ปุ่มโมเดลอยู่ในเครื่องทดลอง (บนมือถืออยู่ใน ปุ่มอื่น)", zh: "模型按钮在实验台里（手机上在“更多”里）。" },
+      hint: { en: "The model buttons are in the bench (on phones, under More).", th: "ปุ่มโมเดลอยู่ในเครื่องทดลอง (บนมือถือ กดปุ่ม \"ปุ่มอื่น\")", zh: "模型按钮在实验台里（手机上在“更多”里）。" },
       after: { en: "A bigger base makes every pair slower, so far tokens stay distinguishable much longer. Llama 3 moved from 10,000 to 500,000.", th: "base ที่ใหญ่ขึ้นทำให้ทุกคู่หมุนช้าลง token ที่อยู่ไกลจึงยังแยกออกได้ไกลกว่าเดิมมาก Llama 3 เปลี่ยนจาก 10,000 เป็น 500,000", zh: "base 变大让每一对都转得更慢，远处的 token 在更长的范围内都能分清。Llama 3 从 10,000 改成了 500,000。" },
       check: () => now.base === 500000,
     },
@@ -175,10 +183,10 @@
   }, $("#ropeBench"));
 
   Predict.create($("#guess"), "rope", {
-    q: { en: "Llama 2 was trained on 4,096 tokens. Put the key 16,000 tokens before the query. How many of its 64 rotation pairs show an angle it never saw in training?", th: "Llama 2 เทรนมาด้วย 4,096 token ถ้าวาง key ไว้ก่อน query 16,000 token จะมีกี่คู่จาก 64 คู่ที่อยู่ในมุมที่ไม่เคยเห็นตอนเทรน", zh: "Llama 2 在 4,096 个 token 上训练。把 key 放在 query 之前 16,000 个 token 处，64 个旋转对里有多少对处在训练中没见过的角度？" },
-    options: [{ en: "none", th: "ไม่มีเลย", zh: "一对都没有" }, { en: "13", th: "13 คู่", zh: "13 对" }, { en: "all 64", th: "ทั้ง 64 คู่", zh: "全部 64 对" }],
+    q: { en: "Llama 2 was trained on 4,096 tokens. Put the key 16,384 tokens before the query, four times that. How many of its 64 rotation pairs show an angle it never saw in training?", th: "Llama 2 เทรนมาด้วย 4,096 token ถ้าวาง key ไว้ก่อน query 16,384 token หรือสี่เท่าของนั้น จะมีกี่คู่จาก 64 คู่ที่อยู่ในมุมที่ไม่เคยเห็นตอนเทรน", zh: "Llama 2 在 4,096 个 token 上训练。把 key 放在 query 之前 16,384 个 token 处（四倍长度），64 个旋转对里有多少对处在训练中没见过的角度？" },
+    options: [{ en: "none", th: "ไม่มีเลย", zh: "一对都没有" }, { en: "12", th: "12 คู่", zh: "12 对" }, { en: "all 64", th: "ทั้ง 64 คู่", zh: "全部 64 对" }],
     answer: 1,
-    why: { en: "13. The fast pairs went round many times in 4,096 tokens, so they've seen every angle. Only the slow pairs can land somewhere new. Drag the distance below past 4,096 and watch the slow dials turn red.", th: "13 คู่ คู่ที่หมุนเร็ววนไปหลายรอบใน 4,096 token จึงเคยเห็นทุกมุมแล้ว มีแค่คู่ที่หมุนช้าเท่านั้นที่ไปอยู่ในมุมใหม่ได้ ลองลากระยะห่างด้านล่างให้เกิน 4,096 แล้วดูหน้าปัดที่หมุนช้ากลายเป็นสีแดง", zh: "13 对。快的对在 4,096 个 token 里转了很多圈，所有角度都见过。只有慢的对会落到新的角度上。把下面的距离拖过 4,096，看慢的表盘变红。" },
+    why: { en: "12. The fast pairs went round many times in 4,096 tokens, so they've seen every angle. Only the slow pairs can land somewhere new. Drag the distance below to 16,384 and watch the slow dials turn red.", th: "12 คู่ คู่ที่หมุนเร็ววนไปหลายรอบใน 4,096 token จึงเคยเห็นทุกมุมแล้ว มีแค่คู่ที่หมุนช้าเท่านั้นที่ไปอยู่ในมุมใหม่ได้ ลองลากระยะห่างด้านล่างไปที่ 16,384 แล้วดูหน้าปัดที่หมุนช้ากลายเป็นสีแดง", zh: "12 对。快的对在 4,096 个 token 里转了很多圈，所有角度都见过。只有慢的对会落到新的角度上。把下面的距离拖到 16,384，看慢的表盘变红。" },
   });
 
   document.addEventListener("langchange", draw);

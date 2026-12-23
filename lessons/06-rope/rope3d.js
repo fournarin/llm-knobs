@@ -57,7 +57,7 @@
         el.style.left = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, s.x)) + "px"; el.style.top = Math.max(14, s.y) + "px";
       };
       place(tKey, v.set(X0, 1.95, 0));
-      place(tQuery, v.set(qx, 1.95, 0));
+      place(tQuery, v.set(qx, qx - X0 < 1.2 ? -1.4 : 1.95, 0));   // close to the key: put it underneath so the two don't overlap
       if (tTrained.style.display !== "none") place(tTrained, v.set(tx, FLOOR_Y - 0.3, 1.6));
     });
 
