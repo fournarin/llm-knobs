@@ -182,7 +182,11 @@
     const gx = Math.min(sx(cap), W), gLeft = gx > 90;
     bar.appendChild(svg("text", { x: gLeft ? gx - 4 : gx + 4, y: 59, "font-size": 11, "text-anchor": gLeft ? "end" : "start" }, "GPU " + LK.fmtBytes(cap)));
     bar.appendChild(svg("text", { x: 2, y: 10, "font-size": 11, class: "muted" }, t({ en: "weights", th: "weight", zh: "权重" })));
-    if (sx(kv) > 40) bar.appendChild(svg("text", { x: Math.max(sx(w) + 4, 64), y: 10, "font-size": 11, fill: "var(--accent)" }, "KV cache"));
+    if (sx(kv) > 40) {
+      let kx = Math.max(sx(w) + 4, 64);
+      if (kx < gx + 6 && kx + 58 > gx - 6) kx = gx + 6 + 58 < W ? gx + 6 : gx - 64;   // don't let the GPU line cut through it
+      bar.appendChild(svg("text", { x: kx, y: 10, "font-size": 11, fill: "var(--accent)" }, "KV cache"));
+    }
   }
 
   $("#model").addEventListener("change", (e) => { st.model = +e.target.value; drawCalc(); });

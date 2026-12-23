@@ -112,7 +112,7 @@
         if (!box.children.length) { const tg = document.createElement("span"); tg.textContent = g.name; m.appendChild(tg); }
         tr.appendChild(m);
       });
-      const v = document.createElement("span"); v.className = "qmem-val"; v.textContent = val.toFixed(1) + " GiB";
+      const v = document.createElement("span"); v.className = "qmem-val"; v.textContent = val.toFixed(2) + " GiB";
       r.append(l, tr, v);
       box.appendChild(r);
     };

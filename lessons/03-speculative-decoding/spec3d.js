@@ -22,7 +22,7 @@
 
   function create(host) {
     const ctx = Scene3D.createScene({
-      container: host, fitWidth: 10.8, fov: 30, camPos: [0.4, 2.4, 9.8], target: [0.2, 0.15, 0],
+      container: host, fitWidth: 10.8, fov: 30, camPos: [0.3, 2.0, 8.3], target: [0.2, 0.15, 0],
       bloom: { strength: 1.0, radius: 0.7, threshold: 0.18 }, autoRotate: 0, parallax: 0.9,
       environment: false,
     });
