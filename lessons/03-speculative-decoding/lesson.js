@@ -287,9 +287,9 @@
     },
     {
       text: { en: "Win the race with at least 3 times as many tokens as plain decoding.", th: "ชนะการแข่งด้วยจำนวน token อย่างน้อย 3 เท่าของแบบปกติ", zh: "赢下比赛，token 数至少是普通解码的 3 倍。" },
-      hint: { en: "Raise α, keep c low, then press Run the race.", th: "เพิ่ม α ให้ c ต่ำ แล้วกดเริ่มแข่ง", zh: "调高 α，保持 c 低，然后点开始比赛。" },
+      hint: { en: "Raise α until the expected speedup reads 3× or more, keep c low, then press Run the race.", th: "เพิ่ม α ให้ c ต่ำ แล้วกดเริ่มแข่ง", zh: "调高 α，保持 c 低，然后点开始比赛。" },
       after: { en: "Same big model, same output, three times the speed. That's why vLLM, SGLang and TensorRT-LLM all support it.", th: "โมเดลใหญ่ตัวเดิม ผลลัพธ์เดิม แต่เร็วขึ้นสามเท่า เพราะแบบนี้ vLLM, SGLang และ TensorRT-LLM จึงรองรับเทคนิคนี้ทั้งหมด", zh: "同一个大模型，同样的输出，速度快三倍。所以 vLLM、SGLang 和 TensorRT-LLM 都支持它。" },
-      check: () => raceDone && raceDone.spec >= 3 * raceDone.plain,
+      check: () => raceDone && raceDone.spec >= 3 * raceDone.plain && theoryNow.speed >= 3,
     },
   ]);
   mExact = Missions.create($("#missionsExact"), "spec-exact", [

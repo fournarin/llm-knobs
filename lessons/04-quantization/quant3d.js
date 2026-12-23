@@ -46,7 +46,7 @@
     // filaments: one thin glowing stick per weight, from 0 to its real value
     const fil = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 1, 0.03).translate(0, 0.5, 0),
       new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }), N);
-    const cBlue = new THREE.Color(0x3f7cff), cWarm = new THREE.Color(0xff8a4c), cGone = new THREE.Color(0x3a1418);   // rounded to 0: the stick fades to a dark ghost
+    const cBlue = new THREE.Color(0x3f7cff), cWarm = new THREE.Color(0xff8a4c), cGone = new THREE.Color(0x1b2238);   // rounded to 0: the stick fades to a dark ghost
     for (let i = 0; i < N; i++) fil.setColorAt(i, cBlue);
     scene.add(fil);
 
@@ -137,7 +137,7 @@
         capCol[i * 3] = c3.r; capCol[i * 3 + 1] = c3.g; capCol[i * 3 + 2] = c3.b;
         errPos[i * 6] = p.x; errPos[i * 6 + 1] = h; errPos[i * 6 + 2] = p.z;
         errPos[i * 6 + 3] = p.x; errPos[i * 6 + 4] = curY[i]; errPos[i * 6 + 5] = p.z;
-        const e = zeroed[i] ? 0.7 : 0.35;
+        const e = zeroed[i] ? 0.1 : 0.35;   // rounded-to-0 weights stay quiet: the red dot on the plate says it
         errCol[i * 6] = e; errCol[i * 6 + 1] = e * 0.3; errCol[i * 6 + 2] = e * 0.3;
         errCol[i * 6 + 3] = e; errCol[i * 6 + 4] = e * 0.3; errCol[i * 6 + 5] = e * 0.3;
       }

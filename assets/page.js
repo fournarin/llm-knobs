@@ -60,6 +60,7 @@
       const hidden = panel.querySelectorAll(".control:not([data-dock])").length;
       if (!panel.querySelector("[data-dock]") || !hidden) return;
       const b = document.createElement("button");
+      panel.classList.add("has-more");
       b.type = "button"; b.className = "dock-more";
       const paint = () => {
         const open = panel.classList.contains("open");
@@ -77,6 +78,38 @@
       panel.appendChild(b); paint();
     });
   });
+
+  // phones: a one-line copy of the bench's key numbers inside the dock, so the
+  // dock never hides the result you're moving the knobs for
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".panel[data-read]").forEach((panel) => {
+      const line = document.createElement("div"); line.className = "dock-read";
+      panel.insertBefore(line, panel.firstChild);
+      const els = panel.getAttribute("data-read").split(",").map((s) => document.querySelector(s)).filter(Boolean);
+      const paint = () => {
+        line.replaceChildren();
+        els.forEach((el) => {
+          const lab = el.parentElement.querySelector("small");
+          const sp = lab && lab.querySelector('[lang="' + (document.documentElement.getAttribute("data-lang") || "en") + '"]');
+          const item = document.createElement("span");
+          const k = document.createElement("i"); k.textContent = (sp || lab || {}).textContent || "";
+          const v = document.createElement("b"); v.textContent = el.textContent;
+          item.append(k, v); line.appendChild(item);
+        });
+      };
+      els.forEach((el) => new MutationObserver(paint).observe(el, { childList: true, characterData: true, subtree: true }));
+      document.addEventListener("langchange", paint); paint();
+    });
+  });
+
+  // phones: the lesson strip in the header folds away while you scroll down
+  let lastY = 0;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    document.documentElement.classList.toggle("nav-tuck", y > lastY && y > 160);
+    lastY = y;
+  }, { passive: true });
 
   // home cards: how many "Try it" goals you've finished in each lesson
   function paintProgress() {

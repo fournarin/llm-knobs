@@ -98,12 +98,11 @@
 </div>
 
 <h2 class="section-title"><span lang="en">How the numbers are checked</span><span lang="th">ตัวเลขตรวจกันยังไง</span><span lang="zh">数字是怎么核对的</span></h2>
-<p class="section-sub"><span lang="en">If you find a mistake, open an issue and point to the source that disagrees.</span><span lang="th">ถ้าเจอจุดผิด เปิด issue แล้วชี้ไปที่แหล่งที่ขัดแย้งได้เลย</span><span lang="zh">发现错误请提 issue，并指出与之矛盾的资料。</span></p>
-<div class="features">
-  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 6h6M5 9h4"/></svg></div><b><span lang="en">Real model configs</span><span lang="th">config โมเดลจริง</span><span lang="zh">真实模型配置</span></b><p><span lang="en">Layers, heads and KV heads come from each model's <code>config.json</code>.</span><span lang="th">จำนวน layer, head และ KV head มาจาก <code>config.json</code> ของแต่ละโมเดล</span><span lang="zh">层数、head 数和 KV head 数来自各模型的 <code>config.json</code>。</span></p></div>
-  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M9.3 1.8V5h3.2"/></svg></div><b><span lang="en">Formulas from the papers</span><span lang="th">สูตรจากเปเปอร์</span><span lang="zh">公式来自论文</span></b><p><span lang="en">Each lesson cites the equation or section it uses, with a link.</span><span lang="th">ทุกบทอ้างสมการหรือหัวข้อที่ใช้ พร้อมลิงก์</span><span lang="zh">每节课都注明所用的公式或章节，并附链接。</span></p></div>
-  <div class="feature"><div class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5l3 3 7-7"/></svg></div><b><span lang="en">Claims are tested</span><span lang="th">ทุกประโยคที่อ้างตัวเลขมีเทสต์</span><span lang="zh">结论都有测试</span></b><p><span lang="en">The numbers quoted in the text run as tests: <code>node --test tests/*.test.js</code>.</span><span lang="th">ตัวเลขที่อ้างในเนื้อหาถูกเขียนเป็นเทสต์ <code>node --test tests/*.test.js</code></span><span lang="zh">正文中的数字都写成了测试：<code>node --test tests/*.test.js</code>。</span></p></div>
-</div>
+<p class="checks">
+  <span lang="en">Layer and head counts are copied from each model's <code>config.json</code>, every formula links to the paper or section it comes from, and the numbers quoted in the lessons are also written as tests, so you can check them yourself with <code>node --test tests/*.test.js</code>. If something disagrees with a source, please open an issue and link the source.</span>
+  <span lang="th">จำนวน layer และ head คัดมาจาก <code>config.json</code> ของแต่ละโมเดล ทุกสูตรมีลิงก์ไปที่เปเปอร์หรือหัวข้อต้นทาง และตัวเลขที่อ้างในบทเรียนถูกเขียนเป็นเทสต์ไว้ด้วย ลองรันเองได้ด้วย <code>node --test tests/*.test.js</code> ถ้าเจออะไรไม่ตรงกับแหล่งข้อมูล เปิด issue แล้วแปะลิงก์มาได้เลย</span>
+  <span lang="zh">层数和 head 数直接取自各模型的 <code>config.json</code>，每个公式都链接到出处论文或章节，课程里引用的数字也写成了测试，你可以自己运行 <code>node --test tests/*.test.js</code> 来核对。如果发现和资料不符，欢迎提 issue 并附上来源链接。</span>
+</p>
 
 <footer class="bottom">
   <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking, works offline. 3D by <a href="https://threejs.org">three.js</a> (MIT).</span>

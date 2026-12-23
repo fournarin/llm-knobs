@@ -23,7 +23,7 @@
   --blue: #5aa2ff;            /* draft model, cache hits, samples */
   --blue-soft: rgba(90, 162, 255, 0.12);
   --bad: #ff6b6b;
-  --ghost: rgba(255, 255, 255, 0.045);   /* empty bar tracks */
+  --ghost: rgba(255, 255, 255, 0.075);   /* empty bar tracks */
   --radius: 18px;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui,
           "Noto Sans Thai", "Thonburi", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -735,7 +735,6 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
     background: #0c0c12; backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .panel:not(.open) .control:not([data-dock]) { display: none; }
-  .panel:not(.open) > .note { display: none; }
   .dock-more {
     display: block; width: 100%; margin-top: 2px; padding: 8px 10px; border-radius: 9px; border: 1px dashed var(--line-strong);
     background: transparent; color: var(--muted); font: 500 12.5px/1 var(--sans); cursor: pointer;
@@ -757,3 +756,27 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
   #raceBench .panel .control:nth-child(3) { grid-column: 1 / -1; }
 }
 .spec-text b.big { color: #ffb07c; text-shadow: 0 0 12px rgba(255, 138, 76, 0.45); }
+@media (max-width: 560px) { .spec-tok { font-size: 10px; letter-spacing: -0.02em; } .drag-hint { display: none; } }
+.dock-read { display: none; }
+@media (max-width: 900px) {
+  .panel.has-more:not(.open) > .note { display: none; }
+  .dock-read { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font: 500 11.5px/1.3 var(--mono); }
+  .dock-read span { display: inline-flex; gap: 5px; align-items: baseline; }
+  .dock-read i { font-style: normal; color: var(--muted); font-family: var(--sans); font-size: 11px; max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dock-read b { color: var(--accent); font-weight: 600; }
+  #raceBench .panel .controls { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #raceBench .panel .control { grid-column: auto !important; }
+  #raceBench .panel .control label { font-size: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  #raceBench .panel .control label output { margin-left: 0; }
+  html.nav-tuck .nav-links { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; margin: 0; overflow: hidden; }
+  .nav-links { transition: max-height .25s, opacity .2s; max-height: 60px; }
+}
+:lang(zh) .hero h1, html[data-lang="zh"] .hero h1 { word-break: keep-all; text-wrap: balance; }
+/* lessons on wide screens: the reading column sits in the middle, like the
+   figures around it, instead of hugging the left edge */
+@media (min-width: 1100px) {
+  main > p, main > ul, main > ol:not(.facts), main > h2, main > h3,
+  main > .callout, main > ol.facts, main > .qa-list, main > ol.sources,
+  main > .page-head { max-width: 720px; margin-left: auto; margin-right: auto; }
+}
+.checks { max-width: 720px; color: var(--ink-2); line-height: 1.7; }

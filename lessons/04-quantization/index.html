@@ -46,7 +46,7 @@
     <button class="btn ghost" id="qReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
   </div>
   <div class="bench-body">
-    <div class="panel">
+    <div data-read="#qErr,#qZero,#qSize" class="panel">
       <div class="controls">
         <div class="control" data-dock>
           <label for="bits"><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span> <output id="bitsOut"></output></label>
@@ -77,14 +77,14 @@
         <span><i class="tick"></i><span lang="en">values this group can store</span><span lang="th">ค่าที่กลุ่มนี้เก็บได้</span><span lang="zh">这一组能存的值</span></span>
       </div>
       <div class="stats">
-        <div class="stat hot"><small><span lang="en">average rounding error</span><span lang="th">ความคลาดเคลื่อนเฉลี่ย</span><span lang="zh">平均舍入误差</span></small><b id="qErr"></b></div>
+        <div class="stat hot"><small><span lang="en">average error per weight (relative)</span><span lang="th">คลาดเคลื่อนเฉลี่ยต่อ weight (เทียบขนาดตัวเอง)</span><span lang="zh">每个权重的平均相对误差</span></small><b id="qErr"></b></div>
         <div class="stat"><small><span lang="en">weights turned into 0</span><span lang="th">weight ที่กลายเป็น 0</span><span lang="zh">变成 0 的权重</span></small><b id="qZero"></b></div>
         <div class="stat"><small><span lang="en">Llama 3.1 8B weights</span><span lang="th">weight ของ Llama 3.1 8B</span><span lang="zh">Llama 3.1 8B 权重大小</span></small><b id="qSize"></b></div>
       </div>
       <div class="membar" id="qMem"></div>
       <div class="fan-head">
         <b><span lang="en">The same 128 weights in 3D</span><span lang="th">weight 128 ตัวเดียวกันในแบบ 3D</span><span lang="zh">同样的 128 个权重的 3D 视图</span></b>
-        <span><span lang="en">Each line is a weight, the dot is where it lands, the frames are the values its group can store.</span><span lang="th">แต่ละเส้นคือ weight หนึ่งตัว จุดคือค่าที่ถูกปัดไป กรอบบาง ๆ คือค่าที่กลุ่มนั้นเก็บได้</span><span lang="zh">每根线是一个权重，点是它被舍入到的位置，细框是这一组能存的值。</span></span>
+        <span><span lang="en">Each line is a weight, the dot is where it lands, the frames are the values its group can store. A weight rounded to 0 fades and leaves a red dot on the plate.</span><span lang="th">แต่ละเส้นคือ weight หนึ่งตัว จุดคือค่าที่ถูกปัดไป กรอบบาง ๆ คือค่าที่กลุ่มนั้นเก็บได้ weight ที่ถูกปัดเป็น 0 จะจางลงและเหลือจุดแดงบนแผ่น</span><span lang="zh">每根线是一个权重，点是它被舍入到的位置，细框是这一组能存的值。被舍入成 0 的权重会变暗，在底板上留下一个红点。</span></span>
       </div>
       <div class="scene quant" id="quant3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above shows the same numbers."></div>
     </div>
