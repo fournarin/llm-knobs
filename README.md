@@ -21,6 +21,7 @@ Each lesson is one page: a short explanation, a bench you can play with, and the
 | 03 | [Speculative decoding: guess fast, check once](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/) | How can a small model make a big one 2 to 3 times faster without changing a single output? |
 | 04 | [Quantization: the same model in fewer bits](https://fournarin.github.io/llm-knobs/lessons/04-quantization/) | Why does one big weight make most of the others round to zero, and how do 4-bit formats avoid it? |
 | 05 | [Mixture of experts: a huge model that only uses a slice per token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/) | Why does Mixtral hold 46.7B parameters but run only 12.9B per token, and what happens when every token wants the same expert? |
+| 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |
 
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
@@ -85,6 +86,9 @@ Ideas for new lessons are welcome too. A good one has a single knob that changes
 - Jiang et al., *Mixtral of Experts*, 2024. [arXiv:2401.04088](https://arxiv.org/abs/2401.04088)
 - DeepSeek-AI, *DeepSeek-V3 Technical Report*, 2024. [arXiv:2412.19437](https://arxiv.org/abs/2412.19437)
 - Fedus, Zoph, Shazeer, *Switch Transformers*, JMLR 2022. [arXiv:2101.03961](https://arxiv.org/abs/2101.03961)
+- Su et al., *RoFormer: Enhanced Transformer with Rotary Position Embedding*, 2021. [arXiv:2104.09864](https://arxiv.org/abs/2104.09864)
+- Chen et al., *Extending Context Window of Large Language Models via Positional Interpolation*, 2023. [arXiv:2306.15595](https://arxiv.org/abs/2306.15595)
+- Peng et al., *YaRN*, 2023. [arXiv:2309.00071](https://arxiv.org/abs/2309.00071)
 
 ## License
 

@@ -297,6 +297,51 @@
     return { total: shared + E * perExpert, active: shared + k * perExpert };
   }
 
+
+  // ---------------------------------------------------------------- RoPE
+  // Rotary position embedding (Su et al., RoFormer): split a head's D numbers
+  // into D/2 pairs and turn pair i by position * theta_i, with
+  // theta_i = base^(-2i/D). Fast pairs turn a lot per token, slow ones barely.
+  function ropeThetas(base, D) {
+    const t = [];
+    for (let i = 0; i < D / 2; i++) t.push(Math.pow(base, (-2 * i) / D));
+    return t;
+  }
+  // tokens it takes pair i to turn once
+  function ropeWavelength(i, base, D) { return (2 * Math.PI) / Math.pow(base, (-2 * i) / D); }
+  // rotate a vector of D numbers to position pos (pairs are adjacent: 0-1, 2-3, ...)
+  function ropeRotate(vec, pos, base, scale) {
+    const D = vec.length, th = ropeThetas(base, D), out = new Array(D), s = scale || 1;
+    for (let i = 0; i < D / 2; i++) {
+      const a = pos * s * th[i], c = Math.cos(a), n = Math.sin(a), x = vec[2 * i], y = vec[2 * i + 1];
+      out[2 * i] = x * c - y * n; out[2 * i + 1] = x * n + y * c;
+    }
+    return out;
+  }
+  function dot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+  // attention score between a query and a key that are both all ones, `dist`
+  // tokens apart, divided by the number of pairs: the average of cos(dist * theta_i)
+  function ropeScore(dist, base, D, scale) {
+    const th = ropeThetas(base, D), s = scale || 1;
+    let sum = 0;
+    for (let i = 0; i < th.length; i++) sum += Math.cos(dist * s * th[i]);
+    return sum / th.length;
+  }
+  // how many pairs turn the key-to-query angle past anything they saw when
+  // trained on `trained` tokens. A pair that completed a full turn in training
+  // has seen every angle; a slower one has only seen 0 .. trained * theta.
+  function ropeUnseen(dist, base, trained, D, scale) {
+    const th = ropeThetas(base, D), s = scale || 1, TAU = 2 * Math.PI;
+    const out = [];
+    for (let i = 0; i < th.length; i++) {
+      const seen = trained * th[i];
+      if (seen >= TAU) continue;
+      const a = (dist * s * th[i]) % TAU;
+      if (a > seen + 1e-12) out.push(i);
+    }
+    return out;
+  }
+
   function fmtBytes(b) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let i = 0;
@@ -316,6 +361,7 @@
     expectedTokensPerRound, walltimeSpeedup, bestGamma, acceptanceRate, speculativeSample, simulateRound,
     quantize, relError, meanAbsRelError, bitsPerWeight, normals,
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
+    ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     fmtBytes, fmtInt,
   };
 

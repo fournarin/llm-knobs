@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · RoPE and long context · llm-knobs</title>
+<meta name="description" content="Turn the rotary position dials yourself. See why attention only cares how far apart two tokens are, why a model trained on 4,096 tokens breaks past that, and how position interpolation stretches it to 16k.">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js"></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js"></script>
+<script src="../../assets/vendor/three.min.js"></script>
+<script src="../../assets/vendor/three-bloom.js"></script>
+<script src="../../assets/vendor/three-extras.js"></script>
+<script src="../../assets/scene3d.js"></script>
+<script src="rope3d.js"></script>
+<script src="lesson.js" defer></script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a aria-current="page" href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson">
+
+<header class="page-head">
+<span class="chip"><span class="dot"></span><span lang="en">Lesson 06</span><span lang="th">บทที่ 06</span><span lang="zh">第 06 课</span></span>
+<h1><span lang="en">RoPE: how a model knows where each token is</span><span lang="th">RoPE: โมเดลรู้ได้ยังไงว่า token แต่ละตัวอยู่ตรงไหน</span><span lang="zh">RoPE：模型怎么知道每个 token 在哪里</span></h1>
+<p class="lede">
+  <span lang="en">Attention on its own has no idea of word order. Most models today fix that by turning the query and key vectors by an angle that grows with the position. Turn the dials below and you'll see why the score only cares how far apart two tokens are, why a model trained on 4,096 tokens gets lost past that, and how stretching the positions buys a longer context.</span>
+  <span lang="th">attention เฉย ๆ ไม่รู้ลำดับคำเลย โมเดลส่วนใหญ่ทุกวันนี้แก้ด้วยการหมุนเวกเตอร์ query และ key เป็นมุมที่โตขึ้นตามตำแหน่ง ลองหมุนหน้าปัดด้านล่างแล้วจะเห็นว่าทำไมคะแนนสนใจแค่ว่า token สองตัวห่างกันแค่ไหน ทำไมโมเดลที่เทรนมา 4,096 token ถึงหลงทางเมื่อเกินนั้น และการยืดตำแหน่งช่วยให้ context ยาวขึ้นได้ยังไง</span>
+  <span lang="zh">注意力本身不知道词的顺序。如今大多数模型的做法是：按位置把 query 和 key 向量转一个角度，位置越靠后转得越多。转动下面的表盘，你会看到为什么分数只关心两个 token 相隔多远，为什么在 4,096 个 token 上训练的模型超过这个长度就会迷路，以及拉伸位置为什么能换来更长的上下文。</span>
+</p>
+</header>
+
+<div id="guess"></div>
+
+<section class="bench" id="ropeBench">
+  <div class="bench-head">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <div class="bench-title"><span lang="en">Turn the position dials</span><span lang="th">หมุนหน้าปัดตำแหน่ง</span><span lang="zh">转动位置表盘</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="ropeReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#rScore:score:คะแนน:分数,#rUnseen:unseen:ไม่เคยเห็น:没见过">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="dist"><span lang="en">tokens between query and key</span><span lang="th">ระยะห่างระหว่าง query กับ key</span><span lang="zh">query 和 key 之间相隔的 token 数</span> <output id="distOut"></output></label>
+          <input id="dist" type="range" min="0" max="150" step="1" value="60">
+        </div>
+        <div class="control" data-dock>
+          <label for="shift"><span lang="en">move both later</span><span lang="th">เลื่อนทั้งคู่ไปข้างหลัง</span><span lang="zh">两个一起往后移</span> <output id="shiftOut"></output></label>
+          <input id="shift" type="range" min="0" max="32768" step="64" value="0">
+        </div>
+        <div class="control" data-short="model|โมเดล|模型">
+          <label><span lang="en">model (base, trained length)</span><span lang="th">โมเดล (base, ความยาวที่เทรน)</span><span lang="zh">模型（base，训练长度）</span></label>
+          <div class="seg" id="base">
+            <button data-v="10000" aria-pressed="true">Llama 2 · 10k · 4k</button><button data-v="500000" aria-pressed="false">Llama 3 · 500k · 8k</button>
+          </div>
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">position interpolation</span><span lang="th">position interpolation</span><span lang="zh">位置插值</span></label>
+          <div class="seg" id="stretch">
+            <button data-v="1" aria-pressed="true"><span lang="en">off</span><span lang="th">ปิด</span><span lang="zh">关</span></button><button data-v="4" aria-pressed="false">÷4</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="ropeNote" style="margin-top:0"></p>
+      <svg id="dials" width="100%" role="img" aria-label="Eight of the 64 rotation pairs as clock dials, from fastest to slowest"></svg>
+      <div class="legend">
+        <span><i style="background:#8fbaff"></i><span lang="en">key</span><span lang="th">key</span><span lang="zh">key</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">query</span><span lang="th">query</span><span lang="zh">query</span></span>
+        <span><i style="background:rgba(143,186,255,0.25)"></i><span lang="en">angles this pair saw in training</span><span lang="th">มุมที่คู่นี้เคยเห็นตอนเทรน</span><span lang="zh">这一对在训练中见过的角度</span></span>
+        <span><i style="background:var(--bad)"></i><span lang="en">never seen</span><span lang="th">ไม่เคยเห็น</span><span lang="zh">从没见过</span></span>
+      </div>
+      <svg id="scoreChart" width="100%" role="img" aria-label="Attention score between two identical vectors as the distance grows"></svg>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">attention score</span><span lang="th">คะแนน attention</span><span lang="zh">注意力分数</span></small><b id="rScore"></b></div>
+        <div class="stat"><small><span lang="en">pairs at an angle never seen</span><span lang="th">คู่ที่อยู่ในมุมที่ไม่เคยเห็น</span><span lang="zh">处在没见过角度的对数</span></small><b id="rUnseen"></b></div>
+        <div class="stat"><small><span lang="en">slowest pair turns once every</span><span lang="th">คู่ที่ช้าที่สุดหมุนครบรอบทุก</span><span lang="zh">最慢的一对转一圈需要</span></small><b id="rWave"></b></div>
+      </div>
+      <div class="fan-head">
+        <b><span lang="en">The same pairs in 3D</span><span lang="th">คู่เดียวกันในแบบ 3D</span><span lang="zh">同样的对的 3D 视图</span></b>
+        <span><span lang="en">Positions run left to right from the key. Each coil is one pair turning as the position grows: tight coils are fast pairs, loose ones slow. The lit floor is the distance seen in training; coil past it turns red where the angle is new.</span><span lang="th">ตำแหน่งเรียงจากซ้ายไปขวา เริ่มที่ key แต่ละขดคือคู่หนึ่งที่หมุนไปตามตำแหน่ง ขดแน่นคือคู่ที่หมุนเร็ว ขดหลวมคือคู่ที่หมุนช้า พื้นที่สว่างคือระยะที่เคยเห็นตอนเทรน เลยจากนั้นขดจะเป็นสีแดงตรงที่มุมเป็นของใหม่</span><span lang="zh">位置从 key 开始从左往右排。每一圈螺旋是一对随位置转动：绕得紧的是快的对，绕得松的是慢的对。亮着的地面是训练中见过的距离，超出之后，角度是新的地方螺旋会变红。</span></span>
+      </div>
+      <div class="scene rope" id="rope3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The dials above show the same angles."></div>
+    </div>
+  </div>
+  <div id="missions"></div>
+  <div class="bench-foot">
+    <div class="formula" id="ropeFormula"></div>
+    <p class="note">
+      <span lang="en">Each head here has 128 numbers, so 64 pairs, as in Llama. The dials show 8 of the 64. The query and key are both all ones, so the score is simply the average of cos(distance × θ) over the 64 pairs; with real vectors the shape changes but the rule that only distance matters stays.</span>
+      <span lang="th">แต่ละ head ในหน้านี้มีตัวเลข 128 ตัว จึงมี 64 คู่ เหมือน Llama หน้าปัดแสดง 8 จาก 64 คู่ query และ key เป็นเลข 1 ทั้งหมด คะแนนจึงเป็นแค่ค่าเฉลี่ยของ cos(ระยะห่าง × θ) ทั้ง 64 คู่ ถ้าเป็นเวกเตอร์จริงรูปกราฟจะเปลี่ยน แต่กฎที่ว่าสนใจแค่ระยะห่างยังเหมือนเดิม</span>
+      <span lang="zh">这里每个 head 有 128 个数，也就是 64 对，和 Llama 一样。表盘显示了其中 8 对。query 和 key 全是 1，所以分数就是 64 对的 cos(距离 × θ) 的平均值。换成真实向量，曲线形状会变，但“只看距离”这条规律不变。</span>
+    </p>
+  </div>
+</section>
+
+<h2><span lang="en">How the dials work</span><span lang="th">หน้าปัดทำงานยังไง</span><span lang="zh">表盘是怎么工作的</span></h2>
+<div class="analogy">
+  <span lang="en"><b>Picture a clock with 64 hands.</b> The second hand tells you the exact moment but forgets the hour after a minute. The hour hand barely moves, so it tells morning from evening but not 10:01 from 10:02. Reading all the hands together gives you the time precisely and over a long span. RoPE does the same with positions.</span>
+  <span lang="th"><b>นึกถึงนาฬิกาที่มี 64 เข็ม</b> เข็มวินาทีบอกเวลาละเอียด แต่ผ่านไปหนึ่งนาทีก็วนกลับมาที่เดิม เข็มชั่วโมงแทบไม่ขยับ บอกได้ว่าเช้าหรือเย็น แต่แยก 10:01 กับ 10:02 ไม่ออก อ่านทุกเข็มรวมกันจึงได้เวลาที่ทั้งละเอียดและครอบคลุมช่วงยาว RoPE ทำแบบเดียวกันกับตำแหน่ง</span>
+  <span lang="zh"><b>想象一个有 64 根指针的钟。</b>秒针能精确到那一刻，但一分钟后就转回原处。时针几乎不动，能分清早上和晚上，却分不清 10:01 和 10:02。把所有指针一起读，就能既精确又覆盖很长的时间。RoPE 对位置做的就是这件事。</span>
+</div>
+<ol class="facts">
+  <li><span lang="en"><b>Only the query and key turn.</b> In every layer, after the model computes q and k, each pair of numbers is rotated by position × θ. The values are left alone, because position only needs to affect who attends to whom.</span><span lang="th"><b>หมุนแค่ query กับ key</b> ในทุก layer หลังโมเดลคำนวณ q และ k แล้ว ตัวเลขแต่ละคู่จะถูกหมุนเป็นมุม ตำแหน่ง × θ ส่วน value ไม่ถูกหมุน เพราะตำแหน่งต้องมีผลแค่กับว่าใครจะสนใจใคร</span><span lang="zh"><b>只转 query 和 key。</b>每一层算出 q 和 k 之后，每一对数都按“位置 × θ”转一个角度。value 不动，因为位置只需要影响谁关注谁。</span></li>
+  <li><span lang="en"><b>Only the distance shows up in the score.</b> Turning two arrows by the same extra angle doesn't change the angle between them, so q·k depends on how far apart the tokens are, not where they sit. That's why "move both later" leaves the score alone.</span><span lang="th"><b>คะแนนเห็นแค่ระยะห่าง</b> ถ้าหมุนลูกศรสองอันเพิ่มเป็นมุมเท่ากัน มุมระหว่างมันก็ไม่เปลี่ยน q·k จึงขึ้นกับว่า token ห่างกันเท่าไร ไม่ใช่อยู่ตรงไหน นี่คือเหตุผลที่ปุ่ม "เลื่อนทั้งคู่ไปข้างหลัง" ไม่ทำให้คะแนนเปลี่ยน</span><span lang="zh"><b>分数里只剩距离。</b>把两支箭头多转同样的角度，它们之间的夹角不变，所以 q·k 只取决于两个 token 相隔多远，而不是它们在哪。这就是“两个一起往后移”不改变分数的原因。</span></li>
+  <li><span lang="en"><b>Each pair turns at its own speed.</b> Pair i turns by θ = base<sup>−2i/128</sup> per token. With base 10,000 the fastest pair goes round every 6.3 tokens and the slowest every 54,000 or so. Fast pairs tell neighbours apart; slow pairs tell near from far.</span><span lang="th"><b>แต่ละคู่หมุนด้วยความเร็วของตัวเอง</b> คู่ที่ i หมุน θ = base<sup>−2i/128</sup> ต่อหนึ่ง token ถ้า base เป็น 10,000 คู่ที่เร็วที่สุดหมุนครบรอบทุก 6.3 token และคู่ที่ช้าที่สุดราว ๆ ทุก 54,000 token คู่ที่เร็วช่วยแยกคำที่อยู่ติดกัน คู่ที่ช้าช่วยแยกใกล้กับไกล</span><span lang="zh"><b>每一对按自己的速度转。</b>第 i 对每个 token 转 θ = base<sup>−2i/128</sup>。base 为 10,000 时，最快的一对每 6.3 个 token 转一圈，最慢的大约每 54,000 个 token 转一圈。快的对用来分辨相邻的词，慢的对用来分辨远近。</span></li>
+</ol>
+
+<h2><span lang="en">Why longer prompts break</span><span lang="th">ทำไม prompt ที่ยาวเกินถึงพัง</span><span lang="zh">为什么提示太长会出问题</span></h2>
+<p>
+  <span lang="en"><b class="lead">The slow pairs never finished a turn in training.</b> Llama 2 was trained on 4,096 tokens. The 18 pairs that take longer than that to go round only ever saw part of their circle. Put the key 16,000 tokens back and 13 of them point somewhere the model has never seen, which is what makes quality fall apart past the trained length. The other 5 have wrapped round into angles they did see, which doesn't help either, because a far token now looks like a near one.</span>
+  <span lang="th"><b class="lead">คู่ที่หมุนช้าไม่เคยหมุนครบรอบตอนเทรน</b> Llama 2 เทรนมาด้วย 4,096 token คู่ 18 คู่ที่ใช้เวลาหมุนครบรอบนานกว่านั้น เคยเห็นแค่บางส่วนของวงกลม ถ้าวาง key ไว้ห่าง 16,000 token จะมี 13 คู่ที่ชี้ไปในมุมที่โมเดลไม่เคยเห็น นี่คือสาเหตุที่คุณภาพพังเมื่อเกินความยาวที่เทรน อีก 5 คู่วนกลับเข้ามาในมุมที่เคยเห็น ซึ่งก็ไม่ช่วยอยู่ดี เพราะ token ที่อยู่ไกลจะดูเหมือนอยู่ใกล้</span>
+  <span lang="zh"><b class="lead">慢的对在训练中从没转满一圈。</b>Llama 2 在 4,096 个 token 上训练。转一圈需要更久的那 18 对，只见过圆的一部分。把 key 放到 16,000 个 token 之前，其中 13 对会指向模型从没见过的角度，这就是超过训练长度后质量崩掉的原因。另外 5 对已经绕回到见过的角度，但这也帮不上忙，因为远处的 token 看起来像近处的。</span>
+</p>
+<p>
+  <span lang="en"><b class="lead">Position interpolation squeezes the positions back in.</b> Chen et al. divided every position by the stretch factor, so 16,384 tokens map onto the 4,096 the model knows, then fine-tuned for under 1,000 steps. That took LLaMA models up to 32,768 tokens. The price is that neighbours sit closer together, which blurs the fast pairs. Newer methods such as YaRN stretch the slow pairs and leave the fast ones alone. Llama 3.1 does this too: base 500,000, trained on 8,192, then the slow pairs are stretched 8× to reach 131,072 while pairs that turn within 2,048 tokens are untouched.</span>
+  <span lang="th"><b class="lead">position interpolation บีบตำแหน่งกลับเข้ามา</b> Chen และคณะหารทุกตำแหน่งด้วยตัวคูณที่ต้องการยืด 16,384 token จึงไปอยู่ในช่วง 4,096 ที่โมเดลรู้จัก แล้ว fine-tune ต่อไม่ถึง 1,000 ขั้น วิธีนี้พาโมเดล LLaMA ไปได้ถึง 32,768 token ราคาที่ต้องจ่ายคือคำที่อยู่ติดกันถูกบีบให้ใกล้กันขึ้น คู่ที่หมุนเร็วจึงแยกคำได้แย่ลง วิธีใหม่ ๆ อย่าง YaRN จึงยืดแค่คู่ที่หมุนช้าและไม่แตะคู่ที่เร็ว Llama 3.1 ก็ทำแบบนี้ base 500,000 เทรนมา 8,192 token แล้วยืดคู่ที่ช้า 8 เท่าจนถึง 131,072 ส่วนคู่ที่หมุนครบรอบภายใน 2,048 token ไม่ถูกแตะเลย</span>
+  <span lang="zh"><b class="lead">位置插值把位置压回来。</b>Chen 等人把每个位置都除以拉伸倍数，这样 16,384 个 token 就落进模型熟悉的 4,096 里，再微调不到 1,000 步。这让 LLaMA 模型撑到了 32,768 个 token。代价是相邻的词挨得更近，快的对就变得模糊。YaRN 等更新的方法只拉伸慢的对，不动快的对。Llama 3.1 也是这么做的：base 500,000，在 8,192 上训练，然后把慢的对拉伸 8 倍到 131,072，而 2,048 个 token 内就能转满一圈的对完全不动。</span>
+</p>
+
+<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<p class="section-sub"><span lang="en">The last one comes up a lot when people ask about long context.</span><span lang="th">ข้อสุดท้ายถูกถามบ่อยเวลาคุยเรื่อง context ยาว</span><span lang="zh">最后一题在讨论长上下文时经常被问到。</span></p>
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Why does RoPE turn q and k but not v?</span><span lang="th">ทำไม RoPE หมุน q กับ k แต่ไม่หมุน v</span><span lang="zh">为什么 RoPE 转 q 和 k，却不转 v？</span></summary>
+  <p><span lang="en">Position only needs to change the scores, and the scores come from q·k. The values carry what a token says; once the scores decide how much of each to mix, the values don't need to know where they came from.</span><span lang="th">ตำแหน่งต้องมีผลแค่กับคะแนน และคะแนนมาจาก q·k ส่วน value คือเนื้อหาที่ token นั้นพูด พอคะแนนตัดสินแล้วว่าจะผสมแต่ละตัวมากน้อยแค่ไหน value ก็ไม่ต้องรู้ว่ามาจากตำแหน่งไหน</span><span lang="zh">位置只需要影响分数，而分数来自 q·k。value 承载的是 token 说了什么；分数一旦决定每个 token 混入多少，value 就不需要知道自己来自哪里。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Llama 3 raised the base from 10,000 to 500,000. What does that change?</span><span lang="th">Llama 3 เพิ่ม base จาก 10,000 เป็น 500,000 แล้วมีอะไรเปลี่ยน</span><span lang="zh">Llama 3 把 base 从 10,000 提高到 500,000，这改变了什么？</span></summary>
+  <p><span lang="en">Every pair except the first turns more slowly. The slowest now needs about 2.6 million tokens to go round, so far-apart tokens stay distinguishable over a much longer range. Try it on the bench: the score falls off more gently.</span><span lang="th">ทุกคู่ยกเว้นคู่แรกหมุนช้าลง คู่ที่ช้าที่สุดต้องใช้ราว 2.6 ล้าน token ถึงจะครบรอบ token ที่อยู่ห่างกันจึงยังแยกออกได้ในช่วงที่ยาวขึ้นมาก ลองในเครื่องทดลองดู คะแนนจะลดลงช้ากว่าเดิม</span><span lang="zh">除了第一对，每一对都转得更慢。最慢的一对现在要大约 260 万个 token 才转一圈，所以相隔很远的 token 在长得多的范围内仍能分清。在实验台上试试：分数下降得更平缓。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">What do you lose with plain position interpolation?</span><span lang="th">position interpolation แบบธรรมดาเสียอะไรไป</span><span lang="zh">简单的位置插值会损失什么？</span></summary>
+  <p><span lang="en">Resolution between neighbours. Dividing by 4 means two adjacent tokens are only a quarter of a step apart, so the fast pairs that told them apart now barely move between them. That's why YaRN and Llama 3.1 stretch only the slow pairs.</span><span lang="th">ความละเอียดระหว่างคำที่อยู่ติดกัน การหารด้วย 4 ทำให้ token ที่อยู่ติดกันห่างกันแค่หนึ่งในสี่ขั้น คู่ที่หมุนเร็วซึ่งเคยใช้แยกพวกมันจึงแทบไม่ขยับระหว่างสองตัวนั้น นี่คือเหตุผลที่ YaRN และ Llama 3.1 ยืดแค่คู่ที่หมุนช้า</span><span lang="zh">相邻词之间的分辨率。除以 4 之后，相邻两个 token 只隔四分之一步，原本用来区分它们的快的对在两者之间几乎不动。所以 YaRN 和 Llama 3.1 只拉伸慢的对。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Why not just train on long sequences from the start?</span><span lang="th">ทำไมไม่เทรนด้วยข้อความยาว ๆ ตั้งแต่แรกเลย</span><span lang="zh">为什么不一开始就用长序列训练？</span></summary>
+  <p><span lang="en">Attention work grows with the square of the length, and long, useful training documents are rare. Training mostly at a few thousand tokens and then extending with a short fine-tune is far cheaper, which is what Llama 3.1 and most long-context models do.</span><span lang="th">งานของ attention โตตามกำลังสองของความยาว และเอกสารยาว ๆ ที่มีประโยชน์ก็หายาก การเทรนส่วนใหญ่ที่ไม่กี่พัน token แล้วค่อยยืดด้วยการ fine-tune สั้น ๆ ถูกกว่ามาก Llama 3.1 และโมเดล context ยาวส่วนใหญ่ก็ทำแบบนี้</span><span lang="zh">注意力的计算量随长度的平方增长，而又长又有用的训练文档很少。大部分时间在几千个 token 上训练，再用一次短的微调去扩展，要便宜得多。Llama 3.1 和大多数长上下文模型都是这么做的。</span></p>
+</details>
+</div>
+
+<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Su et al. <em>RoFormer: Enhanced Transformer with Rotary Position Embedding.</em> 2021. <a href="https://arxiv.org/abs/2104.09864">arXiv:2104.09864</a> <span lang="en">(the rotation, θ = 10000<sup>−2i/d</sup>, relative position property)</span><span lang="th">(การหมุน θ = 10000<sup>−2i/d</sup> และคุณสมบัติเรื่องตำแหน่งสัมพัทธ์)</span><span lang="zh">（旋转、θ = 10000<sup>−2i/d</sup>、相对位置性质）</span></li>
+  <li>Chen et al. <em>Extending Context Window of Large Language Models via Positional Interpolation.</em> 2023. <a href="https://arxiv.org/abs/2306.15595">arXiv:2306.15595</a> <span lang="en">(dividing positions, under 1,000 fine-tuning steps, up to 32,768 tokens)</span><span lang="th">(การหารตำแหน่ง, fine-tune ไม่ถึง 1,000 ขั้น, ถึง 32,768 token)</span><span lang="zh">（缩放位置、不到 1,000 步微调、最长 32,768 个 token）</span></li>
+  <li>Peng et al. <em>YaRN: Efficient Context Window Extension of Large Language Models.</em> 2023. <a href="https://arxiv.org/abs/2309.00071">arXiv:2309.00071</a></li>
+  <li>Touvron et al. <em>Llama 2: Open Foundation and Fine-Tuned Chat Models.</em> 2023. <a href="https://arxiv.org/abs/2307.09288">arXiv:2307.09288</a> <span lang="en">(4,096-token context)</span><span lang="th">(context 4,096 token)</span><span lang="zh">（4,096 个 token 的上下文）</span></li>
+  <li>Llama Team, Meta. <em>The Llama 3 Herd of Models.</em> 2024. <a href="https://arxiv.org/abs/2407.21783">arXiv:2407.21783</a> <span lang="en">(RoPE base 500,000; 128K context)</span><span lang="th">(RoPE base 500,000, context 128K)</span><span lang="zh">（RoPE base 500,000；128K 上下文）</span></li>
+</ol>
+
+<nav class="pager">
+  <a href="../05-mixture-of-experts/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 05 · <span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></b></a>
+  <a class="next" href="../../index.html"><small><span lang="en">Back to</span><span lang="th">กลับไปที่</span><span lang="zh">返回</span></small><b><span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span> →</b></a>
+</nav>
+
+</main>
+</body>
+</html>

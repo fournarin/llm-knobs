@@ -19,7 +19,7 @@
 <body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="lessons/01-sampling/index.html"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a><a href="lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a><a href="lessons/04-quantization/index.html"><span class="n">04</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></a></div>
+  <div class="nav-links"><a href="lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a></div>
   <div class="nav-right">
     <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
     <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -30,7 +30,7 @@
 
 <section class="hero">
   <div>
-    <span class="chip"><span class="dot"></span><span lang="en">5 interactive lessons · EN · ไทย · 中文</span><span lang="th">5 บทเรียนแบบกดเล่นได้ · EN · ไทย · 中文</span><span lang="zh">5 节可交互课程 · EN · ไทย · 中文</span></span>
+    <span class="chip"><span class="dot"></span><span lang="en">6 interactive lessons · EN · ไทย · 中文</span><span lang="th">6 บทเรียนแบบกดเล่นได้ · EN · ไทย · 中文</span><span lang="zh">6 节可交互课程 · EN · ไทย · 中文</span></span>
     <h1>
       <span lang="en"><span class="grad">Turn a knob.</span><br><span class="grad-accent">Watch an LLM think.</span></span>
       <span lang="th"><span class="grad">หมุนปุ่ม</span><br><span class="grad-accent">แล้วดู LLM คิด</span></span>
@@ -94,15 +94,16 @@
       <p><span lang="en">Route 16 tokens to the experts, watch the popular ones overflow, and see why a 47B model costs about 13B per token.</span><span lang="th">ส่ง token 16 ตัวไปหา expert ดู expert ยอดนิยมงานล้น และดูว่าทำไมโมเดล 47B ใช้จริงแค่ราว 13B ต่อ token</span><span lang="zh">把 16 个 token 分给专家，看热门专家溢出，再看为什么 47B 的模型每个 token 只算约 13B。</span></p>
     </div>
   </a>
-  <div class="card next-card">
+  <a class="card" href="lessons/06-rope/index.html">
+    <div class="thumb"><img src="assets/thumbs/06.jpg" alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length" loading="lazy" width="800" height="450"></div>
     <div class="body">
-      <span class="n"><span lang="en">Next up</span><span lang="th">บทต่อไป</span><span lang="zh">接下来</span></span>
-      <div class="soon-item"><span class="n">06</span><b><span lang="en">RoPE and long context</span><span lang="th">RoPE กับ context ยาว</span><span lang="zh">RoPE 与长上下文</span></b><small><span lang="en">how position gets into attention</span><span lang="th">ตำแหน่งของคำเข้าไปอยู่ใน attention ได้ยังไง</span><span lang="zh">位置信息怎样进入 attention</span></small>    </div>
-      <div class="soon-item"><span class="n">07</span><b>Prompt caching</b><small><span lang="en">reusing the KV cache across requests</span><span lang="th">ใช้ KV cache ซ้ำข้ามคำขอ</span><span lang="zh">在请求之间复用 KV cache</span></small></div>
-      <div class="soon-item"><span class="n">08</span><b><span lang="en">Retrieval for RAG</span><span lang="th">การค้นเอกสารสำหรับ RAG</span><span lang="zh">RAG 的检索</span></b><small><span lang="en">embeddings, search and reranking</span><span lang="th">embedding การค้น และการจัดอันดับใหม่</span><span lang="zh">向量、检索与重排</span></small></div>
+      <span class="n">06</span><span class="card-progress" data-mission="rope:4"></span>
+      <h3><span lang="en">RoPE and long context</span><span lang="th">RoPE กับ context ยาว</span><span lang="zh">RoPE 与长上下文</span></h3>
+      <p><span lang="en">Turn 64 clock hands that tell the model where each token is, and see why a 4k model gets lost at 16k.</span><span lang="th">หมุนเข็มนาฬิกา 64 อันที่บอกโมเดลว่า token อยู่ตรงไหน แล้วดูว่าทำไมโมเดล 4k ถึงหลงทางที่ 16k</span><span lang="zh">转动告诉模型每个 token 位置的 64 根指针，看看为什么 4k 的模型到了 16k 会迷路。</span></p>
     </div>
-  </div>
+  </a>
 </div>
+<p class="coming"><span lang="en">Coming next: prompt caching, then retrieval for RAG.</span><span lang="th">บทต่อไป: prompt caching แล้วตามด้วยการค้นเอกสารสำหรับ RAG</span><span lang="zh">接下来：prompt caching，然后是 RAG 的检索。</span></p>
 
 <h2 class="section-title"><span lang="en">How the numbers are checked</span><span lang="th">ตัวเลขตรวจกันยังไง</span><span lang="zh">数字是怎么核对的</span></h2>
 <p class="checks">

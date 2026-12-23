@@ -21,6 +21,7 @@
 | 03 | [Speculative decoding: เดาเร็ว ตรวจทีเดียว](https://fournarin.github.io/llm-knobs/lessons/03-speculative-decoding/?lang=th) | โมเดลเล็กทำให้โมเดลใหญ่เร็วขึ้น 2 ถึง 3 เท่าได้ยังไง โดยผลลัพธ์ไม่เปลี่ยนเลยสักตัว |
 | 04 | [Quantization: โมเดลเดิม แต่ใช้ bit น้อยลง](https://fournarin.github.io/llm-knobs/lessons/04-quantization/?lang=th) | ทำไม weight ใหญ่ตัวเดียวทำให้ตัวอื่นส่วนใหญ่ถูกปัดเป็นศูนย์ และฟอร์แมต 4 bit แก้ยังไง |
 | 05 | [Mixture of experts: โมเดลใหญ่มาก แต่ใช้แค่ส่วนเดียวต่อ token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/?lang=th) | ทำไม Mixtral มีพารามิเตอร์ 46.7B แต่ใช้จริงแค่ 12.9B ต่อ token และจะเกิดอะไรขึ้นถ้าทุก token อยากไปหา expert ตัวเดียวกัน |
+| 06 | [RoPE: โมเดลรู้ได้ยังไงว่า token แต่ละตัวอยู่ตรงไหน](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=th) | ทำไม attention สนใจแค่ว่า token สองตัวห่างกันแค่ไหน และทำไมโมเดลที่เทรนมา 4,096 token ถึงหลงทางที่ 16,000 |
 
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">

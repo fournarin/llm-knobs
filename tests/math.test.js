@@ -278,3 +278,34 @@ test("lesson 05 goals: balancing removes the drops at 1.25; without it you need 
   assert.equal(moeRun(8, 2, false, 1.5).dropped, 1);
   assert.equal(moeRun(8, 2, false, 1.75).dropped, 0);
 });
+
+// ---------------------------------------------------------------- lesson 06
+test("RoPE: the score only depends on how far apart the two tokens are", () => {
+  const r = LK.rng(3), q = [], k = [];
+  for (let i = 0; i < 16; i++) { q.push(r() - 0.5); k.push(r() - 0.5); }
+  const a = LK.dot(LK.ropeRotate(q, 120, 10000), LK.ropeRotate(k, 100, 10000));
+  const b = LK.dot(LK.ropeRotate(q, 1120, 10000), LK.ropeRotate(k, 1100, 10000));
+  close(a, b, 1e-9);
+  close(LK.dot(LK.ropeRotate(q, 0, 10000), LK.ropeRotate(k, 0, 10000)), LK.dot(q, k), 1e-12);
+});
+
+test("lesson 06 text: base 10,000 with 128 numbers per head: fastest pair turns every 6.3 tokens, slowest every ~54,000; 18 pairs take longer than 4,096", () => {
+  close(LK.ropeWavelength(0, 1e4, 128), 2 * Math.PI, 1e-9);
+  close(LK.ropeWavelength(63, 1e4, 128), 54410, 1);
+  let n = 0; for (let i = 0; i < 64; i++) if (LK.ropeWavelength(i, 1e4, 128) > 4096) n++;
+  assert.equal(n, 18);
+});
+
+test("lesson 06 guess: Llama 2 (base 10,000, trained on 4,096) at 16,000 tokens apart: 13 pairs show an unseen angle; position interpolation x4 fixes it", () => {
+  assert.equal(LK.ropeUnseen(16000, 1e4, 4096, 128).length, 13);
+  assert.equal(LK.ropeUnseen(4096, 1e4, 4096, 128).length, 0);
+  assert.equal(LK.ropeUnseen(16000, 1e4, 4096, 128, 0.25).length, 0);
+  assert.equal(LK.ropeUnseen(16000, 5e5, 8192, 128).length, 25);
+});
+
+test("lesson 06: the all-ones score starts at 1 and falls off with distance", () => {
+  close(LK.ropeScore(0, 1e4, 128), 1, 1e-12);
+  assert.ok(LK.ropeScore(10, 1e4, 128) < LK.ropeScore(1, 1e4, 128));
+  assert.ok(LK.ropeScore(1000, 1e4, 128) < LK.ropeScore(100, 1e4, 128));
+  close(LK.ropeScore(1000, 1e4, 128), 0.159, 0.001);
+});
