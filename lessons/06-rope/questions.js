@@ -124,5 +124,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "One pair turns 0.02 radians per token. The query and key start out identical and sit 50 tokens apart. The pair's score is the cosine of the angle between them. What is it?",
+        th: "คู่หนึ่งหมุน 0.02 เรเดียนต่อ token query กับ key เหมือนกันตอนเริ่มและห่างกัน 50 token คะแนนของคู่นี้คือ cosine ของมุมระหว่างกัน ได้เท่าไหร่",
+        zh: "某数对每个 token 转 0.02 弧度。query 和 key 原本相同，相隔 50 个 token。这一对的分数是夹角的余弦，是多少？",
+      },
+      unit: { en: "points", th: "คะแนน", zh: "分" },
+      answer: 0.54, tol: 0.01, calc: () => Math.cos(50 * 0.02),
+      working: {
+        en: "The angle is 50 × 0.02 = 1 radian, and cos(1) = 0.54.",
+        th: "มุมคือ 50 × 0.02 = 1 เรเดียน และ cos(1) = 0.54",
+        zh: "夹角是 50 × 0.02 = 1 弧度，cos(1) = 0.54。",
+      },
+      slips: [
+        { near: 1, tol: 0.004, say: { en: "1 is the angle in radians. Now take its cosine.", th: "1 คือมุมเป็นเรเดียน เอาไปหา cosine ต่อ", zh: "1 是弧度数，还要取余弦。" } },
+        { near: 0.02, tol: 0.001, say: { en: "That is how far it turns over a single token.", th: "นั่นคือมุมที่หมุนใน token เดียว", zh: "那是一个 token 转过的角度。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
