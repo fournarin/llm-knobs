@@ -185,5 +185,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model has 46.7 billion parameters, 12.9 billion of them used per token. Stored in 16 bits, how many GB must you load?",
+        th: "โมเดลมี 46.7 พันล้านพารามิเตอร์ แต่ละ token ใช้ 12.9 พันล้าน ถ้าเก็บด้วย 16 bit ต้องโหลดกี่ GB",
+        zh: "模型有 467 亿参数，每个 token 用到 129 亿。用 16 位存储，要加载多少 GB？",
+      },
+      unit: { en: "GB", th: "GB", zh: "GB" },
+      answer: 93.4, tol: 0.7, calc: () => 46.7 * 2,
+      working: {
+        en: "Every expert has to be there: 46.7 billion × 2 bytes = 93.4 GB, about 87 GiB.",
+        th: "expert ทุกตัวต้องอยู่ครบ 46.7 พันล้าน × 2 ไบต์ = 93.4 GB หรือราว 87 GiB",
+        zh: "所有专家都要在：467 亿 × 2 字节 = 93.4 GB，约 87 GiB。",
+      },
+      slips: [
+        { near: 25.8, tol: 0.3, say: { en: "That loads only what one token uses. The next token may pick other experts.", th: "นั่นโหลดแค่ส่วนที่ token เดียวใช้ แต่ token ถัดไปอาจเลือก expert ตัวอื่น", zh: "那只加载了一个 token 用到的部分，下一个 token 可能选别的专家。" } },
+        { near: 46.7, tol: 0.1, say: { en: "16 bits is 2 bytes per parameter.", th: "16 bit คือ 2 ไบต์ต่อพารามิเตอร์", zh: "16 位是每个参数 2 字节。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
