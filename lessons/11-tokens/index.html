@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 · Tokens · llm-knobs</title>
+<meta name="description" content="Train a real byte-pair tokenizer in your browser. Watch letters join into words, see why the same sentence in Thai can cost several times more than in English, and what happens to a language the tokenizer hardly saw.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="11 · Tokens · llm-knobs">
+<meta property="og:description" content="Train a real byte-pair tokenizer in your browser. Watch letters join into words, see why the same sentence in Thai can cost several times more than in English, and what happens to a language the tokenizer hardly saw.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/11-tokens/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/11.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/11-tokens/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 11</span><span lang="th">บทที่ 11</span><span lang="zh">第 11 课</span></p>
+<h1><span lang="en">Tokens: the pieces a model reads instead of letters</span><span lang="th">Token: ชิ้นส่วนที่โมเดลอ่านแทนตัวอักษร</span><span lang="zh">Token：模型读的不是字母，而是碎片</span></h1>
+<p class="lede">
+  <span lang="en">A model never sees your text. It sees numbers, one for each piece the tokenizer cut it into. Which pieces exist was decided once, by counting what appears most in some pile of text. If your language was rare in that pile, it gets cut into crumbs, and you pay for every crumb. Below you train a small tokenizer yourself.</span>
+  <span lang="th">โมเดลไม่เคยเห็นข้อความของคุณ มันเห็นแต่ตัวเลข หนึ่งตัวต่อหนึ่งชิ้นที่ tokenizer ตัดไว้ ชิ้นไหนมีบ้างถูกกำหนดไว้ครั้งเดียวจากการนับว่าอะไรเจอบ่อยในกองข้อความหนึ่ง ถ้าภาษาของคุณมีน้อยในกองนั้น มันจะถูกตัดเป็นเศษเล็กเศษน้อย และคุณจ่ายเงินทุกเศษ ด้านล่างนี้คุณจะได้เทรน tokenizer เล็ก ๆ เอง</span>
+  <span lang="zh">模型从来看不到你的文字。它看到的是数字，tokenizer 切出的每一块对应一个。有哪些块，是一次性定下来的：数一数某堆文本里什么出现得最多。如果你的语言在那堆文本里很少见，就会被切得很碎，而每一块碎屑都要付钱。下面你来亲手训练一个小的 tokenizer。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Explain how a tokenizer decides where to cut</span><span lang="th">อธิบายได้ว่า tokenizer ตัดสินใจตัดตรงไหนยังไง</span><span lang="zh">说明 tokenizer 怎样决定在哪里切</span></li>
+    <li><span lang="en">Say why some languages cost more tokens than others</span><span lang="th">บอกได้ว่าทำไมบางภาษาใช้ token มากกว่า</span><span lang="zh">说清为什么有些语言要用更多 token</span></li>
+    <li><span lang="en">Guess which tasks go wrong because of tokens</span><span lang="th">เดาได้ว่างานแบบไหนพลาดเพราะเรื่อง token</span><span lang="zh">判断哪些任务会因为 token 而出错</span></li>
+  </ul>
+  <p><span lang="en">You can start here. No earlier lesson is needed.</span><span lang="th">เริ่มที่บทนี้ได้เลย ไม่ต้องผ่านบทไหนมาก่อน</span><span lang="zh">可以直接从这里开始，不需要先学别的课。</span></p>
+</div>
+
+<h2 id="how-it-learns-to-cut"><span lang="en">How it learns to cut</span><span lang="th">มันเรียนวิธีตัดยังไง</span><span lang="zh">它怎样学会切分</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Like shorthand.</b> You take notes all day and notice that you keep writing “the” and “ing”, so you invent one squiggle for each. After a while common words are a single stroke, and rare names are still spelled out letter by letter.</span>
+  <span lang="th"><b>เหมือนการจดชวเลข</b> คุณจดทั้งวันแล้วสังเกตว่าเขียนคำว่า “ที่” กับ “การ” ซ้ำบ่อย ก็เลยคิดเครื่องหมายแทนอย่างละขีด ผ่านไปสักพักคำที่ใช้บ่อยเขียนขีดเดียวจบ ส่วนชื่อแปลก ๆ ยังต้องสะกดทีละตัว</span>
+  <span lang="zh"><b>就像速记。</b>你记了一天笔记，发现老在写“的”和“我们”，于是各造一个符号。慢慢地，常用词一笔就写完，少见的名字还得一个字一个字写。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">Count the pairs, join the most common one, repeat.</b> At the start every byte is its own piece. The tokenizer finds the two neighbours that appear together most often, glues them into a new piece, and counts again. In English “t” and “h” join early, then “the”. Each round adds one piece to the vocabulary.</span>
+  <span lang="th"><b class="lead">นับคู่ที่ติดกัน รวมคู่ที่เจอบ่อยสุด แล้วทำซ้ำ</b> ตอนเริ่ม ทุกไบต์คือหนึ่งชิ้น tokenizer หาสองชิ้นที่อยู่ติดกันบ่อยที่สุด รวมเป็นชิ้นใหม่ แล้วนับอีกรอบ ในภาษาอังกฤษ “t” กับ “h” จะรวมกันเร็ว จากนั้นก็เป็น “the” แต่ละรอบเพิ่มหนึ่งชิ้นในคลังคำ</span>
+  <span lang="zh"><b class="lead">数相邻的对，合并最常见的那一对，重复。</b>一开始每个字节都是独立的一块。tokenizer 找出最常挨在一起的两块，粘成新的一块，再重新数。英语里“t”和“h”很早就合并，然后是“the”。每一轮给词表增加一块。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">After training it never changes.</b> The model learns one row of numbers for each piece, so the list has to stay fixed. That is why a new word, a new emoji or a language that was missing gets built from small pieces for ever.</span>
+  <span lang="th"><b class="lead">เทรนเสร็จแล้วจะไม่เปลี่ยนอีก</b> โมเดลเรียนตัวเลขหนึ่งแถวต่อหนึ่งชิ้น รายการนี้จึงต้องคงที่ คำใหม่ อีโมจิใหม่ หรือภาษาที่ขาดไป จึงต้องประกอบจากชิ้นเล็ก ๆ ไปตลอด</span>
+  <span lang="zh"><b class="lead">训练完就不再变。</b>模型为每一块学一行数字，所以这份列表必须固定。新词、新表情，或当初缺少的语言，从此只能用小块拼出来。</span>
+</p>
+
+<h2 id="why-languages-pay-differently"><span lang="en">Why languages pay differently</span><span lang="th">ทำไมแต่ละภาษาจ่ายไม่เท่ากัน</span><span lang="zh">为什么各语言付的不一样</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Bytes.</b> A Thai character takes three bytes and an English letter one. Before anything is joined, Thai starts three times behind.</span><span lang="th"><b>ไบต์</b> ตัวอักษรไทยหนึ่งตัวใช้สามไบต์ ภาษาอังกฤษใช้หนึ่ง ก่อนจะรวมอะไรเลย ภาษาไทยก็เสียเปรียบสามเท่าแล้ว</span><span lang="zh"><b>字节。</b>一个泰文字符占三个字节，英文字母占一个。还没开始合并，泰语就已经落后三倍。</span></li>
+  <li><span lang="en"><b>Training text.</b> Pairs from the most common language win the count, so its words are joined first. Give Thai an equal share on the bench and its count drops at once.</span><span lang="th"><b>ข้อความที่ใช้เทรน</b> คู่จากภาษาที่เจอบ่อยสุดชนะการนับ คำของภาษานั้นจึงถูกรวมก่อน ลองให้ภาษาไทยมีส่วนเท่ากันในเครื่องทดลอง จำนวน token จะลดทันที</span><span lang="zh"><b>训练文本。</b>最常见语言的字节对数量最多，所以它的词先被合并。在实验台上给泰语同样的份额，token 数马上下降。</span></li>
+  <li><span lang="en"><b>What it means for you.</b> More tokens cost more, take longer, and fill the context window sooner. Petrov et al. compared many tokenizers and found the same text up to 15 times longer in some languages than in others.</span><span lang="th"><b>ผลกับคุณ</b> token มากขึ้นแปลว่าแพงขึ้น ช้าลง และเต็มหน้าต่าง context เร็วขึ้น Petrov และคณะเทียบ tokenizer หลายตัวแล้วพบว่าข้อความเดียวกันในบางภาษายาวกว่าอีกภาษาได้ถึง 15 เท่า</span><span lang="zh"><b>对你的影响。</b>token 越多越贵、越慢，也越早填满上下文窗口。Petrov 等人比较了许多 tokenizer，发现同一段文本在某些语言里能比另一些长 15 倍。</span></li>
+</ol>
+
+<h2 id="odd-mistakes"><span lang="en">The odd mistakes it explains</span><span lang="th">ความผิดพลาดแปลก ๆ ที่มาจากเรื่องนี้</span><span lang="zh">它能解释的怪错误</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Counting letters.</b> Ask how many r's are in “strawberry” and the model has to know the spelling of pieces like “straw” and “berry” by heart. It can't look, because the letters were gone before it started. <b class="lead">Numbers.</b> “12345” may be cut as “123” and “45”, so digits don't line up when it adds. <b class="lead">A stray space.</b> “ Paris” and “Paris” are different pieces, so a prompt that ends in a space can make the next word worse.</span>
+  <span lang="th"><b class="lead">นับตัวอักษร</b> ถ้าถามว่า “strawberry” มีตัว r กี่ตัว โมเดลต้องจำการสะกดของชิ้นอย่าง “straw” กับ “berry” ได้เอง เพราะมองไม่เห็นตัวอักษร มันหายไปตั้งแต่ก่อนเริ่มแล้ว <b class="lead">ตัวเลข</b> “12345” อาจถูกตัดเป็น “123” กับ “45” เวลาบวกเลขหลักจึงไม่ตรงกัน <b class="lead">ช่องว่างเกินมา</b> “ Paris” กับ “Paris” เป็นคนละชิ้น พรอมต์ที่จบด้วยช่องว่างจึงทำให้คำถัดไปแย่ลงได้</span>
+  <span lang="zh"><b class="lead">数字母。</b>问“strawberry”里有几个 r，模型得靠记忆知道“straw”和“berry”这些块怎么拼。它看不到字母，字母在它开始之前就没了。<b class="lead">数字。</b>“12345”可能被切成“123”和“45”，相加时数位对不齐。<b class="lead">多余的空格。</b>“ Paris”和“Paris”是不同的块，所以以空格结尾的提示，可能让下一个词变差。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Sennrich, Haddow, Birch. <i>Neural Machine Translation of Rare Words with Subword Units.</i> ACL 2016. <a href="https://arxiv.org/abs/1508.07909">arXiv:1508.07909</a> <span lang="en">(byte-pair encoding for text)</span><span lang="th">(การใช้ byte-pair encoding กับข้อความ)</span><span lang="zh">（把字节对编码用于文本）</span></li>
+  <li>Petrov et al. <i>Language Model Tokenizers Introduce Unfairness Between Languages.</i> NeurIPS 2023. <a href="https://arxiv.org/abs/2305.15425">arXiv:2305.15425</a></li>
+  <li>Radford et al. <i>Language Models are Unsupervised Multitask Learners.</i> 2019. <span lang="en">(GPT-2, byte-level pieces)</span><span lang="th">(GPT-2 เริ่มตัดจากระดับไบต์)</span><span lang="zh">（GPT-2，从字节开始切）</span></li>
+</ol>
+
+</main>
+</body>
+</html>
