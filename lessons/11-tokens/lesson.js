@@ -6,7 +6,7 @@
   const DEF = { merges: 15, mix: "en", text: "en" };
   const st = Object.assign({}, DEF);
   const SHARE = { en: [20, 0, 0], some: [20, 2, 2], even: [20, 20, 20] };
-  let now = null;
+  let now = null, missions = null;
   const cache = {};
   const trained = (mix) => cache[mix] || (cache[mix] = LK.bpeTrain(["en", "th", "zh"].map((l, i) => ({ text: C.pages[l], times: SHARE[mix][i] })).filter((x) => x.times), MAX));
 
@@ -33,6 +33,7 @@
     $("#last").replaceChildren(...m.slice(-8).reverse().map((x) => chip(x[2], m, "")));
     $("#benchNote").textContent = note(m, parts);
     $("#benchFormula").innerHTML = "256 + " + m.length + " = <span class=hl>" + (256 + m.length) + "</span> " + t({ en: "pieces in the vocabulary", th: "ชิ้นในคลัง", zh: "块组成的词表" });
+    if (missions) missions.check();
   }
 
   function note(m, parts) {
@@ -56,6 +57,39 @@
   const show = Knobs.bind(st, DEF, {
     merges: {}, mix: {}, text: { options: Object.keys(C.samples).map((v) => Object.assign({ v }, C.samples[v].name)) },
   }, draw);
+
+  missions = Missions.create($("#missions"), "tokens", [
+    {
+      text: { en: "Cut the English sentence into fewer than 12 tokens.", th: "ตัดประโยคภาษาอังกฤษให้เหลือไม่ถึง 12 token", zh: "把英语句子切到少于 12 个 token。" },
+      hint: { en: "Every pair you join makes some word shorter.", th: "ทุกคู่ที่รวมจะทำให้บางคำสั้นลง", zh: "每合并一对，就有词变短。" },
+      after: { en: "Common words are now one token each.", th: "คำที่ใช้บ่อยเหลือคำละหนึ่ง token แล้ว", zh: "常用词现在各占一个 token。" },
+      check: () => st.text === "en" && now.n < 12,
+    },
+    {
+      text: { en: "Show the Thai sentence costing more than 5 times the English one.", th: "ทำให้ประโยคไทยใช้ token มากกว่าภาษาอังกฤษเกิน 5 เท่า", zh: "让泰语句子的花费超过英语的 5 倍。" },
+      hint: { en: "Let it learn from English only, and give it plenty of pairs.", th: "ให้เรียนจากอังกฤษล้วน และรวมหลาย ๆ คู่", zh: "只用英语训练，并多合并一些。" },
+      after: { en: "Same meaning, same model, several times the bill.", th: "ความหมายเดียวกัน โมเดลเดียวกัน แต่จ่ายมากกว่าหลายเท่า", zh: "同样的意思，同样的模型，账单却是好几倍。" },
+      check: () => st.text === "th" && now.ratio > 5,
+    },
+    {
+      text: { en: "Now bring Thai under twice the English count.", th: "ทีนี้ทำให้ภาษาไทยใช้ไม่ถึงสองเท่าของอังกฤษ", zh: "现在把泰语降到英语的两倍以下。" },
+      hint: { en: "Change what the tokenizer reads, not the sentence.", th: "เปลี่ยนสิ่งที่ tokenizer อ่าน ไม่ใช่เปลี่ยนประโยค", zh: "改变 tokenizer 读的内容，而不是句子。" },
+      after: { en: "The language was never the problem. Its share of the training text was.", th: "ปัญหาไม่ได้อยู่ที่ภาษา แต่อยู่ที่ว่ามันมีในข้อความเทรนมากแค่ไหน", zh: "问题从来不在语言，而在它占训练文本的份额。" },
+      check: () => st.text === "th" && now.ratio < 2,
+    },
+    {
+      text: { en: "Find a text where one character takes three tokens on average.", th: "หาข้อความที่ตัวอักษรหนึ่งตัวใช้เฉลี่ยสาม token", zh: "找出平均每个字符要三个 token 的文本。" },
+      hint: { en: "Start before anything is joined.", th: "เริ่มจากตอนที่ยังไม่ได้รวมอะไรเลย", zh: "从什么都没合并的时候开始。" },
+      after: { en: "Three bytes per character, and each byte is a token.", th: "ตัวละสามไบต์ และแต่ละไบต์คือหนึ่ง token", zh: "每个字符三个字节，而每个字节就是一个 token。" },
+      check: () => now.per >= 2.9,
+    },
+  ]);
+
+  Coach.attach($("#merges").closest(".control"), {
+    en: "Start here: join more pairs and watch the pieces grow.",
+    th: "เริ่มตรงนี้ รวมคู่เพิ่มแล้วดูชิ้นส่วนใหญ่ขึ้น",
+    zh: "从这里开始：多合并几对，看碎片变大。",
+  }, $("#tokBench"));
 
   show();
 })();
