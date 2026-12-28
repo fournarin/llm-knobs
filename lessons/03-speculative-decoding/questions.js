@@ -121,5 +121,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Four tokens are drafted. The first is rejected, but the other three look fine. What happens to them?",
+        th: "ร่างมาสี่ token ตัวแรกไม่ผ่าน แต่อีกสามตัวดูดี สามตัวนั้นจะเป็นยังไง",
+        zh: "起草了四个 token，第一个被拒，另外三个看起来不错。它们会怎样？",
+      },
+      options: [
+        {
+          text: { en: "They are kept, and only the first is replaced", th: "เก็บไว้ แล้วเปลี่ยนแค่ตัวแรก", zh: "留下，只换第一个" },
+          why: { en: "They were written to follow a word that is no longer there.", th: "สามตัวนั้นเขียนต่อจากคำที่ถูกเอาออกไปแล้ว", zh: "它们是接着一个已经不在的词写的。" },
+        },
+        {
+          text: { en: "They are thrown away", th: "ถูกทิ้งทั้งหมด", zh: "全部丢掉" },
+          why: { en: "The first word changed, so everything after it has to be drafted again from the new one.", th: "คำแรกเปลี่ยนไปแล้ว ที่เหลือจึงต้องร่างใหม่ต่อจากคำใหม่", zh: "第一个词变了，后面的都要从新词开始重新起草。" },
+          ok: true,
+        },
+        {
+          text: { en: "They wait and are checked again next round", th: "รอไปตรวจอีกทีรอบหน้า", zh: "留到下一轮再检查" },
+          why: { en: "Next round starts with new drafts, written after the big model's own token.", th: "รอบหน้าเริ่มด้วยร่างใหม่ที่เขียนต่อจากคำของโมเดลใหญ่", zh: "下一轮会从大模型自己给的 token 开始，重新起草。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
