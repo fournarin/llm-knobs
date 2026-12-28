@@ -5,7 +5,8 @@
 // A question is either a choice:
 //   { q, options: [{ text, why, ok: true }, { text, why }, ...] }
 // or a number to work out:
-//   { q, unit, answer, tol, working, slips: [{ near, tol, say }] }
+//   { q, unit, answer, tol, working, slips: [{ near, tol, say }], calc }
+// calc is optional: the sum written as code, so the tests can check the answer against it.
 // where slips are the wrong answers people usually get, each with its own reply.
 // All text is { en, th, zh }. The answers are checked in tests/questions.test.js.
 (function () {

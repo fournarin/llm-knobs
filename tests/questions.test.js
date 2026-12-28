@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const LK = require("../assets/math.js");
+const LK = globalThis.LK = require("../assets/math.js");
 
 const lessons = path.join(__dirname, "../lessons");
 for (const dir of fs.readdirSync(lessons)) {
@@ -27,6 +27,7 @@ for (const key in Q) {
         item.options.forEach((o) => { said(o.text, "option"); said(o.why, "why"); });
       } else {
         said(item.unit, "unit"); said(item.working, "working");
+        if (item.calc) assert.ok(Math.abs(item.calc() - item.answer) <= item.tol + 1e-9, `works out to ${item.calc()}, not ${item.answer}`);
         item.slips.forEach((s) => {
           said(s.say, "slip");
           assert.ok(Math.abs(s.near - item.answer) > item.tol + (s.tol || 0), "a slip overlaps the right answer");
