@@ -96,5 +96,27 @@
         { near: 80, say: { en: "The two of them share 80% before scaling, or the winner took all of the missing 20%. It is split in proportion.", th: "80% คือผลรวมของสองตัวก่อนขยาย ส่วนที่หายไปแบ่งตามสัดส่วน ไม่ได้ยกให้ตัวแรกหมด", zh: "80% 是两个加起来的数。少掉的部分按比例分，不是全给第一个。" } },
       ],
     },
+    {
+      q: {
+        en: "You pull dates out of invoices into a fixed format, and a test checks the output every night. Which setting do you start with?",
+        th: "คุณดึงวันที่จากใบแจ้งหนี้ให้ออกมาเป็นรูปแบบเดียวกัน และมีเทสต์ตรวจทุกคืน จะเริ่มจากค่าไหน",
+        zh: "你要从发票里提取日期，按固定格式输出，每晚有测试检查。先用哪种设置？",
+      },
+      options: [
+        {
+          text: { en: "Temperature 0", th: "temperature 0", zh: "temperature 0" },
+          why: { en: "There is one right answer, so you want the top choice every time. A failed test then points at your prompt, not at luck.", th: "งานนี้มีคำตอบถูกแค่แบบเดียว จึงควรเลือกตัวอันดับหนึ่งทุกครั้ง ถ้าเทสต์ไม่ผ่านจะรู้ว่าเป็นเพราะพรอมต์ ไม่ใช่เพราะดวง", zh: "答案只有一个，所以每次都选第一名。测试失败时就知道问题在提示，而不是运气。" },
+          ok: true,
+        },
+        {
+          text: { en: "Temperature 1 with top-p 0.9, for natural wording", th: "temperature 1 กับ top-p 0.9 เพื่อให้ภาษาเป็นธรรมชาติ", zh: "temperature 1 加 top-p 0.9，措辞更自然" },
+          why: { en: "Natural wording doesn't matter for a date. This lets a less likely digit through now and then.", th: "วันที่ไม่ต้องใช้ภาษาสวย ค่านี้จะปล่อยให้ตัวเลขที่ไม่ค่อยน่าใช่หลุดมาเป็นบางครั้ง", zh: "日期不需要文采，这样偶尔会让不太可能的数字混进来。" },
+        },
+        {
+          text: { en: "Temperature 0.7, run three times and keep the most common answer", th: "temperature 0.7 รันสามครั้งแล้วเอาคำตอบที่ซ้ำบ่อยสุด", zh: "temperature 0.7，跑三次取最常见的答案" },
+          why: { en: "Voting can help on hard problems, but here you pay three times to get back what temperature 0 gives you once.", th: "การโหวตช่วยได้กับโจทย์ยาก แต่งานนี้เท่ากับจ่ายสามเท่าเพื่อให้ได้สิ่งที่ temperature 0 ให้ในครั้งเดียว", zh: "投票对难题有用，但这里等于花三倍的钱，换来 temperature 0 一次就能给的结果。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
