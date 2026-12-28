@@ -98,6 +98,18 @@
     <code><span lang="en">margin ≈ 1.96 × √(p (1 − p) / n)</span><span lang="th">ช่วงคลาดเคลื่อน ≈ 1.96 × √(p (1 − p) / n)</span><span lang="zh">误差 ≈ 1.96 × √(p (1 − p) / n)</span></code>
     <p class="rule"><span lang="en">100 tests can't show a 5-point difference. Use the same questions for both prompts.</span><span lang="th">100 ข้อแยกความต่าง 5 จุดไม่ได้ ใช้คำถามชุดเดียวกันกับทั้งสองพรอมต์</span><span lang="zh">100 题看不出 5 个百分点的差别。两个提示要用同一批题。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/11-tokens/index.html"><span class="n">11</span><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></a></h2>
+    <p><span lang="en">Text is cut into pieces that were common in the training text.</span><span lang="th">ข้อความถูกตัดเป็นชิ้นที่พบบ่อยในข้อความตอนเทรน</span><span lang="zh">文字被切成训练文本里常见的片段。</span></p>
+    <code><span lang="en">English: tokens ≈ words × 4 / 3</span><span lang="th">อังกฤษ: token ≈ จำนวนคำ × 4 / 3</span><span lang="zh">英文：token ≈ 词数 × 4 / 3</span></code>
+    <p class="rule"><span lang="en">Other languages can cost several times more. Count with the real tokenizer.</span><span lang="th">ภาษาอื่นอาจแพงกว่าหลายเท่า นับด้วย tokenizer ตัวจริง</span><span lang="zh">其他语言可能贵好几倍，用真正的分词器来数。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/12-attention/index.html"><span class="n">12</span><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></a></h2>
+    <p><span lang="en">Each word asks a question, compares it with every label, and takes a mix of the answers.</span><span lang="th">แต่ละคำตั้งคำถาม เทียบกับทุกป้าย แล้วหยิบคำตอบมาผสมกัน</span><span lang="zh">每个词提出问题，与所有标签比较，再取答案的混合。</span></p>
+    <code>softmax(Q Kᵀ / √d) V</code>
+    <p class="rule"><span lang="en">Twice the length, four times the comparisons.</span><span lang="th">ยาวสองเท่า เทียบสี่เท่า</span><span lang="zh">长度翻倍，比较次数四倍。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
