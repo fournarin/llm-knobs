@@ -212,6 +212,10 @@ needs 12.6 of 21.6 GB, fits, at best 198 tokens/s</samp>
   <summary><span lang="en">A server starts fine and runs out of memory an hour later. What do you check?</span><span lang="th">เซิร์ฟเวอร์เปิดได้ปกติ แต่อีกชั่วโมงต่อมา memory หมด คุณเช็กอะไร</span><span lang="zh">服务器启动正常，一小时后显存不足，你检查什么？</span></summary>
   <p><span lang="en">The weights fitted, so something grew: the cache, because chats got longer or more people joined. Look at the limits on context and on simultaneous requests, and size them for the worst case. Then look for requests that never end or caches that aren't released.</span><span lang="th">น้ำหนักใส่ได้ แปลว่ามีอะไรโตขึ้น นั่นคือ cache เพราะแชตยาวขึ้นหรือคนเพิ่มขึ้น ให้ดูเพดานของ context และจำนวนคำขอพร้อมกัน แล้วตั้งให้รับกรณีแย่สุดได้ จากนั้นหาคำขอที่ไม่จบหรือ cache ที่ไม่ถูกคืน</span><span lang="zh">权重放得下，说明是别的东西变大了：缓存，因为对话变长或人变多。检查上下文和并发请求的上限，按最坏情况设定。再看有没有永不结束的请求，或没有释放的缓存。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">When is your own GPU cheaper than paying per token?</span><span lang="th">เมื่อไหร่ที่ GPU ของตัวเองถูกกว่าจ่ายต่อ token</span><span lang="zh">什么时候自己的 GPU 比按 token 付费便宜？</span></summary>
+  <p><span lang="en">When it is busy. A card costs the same per hour whether it writes or waits, so divide its hourly price by the tokens it really writes in that hour. With steady traffic and a full batch it can win clearly. With a few requests a day the API almost always does. Count the time to run it as well.</span><span lang="th">เมื่อมันทำงานตลอด การ์ดมีค่าใช้จ่ายต่อชั่วโมงเท่ากันไม่ว่าจะเขียนหรือรอ จึงต้องเอาราคาต่อชั่วโมงหารด้วย token ที่เขียนจริงในชั่วโมงนั้น ถ้ามีคนใช้สม่ำเสมอและ batch เต็มก็ชนะได้ชัดเจน ถ้ามีวันละไม่กี่คำขอ API แทบจะชนะเสมอ และอย่าลืมนับเวลาดูแลระบบด้วย</span><span lang="zh">在它忙的时候。显卡不管是在写还是在等，每小时价格都一样，所以要用时租除以这一小时真正写出的 token。流量稳定、批次装满时，它能明显胜出；每天只有几个请求时，几乎总是 API 更划算。维护它的时间也要算进去。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
