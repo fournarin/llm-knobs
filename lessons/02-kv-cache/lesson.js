@@ -61,6 +61,11 @@
     $("#wNo").textContent = LK.fmtInt(no);
     $("#wYes").textContent = LK.fmtInt(yes);
     $("#wSaved").textContent = no ? Math.round((1 - yes / no) * 100) + "%" : "0%";
+    stepsSvg.setAttribute("aria-label", t({
+      en: "After " + step + " words: " + no + " key and value computations without a cache, " + yes + " with one.",
+      th: "เขียนไปแล้ว " + step + " คำ คำนวณ K และ V " + no + " ครั้งถ้าไม่มี cache และ " + yes + " ครั้งถ้ามี",
+      zh: "写了 " + step + " 个词：不用缓存要算 " + no + " 次 K 和 V，用缓存只要 " + yes + " 次。",
+    }));
     $("#stepBtn").disabled = step >= N;
     if (missions) missions.check();
   }
@@ -207,6 +212,12 @@
     bar.setAttribute("viewBox", "0 0 " + W + " " + H);
     bar.setAttribute("height", H);
     bar.replaceChildren();
+    const left = cap - w - kv, size = LK.fmtBytes;
+    bar.setAttribute("aria-label", t({
+      en: "Weights " + size(w) + ", cache " + size(kv) + ", on a GPU with " + size(cap) + ": " + (left >= 0 ? size(left) + " left." : size(-left) + " too much."),
+      th: "weight " + size(w) + " cache " + size(kv) + " บน GPU ขนาด " + size(cap) + " " + (left >= 0 ? "เหลือ " + size(left) : "เกินไป " + size(-left)),
+      zh: "权重 " + size(w) + "，缓存 " + size(kv) + "，显存 " + size(cap) + "：" + (left >= 0 ? "还剩 " + size(left) + "。" : "超出 " + size(-left) + "。"),
+    }));
     const total = Math.max(cap, w + kv);
     const sx = (b) => (b / total) * W;
     bar.appendChild(svg("rect", { x: 0, y: 14, width: sx(cap), height: 26, rx: 4, fill: "var(--ghost)" }));
