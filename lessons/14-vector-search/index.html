@@ -22,6 +22,12 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="cloud3d.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +61,60 @@
   </ul>
   <p><span lang="en">Do lesson 8 (finding the right page) first. This one makes the same search fast.</span><span lang="th">ควรเรียนบทที่ 8 (การค้นหน้าที่ใช่) มาก่อน บทนี้ทำให้การค้นแบบเดียวกันเร็วขึ้น</span><span lang="zh">最好先学第 8 课（找到对的页面），这一课让同样的搜索变快。</span></p>
 </div>
+
+<section class="bench" data-share id="vecBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Find the ten closest points</span><span lang="th">หาสิบจุดที่ใกล้ที่สุด</span><span lang="zh">找出最近的十个点</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tFound:found:เจอ:找到,#tSeen:looked at:ตรวจ:看过">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label><span lang="en">way of searching</span><span lang="th">วิธีค้นหา</span><span lang="zh">搜索方式</span></label>
+          <div class="seg" id="how"><button data-v="all" aria-pressed="false"><span lang="en">look at all</span><span lang="th">ดูทุกจุด</span><span lang="zh">全部看</span></button><button data-v="groups" aria-pressed="true"><span lang="en">groups</span><span lang="th">กลุ่ม</span><span lang="zh">分组</span></button><button data-v="graph" aria-pressed="false"><span lang="en">graph</span><span lang="th">กราฟ</span><span lang="zh">图</span></button></div>
+        </div>
+        <div class="control" data-dock>
+          <label for="effort"><span lang="en">effort</span><span lang="th">ความพยายาม</span><span lang="zh">力度</span> <output id="effortOut"></output></label>
+          <input id="effort" type="range" min="1" max="30" step="1" value="1">
+        </div>
+        <div class="control">
+          <label for="ask"><span lang="en">question</span><span lang="th">คำถามที่</span><span lang="zh">问题编号</span> <output id="askOut"></output></label>
+          <input id="ask" type="range" min="1" max="12" step="1" value="5">
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <div class="scene cloud" id="cloud3d" data-fallback="WebGL is off in this browser, so the points are hidden. The numbers below still work.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงจุด แต่ตัวเลขด้านล่างยังใช้ได้|这个浏览器关闭了 WebGL，点云不显示，下面的数字仍然有效。"></div>
+      <div class="legend">
+        <span><i style="background:#ffffff"></i><span lang="en">found</span><span lang="th">เจอ</span><span lang="zh">找到</span></span>
+        <span><i style="background:#ff5a7a"></i><span lang="en">one of the ten, but missed</span><span lang="th">อยู่ในสิบอันดับ แต่พลาด</span><span lang="zh">属于最近十个，但漏掉了</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">looked at</span><span lang="th">ถูกตรวจ</span><span lang="zh">看过</span></span>
+        <span><i style="background:#33405f"></i><span lang="en">skipped</span><span lang="th">ข้ามไป</span><span lang="zh">跳过</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">of the ten closest, found</span><span lang="th">จากสิบจุดที่ใกล้สุด เจอ</span><span lang="zh">最近十个里找到</span></small><b id="tFound"></b></div>
+        <div class="stat"><small><span lang="en">distances worked out</span><span lang="th">จำนวนครั้งที่คำนวณระยะ</span><span lang="zh">计算距离的次数</span></small><b id="tSeen"></b></div>
+        <div class="stat"><small><span lang="en">of 1,000 points</span><span lang="th">จาก 1,000 จุด</span><span lang="zh">占 1,000 个点的</span></small><b id="tShare"></b></div>
+      </div>
+      <div class="fan-head">
+        <b><span lang="en">What effort buys, on average</span><span lang="th">ความพยายามแลกได้อะไร โดยเฉลี่ย</span><span lang="zh">力度平均能换来什么</span></b>
+        <span><span lang="en">Every dot is one effort setting, averaged over all 12 questions.</span><span lang="th">แต่ละจุดคือความพยายามหนึ่งระดับ เฉลี่ยจากคำถามทั้ง 12 ข้อ</span><span lang="zh">每个点是一档力度，取 12 个问题的平均。</span></span>
+      </div>
+      <svg id="curve" width="100%" role="img" aria-label="Share of the ten closest found, against distances worked out"></svg>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The points live in three dimensions so that you can see them. Real embeddings have hundreds or thousands, where clusters overlap more and the same recall costs more work. The search itself runs for real here, on 1,000 made-up points.</span>
+      <span lang="th">จุดเหล่านี้อยู่ในสามมิติเพื่อให้มองเห็นได้ embedding จริงมีหลายร้อยถึงหลายพันมิติ กลุ่มจะซ้อนกันมากกว่าและต้องออกแรงมากกว่าเพื่อให้ได้ recall เท่ากัน ส่วนการค้นหาในหน้านี้ทำจริงบนจุดสมมติ 1,000 จุด</span>
+      <span lang="zh">这些点放在三维里，方便你看见。真实的嵌入有几百到几千维，簇之间重叠更多，达到同样召回率要花更多功夫。这里的搜索是真实运行的，数据是 1,000 个虚构的点。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="skip"><span lang="en">The trick is knowing what to skip</span><span lang="th">เคล็ดลับคือรู้ว่าจะข้ามอะไร</span><span lang="zh">诀窍在于知道该跳过什么</span></h2>
 
