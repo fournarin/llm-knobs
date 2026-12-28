@@ -372,4 +372,10 @@ window.GLOSSARY = [
     th: { match: ["rank"], def: "จำนวนลวดลายที่ประกอบกันเป็นตารางตัวเลข ใน LoRA คือความกว้างของแถบสองแถบ" },
     zh: { match: ["秩"], def: "一张数表由多少个独立图案组成。在 LoRA 里就是两条细带的宽度。" },
   },
+  {
+    id: "qlora", at: "15-lora", name: { en: "QLoRA", th: "QLoRA", zh: "QLoRA" },
+    en: { match: ["QLoRA"], def: "LoRA on top of a model squeezed to 4 bits, so that a large model can be tuned on one card." },
+    th: { match: ["QLoRA"], def: "LoRA บนโมเดลที่บีบเหลือ 4 bit ทำให้ปรับโมเดลใหญ่ได้บนการ์ดใบเดียว" },
+    zh: { match: ["QLoRA"], def: "在压到 4 位的模型上做 LoRA，让一块卡也能微调大模型。" },
+  },
 ];
