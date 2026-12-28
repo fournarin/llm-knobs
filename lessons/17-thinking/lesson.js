@@ -6,6 +6,7 @@
   const DEF = { tries: 5, how: "vote", skill: 45, wrong: "spread" };
   const st = Object.assign({}, DEF);
   let now = null;
+  const p3d = window.Paths3D && $("#paths3d") ? Paths3D.create($("#paths3d")) : null;
 
   // the right answer first, then four wrong ones
   const shares = () => { const p = st.skill / 100, w = st.wrong === "same" ? [0.94, 0.02, 0.02, 0.02] : [0.25, 0.25, 0.25, 0.25]; return [p].concat(w.map((x) => x * (1 - p))); };
@@ -25,7 +26,11 @@
     $("#benchNote").textContent = note();
     $("#benchFormula").innerHTML = st.tries + " × " + TOKENS + " = " + (st.tries * TOKENS).toLocaleString("en") + t({ en: " tokens for ", th: " token เพื่อความแม่นยำ ", zh: " 个 token，换来 " }) + pct(right) + t({ en: " accuracy", th: "", zh: " 的准确率" });
     curve();
-
+    if (p3d) {
+      const s = shares(), picks = dice.slice(0, st.tries).map((r) => { let a = 0; while (a < s.length - 1 && r > s[a]) { r -= s[a]; a++; } return a; });
+      const count = s.map((_, a) => picks.filter((x) => x === a).length);
+      p3d.update({ picks, final: st.how === "check" && picks.includes(0) ? 0 : count.indexOf(Math.max(...count)) });
+    }
   }
 
   function note() {

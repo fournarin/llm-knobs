@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="paths3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -97,6 +102,11 @@
         <div class="stat"><small><span lang="en">compared with one try</span><span lang="th">เทียบกับลองครั้งเดียว</span><span lang="zh">与只试一次相比</span></small><b id="tGain"></b></div>
         <div class="stat"><small><span lang="en">tokens written</span><span lang="th">token ที่เขียน</span><span lang="zh">写出的 token</span></small><b id="tCost"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">One set of tries</span><span lang="th">การลองหนึ่งชุด</span><span lang="zh">一组尝试</span></b>
+        <span><span lang="en">Every line is one attempt at the same question. It ends at the answer it found, and the towers count the votes. Orange is right.</span><span lang="th">แต่ละเส้นคือการลองหนึ่งครั้งกับคำถามเดียวกัน ไปจบที่คำตอบที่มันได้ หอคอยนับคะแนนโหวต สีส้มคือคำตอบที่ถูก</span><span lang="zh">每条线是对同一道题的一次尝试，终点是它得出的答案，塔楼记录票数。橙色是正确答案。</span></span>
+      </div>
+      <div class="scene paths" id="paths3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above shows the averages.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ กราฟด้านบนแสดงค่าเฉลี่ย|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的图显示平均值。"></div>
     </div>
   </div>
   <div class="bench-foot">
