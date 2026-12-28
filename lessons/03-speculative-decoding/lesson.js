@@ -289,7 +289,7 @@
   mRace = Missions.create($("#missionsRace"), "spec-race", [
     {
       text: { en: "Make speculative decoding slower than plain decoding.", th: "ทำให้ speculative decoding ช้ากว่าการ decode แบบปกติ", zh: "让投机解码比普通解码还慢。" },
-      hint: { en: "Hint: a draft that's often wrong (low α) and not cheap (high c).", th: "คำใบ้: โมเดลร่างที่เดาผิดบ่อย (α ต่ำ) และไม่ถูก (c สูง)", zh: "提示：草稿经常猜错（α 低），又不便宜（c 高）。" },
+      hint: { en: "A draft that's often wrong (low α) and not cheap (high c).", th: "โมเดลร่างที่เดาผิดบ่อย (α ต่ำ) และไม่ถูก (c สูง)", zh: "草稿经常猜错（α 低），又不便宜（c 高）。" },
       after: { en: "Under 1× means you'd be faster without the trick. In real systems people measure α before turning it on.", th: "ต่ำกว่า 1× แปลว่าไม่ใช้เทคนิคนี้จะเร็วกว่า ระบบจริงจึงวัด α ก่อนเปิดใช้", zh: "低于 1× 表示不用这个技巧反而更快。实际系统会先测 α 再决定是否开启。" },
       check: () => theoryNow.speed < 1,
     },
