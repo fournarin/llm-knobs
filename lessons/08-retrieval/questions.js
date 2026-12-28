@@ -144,5 +144,27 @@
         { near: 600, say: { en: "That counts one chunk. Five are sent.", th: "นี่นับชิ้นเดียว แต่ส่งห้าชิ้น", zh: "这只算了一块，实际发送五块。" } },
       ],
     },
+    {
+      q: {
+        en: "The bot sometimes quotes last year's refund policy. Both versions are in the index and look alike. What fixes it?",
+        th: "บอตบางครั้งตอบนโยบายคืนเงินของปีที่แล้ว ทั้งสองเวอร์ชันอยู่ในระบบค้นและหน้าตาคล้ายกัน จะแก้ยังไง",
+        zh: "机器人有时会引用去年的退款政策。两个版本都在索引里，而且很像。怎么解决？",
+      },
+      options: [
+        {
+          text: { en: "Tell the model to use the newest policy", th: "สั่งโมเดลให้ใช้นโยบายล่าสุด", zh: "告诉模型用最新的政策" },
+          why: { en: "It helps only if both versions reach the prompt with their dates. Often just the old one does.", th: "ช่วยได้เฉพาะตอนที่ทั้งสองเวอร์ชันเข้ามาในพรอมต์พร้อมวันที่ แต่บ่อยครั้งมีแค่ของเก่า", zh: "只有两个版本都带着日期进入提示时才有用，而往往只有旧的那个。" },
+        },
+        {
+          text: { en: "Take the old version out of the search, or filter by date", th: "เอาเวอร์ชันเก่าออกจากระบบค้น หรือกรองด้วยวันที่", zh: "把旧版本移出搜索，或按日期过滤" },
+          why: { en: "Neither kind of search knows which text is in force. That has to be recorded with the page.", th: "การค้นทั้งสองแบบไม่รู้ว่าอันไหนยังใช้อยู่ ต้องบันทึกไว้กับหน้านั้น", zh: "两种搜索都不知道哪份还有效，这要和页面一起记录下来。" },
+          ok: true,
+        },
+        {
+          text: { en: "Switch from word search to meaning search", th: "เปลี่ยนจากค้นด้วยคำเป็นค้นด้วยความหมาย", zh: "从关键词搜索换成按含义搜索" },
+          why: { en: "The two versions mean nearly the same, so they score nearly the same.", th: "สองเวอร์ชันความหมายแทบเหมือนกัน คะแนนจึงแทบเท่ากัน", zh: "两个版本意思几乎一样，分数也几乎一样。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
