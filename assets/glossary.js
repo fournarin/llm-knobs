@@ -312,4 +312,10 @@ window.GLOSSARY = [
     th: { match: ["โมเดลที่ให้คะแนน"], def: "การใช้โมเดลภาษาให้คะแนนคำตอบของโมเดลอื่น เร็วและถูก แต่ต้องเทียบกับคนก่อนว่าตัดสินตรงกันแค่ไหน" },
     zh: { match: ["模型评委"], def: "让一个语言模型给另一个模型的回答打分。又快又便宜，但要先和人的判断核对。" },
   },
+  {
+    id: "bpe", at: "11-tokens", name: { en: "Byte-pair encoding", th: "Byte-pair encoding (BPE)", zh: "字节对编码（BPE）" },
+    en: { match: ["byte-pair encoding"], def: "A way to build a tokenizer: start from single bytes and keep joining the two neighbours that appear together most often." },
+    th: { match: ["byte-pair encoding"], def: "วิธีสร้าง tokenizer โดยเริ่มจากไบต์เดี่ยว ๆ แล้วรวมสองชิ้นที่อยู่ติดกันบ่อยที่สุดไปเรื่อย ๆ" },
+    zh: { match: ["字节对编码"], def: "构建 tokenizer 的方法：从单个字节开始，不断把最常相邻出现的两块合并。" },
+  },
 ];
