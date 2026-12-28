@@ -1,0 +1,70 @@
+// Lesson 06 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.rope = [
+    {
+      q: {
+        en: "The query is at position 120 and the key at position 100. You paste 5,000 tokens in front of both. What happens to their score?",
+        th: "query อยู่ตำแหน่ง 120 และ key อยู่ตำแหน่ง 100 ถ้าแปะข้อความ 5,000 token ไว้ข้างหน้าทั้งคู่ คะแนนระหว่างสองตัวนี้จะเป็นยังไง",
+        zh: "query 在位置 120，key 在位置 100。你在它们前面粘贴了 5,000 个 token，它们之间的分数会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It drops, because they are far from the start now", th: "ลดลง เพราะตอนนี้อยู่ไกลจากจุดเริ่มต้น", zh: "下降，因为它们离开头远了" },
+          why: { en: "Distance from the start cancels out. Both arrows turn by the same extra amount.", th: "ระยะจากจุดเริ่มต้นหักล้างกันหมด เพราะลูกศรทั้งสองหมุนเพิ่มเท่ากัน", zh: "离开头的距离会互相抵消，两根箭头多转的角度一样。" },
+        },
+        {
+          text: { en: "It stays the same", th: "เท่าเดิม", zh: "不变" },
+          why: { en: "They are still 20 tokens apart, and with RoPE only that distance changes the score.", th: "ทั้งคู่ยังห่างกัน 20 token และสำหรับ RoPE มีแค่ระยะห่างนี้ที่เปลี่ยนคะแนน", zh: "它们仍然相隔 20 个 token，而在 RoPE 里只有这个距离会影响分数。" },
+          ok: true,
+        },
+        {
+          text: { en: "It changes at random", th: "เปลี่ยนแบบสุ่ม", zh: "随机变化" },
+          why: { en: "The angles are fixed by the position, with no randomness. Try “move both later” on the bench.", th: "มุมถูกกำหนดด้วยตำแหน่ง ไม่มีการสุ่มเลย ลองลากปุ่ม “เลื่อนทั้งคู่ไปข้างหลัง” ด้านบนดู", zh: "角度由位置决定，没有随机成分。可以在上面拖动“两个一起往后移”试试。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "One pair turns by 0.01 radians per token. After how many tokens has it gone all the way round? (A full turn is 2π, about 6.283.)",
+        th: "คู่หนึ่งหมุน 0.01 เรเดียนต่อ token ต้องผ่านไปกี่ token ถึงจะครบรอบ (หนึ่งรอบคือ 2π ประมาณ 6.283)",
+        zh: "某一对每个 token 转 0.01 弧度。过多少个 token 才转满一圈？（一整圈是 2π，约 6.283）",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 628, tol: 4,
+      working: {
+        en: "6.283 / 0.01 = 628 tokens. Slower pairs take thousands, and those are the ones that never finish a turn in training.",
+        th: "6.283 / 0.01 = 628 token คู่ที่ช้ากว่านี้ใช้หลายพัน token และเป็นคู่ที่หมุนไม่ครบรอบตอนเทรน",
+        zh: "6.283 / 0.01 = 628 个 token。更慢的对要几千个，训练时转不满一圈的就是它们。",
+      },
+      slips: [
+        { near: 100, tol: 2, say: { en: "That gets you one radian. A full turn is 2π of them.", th: "นั่นได้แค่ 1 เรเดียน หนึ่งรอบเต็มคือ 2π เรเดียน", zh: "那只转了 1 弧度，一整圈是 2π 弧度。" } },
+        { near: 36000, tol: 100, say: { en: "360 is in degrees, but 0.01 is in radians. Use 2π for the full turn.", th: "360 เป็นองศา แต่ 0.01 เป็นเรเดียน ใช้ 2π แทนหนึ่งรอบ", zh: "360 是度，0.01 是弧度。一整圈要用 2π。" } },
+        { near: 314, tol: 3, say: { en: "That is half a turn. The way back round is another π.", th: "นั่นแค่ครึ่งรอบ ยังเหลืออีก π ถึงจะครบ", zh: "那是半圈，转回来还要一个 π。" } },
+        { near: 0.0628, tol: 0.001, say: { en: "Divide instead of multiplying: how many steps of 0.01 fit into 6.283?", th: "ต้องหาร ไม่ใช่คูณ 6.283 แบ่งเป็นก้าวละ 0.01 ได้กี่ก้าว", zh: "应该除，不是乘：6.283 里有多少个 0.01？" } },
+      ],
+    },
+    {
+      q: {
+        en: "You divide every position by 4 so a model trained on 4k tokens can read 16k. What does it get worse at?",
+        th: "หารทุกตำแหน่งด้วย 4 เพื่อให้โมเดลที่เทรนมา 4k token อ่านได้ถึง 16k แบบนี้มันจะทำอะไรได้แย่ลง",
+        zh: "把所有位置除以 4，让只训练过 4k token 的模型能读 16k。它在哪方面变差了？",
+      },
+      options: [
+        {
+          text: { en: "Telling the start of the prompt from the end", th: "แยกต้นพรอมต์กับท้ายพรอมต์", zh: "分清提示的开头和结尾" },
+          why: { en: "That is what the trick repairs. The far positions land back inside the range it was trained on.", th: "อันนี้คือสิ่งที่วิธีนี้ช่วยแก้ ตำแหน่งไกล ๆ กลับเข้ามาอยู่ในช่วงที่เคยเทรน", zh: "这正是它修好的部分：远处的位置回到了训练过的范围里。" },
+        },
+        {
+          text: { en: "Telling neighbouring tokens apart", th: "แยก token ที่อยู่ติดกัน", zh: "分清相邻的 token" },
+          why: { en: "Next-door tokens are now a quarter of a step apart, so even the fast pairs barely turn between them.", th: "token ที่ติดกันตอนนี้ห่างกันแค่หนึ่งในสี่ก้าว แม้แต่คู่ที่หมุนเร็วก็แทบไม่ขยับ", zh: "相邻的 token 现在只差四分之一步，连转得快的对在它们之间也几乎不动。" },
+          ok: true,
+        },
+        {
+          text: { en: "Fitting in memory, since positions take more space", th: "ใส่ใน memory เพราะตำแหน่งกินที่มากขึ้น", zh: "放进显存，因为位置占的空间更大" },
+          why: { en: "Turning a vector doesn't make it longer. What grows is the cache, because there are more tokens.", th: "การหมุนเวกเตอร์ไม่ได้ทำให้มันยาวขึ้น ที่โตขึ้นคือ cache เพราะ token มากขึ้น", zh: "旋转向量不会让它变长。变大的是缓存，因为 token 变多了。" },
+        },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);
