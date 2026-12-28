@@ -81,5 +81,27 @@
         { near: 512, say: { en: "That is one chat in MiB. Multiply by 20 people, then divide by 1,024 to get GiB.", th: "นั่นคือหนึ่งแชตในหน่วย MiB คูณ 20 คน แล้วหาร 1,024 ให้เป็น GiB", zh: "那是一段对话的 MiB 数。乘以 20 人，再除以 1,024 换成 GiB。" } },
       ],
     },
+    {
+      q: {
+        en: "You store the cache in 8 bits instead of 16. The weights stay as they are. What happens?",
+        th: "คุณเก็บ cache เป็น 8 bit แทน 16 bit โดยไม่แตะ weight จะเกิดอะไรขึ้น",
+        zh: "把缓存从 16 位改成 8 位存储，权重不动。会怎样？",
+      },
+      options: [
+        {
+          text: { en: "The same GPU holds twice as many tokens of chat", th: "GPU ตัวเดิมเก็บบทสนทนาได้ยาวขึ้นสองเท่า", zh: "同一块 GPU 能放下两倍的对话 token" },
+          why: { en: "Each token takes half the bytes, and the room left after the weights hasn't changed.", th: "แต่ละ token ใช้ที่ครึ่งเดียว ส่วนที่ว่างหลังหัก weight เท่าเดิม", zh: "每个 token 只占一半字节，而放完权重后剩下的空间没变。" },
+          ok: true,
+        },
+        {
+          text: { en: "The whole model takes half the memory", th: "ทั้งโมเดลใช้ memory เหลือครึ่งเดียว", zh: "整个模型占的显存减半" },
+          why: { en: "Only the cache shrinks. The weights are stored separately and stay the same size.", th: "ที่เล็กลงมีแค่ cache ส่วน weight เก็บแยกกันและขนาดเท่าเดิม", zh: "变小的只有缓存，权重是分开存的，大小不变。" },
+        },
+        {
+          text: { en: "Half as many layers need a cache", th: "จำนวน layer ที่ต้องมี cache ลดลงครึ่งหนึ่ง", zh: "需要缓存的层数减半" },
+          why: { en: "Every layer still keeps its keys and values. They are just written with fewer bits.", th: "ทุก layer ยังต้องเก็บ key กับ value เหมือนเดิม แค่ใช้ bit น้อยลง", zh: "每一层仍然要存 key 和 value，只是用的位数少了。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
