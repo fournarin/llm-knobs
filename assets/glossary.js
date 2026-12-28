@@ -408,4 +408,10 @@ window.GLOSSARY = [
     th: { match: ["memory หมด"], def: "ข้อผิดพลาดเมื่อการ์ดไม่เหลือที่ให้น้ำหนักหรือ cache มักเขียนย่อว่า OOM" },
     zh: { match: ["显存不足"], def: "显卡没有空间再放权重或缓存时的错误，常写作 OOM。" },
   },
+  {
+    id: "throughput", at: "18-sizing", name: { en: "Throughput", th: "Throughput", zh: "吞吐量" },
+    en: { match: ["throughput"], def: "How many tokens a machine writes per second for everyone together, as opposed to the speed one person sees." },
+    th: { match: ["throughput"], def: "จำนวน token ที่เครื่องเขียนได้ต่อวินาทีรวมทุกคน ต่างจากความเร็วที่แต่ละคนเห็น" },
+    zh: { match: ["吞吐量"], def: "一台机器每秒为所有人写出的 token 总数，不同于单个用户看到的速度。" },
+  },
 ];
