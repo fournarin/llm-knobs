@@ -22,6 +22,8 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="handbook.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.</p></noscript>
@@ -55,6 +57,57 @@
   </ul>
   <p><span lang="en">You can start here without the other lessons. <a href="../01-sampling/index.html">Lesson 1</a> explains what a token is.</span><span lang="th">เริ่มที่บทนี้ได้เลยโดยไม่ต้องผ่านบทอื่น ถ้าอยากรู้ว่า token คืออะไรดู<a href="../01-sampling/index.html">บทที่ 1</a></span><span lang="zh">不用先学其他课，可以直接从这里开始。想知道 token 是什么，见<a href="../01-sampling/index.html">第 1 课</a>。</span></p>
 </div>
+
+<section class="bench" data-share id="findBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Search a headphone shop's help page</span><span lang="th">ค้นหน้าช่วยเหลือของร้านขายหูฟัง</span><span lang="zh">搜索一家耳机店的帮助页</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="findReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#fFound:answer:คำตอบ:答案,#fRight:questions:ตอบได้:题目,#fSent:sent:ส่งไป:送出">
+      <div class="controls">
+        <div class="control">
+          <label for="question"><span lang="en">question</span><span lang="th">คำถาม</span><span lang="zh">问题</span></label>
+          <select id="question"></select>
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">search by</span><span lang="th">ค้นด้วย</span><span lang="zh">搜索方式</span></label>
+          <div class="seg" id="how"><button data-v="words" aria-pressed="true"><span lang="en">words</span><span lang="th">คำ</span><span lang="zh">词</span></button><button data-v="meaning" aria-pressed="false"><span lang="en">meaning</span><span lang="th">ความหมาย</span><span lang="zh">意思</span></button><button data-v="both" aria-pressed="false"><span lang="en">both</span><span lang="th">ทั้งคู่</span><span lang="zh">两者</span></button></div>
+        </div>
+        <div class="control" data-dock>
+          <label for="k"><span lang="en">chunks to send (k)</span><span lang="th">จำนวนชิ้นที่ส่ง (k)</span><span lang="zh">送出几块 (k)</span> <output id="kOut"></output></label>
+          <input id="k" type="range" min="1" max="6" step="1" value="1">
+        </div>
+        <div class="control" data-short="chunk size|ขนาดชิ้น|分块大小">
+          <label><span lang="en">sentences per chunk</span><span lang="th">ประโยคต่อหนึ่งชิ้น</span><span lang="zh">每块几句</span></label>
+          <div class="seg" id="chunk"><button data-v="1" aria-pressed="true">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="4" aria-pressed="false">4</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="findNote" style="margin-top:0" aria-live="polite"></p>
+      <div class="handbook" id="page"></div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">is the answer in the prompt?</span><span lang="th">คำตอบอยู่ในพรอมต์ไหม</span><span lang="zh">答案在提示里吗？</span></small><b id="fFound"></b></div>
+        <div class="stat"><small><span lang="en">sentences sent</span><span lang="th">ประโยคที่ส่งไป</span><span lang="zh">送出的句子</span></small><b id="fSent"></b></div>
+        <div class="stat"><small><span lang="en">questions this setup can answer</span><span lang="th">คำถามที่ตั้งค่าแบบนี้ตอบได้</span><span lang="zh">这套设置能回答的问题</span></small><b id="fRight"></b></div>
+      </div>
+      <div class="fan-head"><b><span lang="en">Every question, with these settings</span><span lang="th">ทุกคำถามด้วยการตั้งค่านี้</span><span lang="zh">这套设置下的所有问题</span></b><span><span lang="en">Press one to look at it.</span><span lang="th">กดเพื่อดูแต่ละข้อ</span><span lang="zh">点一个看看。</span></span></div>
+      <ul class="scorecard" id="scorecard"></ul>
+      <div class="fan-head"><b><span lang="en">What the model gets</span><span lang="th">สิ่งที่โมเดลได้รับ</span><span lang="zh">模型收到的内容</span></b></div>
+      <pre class="sent-prompt" id="prompt" tabindex="0"></pre>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="findFormula"></div>
+    <p class="note">
+      <span lang="en">The word search is real BM25 (k1 = 1.2, b = 0.75) with small words left out. The meaning numbers are set by hand: three per sentence, for paying, faults and time. A real embedding model learns hundreds of numbers without names, but compares them with the same cosine.</span>
+      <span lang="th">การค้นด้วยคำใช้ BM25 ของจริง (k1 = 1.2, b = 0.75) โดยตัดคำเล็ก ๆ ออก ส่วนตัวเลขความหมายเรากำหนดเอง ประโยคละสามตัว คือเรื่องเงิน ของเสีย และเวลา embedding model จริงเรียนรู้ตัวเลขหลายร้อยตัวที่ไม่มีชื่อ แต่ใช้ cosine เทียบกันเหมือนกัน</span>
+      <span lang="zh">按词搜索用的是真正的 BM25（k1 = 1.2，b = 0.75），去掉了虚词。意思的数字是手工设定的：每句三个，分别对应付款、故障和时间。真正的 embedding 模型会学出几百个没有名字的数，但同样用余弦来比较。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="two-ways-to-search"><span lang="en">Two ways to search, two ways to fail</span><span lang="th">ค้นได้สองแบบ พลาดได้สองแบบ</span><span lang="zh">两种搜法，两种错法</span></h2>
 

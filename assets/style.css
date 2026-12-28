@@ -1060,3 +1060,23 @@ main > .onward { max-width: 720px; margin: 84px 0 18px; font-size: 18px; line-he
   :is(#cacheBench, #findBench) .panel .coach-bubble::before { display: none; }
   :is(#cacheBench, #findBench) .panel .control label { font-size: 12.5px; }
 }
+/* lesson 08 */
+.scene.dome { aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+@media (max-width: 560px) { .scene.dome { aspect-ratio: 1 / 1; } }
+#findNote { min-height: 3.2em; }
+.handbook { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; margin-top: 14px; }
+.handbook h4 { margin: 0 0 6px; font: 600 13px/1.4 var(--sans); color: var(--muted); }
+.handbook p { position: relative; margin: 0 0 5px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.handbook p.sent { color: var(--ink); background: rgba(255, 107, 44, 0.13); border-color: rgba(255, 138, 76, 0.55); }
+.handbook p b { margin-right: 7px; font: 600 12px/1 var(--mono); color: var(--accent-ink); }
+.handbook .need em { font-style: normal; font-size: 12px; color: #9fd8a8; white-space: nowrap; }
+.scorecard { list-style: none; margin: 8px 0 0; padding: 0; }
+.scorecard li { margin: 0; border-top: 1px solid var(--line); }
+.scorecard button { display: flex; gap: 14px; width: 100%; padding: 10px 4px; background: none; border: 0; cursor: pointer; text-align: left; font: 14px/1.45 var(--sans); color: var(--ink-2); }
+.scorecard button:hover, .scorecard button[aria-pressed="true"] { color: var(--ink); }
+.scorecard button[aria-pressed="true"] .ask { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.scorecard .mark { flex: 0 0 66px; font-size: 13px; color: var(--muted); }
+.scorecard .ok .mark { color: #9fd8a8; }
+.scorecard .miss .mark { color: var(--bad); }
+.sent-prompt { margin: 8px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #0b0b10; color: var(--ink-2); font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .handbook { grid-template-columns: 1fr; gap: 10px; } }
