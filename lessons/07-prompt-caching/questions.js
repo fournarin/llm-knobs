@@ -169,5 +169,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Keeping the cache for an hour doubles the writing price: 2×. Reading costs 0.1×. How many requests in that hour does it take to be cheaper than no cache?",
+        th: "เก็บแคชหนึ่งชั่วโมงราคาเขียนเป็น 2× ส่วนอ่าน 0.1× ต้องมีกี่คำขอในชั่วโมงนั้นถึงจะถูกกว่าไม่ใช้แคช",
+        zh: "缓存保留一小时，写入价格变成 2×，读取 0.1×。一小时内至少要几次请求才比不用缓存便宜？",
+      },
+      unit: { en: "requests", th: "คำขอ", zh: "次" },
+      answer: 3, tol: 0, calc: () => [1, 2, 3, 4, 5].find((n) => 2 + 0.1 * (n - 1) < n),
+      working: {
+        en: "Two requests cost 2 + 0.1 = 2.1, still more than 2. Three cost 2.2 against 3.",
+        th: "สองคำขอจ่าย 2 + 0.1 = 2.1 ยังแพงกว่า 2 แต่สามคำขอจ่าย 2.2 เทียบกับ 3",
+        zh: "两次要 2 + 0.1 = 2.1，还比 2 贵；三次是 2.2，而不用缓存是 3。",
+      },
+      slips: [
+        { near: 2, say: { en: "So close: 2.1 against 2. One more request tips it.", th: "ใกล้มาก 2.1 เทียบกับ 2 อีกคำขอเดียวก็คุ้ม", zh: "差一点：2.1 对 2，再多一次就划算了。" } },
+        { near: 20, say: { en: "The write isn't paid back in tenths. Each reuse saves you 0.9 of a full prompt.", th: "ไม่ได้ค่อย ๆ คืนทุนทีละหนึ่งในสิบ การใช้ซ้ำแต่ละครั้งประหยัด 0.9 ของพรอมต์", zh: "不是一次只回本十分之一；每次复用省下 0.9 份提示。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
