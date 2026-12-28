@@ -72,5 +72,27 @@
         { near: 4000, say: { en: "There are 3,600 seconds in that hour.", th: "หนึ่งชั่วโมงมี 3,600 วินาที", zh: "一小时有 3,600 秒。" } },
       ],
     },
+    {
+      q: {
+        en: "A 13 GB model in 8 bits just misses your 12 GB card. What do you try first?",
+        th: "โมเดล 13 GB แบบ 8 bit ใส่การ์ด 12 GB ไม่พอนิดเดียว ลองอะไรก่อน",
+        zh: "一个 8 位、13 GB 的模型差一点装不进你 12 GB 的显卡，先试什么？",
+      },
+      options: [
+        {
+          text: { en: "The 4-bit version of the same model", th: "แบบ 4 bit ของโมเดลเดียวกัน", zh: "同一模型的 4 位版本" },
+          why: { en: "6.5 GB, room for chats, and faster. Check the quality on your own examples.", th: "6.5 GB มีที่ให้แชต และเร็วขึ้น อย่าลืมเช็กคุณภาพกับตัวอย่างของคุณ", zh: "6.5 GB，有地方放对话，还更快。用自己的例子检查一下质量。" },
+          ok: true,
+        },
+        {
+          text: { en: "Shorter chats", th: "แชตสั้นลง", zh: "缩短对话" },
+          why: { en: "The weights alone are already over 12 GB.", th: "แค่น้ำหนักก็เกิน 12 GB แล้ว", zh: "光权重就超过 12 GB 了。" },
+        },
+        {
+          text: { en: "Letting part of it run from normal memory", th: "ให้บางส่วนรันจาก memory ธรรมดา", zh: "让一部分在普通内存里运行" },
+          why: { en: "It works, but every token then waits for the slow part.", th: "ทำได้ แต่ทุก token จะต้องรอส่วนที่ช้า", zh: "可行，但每个 token 都要等慢的那部分。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
