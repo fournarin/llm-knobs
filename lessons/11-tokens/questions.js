@@ -80,5 +80,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A new emoji appears after the tokenizer was trained. What happens when you send it?",
+        th: "มีอีโมจิใหม่ออกมาหลังจาก tokenizer เทรนเสร็จ ถ้าส่งไปจะเกิดอะไรขึ้น",
+        zh: "tokenizer 训练好之后出现了一个新表情。你发给它会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It is dropped", th: "ถูกทิ้ง", zh: "被丢掉" },
+          why: { en: "Nothing is lost. A byte-level tokenizer can write anything.", th: "ไม่มีอะไรหายไป tokenizer ที่เริ่มจากไบต์เขียนได้ทุกอย่าง", zh: "什么都不会丢。从字节开始的 tokenizer 能写出任何内容。" },
+        },
+        {
+          text: { en: "It becomes one new token", th: "กลายเป็น token ใหม่หนึ่งตัว", zh: "变成一个新 token" },
+          why: { en: "The list of pieces was closed when training ended.", th: "รายการชิ้นส่วนปิดไปตั้งแต่เทรนเสร็จ", zh: "训练结束时，碎片列表就封闭了。" },
+        },
+        {
+          text: { en: "It is spelled out as several byte tokens", th: "ถูกสะกดเป็น token ระดับไบต์หลายตัว", zh: "用几个字节 token 拼出来" },
+          why: { en: "An emoji is usually four bytes or more. The model gets them all, but may not know what they mean together.", th: "อีโมจิมักใช้สี่ไบต์ขึ้นไป โมเดลได้ครบทุกไบต์ แต่อาจไม่รู้ว่ารวมกันแล้วหมายถึงอะไร", zh: "一个表情通常有四个字节以上。模型全都收到，但未必知道合起来是什么意思。" },
+          ok: true,
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
