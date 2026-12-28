@@ -60,5 +60,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Why give both prompts the same questions instead of two random sets?",
+        th: "ทำไมควรให้ทั้งสองพรอมต์ตอบคำถามชุดเดียวกัน แทนที่จะสุ่มคนละชุด",
+        zh: "为什么要让两个提示做同一批题，而不是随机两批？",
+      },
+      options: [
+        {
+          text: { en: "It makes each score higher", th: "ทำให้ทั้งสองคะแนนสูงขึ้น", zh: "这样分数都会更高" },
+          why: { en: "The scores stay the same on average. Only the comparison gets steadier.", th: "คะแนนเฉลี่ยเท่าเดิม แต่การเทียบนิ่งขึ้น", zh: "平均分不变，只是比较更稳定。" },
+        },
+        {
+          text: { en: "Hard and easy questions then hit both the same way", th: "ข้อยากข้อง่ายจะส่งผลกับทั้งสองแบบเท่ากัน", zh: "难题和容易题对两边的影响就一样" },
+          why: { en: "Part of the noise is which questions you happened to draw. Shared questions cancel that part.", th: "ส่วนหนึ่งของการแกว่งมาจากการบังเอิญสุ่มได้ข้อไหน ใช้ชุดเดียวกันก็ตัดส่วนนั้นออกได้", zh: "波动的一部分来自碰巧抽到哪些题，用同一批题就能抵消。" },
+          ok: true,
+        },
+        {
+          text: { en: "The model remembers the questions and gets faster", th: "โมเดลจำคำถามได้เลยเร็วขึ้น", zh: "模型记住了题目，会更快" },
+          why: { en: "The model keeps nothing between calls, and speed isn't what is being measured.", th: "โมเดลไม่ได้จำอะไรข้ามการเรียก และเราไม่ได้วัดความเร็ว", zh: "模型在调用之间什么都不记得，而且这里测的不是速度。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
