@@ -100,5 +100,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You turned on prompt caching, then started deleting old tool results at every step. The bill went up. Why?",
+        th: "คุณเปิด prompt caching แล้วเริ่มลบผลลัพธ์เก่าทิ้งทุกขั้น ค่าใช้จ่ายกลับเพิ่มขึ้น เพราะอะไร",
+        zh: "你开了提示缓存，然后开始每一步都删掉旧的工具结果，费用反而涨了。为什么？",
+      },
+      options: [
+        {
+          text: { en: "Deleting text costs tokens too", th: "การลบข้อความก็เสีย token", zh: "删除文字也要花 token" },
+          why: { en: "Your own code does the deleting. No tokens are used for it.", th: "โค้ดของคุณเป็นคนลบ ไม่ได้ใช้ token", zh: "删除是你自己的代码做的，不消耗 token。" },
+        },
+        {
+          text: { en: "The model now needs more steps", th: "โมเดลต้องใช้หลายขั้นขึ้น", zh: "模型需要更多步骤" },
+          why: { en: "That can happen, but the bill rises even with the same number of steps.", th: "เป็นไปได้ แต่ถึงจำนวนขั้นเท่าเดิมค่าใช้จ่ายก็ยังเพิ่ม", zh: "有可能，但即使步数不变，费用也会上升。" },
+        },
+        {
+          text: { en: "The prompt changes in the middle, so what follows is written to the cache again", th: "กลางพรอมต์เปลี่ยน ส่วนที่ตามมาจึงต้องเขียนแคชใหม่", zh: "提示中段变了，后面的内容要重新写入缓存" },
+          why: { en: "Only the part before the first change is read back. Trim rarely and in big pieces, or not at all.", th: "อ่านกลับได้แค่ส่วนก่อนจุดแรกที่เปลี่ยน ให้ตัดนาน ๆ ครั้งทีละก้อนใหญ่ หรือไม่ตัดเลย", zh: "只有第一处变动之前的部分能读回。要么少删、一次多删一些，要么不删。" },
+          ok: true,
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
