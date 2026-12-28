@@ -115,5 +115,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "An extractor must fill in “invoice_date”. Many scans have no date, and yours all come back with one. What do you change?",
+        th: "ตัวดึงข้อมูลต้องกรอก “invoice_date” เอกสารสแกนหลายใบไม่มีวันที่ แต่ผลที่ได้กลับมีวันที่ทุกใบ ควรแก้อะไร",
+        zh: "提取程序必须填“invoice_date”。许多扫描件没有日期，但结果里全都有。该改什么？",
+      },
+      options: [
+        {
+          text: { en: "Allow the field to be null and say in the prompt when to use it", th: "ให้ฟิลด์เป็น null ได้ และบอกในพรอมต์ว่าใช้เมื่อไหร่", zh: "允许该字段为 null，并在提示里说明何时使用" },
+          why: { en: "Then “not there” becomes an answer the model may give.", th: "แล้ว “ไม่มี” ก็กลายเป็นคำตอบที่โมเดลให้ได้", zh: "这样“没有”就成了模型可以给出的回答。" },
+          ok: true,
+        },
+        {
+          text: { en: "Make the date format stricter", th: "ทำให้รูปแบบวันที่เข้มขึ้น", zh: "把日期格式定得更严" },
+          why: { en: "You would get invented dates in a nicer format.", th: "จะได้วันที่ที่แต่งขึ้นในรูปแบบที่สวยขึ้น", zh: "那只会得到格式更漂亮的假日期。" },
+        },
+        {
+          text: { en: "Lower the temperature", th: "ลด temperature", zh: "调低温度" },
+          why: { en: "It would invent the same date every time.", th: "มันจะแต่งวันที่เดิมทุกครั้ง", zh: "它会每次都编同一个日期。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
