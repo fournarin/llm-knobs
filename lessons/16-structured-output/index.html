@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,60 @@
   </ul>
   <p><span lang="en">Lesson 1 (sampling) helps: this is one more way of changing which tokens may be picked.</span><span lang="th">ถ้าเรียนบทที่ 1 (การสุ่ม token) มาแล้วจะง่ายขึ้น เพราะนี่คืออีกวิธีในการเปลี่ยนว่า token ไหนถูกเลือกได้</span><span lang="zh">学过第 1 课（采样）会更轻松：这只是改变哪些 token 可选的又一种办法。</span></p>
 </div>
+
+<section class="bench" data-share id="jsonBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Write it token by token</span><span lang="th">เขียนไปทีละ token</span><span lang="zh">一个 token 一个 token 地写</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tRead:readable:อ่านได้:可读,#tTrue:true:จริง:属实">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label><span lang="en">the answer has to be</span><span lang="th">คำตอบต้องเป็น</span><span lang="zh">回答必须是</span></label>
+          <div class="seg" id="rule"><button data-v="none" aria-pressed="true"><span lang="en">anything</span><span lang="th">อะไรก็ได้</span><span lang="zh">随便什么</span></button><button data-v="json" aria-pressed="false"><span lang="en">JSON</span><span lang="th">JSON</span><span lang="zh">JSON</span></button><button data-v="schema" aria-pressed="false"><span lang="en">my fields</span><span lang="th">ฟิลด์ของฉัน</span><span lang="zh">我的字段</span></button></div>
+        </div>
+        <div class="control" data-dock>
+          <label for="step"><span lang="en">token</span><span lang="th">token ที่</span><span lang="zh">第几个 token</span> <output id="stepOut"></output></label>
+          <input id="step" type="range" min="1" max="30" step="1" value="1">
+        </div>
+        <div class="control">
+          <label><span lang="en">the question</span><span lang="th">คำถาม</span><span lang="zh">问题</span></label>
+          <div class="seg" id="ask"><button data-v="cm" aria-pressed="true"><span lang="en">Chiang Mai</span><span lang="th">เชียงใหม่</span><span lang="zh">清迈</span></button><button data-v="at" aria-pressed="false"><span lang="en">Atlantis</span><span lang="th">แอตแลนติส</span><span lang="zh">亚特兰蒂斯</span></button></div>
+        </div>
+        <div class="control" data-short="empty temp|temp ว่าง|留空">
+          <label><span lang="en">“temp” may be left empty</span><span lang="th">ปล่อย “temp” ว่างได้</span><span lang="zh">“temp”可以留空</span></label>
+          <div class="seg" id="empty"><button data-v="no" aria-pressed="true"><span lang="en">no</span><span lang="th">ไม่ได้</span><span lang="zh">不可以</span></button><button data-v="yes" aria-pressed="false"><span lang="en">yes</span><span lang="th">ได้</span><span lang="zh">可以</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <p class="json-ask" id="asked"></p>
+      <div class="json-out" id="text" translate="no"></div>
+      <svg id="cand" width="100%" role="img" aria-label="The tokens the model could write next, and which ones the rule allows"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">chance after the rule</span><span lang="th">โอกาสหลังใช้กฎ</span><span lang="zh">应用规则后的概率</span></span>
+        <span><i style="background:#3b4a6b"></i><span lang="en">what the model wanted</span><span lang="th">สิ่งที่โมเดลอยากเขียน</span><span lang="zh">模型本来想写的</span></span>
+        <span><i style="background:none;border-top:2px solid #ff5a7a;height:0;align-self:center"></i><span lang="en">struck out</span><span lang="th">ถูกตัดออก</span><span lang="zh">被划掉</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">can the program read it?</span><span lang="th">โปรแกรมอ่านได้ไหม</span><span lang="zh">程序能读吗？</span></small><b id="tRead"></b></div>
+        <div class="stat"><small><span lang="en">is it true?</span><span lang="th">เป็นความจริงไหม</span><span lang="zh">内容属实吗？</span></small><b id="tTrue"></b></div>
+        <div class="stat"><small><span lang="en">of the model's wishes struck out here</span><span lang="th">ของสิ่งที่โมเดลอยากเขียนถูกตัดที่จุดนี้</span><span lang="zh">的意愿在这一步被划掉</span></small><b id="tCut"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The program expects {"city": text, "temp": number, "unit": "c" or "f"}. The chances are made up so that each step stays readable, and the model always takes the likeliest token that is left. The rule is real code that checks every token against JSON or against these three fields.</span>
+      <span lang="th">โปรแกรมต้องการ {"city": ข้อความ, "temp": ตัวเลข, "unit": "c" หรือ "f"} ค่าโอกาสสมมติขึ้นเพื่อให้แต่ละขั้นอ่านง่าย และโมเดลจะเลือก token ที่น่าจะเป็นที่สุดจากที่เหลือเสมอ ส่วนกฎเป็นโค้ดจริงที่ตรวจทุก token กับ JSON หรือกับสามฟิลด์นี้</span>
+      <span lang="zh">程序期待 {"city": 文本, "temp": 数字, "unit": "c" 或 "f"}。概率是虚构的，好让每一步都清楚易读；模型总是选剩下的里面最可能的 token。规则是真实的代码，会拿每个 token 去对照 JSON 或这三个字段。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="strike-out"><span lang="en">Strike out, then pick</span><span lang="th">ตัดออกก่อน แล้วค่อยเลือก</span><span lang="zh">先划掉，再挑选</span></h2>
 
