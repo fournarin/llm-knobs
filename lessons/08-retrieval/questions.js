@@ -188,5 +188,22 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A page of 1,000 tokens is cut into chunks of 250. Each new chunk repeats the last 50 tokens of the one before. How many chunks?",
+        th: "หน้าหนึ่งยาว 1,000 token หั่นเป็นชิ้นละ 250 โดยแต่ละชิ้นเริ่มซ้ำ 50 token ท้ายของชิ้นก่อน ได้กี่ชิ้น",
+        zh: "一页 1,000 个 token，切成每块 250 个，每块开头重复上一块最后的 50 个。一共几块？",
+      },
+      unit: { en: "chunks", th: "ชิ้น", zh: "块" },
+      answer: 5, tol: 0, calc: () => Math.ceil((1000 - 250) / (250 - 50)) + 1,
+      working: {
+        en: "Each chunk moves forward by 250 − 50 = 200. They start at 0, 200, 400, 600 and 800, so 5.",
+        th: "แต่ละชิ้นขยับไป 250 − 50 = 200 เริ่มที่ 0, 200, 400, 600 และ 800 จึงได้ 5 ชิ้น",
+        zh: "每块前进 250 − 50 = 200，起点是 0、200、400、600 和 800，所以 5 块。",
+      },
+      slips: [
+        { near: 4, say: { en: "That is without the overlap. Repeating 50 tokens means each chunk covers only 200 new ones.", th: "นั่นคือตอนไม่ซ้อนกัน พอซ้ำ 50 token แต่ละชิ้นจะได้ของใหม่แค่ 200", zh: "那是没有重叠的情况。重复 50 个之后，每块只多出 200 个新的。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
