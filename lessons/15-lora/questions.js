@@ -93,5 +93,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Which of these is the best job for a LoRA?",
+        th: "ข้อไหนเหมาะกับ LoRA ที่สุด",
+        zh: "下面哪件事最适合用 LoRA？",
+      },
+      options: [
+        {
+          text: { en: "Always writing case notes in your clinic's fixed format", th: "เขียนบันทึกเคสตามฟอร์แมตตายตัวของคลินิกเสมอ", zh: "始终按诊所的固定格式写病例记录" },
+          why: { en: "A narrow, repeated form with plenty of examples.", th: "เป็นรูปแบบแคบ ๆ ที่ทำซ้ำ และมีตัวอย่างเยอะ", zh: "形式固定、反复出现，而且例子充足。" },
+          ok: true,
+        },
+        {
+          text: { en: "Knowing this week's opening hours", th: "รู้เวลาเปิดทำการของสัปดาห์นี้", zh: "知道本周的营业时间" },
+          why: { en: "That changes next week. Put it in the prompt or a search.", th: "สัปดาห์หน้าก็เปลี่ยน ใส่ไว้ในพรอมต์หรือการค้นหาดีกว่า", zh: "下周就变了，放进提示或搜索里。" },
+        },
+        {
+          text: { en: "Quoting page numbers from a manual", th: "อ้างเลขหน้าจากคู่มือ", zh: "引用手册的页码" },
+          why: { en: "It would produce numbers that look right. Quotes need the page in front of the model.", th: "มันจะให้เลขที่ดูเหมือนถูก การอ้างอิงต้องมีหน้านั้นอยู่ตรงหน้าโมเดล", zh: "它会给出看似正确的数字。引用需要把那一页放在模型面前。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
