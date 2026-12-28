@@ -85,5 +85,23 @@
         { near: 10000, tol: 5, say: { en: "The date is in the way. Everything after it has to be worked out again.", th: "มีวันที่คั่นอยู่ ทุกอย่างหลังจากนั้นต้องคำนวณใหม่", zh: "日期挡在中间，后面的都要重算。" } },
       ],
     },
+    {
+      q: {
+        en: "You send the same prompt twice. Writing costs 1.25× and reading 0.1×. What do you pay, as a share of sending it twice without a cache?",
+        th: "ส่งพรอมต์เดิมสองครั้ง เขียนแคชราคา 1.25× อ่าน 0.1× จ่ายเป็นกี่เปอร์เซ็นต์ของการส่งสองครั้งแบบไม่มีแคช",
+        zh: "同一个提示发两次，写入 1.25×，读取 0.1×。费用是不用缓存发两次的百分之多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 67.5, tol: 0.5, calc: () => (1.25 + 0.1) / 2 * 100,
+      working: {
+        en: "1.25 + 0.1 = 1.35, against 2 without a cache: 67.5%. So one reuse is enough to come out ahead.",
+        th: "1.25 + 0.1 = 1.35 เทียบกับ 2 ถ้าไม่มีแคช ได้ 67.5% แค่ใช้ซ้ำครั้งเดียวก็คุ้มแล้ว",
+        zh: "1.25 + 0.1 = 1.35，不用缓存是 2，占 67.5%。只要复用一次就赚了。",
+      },
+      slips: [
+        { near: 135, say: { en: "That compares two requests with the price of one.", th: "นั่นคือเอาสองคำขอไปเทียบกับราคาคำขอเดียว", zh: "那是拿两次请求和一次的价格比。" } },
+        { near: 10, say: { en: "Only the second request reads. The first one had to write.", th: "มีแค่คำขอที่สองที่ได้อ่าน คำขอแรกต้องเขียนก่อน", zh: "只有第二次是读取，第一次要写入。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
