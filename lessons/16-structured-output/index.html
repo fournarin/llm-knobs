@@ -203,6 +203,10 @@ a number:   {'31': 1.0}</samp>
   <summary><span lang="en">Why is applying a grammar to tokens harder than to characters?</span><span lang="th">ทำไมใช้ไวยากรณ์กับ token ถึงยากกว่ากับตัวอักษร</span><span lang="zh">为什么把语法用在 token 上比用在字符上更难？</span></summary>
   <p><span lang="en">A token can hold several characters and cross a border in the grammar, such as a quote, a comma and the start of the next key in one piece. The checker has to run every token of the vocabulary, often 100,000 or more, through the grammar for each state. Libraries precompute most of that so that a step costs well under a millisecond.</span><span lang="th">token หนึ่งอาจมีหลายตัวอักษรและคร่อมขอบเขตของไวยากรณ์ เช่น เครื่องหมายคำพูด ลูกน้ำ และต้นของ key ถัดไปรวมอยู่ในชิ้นเดียว ตัวตรวจต้องลองทุก token ในคลังคำ ซึ่งมักมีแสนตัวขึ้นไป กับไวยากรณ์ในแต่ละสถานะ ไลบรารีจึงคำนวณส่วนใหญ่ไว้ล่วงหน้า ให้แต่ละขั้นใช้เวลาน้อยกว่าหนึ่งมิลลิวินาทีมาก</span><span lang="zh">一个 token 可能包含多个字符，跨越语法边界，比如引号、逗号和下一个键的开头连成一块。检查器要在每个状态下，把词表里的每个 token（常有十万以上）都过一遍语法。库会预先算好大部分，让每一步远低于一毫秒。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Accuracy dropped after you switched on strict JSON. Why might that be?</span><span lang="th">เปิดโหมด strict JSON แล้วความแม่นยำตก เป็นเพราะอะไรได้บ้าง</span><span lang="zh">开启严格 JSON 后准确率下降了，可能是什么原因？</span></summary>
+  <p><span lang="en">Likely the schema leaves no room to think: the answer field comes first, or there is no place for reasoning. Put a reasoning field first, or let the model answer freely and turn that into JSON in a second step. Also check that field names are natural words and that the prompt shows the format.</span><span lang="th">น่าจะเพราะ schema ไม่เหลือที่ให้คิด เช่น ฟิลด์คำตอบมาก่อน หรือไม่มีที่ให้เขียนเหตุผล ลองวางฟิลด์เหตุผลไว้แรกสุด หรือให้โมเดลตอบอิสระก่อนแล้วแปลงเป็น JSON ในขั้นที่สอง และเช็กว่าชื่อฟิลด์เป็นคำธรรมชาติและพรอมต์แสดงรูปแบบไว้แล้ว</span><span lang="zh">很可能是 schema 没给思考留空间：答案字段排在最前，或没有地方写推理。把推理字段放在最前面，或让模型先自由回答，再用第二步转成 JSON。还要检查字段名是否自然，提示里是否展示了格式。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
