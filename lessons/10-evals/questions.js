@@ -126,5 +126,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "For three months you tuned the prompt against the same 100 questions. The score is now 97%, but users complain as before. What happened?",
+        th: "คุณปรับพรอมต์กับคำถาม 100 ข้อเดิมมาสามเดือน ตอนนี้ได้ 97% แต่ผู้ใช้ยังบ่นเหมือนเดิม เกิดอะไรขึ้น",
+        zh: "三个月来你一直对着同样的 100 道题调提示，现在得分 97%，用户却照样抱怨。发生了什么？",
+      },
+      options: [
+        {
+          text: { en: "Users expect more than before", th: "ผู้ใช้คาดหวังมากขึ้น", zh: "用户期望更高了" },
+          why: { en: "Maybe, but check the test first. It has been seen a hundred times.", th: "อาจใช่ แต่ให้ดูชุดทดสอบก่อน เพราะเห็นซ้ำมาเป็นร้อยรอบแล้ว", zh: "也许，但先看看测试集，它已经被反复看过上百次了。" },
+        },
+        {
+          text: { en: "The prompt now fits those 100 questions, not the job", th: "พรอมต์เข้ากับ 100 ข้อนั้น ไม่ใช่กับงานจริง", zh: "提示适应了那 100 道题，而不是真实任务" },
+          why: { en: "Keep some questions you never tune against, and add fresh ones from real chats every month.", th: "เก็บคำถามบางส่วนไว้ไม่ใช้ปรับ และเติมข้อใหม่จากแชตจริงทุกเดือน", zh: "留一些从不拿来调整的题，并每月从真实对话里补充新题。" },
+          ok: true,
+        },
+        {
+          text: { en: "97% is within the margin of the old score", th: "97% อยู่ในช่วงคลาดของคะแนนเดิม", zh: "97% 在旧分数的误差范围内" },
+          why: { en: "The rise is probably real for these questions. It just doesn't carry over to others.", th: "คะแนนที่เพิ่มน่าจะจริงสำหรับข้อชุดนี้ แค่ไม่ได้ส่งต่อไปถึงข้ออื่น", zh: "对这些题来说提升多半是真的，只是没有推广到别的题。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
