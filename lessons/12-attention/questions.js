@@ -94,5 +94,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You double the length of a prompt. What happens to the number of query and key comparisons while reading it?",
+        th: "คุณเพิ่มความยาวพรอมต์เป็นสองเท่า จำนวนการเทียบ query กับ key ตอนอ่านจะเป็นยังไง",
+        zh: "把提示加长一倍，读取时 query 与 key 的比较次数会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It doubles", th: "เพิ่มสองเท่า", zh: "翻倍" },
+          why: { en: "There are twice as many words looking, and each has about twice as much to look at.", th: "มีคำที่มองเพิ่มสองเท่า และแต่ละคำก็มีของให้มองเพิ่มราวสองเท่าด้วย", zh: "看的词多了一倍，每个词要看的也多了约一倍。" },
+        },
+        {
+          text: { en: "It becomes about four times as many", th: "กลายเป็นราวสี่เท่า", zh: "变成约四倍" },
+          why: { en: "Twice the words, each looking back at twice as many: 2 × 2.", th: "คำเพิ่มสองเท่า แต่ละคำมองย้อนเพิ่มสองเท่า 2 × 2", zh: "词多一倍，每个回看的也多一倍：2 × 2。" },
+          ok: true,
+        },
+        {
+          text: { en: "It stays the same, thanks to the cache", th: "เท่าเดิม เพราะมี cache", zh: "有缓存，所以不变" },
+          why: { en: "The cache saves repeating them later. The first reading has to do them all.", th: "cache ช่วยให้ไม่ต้องทำซ้ำทีหลัง แต่การอ่านครั้งแรกต้องทำครบ", zh: "缓存省的是之后的重复，第一次读必须全部算一遍。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
