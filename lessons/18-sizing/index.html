@@ -208,6 +208,10 @@ needs 12.6 of 21.6 GB, fits, at best 198 tokens/s</samp>
   <summary><span lang="en">Two cards have the same memory, but one writes three times as fast. Why?</span><span lang="th">การ์ดสองใบมี memory เท่ากัน แต่ใบหนึ่งเขียนเร็วกว่าสามเท่า เพราะอะไร</span><span lang="zh">两块卡显存一样大，其中一块写得快三倍，为什么？</span></summary>
   <p><span lang="en">Writing token by token is limited by reading the weights, so memory bandwidth decides, not the number of cores. Reading a long prompt is different: there many tokens are handled at once, and raw computing power matters more.</span><span lang="th">การเขียนทีละ token ติดที่การอ่านน้ำหนัก memory bandwidth จึงเป็นตัวตัดสิน ไม่ใช่จำนวนคอร์ แต่การอ่านพรอมต์ยาวต่างออกไป เพราะทำหลาย token พร้อมกัน พลังคำนวณจึงสำคัญกว่า</span><span lang="zh">逐个写 token 受限于读取权重，所以决定因素是显存带宽，而不是核心数。读长提示则不同：一次处理许多 token，纯算力更重要。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A server starts fine and runs out of memory an hour later. What do you check?</span><span lang="th">เซิร์ฟเวอร์เปิดได้ปกติ แต่อีกชั่วโมงต่อมา memory หมด คุณเช็กอะไร</span><span lang="zh">服务器启动正常，一小时后显存不足，你检查什么？</span></summary>
+  <p><span lang="en">The weights fitted, so something grew: the cache, because chats got longer or more people joined. Look at the limits on context and on simultaneous requests, and size them for the worst case. Then look for requests that never end or caches that aren't released.</span><span lang="th">น้ำหนักใส่ได้ แปลว่ามีอะไรโตขึ้น นั่นคือ cache เพราะแชตยาวขึ้นหรือคนเพิ่มขึ้น ให้ดูเพดานของ context และจำนวนคำขอพร้อมกัน แล้วตั้งให้รับกรณีแย่สุดได้ จากนั้นหาคำขอที่ไม่จบหรือ cache ที่ไม่ถูกคืน</span><span lang="zh">权重放得下，说明是别的东西变大了：缓存，因为对话变长或人变多。检查上下文和并发请求的上限，按最坏情况设定。再看有没有永不结束的请求，或没有释放的缓存。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
