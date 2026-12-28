@@ -412,6 +412,28 @@
     return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
 
+  // ------------------------------------------------------------------ agents
+  // The prompt at every step of a tool loop. o: base, decision, result, note (tokens),
+  // steps, keep (how many results stay whole), cache, write, read.
+  function agentRun(o) {
+    const rows = [];
+    let before = null, cost = 0, plain = 0;
+    for (let i = 0; i < o.steps; i++) {
+      const parts = [o.base];
+      for (let j = 0; j < i; j++) parts.push(o.decision + (j >= i - o.keep ? o.result : o.note));
+      const total = parts.reduce((a, b) => a + b, 0);
+      let hit = 0;
+      if (o.cache && before) for (let k = 0; k < before.length && before[k] === parts[k]; k++) hit += parts[k];
+      const paid = o.cache ? hit * o.read + (total - hit) * o.write : total;
+      rows.push({ total, hit, fresh: total - hit, paid });
+      cost += paid; plain += total; before = parts;
+    }
+    return { rows, cost, plain, last: rows[rows.length - 1].total };
+  }
+
+  // chance that every step goes right when each may be tried a number of times
+  function allStepsRight(perStep, steps, tries) { return Math.pow(1 - Math.pow(1 - perStep, tries || 1), steps); }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -421,7 +443,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt,
+    fmtBytes, fmtInt, agentRun, allStepsRight
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;
