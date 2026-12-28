@@ -31,7 +31,7 @@
 <a class="skip" href="#main"><span lang="en">Skip to the lessons</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a></div>
+  <div class="nav-links"><a href="lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a></div>
   <div class="nav-right">
     <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
     <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -79,6 +79,7 @@
       <ul>
         <li><a href="lessons/06-rope/index.html"><span class="n">06</span> <span lang="en">RoPE</span><span lang="th">RoPE</span><span lang="zh">RoPE</span></a> <span lang="en">tells them their order</span><span lang="th">บอกว่าใครมาก่อน</span><span lang="zh">告诉它们先后顺序</span></li>
         <li><a href="lessons/02-kv-cache/index.html"><span class="n">02</span> <span lang="en">KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></a> <span lang="en">saves work already done</span><span lang="th">เก็บงานที่ทำไปแล้ว</span><span lang="zh">留住算过的结果</span></li>
+        <li><a href="lessons/07-prompt-caching/index.html"><span class="n">07</span> <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></a> <span lang="en">keeps it for the next request</span><span lang="th">เก็บต่อไว้ให้คำขอถัดไป</span><span lang="zh">留给下一次请求</span></li>
         <li><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span> <span lang="en">Experts</span><span lang="th">Expert</span><span lang="zh">专家</span></a> <span lang="en">split the layer up</span><span lang="th">แบ่ง layer ออกเป็นส่วน</span><span lang="zh">把一层拆成几份</span></li>
         <li><a href="lessons/04-quantization/index.html"><span class="n">04</span> <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a> <span lang="en">shrinks the numbers</span><span lang="th">ย่อขนาดตัวเลข</span><span lang="zh">把数字变小</span></li>
       </ul>
@@ -162,10 +163,23 @@
     </a></li>
   </ol>
 </section>
+<section>
+  <h2><span lang="en">Building something with a model</span><span lang="th">เอาโมเดลไปสร้างงานจริง</span><span lang="zh">用模型做东西</span></h2>
+  <ol start="7">
+    <li><a class="row" href="lessons/07-prompt-caching/index.html">
+      <span class="thumb"><img src="assets/thumbs/07.jpg" alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed" loading="lazy" width="800" height="450"></span>
+      <span class="about">
+        <span class="name"><span class="n">07</span> <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span>
+        <span class="asks"><span lang="en">How can one line at the top of a prompt make caching cost more than not caching?</span><span lang="th">ทำไมบรรทัดเดียวที่ต้นพรอมต์ถึงทำให้ใช้แคชแล้วแพงกว่าไม่ใช้</span><span lang="zh">提示开头的一行字，怎么会让用缓存比不用还贵？</span></span>
+        <span class="card-progress" data-mission="prompt-caching:4"></span>
+      </span>
+    </a></li>
+  </ol>
+</section>
 </div>
 <p class="also"><a href="review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวมทุกบท</span><span lang="zh">混合练习</span></a> <span lang="en">Six questions from all the lessons, the ones you missed first.</span><span lang="th">หกข้อจากทุกบท ข้อที่เคยพลาดมาก่อน</span><span lang="zh">从所有课里抽六道题，答错过的先出。</span></p>
 <p class="also"><a href="glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a> <span lang="en">Every term from the lessons in one place.</span><span lang="th">คำทุกคำจากบทเรียน รวมไว้ที่เดียว</span><span lang="zh">课程里的术语都在这里。</span></p>
-<p class="coming"><span lang="en">Coming next: prompt caching, then retrieval for RAG.</span><span lang="th">บทต่อไป: prompt caching แล้วตามด้วยการค้นเอกสารสำหรับ RAG</span><span lang="zh">接下来：prompt caching，然后是 RAG 的检索。</span></p>
+<p class="coming"><span lang="en">Coming next: retrieval for RAG.</span><span lang="th">บทต่อไป: การค้นเอกสารสำหรับ RAG</span><span lang="zh">接下来：RAG 的检索。</span></p>
 
 <h2 class="section-title"><span lang="en">How the numbers are checked</span><span lang="th">ตัวเลขตรวจกันยังไง</span><span lang="zh">数字是怎么核对的</span></h2>
 <p class="checks">
