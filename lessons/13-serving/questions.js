@@ -54,5 +54,23 @@
         { near: 12000, say: { en: "Divide, because the seats share the total.", th: "ต้องหาร เพราะที่นั่งแบ่งยอดรวมกัน", zh: "应该除，座位是在分享总数。" } },
       ],
     },
+    {
+      q: {
+        en: "A 24 GB card holds a 14 GB model and keeps 2 GB free. Each answer needs 0.5 GB of KV cache. How many seats fit?",
+        th: "การ์ด 24 GB ใส่โมเดล 14 GB และกันไว้ 2 GB แต่ละคำตอบใช้ KV cache 0.5 GB ใส่ได้กี่ที่นั่ง",
+        zh: "24 GB 的显卡装了 14 GB 的模型，留 2 GB 空闲。每个回答需要 0.5 GB 的 KV 缓存，能放几个座位？",
+      },
+      unit: { en: "seats", th: "ที่นั่ง", zh: "个" },
+      answer: 16, tol: 0.01, calc: () => (24 - 14 - 2) / 0.5,
+      working: {
+        en: "24 − 14 − 2 leaves 8 GB, and 8 / 0.5 = 16. Longer chats need more each, so fewer fit.",
+        th: "24 − 14 − 2 เหลือ 8 GB แล้ว 8 / 0.5 = 16 ถ้าแชตยาวขึ้นแต่ละอันก็ใช้มากขึ้น จึงใส่ได้น้อยลง",
+        zh: "24 − 14 − 2 剩 8 GB，8 / 0.5 = 16。聊天越长，每个占得越多，能放的就越少。",
+      },
+      slips: [
+        { near: 20, say: { en: "Take the 2 GB of free room off first.", th: "อย่าลืมหัก 2 GB ที่กันไว้", zh: "先扣掉预留的 2 GB。" } },
+        { near: 48, say: { en: "The model itself has to fit too.", th: "ต้องมีที่ให้ตัวโมเดลด้วย", zh: "模型本身也要占地方。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
