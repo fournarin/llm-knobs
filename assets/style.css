@@ -1011,3 +1011,8 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
 .also { margin: 26px 0 0; padding-top: 24px; border-top: 1px solid var(--line-strong); max-width: none; }
 .also a { font-weight: 650; color: var(--ink); margin-right: 8px; }
 .coming { margin-top: 14px; }
+.quiz-from { margin: 12px 0 0 26px; font-size: 14px; }
+.quiz-from a { color: var(--muted); }
+.quiz-from .n { margin-right: 6px; font: 500 12.5px/1 var(--mono); }
+@media (max-width: 560px) { .quiz-from { margin-left: 0; } }
+.also + .also { margin-top: 12px; padding-top: 0; border-top: 0; }
