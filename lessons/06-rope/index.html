@@ -210,6 +210,20 @@ for distance in (0, 1, 2, 5, 10, 50):
 50 0.926</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">For a base of 10,000 and of 1,000,000, print how many positions the slowest of 32 pairs needs for one full turn.</span><span lang="th">สำหรับฐาน 10,000 และ 1,000,000 พิมพ์ว่าคู่ที่หมุนช้าที่สุดจาก 32 คู่ต้องใช้กี่ตำแหน่งจึงหมุนครบหนึ่งรอบ</span><span lang="zh">对于基数 10,000 和 1,000,000，打印 32 对里最慢的一对转一整圈需要多少个位置。</span></summary>
+  <p><span lang="en">The slowest pair turns by base to the power of −62/64 per position. A full turn is 2π.</span><span lang="th">คู่ที่ช้าที่สุดหมุนครั้งละ base ยกกำลัง −62/64 ต่อตำแหน่ง ครบรอบคือ 2π</span><span lang="zh">最慢的一对每个位置转 base 的 −62/64 次方，一整圈是 2π。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+for base in (10_000, 1_000_000):
+    slowest = base ** (-62 / 64)
+    print(f"base {base:&gt;9,}: one turn in {2 * math.pi / slowest:&gt;9,.0f} positions")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">base    10,000: one turn in    47,117 positions
+base 1,000,000: one turn in 4,080,185 positions</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
