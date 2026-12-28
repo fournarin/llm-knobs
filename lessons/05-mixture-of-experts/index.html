@@ -203,6 +203,10 @@ print(route(scores, bias=bias))</pre>
   <summary><span lang="en">Why does DeepSeek-V3 use the bias only for choosing experts, not for mixing their outputs?</span><span lang="th">ทำไม DeepSeek-V3 ใช้ bias แค่ตอนเลือก expert ไม่ใช้ตอนผสมผลลัพธ์</span><span lang="zh">DeepSeek-V3 为什么只在选专家时用偏置，混合输出时不用？</span></summary>
   <p><span lang="en">The bias exists to even out the load, not to change what the model computes. Keeping the mixing weights on the original scores means balancing only changes which experts are picked, without adding a loss that pulls against the main training goal.</span><span lang="th">bias มีไว้กระจายงาน ไม่ได้มีไว้เปลี่ยนสิ่งที่โมเดลคำนวณ ถ้าน้ำหนักการผสมยังคิดจากคะแนนเดิม การกระจายงานจะเปลี่ยนแค่ว่าเลือก expert ตัวไหน โดยไม่ต้องเพิ่ม loss ที่ดึงสวนกับเป้าหมายหลักของการเทรน</span><span lang="zh">偏置是为了均衡负载，而不是改变模型算什么。混合权重仍按原始分数计算，均衡只改变选哪些专家，也不需要加一个和主要训练目标相互拉扯的损失。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">When would you rather serve a dense model than a mixture of experts?</span><span lang="th">เมื่อไรที่คุณจะเลือกโมเดลแบบปกติ (dense) แทน mixture of experts</span><span lang="zh">什么情况下你宁愿部署稠密模型，而不是混合专家？</span></summary>
+  <p><span lang="en">When memory is the limit, such as one GPU or a laptop: every byte of a dense model works on every token. A mixture shines when you have the memory anyway and many users to fill it, because each token then costs little compute. It is also harder to fine-tune and to spread evenly over GPUs.</span><span lang="th">เมื่อ memory เป็นข้อจำกัด เช่นมี GPU ตัวเดียวหรือใช้แล็ปท็อป เพราะทุกไบต์ของโมเดลแบบปกติทำงานกับทุก token ส่วนแบบ mixture จะเด่นเมื่อมี memory พออยู่แล้วและมีผู้ใช้มากพอ เพราะแต่ละ token ใช้แรงคำนวณน้อย แต่ fine-tune ยากกว่าและกระจายลง GPU ให้เท่ากันก็ยากกว่า</span><span lang="zh">显存是瓶颈时，比如只有一块 GPU 或笔记本：稠密模型的每个字节都为每个 token 工作。显存本来就够、用户又多时，混合专家更划算，因为每个 token 的计算量小。它也更难微调，更难均匀分到多块 GPU 上。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
