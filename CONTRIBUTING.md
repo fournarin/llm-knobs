@@ -30,6 +30,18 @@ The calculator assumes every layer caches full K and V vectors for every token. 
 
 Run [`scripts/dump_logits.py`](scripts/dump_logits.py) and paste its output into [`lessons/01-sampling/scenarios.js`](lessons/01-sampling/scenarios.js).
 
+## Add a question
+
+Questions live in each lesson's `questions.js`, and the format is described at the top of [`assets/quiz.js`](assets/quiz.js). Every wrong option needs a reason that teaches something. For a number, list the wrong answers people are likely to get under `slips`, and work the right one out in [`tests/questions.test.js`](tests/questions.test.js).
+
+## Change the Python in a lesson
+
+Edit the code and the printed output in the lesson's `index.html` together. [`tests/snippets.test.js`](tests/snippets.test.js) runs the code and compares, so it has to work with plain Python 3 and print the same thing every time.
+
+## Add a word to the glossary
+
+Append it to [`assets/glossary.js`](assets/glossary.js). The first place it appears in a lesson gets underlined, and it shows up on the glossary page.
+
 ## Translate
 
 Text sits next to its translations as `<span lang="en">`, `<span lang="th">` and `<span lang="zh">` in the HTML, and as `{ en, th, zh }` objects in the JavaScript. A new language also needs an entry in `LANGS` in [`assets/page.js`](assets/page.js) and a button in each page's language switch. Starting with one lesson is fine.
