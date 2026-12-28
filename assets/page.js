@@ -221,6 +221,7 @@
     { dir: "09-agents", goals: { agents: 4 } },
     { dir: "10-evals", goals: { evals: 4 } },
     { dir: "11-tokens", goals: { tokens: 4 } },
+    { dir: "12-attention", goals: { attention: 4 } },
   ];
   function goalsDone(lesson) {
     let done = 0, total = 0;
