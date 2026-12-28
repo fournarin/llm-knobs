@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,58 @@
   </ul>
   <p><span lang="en">You can start here. Only percentages are needed.</span><span lang="th">เริ่มที่บทนี้ได้เลย ใช้แค่ความรู้เรื่องเปอร์เซ็นต์</span><span lang="zh">可以直接从这里开始，只需要懂百分比。</span></p>
 </div>
+
+<section class="bench" data-share id="evalBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Test two prompts against each other</span><span lang="th">เทียบพรอมต์สองแบบ</span><span lang="zh">比较两个提示</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#eWin:right call:ตัดสินถูก:判断正确,#eMargin:margin:คลาดได้:误差">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="tests"><span lang="en">test questions</span><span lang="th">จำนวนคำถามทดสอบ</span><span lang="zh">测试题数</span> <output id="testsOut"></output></label>
+          <input id="tests" type="range" min="0" max="100" step="1" value="44">
+        </div>
+        <div class="control" data-dock>
+          <label for="gain"><span lang="en">the new prompt is really better by</span><span lang="th">พรอมต์ใหม่ดีกว่าจริง</span><span lang="zh">新提示实际好多少</span> <output id="gainOut"></output></label>
+          <input id="gain" type="range" min="0" max="20" step="1" value="5">
+        </div>
+        <div class="control">
+          <label for="base"><span lang="en">the old prompt gets right</span><span lang="th">พรอมต์เก่าตอบถูก</span><span lang="zh">旧提示的正确率</span> <output id="baseOut"></output></label>
+          <input id="base" type="range" min="40" max="80" step="1" value="70">
+        </div>
+        <div class="control">
+          <label><span lang="en">the judge gives the wrong verdict</span><span lang="th">คนให้คะแนนตัดสินผิด</span><span lang="zh">评委判错的比例</span></label>
+          <div class="seg" id="judge"><button data-v="0" aria-pressed="true">0%</button><button data-v="10" aria-pressed="false">10%</button><button data-v="25" aria-pressed="false">25%</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="hills" width="100%" role="img" aria-label="How likely each score is for the old and the new prompt"></svg>
+      <div class="btnrow eval-run"><button class="btn" id="runOnce" type="button"><span lang="en">Run the test once</span><span lang="th">ทดสอบหนึ่งรอบ</span><span lang="zh">测一次</span></button><span id="onceSays" aria-live="polite"></span></div>
+      <div class="legend">
+        <span><i style="background:#5b8fe0"></i><span lang="en">old prompt</span><span lang="th">พรอมต์เก่า</span><span lang="zh">旧提示</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">new prompt</span><span lang="th">พรอมต์ใหม่</span><span lang="zh">新提示</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">the better prompt gets the higher score</span><span lang="th">พรอมต์ที่ดีกว่าได้คะแนนสูงกว่า</span><span lang="zh">更好的提示得分更高的概率</span></small><b id="eWin"></b></div>
+        <div class="stat"><small><span lang="en">margin on one score (95%)</span><span lang="th">คะแนนหนึ่งค่าคลาดได้ถึง (95%)</span><span lang="zh">单个分数的误差范围（95%）</span></small><b id="eMargin"></b></div>
+        <div class="stat"><small><span lang="en">gap the test sees on average</span><span lang="th">ช่องว่างที่เทสต์เห็นโดยเฉลี่ย</span><span lang="zh">测试平均看到的差距</span></small><b id="eSeen"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">Every question counts the same and the two prompts get separate questions, which is the harder case. Using the same questions for both removes part of the noise. The chances are worked out exactly from the binomial distribution, with a tie counted as half.</span>
+      <span lang="th">ทุกคำถามมีน้ำหนักเท่ากัน และสองพรอมต์ใช้คำถามคนละชุดซึ่งเป็นกรณีที่ยากกว่า ถ้าใช้ชุดเดียวกันจะลดการแกว่งไปได้ส่วนหนึ่ง โอกาสทั้งหมดคำนวณตรงจากการแจกแจงทวินาม กรณีคะแนนเท่ากันนับเป็นครึ่ง</span>
+      <span lang="zh">每道题权重相同，两个提示用的是不同的题，这是更难的情况；用同一批题可以消掉一部分波动。概率由二项分布精确算出，平分按一半计。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="a-score-is-a-sample"><span lang="en">A score is a sample</span><span lang="th">คะแนนคือตัวอย่าง ไม่ใช่ค่าจริง</span><span lang="zh">分数只是一个样本</span></h2>
 

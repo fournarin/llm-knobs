@@ -1089,3 +1089,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 /* lesson 09 */
 .scene.runs { aspect-ratio: 16 / 8; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
 @media (max-width: 560px) { .scene.runs { aspect-ratio: 4 / 3; } }
+/* lesson 10 */
+.eval-run { margin: 14px 0 0; align-items: center; }
+.eval-run span { color: var(--ink-2); font-size: 15px; }
