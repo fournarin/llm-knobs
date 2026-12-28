@@ -163,5 +163,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A colleague says expert 3 must be the maths expert. What did the Mixtral team find when they looked?",
+        th: "เพื่อนร่วมงานบอกว่า expert 3 ต้องเป็นผู้เชี่ยวชาญคณิตศาสตร์แน่ ๆ ทีม Mixtral ไปดูแล้วเจออะไร",
+        zh: "同事说 3 号专家一定是数学专家。Mixtral 团队实际查看后发现了什么？",
+      },
+      options: [
+        {
+          text: { en: "Each expert covers one subject", th: "expert แต่ละตัวดูแลหนึ่งวิชา", zh: "每个专家负责一个学科" },
+          why: { en: "They looked for that and saw no clear pattern by subject.", th: "ทีมตั้งใจหาแล้ว แต่ไม่เจอรูปแบบที่ชัดเจนตามวิชา", zh: "他们专门找过，没有看到按学科划分的明显规律。" },
+        },
+        {
+          text: { en: "Routing follows the form of the text more than its subject", th: "การเลือก expert ตามรูปแบบของข้อความมากกว่าหัวข้อ", zh: "路由更多跟着文字的形式走，而不是主题" },
+          why: { en: "Indentation in code, or a word like self, often went to the same expert. Subjects showed no clear split.", th: "การย่อหน้าในโค้ด หรือคำอย่าง self มักไปหา expert ตัวเดิม ส่วนหัวข้อไม่ได้แยกกันชัดเจน", zh: "代码缩进、self 这样的词经常去同一个专家；学科之间没有明显分工。" },
+          ok: true,
+        },
+        {
+          text: { en: "Tokens are sent to experts at random", th: "token ถูกส่งไปหา expert แบบสุ่ม", zh: "token 是随机分给专家的" },
+          why: { en: "The router is trained and its choices repeat. They just don't line up with school subjects.", th: "router ผ่านการเทรนและเลือกซ้ำแบบเดิม แค่ไม่ได้ตรงกับวิชาเรียน", zh: "路由器是训练出来的，选择有规律，只是和学科对不上。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
