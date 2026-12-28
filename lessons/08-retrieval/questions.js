@@ -1,0 +1,69 @@
+// Lesson 08 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.retrieval = [
+    {
+      q: {
+        en: "A chunk comes 1st in the word search and 3rd in the meaning search. With reciprocal rank fusion, each list gives 1 / (60 + place). What is its total? (Four decimals are enough.)",
+        th: "ชิ้นหนึ่งได้อันดับ 1 จากการค้นด้วยคำ และอันดับ 3 จากการค้นด้วยความหมาย ถ้าใช้ reciprocal rank fusion แต่ละรายการให้คะแนน 1 / (60 + อันดับ) รวมแล้วได้เท่าไร (ทศนิยมสี่ตำแหน่งก็พอ)",
+        zh: "某一块在按词搜索中排第 1，在按意思搜索中排第 3。用倒数排名融合，每个列表贡献 1 / (60 + 名次)。总分是多少？（保留四位小数即可）",
+      },
+      unit: { en: "points", th: "คะแนน", zh: "分" },
+      answer: 0.0323, tol: 0.0002,
+      working: {
+        en: "1/61 + 1/63 = 0.0164 + 0.0159 = 0.0323. A chunk that is 1st in one list and missing from the other gets only 0.0164.",
+        th: "1/61 + 1/63 = 0.0164 + 0.0159 = 0.0323 ส่วนชิ้นที่ได้อันดับ 1 ในรายการเดียวและไม่ติดอีกรายการจะได้แค่ 0.0164",
+        zh: "1/61 + 1/63 = 0.0164 + 0.0159 = 0.0323。只在一个列表里排第 1、另一个列表里没有的块只得 0.0164。",
+      },
+      slips: [
+        { near: 0.0164, tol: 0.0001, say: { en: "That is the first list alone. Add what the second one gives.", th: "นั่นแค่รายการแรก ยังต้องบวกคะแนนจากรายการที่สอง", zh: "这只是第一个列表，还要加上第二个列表的分。" } },
+        { near: 0.0328, tol: 0.0001, say: { en: "Places start at 1, not 0, so first place gives 1/61.", th: "อันดับเริ่มที่ 1 ไม่ใช่ 0 อันดับหนึ่งจึงได้ 1/61", zh: "名次从 1 开始，不是 0，所以第一名是 1/61。" } },
+        { near: 0.0156, tol: 0.0001, say: { en: "That adds the places first. Work out one fraction per list, then add.", th: "นั่นคือเอาอันดับมาบวกกันก่อน ให้คิดเศษส่วนของแต่ละรายการแล้วค่อยบวก", zh: "你先把名次加起来了。每个列表各算一个分数，再相加。" } },
+      ],
+    },
+    {
+      q: {
+        en: "In your tests, the passage with the answer reaches the prompt for 60 of 100 questions. You switch to a much better model and leave the search alone. What should you expect?",
+        th: "จากการทดสอบ 100 คำถาม มี 60 คำถามที่ข้อความคำตอบเข้าไปอยู่ในพรอมต์ ถ้าเปลี่ยนไปใช้โมเดลที่เก่งกว่ามากโดยไม่แตะการค้นเลย ควรคาดหวังอะไร",
+        zh: "测试的 100 个问题里，有 60 个问题的答案段落进了提示。你换了一个强得多的模型，搜索不变。该期待什么？",
+      },
+      options: [
+        {
+          text: { en: "Close to 100 right, since it reasons better", th: "ถูกเกือบ 100 ข้อ เพราะให้เหตุผลเก่งกว่า", zh: "接近 100 题答对，因为它推理更强" },
+          why: { en: "It can't reason about a passage it never got. For the other 40 it can only guess or say it doesn't know.", th: "มันให้เหตุผลจากข้อความที่ไม่เคยได้รับไม่ได้ อีก 40 ข้อทำได้แค่เดาหรือบอกว่าไม่รู้", zh: "没收到的内容它无从推理。另外 40 题它只能猜，或者说不知道。" },
+        },
+        {
+          text: { en: "About 60 answers it can back up with the documents", th: "ราว 60 ข้อที่ตอบโดยมีเอกสารรองรับ", zh: "约 60 个有文档依据的回答" },
+          why: { en: "The search sets the ceiling. To go past 60, fix the chunks, the wording or k first.", th: "การค้นเป็นตัวกำหนดเพดาน ถ้าอยากได้เกิน 60 ต้องแก้ที่การหั่นชิ้น คำที่ใช้ หรือค่า k ก่อน", zh: "上限由搜索决定。想超过 60，先改分块、用词或 k。" },
+          ok: true,
+        },
+        {
+          text: { en: "Fewer right, since the search was tuned for the old model", th: "ถูกน้อยลง เพราะการค้นปรับไว้สำหรับโมเดลเดิม", zh: "答对更少，因为搜索是按旧模型调的" },
+          why: { en: "The search runs before the model and doesn't know which one will read the result.", th: "การค้นทำงานก่อนโมเดล และไม่รู้ว่าโมเดลไหนจะเป็นคนอ่านผล", zh: "搜索在模型之前运行，并不知道结果会给哪个模型读。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "You go from 200 tokens per chunk to 2,000 and still send the best 3. What are you most likely to notice?",
+        th: "คุณเปลี่ยนจากชิ้นละ 200 token เป็น 2,000 token และยังส่ง 3 ชิ้นแรกเหมือนเดิม น่าจะเจออะไรมากที่สุด",
+        zh: "你把每块从 200 个 token 改成 2,000 个，仍然送出最好的 3 块。最可能注意到什么？",
+      },
+      options: [
+        {
+          text: { en: "Sharper matches, since each chunk says more", th: "ค้นแม่นขึ้น เพราะแต่ละชิ้นมีเนื้อหามากขึ้น", zh: "匹配更准，因为每块内容更多" },
+          why: { en: "It says more things at once, so its direction is a blend of them and points clearly at none.", th: "มันพูดหลายเรื่องพร้อมกัน ทิศทางจึงเป็นส่วนผสมที่ไม่ได้ชี้ไปเรื่องไหนชัด ๆ", zh: "它同时讲了好几件事，方向是混合出来的，对哪件都不明确。" },
+        },
+        {
+          text: { en: "A longer prompt and blurrier matches", th: "พรอมต์ยาวขึ้น และจับคู่ได้เบลอลง", zh: "提示变长，匹配变模糊" },
+          why: { en: "You now send up to 6,000 tokens instead of 600, and one detail inside a chunk barely moves its direction.", th: "ตอนนี้ส่งได้ถึง 6,000 token แทนที่จะเป็น 600 และรายละเอียดเล็ก ๆ ในชิ้นแทบไม่มีผลกับทิศทางของมัน", zh: "现在最多要送 6,000 个 token，而不是 600 个，而且块里的一个细节几乎影响不了它的方向。" },
+          ok: true,
+        },
+        {
+          text: { en: "Nothing, since the text is the same", th: "ไม่ต่าง เพราะเป็นข้อความเดิม", zh: "没变化，因为文字是一样的" },
+          why: { en: "The text is the same, but what gets compared and sent is the chunk.", th: "ข้อความเดิมก็จริง แต่สิ่งที่ถูกเทียบและถูกส่งคือชิ้น", zh: "文字是一样，但被比较、被送出的单位是块。" },
+        },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);
