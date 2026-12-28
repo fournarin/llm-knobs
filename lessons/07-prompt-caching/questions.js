@@ -125,5 +125,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "150,000 of your prompt's tokens come from the cache. The model's window is 200,000. How much room is left?",
+        th: "พรอมต์ของคุณมี 150,000 token ที่อ่านจากแคช และโมเดลรับได้ 200,000 ยังเหลือที่เท่าไหร่",
+        zh: "你的提示里有 150,000 个 token 来自缓存，模型的上下文窗口是 200,000。还剩多少空间？",
+      },
+      options: [
+        {
+          text: { en: "200,000, cached tokens don't count", th: "200,000 เพราะ token จากแคชไม่นับ", zh: "200,000，缓存的 token 不算" },
+          why: { en: "They cost less, but the model still looks back at every one of them.", th: "ราคาถูกลงก็จริง แต่โมเดลยังต้องมองย้อนไปที่ทุกตัว", zh: "它们便宜，但模型仍要回看每一个。" },
+        },
+        {
+          text: { en: "50,000", th: "50,000", zh: "50,000" },
+          why: { en: "The cache saves working them out again. They still take up their place in the window.", th: "แคชช่วยให้ไม่ต้องคำนวณซ้ำ แต่ยังกินที่ในหน้าต่างเท่าเดิม", zh: "缓存省的是重复计算，它们在窗口里照样占位置。" },
+          ok: true,
+        },
+        {
+          text: { en: "185,000, they count for a tenth", th: "185,000 เพราะนับแค่หนึ่งในสิบ", zh: "185,000，只按十分之一算" },
+          why: { en: "A tenth is the price in this lesson, not the space.", th: "หนึ่งในสิบคือราคาในบทนี้ ไม่ใช่พื้นที่", zh: "十分之一是本课里的价格，不是占用的空间。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
