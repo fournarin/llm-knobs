@@ -342,6 +342,34 @@
     return out;
   }
 
+  // ------------------------------------------------------------- prompt caching
+
+  // A chat that sends the same long start again and again. Blocks go out in the order
+  // tools, instructions, document, chat; every request adds `turn` tokens to the chat.
+  // A cache only matches from the first token up to the first difference, so where the
+  // changing line sits decides how much can be read back.
+  //   change: "tools" | "top" (first line of the instructions) | "doc" (above the document) | "end"
+  //   gap, life: minutes. write, read: price next to an ordinary input token.
+  // Assumes a cache mark at the end of every block, four in all.
+  function cacheRun(o) {
+    const same = { tools: 0, top: o.tools, doc: o.tools + o.sys, end: o.tools + o.sys + o.doc }[o.change];
+    const rows = [];
+    let cost = 0, plain = 0;
+    for (let i = 0; i < o.n; i++) {
+      const total = o.tools + o.sys + o.doc + (i + 1) * o.turn;
+      let hit = i > 0 && o.gap <= o.life ? same + (o.change === "end" ? i * o.turn : 0) : 0;
+      if (hit < o.min) hit = 0;
+      const short = total < o.min;                       // too short: sent the ordinary way
+      const c = short ? total : hit * o.read + (total - hit) * o.write;
+      rows.push({ total, hit, fresh: total - hit, short, cost: c });
+      cost += c; plain += total;
+    }
+    return { rows, cost, plain, ratio: cost / plain };
+  }
+
+  // How many requests before writing once and reading back beats never caching.
+  function cacheBreakEven(write, read) { return Math.floor((write - read) / (1 - read) + 1e-9) + 1; }
+
   function fmtBytes(b) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let i = 0;
@@ -362,6 +390,7 @@
     quantize, relError, meanAbsRelError, bitsPerWeight, normals,
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
+    cacheRun, cacheBreakEven,
     fmtBytes, fmtInt,
   };
 
