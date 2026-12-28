@@ -846,7 +846,7 @@ ol.facts li::before { background: none; border: 0; color: var(--muted); font: 50
     display: none; position: absolute; top: 54px; left: 164px; width: 290px; margin: 0; padding: 6px;
     flex-direction: column; background: #15151c; border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
   }
-  .nav-menu + .nav-links.open { display: flex; }
+  .nav-menu + .nav-links.open { display: grid; width: 500px; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(9, auto); max-height: calc(100vh - 80px); overflow-y: auto; }
   .nav-menu + .nav-links a { display: flex; align-items: baseline; padding: 11px 12px; color: var(--ink-2); }
   .nav-menu + .nav-links a:hover { color: var(--ink); }
   .nav-menu + .nav-links a .n { width: 20px; margin-right: 10px; }
