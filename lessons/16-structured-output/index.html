@@ -156,6 +156,34 @@
   <li><span lang="en"><b>The rule fights the model.</b> If most of what it wants is struck out at every step, quality drops. Show the shape in the prompt too, so that the likely tokens are the allowed ones.</span><span lang="th"><b>กฎขัดกับสิ่งที่โมเดลอยากเขียน</b> ถ้าของที่มันอยากเขียนถูกตัดเกือบหมดทุกขั้น คุณภาพจะตก บอกรูปแบบไว้ในพรอมต์ด้วย เพื่อให้ token ที่น่าจะเป็นตรงกับที่อนุญาต</span><span lang="zh"><b>规则和模型对着干。</b>如果每一步它想写的大多被划掉，质量就会下降。在提示里也说明格式，让可能的 token 就是允许的 token。</span></li>
 </ol>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">One step with a rule, in Python: strike out, scale up, pick.</span><span lang="th">หนึ่งขั้นที่มีกฎ ด้วย Python คือ ตัดออก ปรับสัดส่วน แล้วเลือก</span><span lang="zh">用 Python 走一步带规则的生成：划掉、放大、挑选。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import re
+
+wants = {"Sure": 0.62, "{": 0.24, "Here": 0.09, "[": 0.05}
+
+def pick(wants, allowed):
+    left = {tok: p for tok, p in wants.items() if allowed(tok)}
+    total = sum(left.values())
+    return {tok: round(p / total, 2) for tok, p in left.items()}
+
+print("no rule:   ", pick(wants, lambda tok: True))
+print("JSON:      ", pick(wants, lambda tok: tok in "{["))
+print("an object: ", pick(wants, lambda tok: tok == "{"))
+
+<i># later on, inside "temp": only digits and a point may continue a number</i>
+digits = lambda tok: re.fullmatch(r"[0-9.]+", tok) is not None
+print("a number:  ", pick({'"': 0.50, "31": 0.44, "thirty": 0.06}, digits))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">no rule:    {'Sure': 0.62, '{': 0.24, 'Here': 0.09, '[': 0.05}
+JSON:       {'{': 0.83, '[': 0.17}
+an object:  {'{': 1.0}
+a number:   {'31': 1.0}</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Willard, Louf. <i>Efficient Guided Generation for Large Language Models.</i> 2023. <a href="https://arxiv.org/abs/2307.09702">arXiv:2307.09702</a> <span lang="en">(the idea behind the Outlines library)</span><span lang="th">(แนวคิดของไลบรารี Outlines)</span><span lang="zh">（Outlines 库背后的想法）</span></li>
