@@ -178,5 +178,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Your weights went from 16 GB to 4 GB, yet the server still runs out of memory when chats get long. Why?",
+        th: "weight ลดจาก 16 GB เหลือ 4 GB แล้ว แต่พอแชตยาว ๆ เซิร์ฟเวอร์ก็ยัง memory เต็ม เพราะอะไร",
+        zh: "权重从 16 GB 降到了 4 GB，可对话一长，服务器还是显存不足。为什么？",
+      },
+      options: [
+        {
+          text: { en: "The KV cache grows with every token and wasn't made smaller", th: "KV cache โตขึ้นทุก token และไม่ได้ถูกทำให้เล็กลง", zh: "KV 缓存随每个 token 增长，而它没有变小" },
+          why: { en: "Weights are a fixed cost. The cache is the part that grows with length and with the number of chats.", th: "weight เป็นขนาดคงที่ ส่วนที่โตตามความยาวและจำนวนแชตคือ cache", zh: "权重是固定开销；随长度和对话数增长的是缓存。" },
+          ok: true,
+        },
+        {
+          text: { en: "4-bit weights are unpacked to 16 bits and stay that way", th: "weight 4 bit ถูกแปลงกลับเป็น 16 bit แล้วค้างไว้", zh: "4 位权重被还原成 16 位后就一直占着" },
+          why: { en: "They are unpacked a little at a time, right before use, and not kept.", th: "มันถูกแปลงทีละส่วนก่อนใช้ แล้วไม่ได้เก็บไว้", zh: "它们是用到时才一点点还原，用完不保留。" },
+        },
+        {
+          text: { en: "Quantized models need longer answers", th: "โมเดลที่ถูกบีบต้องตอบยาวขึ้น", zh: "量化后的模型回答更长" },
+          why: { en: "The length depends on the chat, not on how the weights are stored.", th: "ความยาวขึ้นกับบทสนทนา ไม่ได้ขึ้นกับวิธีเก็บ weight", zh: "长度取决于对话，和权重怎么存无关。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
