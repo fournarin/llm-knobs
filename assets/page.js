@@ -24,6 +24,13 @@
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     });
     try { localStorage.setItem(KEY, lang); } catch (e) {}
+    // the tab title follows the language too: "ชื่อบท · llm-knobs"
+    const h1 = document.querySelector("main h1");
+    if (h1 && !document.querySelector(".hero")) {
+      const own = h1.querySelector('[lang="' + lang + '"]');
+      const at = location.pathname.match(/\/lessons\/(\d\d)-/);
+      document.title = (at ? at[1] + " · " : "") + (own || h1).textContent.trim() + " · llm-knobs";
+    }
     document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
   }
 
