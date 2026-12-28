@@ -55,6 +55,12 @@ window.GLOSSARY = [
     zh: { match: ["评测", "eval"], def: "用来给模型打分的一组固定测试题。每次结果要一样，分数才能比较。" },
   },
   {
+    id: "vllm", at: "02-kv-cache", name: { en: "vLLM", th: "vLLM", zh: "vLLM" },
+    en: { match: ["vLLM"], def: "An open-source program that runs language models on GPUs and answers many people at once. PagedAttention, its way of storing the cache in small pages, comes from the same project." },
+    th: { match: ["vLLM"], def: "โปรแกรมโอเพนซอร์สสำหรับรันโมเดลภาษาบน GPU ให้ตอบหลายคนพร้อมกัน PagedAttention ที่เก็บ cache เป็นหน้าเล็ก ๆ ก็มาจากโปรเจกต์นี้" },
+    zh: { match: ["vLLM"], def: "在 GPU 上运行语言模型、同时服务很多人的开源程序。把缓存分成小页存放的 PagedAttention 也出自这个项目。" },
+  },
+  {
     id: "forward", at: "03-speculative-decoding", name: { en: "Forward pass", th: "Forward pass (การรันรอบเดียว)", zh: "前向计算（forward pass）" },
     en: { match: ["forward pass", "forward passes"], def: "One run of the whole model from input to output. Producing one new token normally costs one forward pass." },
     th: { match: ["การรันรอบเดียว", "forward pass"], def: "การรันโมเดลทั้งตัวหนึ่งครั้ง ตั้งแต่รับข้อความเข้าจนได้ผลออกมา ปกติการเขียน token ใหม่หนึ่งตัวต้องรันหนึ่งครั้ง" },
@@ -125,6 +131,12 @@ window.GLOSSARY = [
     en: { match: ["waiting on memory"], def: "The GPU can do maths much faster than it can read the weights from memory. During decoding it mostly sits waiting for data, not computing." },
     th: { match: ["รอ memory"], def: "GPU คำนวณได้เร็วกว่าอ่าน weight จาก memory มาก ตอน decode ทีละ token มันจึงนั่งรอข้อมูลเป็นส่วนใหญ่ ไม่ได้คำนวณ" },
     zh: { match: ["等显存"], def: "GPU 算得比从显存读权重快得多。逐个 token 解码时，它大部分时间在等数据，而不是在算。" },
+  },
+  {
+    id: "hidden", at: "03-speculative-decoding", name: { en: "Hidden state", th: "Hidden state", zh: "隐藏状态（hidden state）" },
+    en: { match: ["hidden states", "hidden state"], def: "The list of numbers the model holds for a token between layers. The last one is what gets turned into scores for the next token." },
+    th: { match: ["hidden state"], def: "ชุดตัวเลขที่โมเดลเก็บไว้แทน token ระหว่าง layer ชุดสุดท้ายจะถูกแปลงเป็นคะแนนของ token ถัดไป" },
+    zh: { match: ["隐藏状态"], def: "模型在各层之间为每个 token 保存的一组数字，最后一层的那组会变成下一个 token 的分数。" },
   },
   {
     id: "quantization", at: "04-quantization", name: { en: "Quantization", th: "Quantization", zh: "量化（quantization）" },
