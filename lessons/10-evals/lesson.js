@@ -24,6 +24,7 @@
     $("#benchNote").textContent = note();
     $("#benchFormula").innerHTML = "1.96 × √(" + a.toFixed(2) + " × " + (1 - a).toFixed(2) + " / " + fmt(n) + ") = <span class=hl>± " + pts(margin) + "</span>";
     drawHills(); drawOnce();
+    if (missions) missions.check();
   }
 
   function note() {
@@ -94,6 +95,39 @@
   const show = Knobs.bind(st, DEF, {
     tests: { out: (v) => fmt(testsOf(v)) }, gain: { out: (v) => "+" + v }, base: { out: (v) => v + "%" }, judge: {},
   }, draw);
+
+  missions = Missions.create($("#missions"), "evals", [
+    {
+      text: { en: "Press “Run the test once” until the worse prompt wins.", th: "กด “ทดสอบหนึ่งรอบ” จนพรอมต์ที่แย่กว่าชนะ", zh: "反复点“测一次”，直到较差的提示获胜。" },
+      hint: { en: "With 100 questions it doesn't take long.", th: "ใช้ 100 คำถาม กดไม่กี่ครั้งก็เจอ", zh: "只有 100 道题，很快就会出现。" },
+      after: { en: "If that had been your only test, you would have thrown away the better prompt.", th: "ถ้าทดสอบแค่รอบนี้รอบเดียว คุณคงทิ้งพรอมต์ที่ดีกว่าไปแล้ว", zh: "如果只测了这一次，你就把更好的提示扔掉了。" },
+      check: () => once && once.fooled,
+    },
+    {
+      text: { en: "Use enough questions for the better prompt to win at least 95% of the time, with a real gain of 5.", th: "ใช้คำถามให้มากพอจนพรอมต์ที่ดีกว่าชนะอย่างน้อย 95% โดยที่ดีกว่าจริง 5 แต้ม", zh: "在实际提升 5 分的情况下，用足够多的题，让更好的提示至少 95% 的时候获胜。" },
+      hint: { en: "Move the first slider and watch the hills pull apart.", th: "เลื่อนแถบแรกแล้วดูภูเขาสองลูกแยกออกจากกัน", zh: "移动第一个滑块，看两座山分开。" },
+      after: { en: "More than 400 questions for five points. That is more than most people expect.", th: "ต้องใช้มากกว่า 400 คำถามเพื่อแยก 5 แต้ม มากกว่าที่คนส่วนใหญ่คิด", zh: "分辨 5 分要 400 多道题，比多数人想的多。" },
+      check: () => now.gain === 5 && now.wrong === 0 && now.win >= 0.95,
+    },
+    {
+      text: { en: "Now let the judge be wrong 25% of the time and get back to 95%.", th: "ให้คนตัดสินผิด 25% แล้วทำให้กลับมาถึง 95% อีกครั้ง", zh: "让评委有 25% 判错，再把胜率拉回 95%。" },
+      hint: { en: "The judge is on phones under More. Then add questions, or test a bigger change.", th: "ตัวเลือกคนตัดสินบนมือถืออยู่ในปุ่ม \"ปุ่มอื่น\" จากนั้นเพิ่มคำถาม หรือลองการแก้ที่เห็นผลมากกว่านี้", zh: "手机上评委选项在“更多”里。然后加题，或者测一个更大的改动。" },
+      after: { en: "Fixing the judge is usually cheaper than paying for all those extra questions.", th: "ปรับคนให้คะแนนให้แม่นมักถูกกว่าจ่ายค่าคำถามที่ต้องเพิ่ม", zh: "把评委修好，通常比多付那么多题的钱更便宜。" },
+      check: () => now.wrong === 0.25 && now.gain > 0 && now.win >= 0.95,
+    },
+    {
+      text: { en: "Bring the margin on one score under 3 points.", th: "ทำให้คะแนนหนึ่งค่าคลาดไม่เกิน 3 แต้ม", zh: "把单个分数的误差范围降到 3 分以下。" },
+      hint: { en: "It shrinks slowly: four times the questions for half the margin.", th: "มันแคบลงช้า ต้องใช้คำถามสี่เท่าถึงจะแคบลงครึ่งหนึ่ง", zh: "它缩得很慢：四倍的题，才换来一半的误差。" },
+      after: { en: "Around a thousand questions. That is why papers with 100 test items should show a margin.", th: "ใช้ราวพันคำถาม งานที่ทดสอบแค่ 100 ข้อจึงควรบอกค่าคลาดเคลื่อนไว้ด้วย", zh: "大约一千道题。所以只用 100 道题的结果应该标明误差范围。" },
+      check: () => now.margin < 0.03,
+    },
+  ]);
+
+  Coach.attach($("#tests").closest(".control"), {
+    en: "Start here: add questions and see the hills separate.",
+    th: "เริ่มตรงนี้ เพิ่มจำนวนคำถามแล้วดูภูเขาแยกจากกัน",
+    zh: "从这里开始：增加题数，看两座山分开。",
+  }, $("#evalBench"));
 
   show();
 })();
