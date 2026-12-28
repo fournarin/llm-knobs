@@ -217,6 +217,10 @@ for tries in (1, 5, 25):
   <summary><span lang="en">When does majority voting over samples fail?</span><span lang="th">การโหวตเสียงข้างมากจากหลายตัวอย่างล้มเหลวเมื่อไหร่</span><span lang="zh">对多次采样做多数投票，什么时候会失败？</span></summary>
   <p><span lang="en">When the errors are correlated: a common misconception, a misleading prompt, or a temperature so low that all samples are the same. Voting then amplifies the favourite wrong answer. It also needs answers that can be compared, so it doesn't fit essays.</span><span lang="th">เมื่อความผิดพลาดสัมพันธ์กัน เช่น ความเข้าใจผิดที่พบบ่อย พรอมต์ที่ชวนให้หลงทาง หรือ temperature ต่ำจนทุกตัวอย่างเหมือนกัน การโหวตจะขยายคำตอบผิดยอดนิยม และต้องเป็นคำตอบที่เทียบกันได้ จึงไม่เหมาะกับเรียงความ</span><span lang="zh">当错误彼此相关时：普遍的误解、误导性的提示，或温度太低导致所有样本一样。这时投票会放大最受欢迎的错误答案。它还要求答案可以比较，所以不适合作文。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">How would you decide how much thinking to allow in a product?</span><span lang="th">จะตัดสินใจยังไงว่าให้โมเดลคิดได้นานแค่ไหนในผลิตภัณฑ์จริง</span><span lang="zh">在产品里，你怎么决定允许模型思考多少？</span></summary>
+  <p><span lang="en">Measure accuracy, cost and waiting time at a few budgets on your own test set, split by type of question. Usually easy requests need none, so route them away and spend the budget on the hard ones. Set a hard limit, because the longest thinking often belongs to questions the model never solves.</span><span lang="th">วัดความแม่นยำ ค่าใช้จ่าย และเวลารอที่งบหลายระดับด้วยชุดทดสอบของคุณเอง แยกตามประเภทคำถาม ปกติคำของ่าย ๆ ไม่ต้องคิดเลย จึงแยกออกไปแล้วใช้งบกับข้อยาก และตั้งเพดานไว้ เพราะการคิดที่ยาวที่สุดมักเป็นข้อที่โมเดลไม่มีวันแก้ได้</span><span lang="zh">在自己的测试集上，用几档预算测准确率、成本和等待时间，并按问题类型拆开看。简单请求通常不需要思考，可以分流，把预算留给难题。再设一个硬上限，因为想得最久的，往往是模型永远解不出的题。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
