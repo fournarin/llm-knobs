@@ -187,6 +187,12 @@ window.GLOSSARY = [
     zh: { match: ["容量"], def: "一个专家在一个 batch 里最多接收多少个 token。容量系数表示它的位置是平均份额的多少倍。" },
   },
   {
+    id: "feedforward", at: "05-mixture-of-experts", name: { en: "Feed-forward block", th: "Feed-forward block", zh: "前馈层（feed-forward）" },
+    en: { match: ["feed-forward block", "feed-forward"], def: "The part of a layer that works on each token by itself, after attention has mixed the tokens together. It holds most of the weights in a typical model." },
+    th: { match: ["feed-forward"], def: "ส่วนของ layer ที่ประมวลผล token ทีละตัวแยกกัน หลังจาก attention รวมข้อมูลจาก token อื่นมาแล้ว ในโมเดลทั่วไป weight ส่วนใหญ่อยู่ตรงนี้" },
+    zh: { match: ["前馈层", "前馈"], def: "层里单独处理每个 token 的部分，排在 attention 汇总其他 token 的信息之后。一般模型的大部分权重都在这里。" },
+  },
+  {
     id: "residual", at: "05-mixture-of-experts", name: { en: "Residual connection", th: "Residual connection", zh: "残差连接（residual connection）" },
     en: { match: ["residual connection"], def: "A path that carries a token's numbers around a block unchanged. If the block is skipped, the token still gets through." },
     th: { match: ["residual connection"], def: "ทางลัดที่พาตัวเลขของ token อ้อมบล็อกไปโดยไม่เปลี่ยน ถ้าข้ามบล็อกนั้น token ก็ยังไปต่อได้" },
