@@ -67,5 +67,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A 10,000-token prompt has today's date after the first 2,000 tokens. The date changed overnight, and nothing else did. How many tokens can the cache still give back?",
+        th: "พรอมต์ยาว 10,000 token มีวันที่ของวันนี้อยู่หลัง 2,000 token แรก ข้ามคืนวันที่เปลี่ยน แต่ที่เหลือเหมือนเดิม แคชยังคืนให้ได้กี่ token",
+        zh: "一个 10,000 token 的提示，在前 2,000 个 token 之后写着今天的日期。过了一夜日期变了，别的没变。缓存还能给回多少个 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 2000, tol: 1, calc: () => 2000,
+      working: {
+        en: "Reuse stops at the first difference. The 8,000 tokens after the date are the same text, but their keys and values were worked out from the old date.",
+        th: "ใช้ซ้ำได้ถึงจุดแรกที่ต่างกันเท่านั้น อีก 8,000 token หลังวันที่เป็นข้อความเดิมก็จริง แต่ key กับ value คำนวณมาจากวันที่เก่า",
+        zh: "复用到第一处不同为止。日期后面的 8,000 个 token 文字虽然没变，但它们的 key 和 value 是根据旧日期算的。",
+      },
+      slips: [
+        { near: 8000, say: { en: "Those come after the date, so they depend on it.", th: "ส่วนนั้นอยู่หลังวันที่ จึงขึ้นกับวันที่ด้วย", zh: "那些在日期之后，依赖于它。" } },
+        { near: 10000, tol: 5, say: { en: "The date is in the way. Everything after it has to be worked out again.", th: "มีวันที่คั่นอยู่ ทุกอย่างหลังจากนั้นต้องคำนวณใหม่", zh: "日期挡在中间，后面的都要重算。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
