@@ -50,6 +50,12 @@
     <code><span lang="en">2 × layers × KV heads × head size × bytes × tokens</span><span lang="th">2 × layer × KV head × ขนาด head × ไบต์ × token</span><span lang="zh">2 × 层数 × KV 头数 × 头大小 × 字节 × token</span></code>
     <p class="rule"><span lang="en">A long chat can weigh as much as the model. Count it per person.</span><span lang="th">แชตยาว ๆ หนักได้เท่าตัวโมเดล ให้นับต่อคน</span><span lang="zh">一个长对话可以和模型一样重，要按人计算。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a></h2>
+    <p><span lang="en">A small model guesses ahead and the big one checks all guesses in one go.</span><span lang="th">โมเดลเล็กเดาไปก่อน แล้วโมเดลใหญ่ตรวจทั้งหมดในรอบเดียว</span><span lang="zh">小模型先猜，大模型一次检查所有猜测。</span></p>
+    <code><span lang="en">tokens per round = (1 − α^(γ+1)) / (1 − α)</span><span lang="th">token ต่อรอบ = (1 − α^(γ+1)) / (1 − α)</span><span lang="zh">每轮 token = (1 − α^(γ+1)) / (1 − α)</span></code>
+    <p class="rule"><span lang="en">Worth it when guesses pass often and the small model is truly cheap.</span><span lang="th">คุ้มเมื่อเดาผ่านบ่อยและโมเดลเล็กถูกจริง ๆ</span><span lang="zh">猜得准、小模型又足够便宜时才划算。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
