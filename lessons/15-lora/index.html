@@ -162,6 +162,33 @@
   <span lang="zh"><b class="lead">先试便宜的办法。</b>更清楚的提示加几个例子，一个下午就能解决大多数问题。会变的事实应该放在搜索里（第 8 课），因为微调后的模型靠记忆复述，事实一变就错。微调适合处理形式：一种语气、一种格式，或成千上万次以同样方式完成的窄任务。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">A rank-1 change in plain Python. Two short lists make a whole table, and the count shows why that is cheap.</span><span lang="th">การเปลี่ยนแปลง rank 1 ด้วย Python ธรรมดา รายการสั้น ๆ สองอันสร้างตารางได้ทั้งใบ และจำนวนตัวเลขบอกว่าทำไมถึงถูก</span><span lang="zh">用纯 Python 做一个秩为 1 的改动。两份短清单就能生成整张表，数一数就知道为什么便宜。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">A = [2, 0, 1]            <i># one number per row</i>
+B = [1, -1, 0, 3]        <i># one number per column</i>
+
+change = [[a * b for b in B] for a in A]
+for row in change:
+    print(row)
+
+def to_train(width, rank):
+    return 2 * width * rank, 2 * width * rank / width ** 2
+
+for rank in (1, 8, 64):
+    n, share = to_train(4096, rank)
+    print(f"rank {rank:2}: {n:&gt;7,} numbers, {share:.2%} of the table")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">[2, -2, 0, 6]
+[0, 0, 0, 0]
+[1, -1, 0, 3]
+rank  1:   8,192 numbers, 0.05% of the table
+rank  8:  65,536 numbers, 0.39% of the table
+rank 64: 524,288 numbers, 3.12% of the table</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Hu et al. <i>LoRA: Low-Rank Adaptation of Large Language Models.</i> 2021. <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
