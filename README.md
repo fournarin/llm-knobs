@@ -37,6 +37,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 15 | [LoRA: a small add-on for a big model](https://fournarin.github.io/llm-knobs/lessons/15-lora/) | How can a 10 MB file change how a 14 GB model writes? |
 | 16 | [Answers a program can read](https://fournarin.github.io/llm-knobs/lessons/16-structured-output/) | How do you make a model answer in exact JSON every single time? |
 | 17 | [Thinking longer, trying again](https://fournarin.github.io/llm-knobs/lessons/17-thinking/) | Why does a model get better when it answers the same question ten times? |
+| 18 | [Will it fit on my GPU?](https://fournarin.github.io/llm-knobs/lessons/18-sizing/) | Which model can I run on the card I already have? |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">
