@@ -104,5 +104,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A chunk reads “1. Hold the button. 2. Wait for the light.” It never comes up for “how do I reset the speaker?”. What is the best fix?",
+        th: "ชิ้นหนึ่งเขียนว่า “1. กดปุ่มค้าง 2. รอไฟติด” แต่พอถามว่า “รีเซ็ตลำโพงยังไง” กลับไม่เคยเจอชิ้นนี้ แก้ยังไงดีที่สุด",
+        zh: "有一块写着“1. 按住按钮。2. 等灯亮。”，可问“音箱怎么重置？”时从来搜不到它。最好的办法是什么？",
+      },
+      options: [
+        {
+          text: { en: "Store the heading with the chunk", th: "เก็บหัวข้อไว้กับชิ้นนั้น", zh: "把标题和这一块存在一起" },
+          why: { en: "“Resetting the speaker” was in the heading that got cut off. With it, both kinds of search have something to match.", th: "คำว่า “รีเซ็ตลำโพง” อยู่ในหัวข้อที่ถูกตัดออกไป พอใส่กลับ การค้นทั้งสองแบบก็มีอะไรให้จับคู่", zh: "“重置音箱”写在被切掉的标题里。加回去后，两种搜索都有东西可匹配。" },
+          ok: true,
+        },
+        {
+          text: { en: "Ask customers to describe the button", th: "ขอให้ลูกค้าอธิบายปุ่ม", zh: "让客户描述那个按钮" },
+          why: { en: "They are asking because they don't know the steps. The documents have to meet them halfway.", th: "ลูกค้าถามเพราะไม่รู้ขั้นตอน เอกสารต่างหากที่ต้องปรับให้หาเจอ", zh: "他们正是因为不知道步骤才问，该调整的是文档。" },
+        },
+        {
+          text: { en: "Raise the model's temperature", th: "เพิ่ม temperature ของโมเดล", zh: "调高模型的 temperature" },
+          why: { en: "The model never sees this chunk. Nothing about the model can fix that.", th: "โมเดลไม่เคยเห็นชิ้นนี้เลย ปรับที่โมเดลจึงแก้ไม่ได้", zh: "模型根本没看到这一块，改模型没用。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
