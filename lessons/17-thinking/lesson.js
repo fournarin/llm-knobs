@@ -1,0 +1,61 @@
+// Lesson 17: the same question many times. The curves are exact, the set of tries below them is one draw.
+(function () {
+  "use strict";
+
+  const MAX = 25, TOKENS = 800, GOOD = 0.9, BAD = 0.1;
+  const DEF = { tries: 5, how: "vote", skill: 45, wrong: "spread" };
+  const st = Object.assign({}, DEF);
+  let now = null;
+
+  // the right answer first, then four wrong ones
+  const shares = () => { const p = st.skill / 100, w = st.wrong === "same" ? [0.94, 0.02, 0.02, 0.02] : [0.25, 0.25, 0.25, 0.25]; return [p].concat(w.map((x) => x * (1 - p))); };
+  const cache = {};
+  const at = (how, n) => { const k = [how, n, st.skill, st.wrong].join(); return k in cache ? cache[k] : (cache[k] = how === "vote" ? LK.voteWins(shares(), n) : LK.checkWins(st.skill / 100, n, GOOD, BAD)); };
+  const dice = (() => { const r = LK.rng(31); return Array.from({ length: MAX }, () => r()); })();
+  const pct = (x) => Math.round(x * 100) + "%";
+
+  function draw() {
+    const right = at(st.how, st.tries), one = st.skill / 100;
+    now = { right, gain: right - one, other: at(st.how === "vote" ? "check" : "vote", st.tries) };
+    $("#tRight").textContent = pct(right);
+    const g = Math.round(right * 100) - st.skill;
+    $("#tGain").textContent = (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g) + t({ en: " points", th: " จุด", zh: " 个百分点" });
+    $("#tGain").style.color = g < 0 ? "#ff8096" : "";
+    $("#tCost").textContent = (st.tries * TOKENS).toLocaleString("en");
+    $("#benchNote").textContent = note();
+    $("#benchFormula").innerHTML = st.tries + " × " + TOKENS + " = " + (st.tries * TOKENS).toLocaleString("en") + t({ en: " tokens for ", th: " token เพื่อความแม่นยำ ", zh: " 个 token，换来 " }) + pct(right) + t({ en: " accuracy", th: "", zh: " 的准确率" });
+    curve();
+
+  }
+
+  function note() {
+    if (st.tries === 1) return t({ en: "One try. Whatever comes out first is the answer.", th: "ลองครั้งเดียว ออกมาอะไรก็ใช้อันนั้น", zh: "只试一次，出来什么就是什么。" });
+    if (now.gain < -0.02) return t({ en: "Voting makes it worse here. The shared mistake is more common than the right answer.", th: "ตรงนี้การโหวตทำให้แย่ลง ความผิดที่ซ้ำกันพบบ่อยกว่าคำตอบที่ถูก", zh: "在这里投票反而更糟：共同的错误比正确答案更常见。" });
+    if (now.gain < 0.03) return t({ en: "Hardly any gain for all those tokens.", th: "แทบไม่ได้อะไรเพิ่มจาก token ทั้งหมดนั้น", zh: "花了这么多 token，几乎没有提升。" });
+    return t({ en: "Right " + pct(now.right) + " of the time, up from " + st.skill + "% with a single try.", th: "ถูก " + pct(now.right) + " เพิ่มจาก " + st.skill + "% เมื่อลองครั้งเดียว", zh: "正确率 " + pct(now.right) + "，只试一次时是 " + st.skill + "%。" });
+  }
+
+  function curve() {
+    const el = $("#gain"), W = el.clientWidth || 700, H = 230, L = 42, R = 14, B = 40, T0 = 14, x = (n) => L + (W - L - R) * (n - 1) / (MAX - 1), y = (v) => T0 + (H - T0 - B) * (1 - v);
+    el.setAttribute("viewBox", "0 0 " + W + " " + H); el.setAttribute("height", H); el.replaceChildren();
+    [0, 0.5, 1].forEach((v) => {
+      el.appendChild(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--ghost)" }));
+      el.appendChild(svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, class: "muted" }, v * 100 + "%"));
+    });
+    el.appendChild(svg("line", { x1: L, x2: W - R, y1: y(st.skill / 100), y2: y(st.skill / 100), stroke: "var(--faint)", "stroke-dasharray": "3 5" }));
+    [1, 5, 10, 15, 20, 25].forEach((n) => el.appendChild(svg("text", { x: x(n), y: H - B + 18, "text-anchor": n === 25 ? "end" : "middle", "font-size": 11, class: "muted" }, n)));
+    el.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end", "font-size": 11.5, class: "muted" }, t({ en: "tries", th: "จำนวนครั้ง", zh: "尝试次数" })));
+    [st.how === "vote" ? "check" : "vote", st.how].forEach((k, i) => {
+      const d = "M" + Array.from({ length: MAX }, (_, n) => x(n + 1).toFixed(1) + " " + y(at(k, n + 1)).toFixed(1)).join("L"), col = i ? "var(--accent)" : "#6f86b8";
+      el.appendChild(svg("path", { d, fill: "none", stroke: col, "stroke-width": i ? 2.5 : 1.8, opacity: i ? 1 : 0.75 }));
+      const v = at(k, MAX), other = at(k === "vote" ? "check" : "vote", MAX), up = v < other ? 18 : -9;
+      el.appendChild(svg("text", { x: W - R, y: Math.max(11, Math.min(H - B - 6, y(v) + up)), "text-anchor": "end", "font-size": 12, fill: col }, k === "vote" ? t({ en: "vote", th: "โหวต", zh: "投票" }) : t({ en: "checker", th: "ผู้ตรวจ", zh: "检查器" })));
+    });
+    el.appendChild(svg("circle", { cx: x(st.tries), cy: y(now.right), r: 6, fill: "var(--accent)", stroke: "#06060b", "stroke-width": 2 }));
+    el.setAttribute("aria-label", st.tries + ": " + pct(now.right));
+  }
+
+  const show = Knobs.bind(st, DEF, { tries: {}, how: {}, wrong: {}, skill: { out: (v) => v + "%" } }, draw);
+
+  show();
+})();
