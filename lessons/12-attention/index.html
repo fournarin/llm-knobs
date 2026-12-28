@@ -198,6 +198,17 @@ tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it':
 
 <div class="quiz" data-quiz="attention"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Expect at least one of these in any model interview.</span><span lang="th">ถ้าสัมภาษณ์งานเรื่องโมเดล ต้องเจอสักข้อแน่ ๆ</span><span lang="zh">只要是模型相关的面试，至少会碰到其中一题。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Explain softmax(QKᵀ/√d)V in plain words.</span><span lang="th">อธิบาย softmax(QKᵀ/√d)V ด้วยภาษาธรรมดา</span><span lang="zh">用大白话解释 softmax(QKᵀ/√d)V。</span></summary>
+  <p><span lang="en">Every word asks a question (Q) and is compared with the label of every word (K). Dividing by √d keeps the scores from growing with the vector length. Softmax turns each row into shares that add to 1, and those shares decide how much of each word's content (V) is mixed into the answer.</span><span lang="th">ทุกคำตั้งคำถาม (Q) แล้วเทียบกับป้ายของทุกคำ (K) การหารด้วย √d กันไม่ให้คะแนนโตตามความยาวเวกเตอร์ softmax เปลี่ยนแต่ละแถวเป็นสัดส่วนที่รวมกันได้ 1 และสัดส่วนนั้นกำหนดว่าจะผสมเนื้อหาของแต่ละคำ (V) เข้ามาเท่าไหร่</span><span lang="zh">每个词提出一个问题（Q），和每个词的标签（K）比较。除以 √d，让分数不随向量变长而增大。softmax 把每一行变成总和为 1 的份额，决定从每个词的内容（V）里混入多少。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Vaswani et al. <i>Attention Is All You Need.</i> NeurIPS 2017. <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a> <span lang="en">(section 3.2.1, with the note on √d)</span><span lang="th">(หัวข้อ 3.2.1 พร้อมหมายเหตุเรื่อง √d)</span><span lang="zh">（3.2.1 节，含关于 √d 的说明）</span></li>
