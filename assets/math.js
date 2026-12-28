@@ -502,6 +502,14 @@
     return bpeBytes(a, merges).concat(bpeBytes(b, merges));
   }
 
+  // --------------------------------------------------------------- attention
+  // One word looking at the others: scores in, shares out. Words after "at" are hidden when causal.
+  function attend(scores, at, o) {
+    const seen = scores.map((s, i) => (o.causal && i > at ? -Infinity : s * (o.scale ?? 1)));
+    const top = Math.max(...seen), e = seen.map((s) => Math.exp(s - top)), sum = e.reduce((a, b) => a + b, 0);
+    return e.map((x) => x / sum);
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -511,7 +519,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

@@ -426,3 +426,14 @@ test("byte-pair encoding joins the most common pair first and loses nothing", ()
   assert.equal(LK.bpeEncode("แมว", []).length, 9);               // three bytes a character
   assert.equal(LK.bpeEncode("cat", []).length, 3);
 });
+
+// ------------------------------------------------------------ attention
+test("attention shares add up, hide later words and sharpen with the scale", () => {
+  const w = LK.attend([4, 0, 0, 1.6], 2, { causal: true, scale: 1 });
+  close(w.reduce((a, b) => a + b, 0), 1, 1e-12);
+  assert.equal(w[3], 0);
+  assert.ok(LK.attend([2, 1], 1, { scale: 4 })[0] > LK.attend([2, 1], 1, { scale: 1 })[0]);
+  // the typical size of a dot product grows with the square root of the length
+  const size = (d) => { let s = 0; for (let i = 0; i < 400; i++) s += LK.dot(LK.normals(d, 1, i * 2 + 1), LK.normals(d, 1, i * 2 + 2)) ** 2; return Math.sqrt(s / 400); };
+  close(size(64) / size(4), 4, 0.6);
+});
