@@ -114,5 +114,12 @@
     zh: "从这里开始：换掉最后一个词，看它在看谁。",
   }, $("#attBench"));
 
+  Predict.create($("#guess"), "attention", {
+    q: { en: "“The cat did not cross the street because it was tired.” The model has just read “it”. Which word can it NOT look at yet?", th: "“The cat did not cross the street because it was tired.” โมเดลเพิ่งอ่านถึง “it” คำไหนที่มันยังมองไม่ได้", zh: "“The cat did not cross the street because it was tired.” 模型刚读到“it”，哪个词它还不能看？" },
+    options: [{ en: "cat", th: "cat", zh: "cat" }, { en: "street", th: "street", zh: "street" }, { en: "tired", th: "tired", zh: "tired" }],
+    answer: 2,
+    why: { en: "A model that writes text only looks back. At “it” the ending is still unknown, so the connection to the cat is made later, by “tired” looking back. Try it below.", th: "โมเดลที่เขียนข้อความมองได้แค่ย้อนหลัง ตอนถึง “it” ยังไม่รู้ตอนจบ การเชื่อมไปหาแมวจึงเกิดทีหลัง เมื่อ “tired” มองย้อนกลับมา ลองดูด้านล่าง", zh: "负责写作的模型只能往回看。读到“it”时结尾还未知，所以和猫的联系是后来由“tired”回头看时建立的。在下面试试。" },
+  });
+
   show();
 })();
