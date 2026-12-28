@@ -20,5 +20,22 @@
         { near: 60, say: { en: "The vote helps a little, because right is the more common answer.", th: "การโหวตช่วยได้นิดหน่อย เพราะคำตอบที่ถูกพบบ่อยกว่า", zh: "投票有一点帮助，因为正确答案更常见。" } },
       ],
     },
+    {
+      q: {
+        en: "A model solves a coding task 20% of the time, and your tests never make a mistake. You allow 5 tries. How often do you get a working solution?",
+        th: "โมเดลแก้โจทย์โค้ดได้ 20% และเทสต์ของคุณไม่เคยพลาด ให้ลองได้ 5 ครั้ง จะได้คำตอบที่ใช้ได้บ่อยแค่ไหน",
+        zh: "模型解出某道编程题的概率是 20%，你的测试从不出错。允许 5 次尝试，得到可用解的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 67.2, tol: 0.4, calc: () => (1 - 0.8 ** 5) * 100,
+      working: {
+        en: "All five fail with 0.8⁵ = 0.328, so 67.2%. A vote would be useless here.",
+        th: "พลาดทั้งห้าครั้งมีโอกาส 0.8⁵ = 0.328 จึงได้ 67.2% ส่วนการโหวตไม่ช่วยอะไรเลยในกรณีนี้",
+        zh: "五次全失败的概率是 0.8⁵ = 0.328，所以是 67.2%。在这里投票毫无用处。",
+      },
+      slips: [
+        { near: 100, say: { en: "Five tries at 20% don't add up like that. They can all fail.", th: "20% ห้าครั้งไม่ได้บวกกันแบบนั้น มันพลาดหมดได้", zh: "五次 20% 不能这样相加，它们可能全部失败。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
