@@ -214,6 +214,19 @@ print("merged:", times(merged, x))</pre>
 merged: [15, 5]</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">A model has 32 layers with 4 adapted tables of 4,096 by 4,096 each. What is the highest rank whose add-on stays under 100 MB at 2 bytes per number?</span><span lang="th">โมเดลมี 32 layer แต่ละ layer ปรับ 4 ตาราง ขนาด 4,096 คูณ 4,096 ใช้ rank สูงสุดเท่าไหร่ที่ไฟล์ยังไม่เกิน 100 MB เมื่อเก็บตัวละ 2 ไบต์</span><span lang="zh">模型有 32 层，每层微调 4 张 4,096 × 4,096 的表。每个数 2 字节，附件不超过 100 MB 时，秩最高能取多少？</span></summary>
+  <p><span lang="en">Work out the megabytes for rank 1 and divide.</span><span lang="th">หาว่า rank 1 ใช้กี่เมกะไบต์ แล้วหาร</span><span lang="zh">先算秩为 1 时有多少兆字节，再相除。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">per_rank = 32 * 4 * 2 * 4096 * 2 / 1e6          <i># MB for each step of rank</i>
+rank = int(100 // per_rank)
+print(f"{per_rank:.2f} MB per rank")
+print(f"rank {rank}: {rank * per_rank:.0f} MB")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">2.10 MB per rank
+rank 47: 99 MB</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
