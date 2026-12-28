@@ -193,6 +193,18 @@ window.GLOSSARY = [
     zh: { match: ["前馈层", "前馈"], def: "层里单独处理每个 token 的部分，排在 attention 汇总其他 token 的信息之后。一般模型的大部分权重都在这里。" },
   },
   {
+    id: "linear", at: "05-mixture-of-experts", name: { en: "Linear layer", th: "Linear layer", zh: "线性层（linear layer）" },
+    en: { match: ["linear layer"], def: "A table of weights. Each output is the inputs times their weights, added up. It is the simplest building block of a neural network." },
+    th: { match: ["linear layer"], def: "ตารางของ weight ที่เอาค่าขาเข้าแต่ละตัวคูณ weight แล้วบวกกันเป็นค่าขาออก เป็นชิ้นส่วนพื้นฐานที่สุดของ neural network" },
+    zh: { match: ["线性层"], def: "一张权重表：把每个输入乘上权重再加起来，得到输出。它是神经网络最基本的组成部分。" },
+  },
+  {
+    id: "loss", at: "05-mixture-of-experts", name: { en: "Loss", th: "Loss", zh: "损失（loss）" },
+    en: { match: ["loss"], def: "The number training tries to make smaller. It measures how wrong the model was. Adding another term to it pushes the model toward something else as well." },
+    th: { match: ["loss"], def: "ตัวเลขที่การเทรนพยายามทำให้น้อยลง บอกว่าโมเดลทายผิดแค่ไหน ถ้าบวกอะไรเพิ่มเข้าไป โมเดลจะถูกดันให้ทำสิ่งนั้นด้วย" },
+    zh: { match: ["损失"], def: "训练时要尽量减小的数，衡量模型错了多少。往里面多加一项，就会同时推着模型去做那件事。" },
+  },
+  {
     id: "residual", at: "05-mixture-of-experts", name: { en: "Residual connection", th: "Residual connection", zh: "残差连接（residual connection）" },
     en: { match: ["residual connection"], def: "A path that carries a token's numbers around a block unchanged. If the block is skipped, the token still gets through." },
     th: { match: ["residual connection"], def: "ทางลัดที่พาตัวเลขของ token อ้อมบล็อกไปโดยไม่เปลี่ยน ถ้าข้ามบล็อกนั้น token ก็ยังไปต่อได้" },
