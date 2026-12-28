@@ -185,6 +185,33 @@ open 2:  126 distances, found 10 of 10
 open 3:  146 distances, found 10 of 10</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Numbers are linked to a few others. Starting at 9, always move to the linked number closest to 50 and print the path. Then start at 1.</span><span lang="th">ตัวเลขเชื่อมกับตัวอื่นไม่กี่ตัว เริ่มที่ 9 แล้วขยับไปยังตัวที่เชื่อมอยู่และใกล้ 50 ที่สุดเสมอ พิมพ์เส้นทาง จากนั้นลองเริ่มที่ 1</span><span lang="zh">每个数字与少数几个相连。从 9 出发，总是走向相连数字里最接近 50 的，打印路径。再从 1 出发试试。</span></summary>
+  <p><span lang="en">Stop when no neighbour is closer than where you are. That can happen before you reach the best one, which is why real searches keep a list.</span><span lang="th">หยุดเมื่อไม่มีเพื่อนบ้านไหนใกล้กว่าจุดที่ยืนอยู่ ซึ่งอาจเกิดก่อนถึงจุดที่ดีที่สุด การค้นจริงจึงจดรายชื่อไว้หลายตัว</span><span lang="zh">当没有邻居比当前更近时停下。这可能发生在到达最优点之前，所以真正的搜索会保留一张名单。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">links = {1: [9, 30], 9: [1, 41], 30: [1, 28], 28: [30], 41: [9, 48], 48: [41, 51], 51: [48]}
+
+def walk(at, goal):
+    path = [at]
+    while True:
+        best = min(links[at], key=lambda n: abs(n - goal))
+        if abs(best - goal) &gt;= abs(at - goal):
+            return path
+        at = best
+        path.append(at)
+
+print(walk(9, 50))
+print(walk(1, 50))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">[9, 41, 48, 51]
+[1, 30]</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="vectors"></div>
