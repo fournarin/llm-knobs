@@ -190,6 +190,17 @@ a number:   {'31': 1.0}</samp>
 
 <div class="quiz" data-quiz="structured"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">For anyone who puts a model behind an API.</span><span lang="th">สำหรับคนที่เอาโมเดลไปไว้หลัง API</span><span lang="zh">给把模型放在 API 后面的人。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">How does constrained decoding guarantee valid JSON?</span><span lang="th">constrained decoding รับประกันว่า JSON ถูกต้องได้ยังไง</span><span lang="zh">约束解码怎样保证 JSON 合法？</span></summary>
+  <p><span lang="en">The schema is turned into a state machine. At each step it knows which tokens can continue the text so that a valid ending is still possible, and all others get probability zero. The model can only choose among the rest, so every finished answer matches. An answer cut off by the token limit can still be incomplete.</span><span lang="th">schema ถูกแปลงเป็น state machine ทุกขั้นมันรู้ว่า token ไหนต่อแล้วยังจบแบบถูกต้องได้ ที่เหลือได้ความน่าจะเป็นศูนย์ โมเดลเลือกได้แค่จากที่เหลือ คำตอบที่จบแล้วจึงตรงเสมอ แต่ถ้าถูกตัดเพราะชนเพดาน token ก็ยังไม่ครบได้</span><span lang="zh">schema 被编译成状态机。每一步它都知道哪些 token 接上去之后仍可能合法收尾，其余概率归零。模型只能在剩下的里选，所以写完的回答一定匹配。但被 token 上限截断的回答仍可能不完整。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Willard, Louf. <i>Efficient Guided Generation for Large Language Models.</i> 2023. <a href="https://arxiv.org/abs/2307.09702">arXiv:2307.09702</a> <span lang="en">(the idea behind the Outlines library)</span><span lang="th">(แนวคิดของไลบรารี Outlines)</span><span lang="zh">（Outlines 库背后的想法）</span></li>
