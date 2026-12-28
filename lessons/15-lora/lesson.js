@@ -5,7 +5,7 @@
   const SIZE = 32, LAYERS = 32, TABLES = 2;
   const DEF = { rank: 1, kind: "task", width: "4096" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const l3d = window.Lora3D && $("#lora3d") ? Lora3D.create($("#lora3d")) : null;
 
   // each change is a sum of wavy patterns whose strength falls quickly, slowly or hardly at all
@@ -33,6 +33,7 @@
     $("#benchFormula").innerHTML = "2 × " + w.toLocaleString("en") + " × " + st.rank + " = " + n.toLocaleString("en") + t({ en: " numbers, instead of ", th: " ตัวเลข แทนที่จะเป็น ", zh: " 个数，而不是 " }) + (w * w).toLocaleString("en");
     bars(ps);
     if (l3d) l3d.update({ ps, rank: st.rank, table: LK.lowRank(ps, st.rank), full: LK.lowRank(ps, SIZE) });
+    if (missions) missions.check();
   }
 
   function note() {
@@ -59,6 +60,39 @@
     rank: {}, kind: {},
     width: { options: [["1024", "1B"], ["4096", "7B"], ["8192", "70B"]].map(([v, m]) => ({ v, en: (+v).toLocaleString("en") + ", as in many " + m + " models", th: (+v).toLocaleString("en") + " แบบโมเดล " + m + " หลายตัว", zh: (+v).toLocaleString("en") + "，常见于 " + m + " 模型" })) },
   }, draw);
+
+  missions = Missions.create($("#missions"), "lora", [
+    {
+      text: { en: "Catch 95% of a new tone with the lowest rank that does it.", th: "จับน้ำเสียงใหม่ให้ได้ 95% ด้วย rank ต่ำสุดที่ทำได้", zh: "用尽可能低的秩抓住新语气的 95%。" },
+      hint: { en: "Choose the tone, then raise the rank one step at a time.", th: "เลือกน้ำเสียง แล้วเพิ่ม rank ทีละขั้น", zh: "选“语气”，再把秩一步步往上加。" },
+      after: { en: "Two or three patterns are the whole story. Tone is a simple change.", th: "แค่สองสามลวดลายก็ครบแล้ว น้ำเสียงเป็นการเปลี่ยนแปลงที่ง่าย", zh: "两三种图案就是全部，语气是个简单的改动。" },
+      check: () => st.kind === "tone" && now.got >= 0.95 && st.rank <= 3,
+    },
+    {
+      text: { en: "Now catch 90% of a new language.", th: "ทีนี้จับภาษาใหม่ให้ได้ 90%", zh: "现在抓住一门新语言的 90%。" },
+      hint: { en: "Its patterns are nearly equally strong, so you need many.", th: "ลวดลายของมันแรงใกล้เคียงกัน จึงต้องใช้เยอะ", zh: "它的图案强度相差不大，所以需要很多。" },
+      after: { en: "This is where LoRA falls behind training the whole model.", th: "ตรงนี้คือจุดที่ LoRA สู้การเทรนทั้งโมเดลไม่ได้", zh: "这就是 LoRA 不如训练整个模型的地方。" },
+      check: () => st.kind === "lang" && now.got >= 0.9,
+    },
+    {
+      text: { en: "Teach a new task: at least 80%, with a file under 10 MB for a model 4,096 wide.", th: "สอนงานใหม่ให้ได้อย่างน้อย 80% โดยไฟล์ไม่ถึง 10 MB สำหรับโมเดลกว้าง 4,096", zh: "教一个新任务：至少 80%，宽 4,096 的模型，附件不到 10 MB。" },
+      hint: { en: "Look at the file size while you raise the rank.", th: "ดูขนาดไฟล์ระหว่างที่เพิ่ม rank", zh: "加秩的同时看着文件大小。" },
+      after: { en: "Less than a photo from your phone, on top of 14 GB that never changed.", th: "ไม่ใหญ่กว่ารูปถ่ายไม่กี่รูปจากมือถือ วางอยู่บน 14 GB ที่ไม่ถูกแตะเลย", zh: "也就几张手机照片大小，而下面的 14 GB 一点没变。" },
+      check: () => st.kind === "task" && now.got >= 0.8 && now.file < 1e7 && st.width === "4096",
+    },
+    {
+      text: { en: "Go past the point where more rank is worth it.", th: "เพิ่ม rank จนเลยจุดที่คุ้ม", zh: "把秩加到不再划算的地步。" },
+      hint: { en: "Stay on the tone and use rank 16 or more.", th: "อยู่ที่น้ำเสียง แล้วใช้ rank 16 ขึ้นไป", zh: "停在“语气”，用 16 或更高的秩。" },
+      after: { en: "Five times the numbers or more, and nothing left to catch. Spare numbers tend to memorise your examples.", th: "ตัวเลขเพิ่มห้าเท่าขึ้นไป แต่ไม่เหลืออะไรให้จับแล้ว ตัวเลขส่วนเกินมักเอาไปท่องจำตัวอย่าง", zh: "数字多了五倍以上，却没什么可抓的了。多余的数往往用来死记例子。" },
+      check: () => st.kind === "tone" && st.rank >= 16,
+    },
+  ]);
+
+  Coach.attach($("#rank").closest(".control"), {
+    en: "Start here: raise the rank and watch the change fill in.",
+    th: "เริ่มตรงนี้ เพิ่ม rank แล้วดูการเปลี่ยนแปลงค่อย ๆ ครบ",
+    zh: "从这里开始：加大秩，看改动逐渐成形。",
+  }, $("#loraBench"));
 
   show();
 })();
