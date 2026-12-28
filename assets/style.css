@@ -973,3 +973,21 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
 .brief li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 9px; height: 1px; background: var(--muted); }
 .brief p { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
 @media (min-width: 1100px) { main.lesson > .brief { margin-left: auto; margin-right: auto; } }
+/* on this page */
+.toc { max-width: 720px; margin: 0 0 34px; }
+@media (min-width: 1100px) { main.lesson > .toc { margin-left: auto; margin-right: auto; } }
+.toc summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; list-style: none; font-weight: 600; font-size: 15px; color: var(--ink); }
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 10px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); }
+.toc details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.toc ul { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: block; padding: 7px 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); text-decoration: none; }
+.toc a:hover { color: var(--accent-ink); }
+@media (min-width: 1500px) {
+  .toc { position: fixed; z-index: 2; top: 112px; left: calc(50% - 738px); width: 176px; margin: 0 !important; }
+  .toc summary { min-height: 0; margin-bottom: 8px; font-size: 13.5px; pointer-events: none; }
+  .toc summary::after { display: none; }
+  .toc a { padding: 5px 0; font-size: 13.5px; color: var(--muted); }
+  .toc a[aria-current] { color: var(--ink); }
+}
