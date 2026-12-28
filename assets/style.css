@@ -991,3 +991,23 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
   .toc a { padding: 5px 0; font-size: 13.5px; color: var(--muted); }
   .toc a[aria-current] { color: var(--ink); }
 }
+/* glossary page */
+.find, .words { max-width: 720px; }
+@media (min-width: 1100px) { main.lesson > .find, main.lesson > .words { margin-left: auto; margin-right: auto; } }
+.find { margin-top: 30px; }
+.find label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 15px; }
+.find input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--ink); font: 16px/1 var(--sans); }
+.find p { margin: 16px 0 0; }
+.find p:empty { display: none; }
+.words { margin: 14px 0 0; }
+.words > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 26px; padding: 20px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+.words > div[hidden] { display: none; }
+.words > div:target dt { color: var(--accent-ink); }
+.words dt { font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.words dd { margin: 0; }
+.words dd p { margin: 0 0 6px; }
+.words dd a { font-size: 14px; color: var(--muted); }
+@media (max-width: 560px) { .words > div { grid-template-columns: minmax(0, 1fr); padding: 16px 0; } }
+.also { margin: 26px 0 0; padding-top: 24px; border-top: 1px solid var(--line-strong); max-width: none; }
+.also a { font-weight: 650; color: var(--ink); margin-right: 8px; }
+.coming { margin-top: 14px; }
