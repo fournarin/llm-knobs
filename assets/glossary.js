@@ -342,4 +342,10 @@ window.GLOSSARY = [
     th: { match: ["คูณกับ key ของแต่ละคำทีละตัวเลข"], def: "เอาตัวเลขสองชุดมาคูณกันทีละตำแหน่งแล้วบวกรวม ค่าจะมากเมื่อทั้งสองชี้ไปทางเดียวกัน" },
     zh: { match: ["逐个数相乘再相加"], def: "两串数字对应位置相乘再相加。方向一致时数值就大。" },
   },
+  {
+    id: "contbatch", at: "13-serving", name: { en: "Continuous batching", th: "Continuous batching", zh: "连续批处理" },
+    en: { match: ["continuous batching"], def: "Letting a new request into the batch the moment another one finishes, instead of waiting for all of them." },
+    th: { match: ["continuous batching"], def: "การให้คำขอใหม่เข้า batch ทันทีที่มีอันหนึ่งเสร็จ ไม่ต้องรอให้เสร็จครบทุกอัน" },
+    zh: { match: ["连续批处理"], def: "只要有一个请求完成，就立刻让新请求进入批次，而不是等全部完成。" },
+  },
 ];
