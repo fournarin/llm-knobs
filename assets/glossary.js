@@ -190,4 +190,22 @@ window.GLOSSARY = [
     th: { match: ["residual connection"], def: "ทางลัดที่พาตัวเลขของ token อ้อมบล็อกไปโดยไม่เปลี่ยน ถ้าข้ามบล็อกนั้น token ก็ยังไปต่อได้" },
     zh: { match: ["残差连接"], def: "让 token 的数字原样绕过一个模块的通路。就算跳过这个模块，token 也能继续往下走。" },
   },
+  {
+    id: "query",
+    en: { match: ["query"], def: "The vector a token uses to ask which earlier tokens matter to it. It is compared with each of their keys." },
+    th: { match: ["query"], def: "เวกเตอร์ที่ token ใช้ถามว่า token ก่อนหน้าตัวไหนสำคัญกับมัน โดยเอาไปเทียบกับ key ของแต่ละตัว" },
+    zh: { match: ["query"], def: "一个 token 用来询问“前面哪些 token 对我重要”的向量，会和它们各自的 key 比较。" },
+  },
+  {
+    id: "context",
+    en: { match: ["longer context", "long context"], def: "Everything the model can see at once: your prompt plus what it has written so far, counted in tokens." },
+    th: { match: ["context"], def: "ทุกอย่างที่โมเดลเห็นพร้อมกัน คือพรอมต์ของคุณรวมกับสิ่งที่มันเขียนไปแล้ว นับเป็น token" },
+    zh: { match: ["上下文"], def: "模型一次能看到的全部内容：你的提示加上它已经写出的部分，按 token 计算。" },
+  },
+  {
+    id: "finetune",
+    en: { match: ["fine-tuned"], def: "Trained a little more for one purpose, starting from the weights the model already has." },
+    th: { match: ["fine-tune"], def: "เทรนต่ออีกเล็กน้อยเพื่อเป้าหมายเฉพาะ โดยเริ่มจาก weight ที่โมเดลมีอยู่แล้ว" },
+    zh: { match: ["微调"], def: "在已有权重的基础上，为某个目的再训练一小段。" },
+  },
 ];
