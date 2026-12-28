@@ -103,5 +103,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "No cache. The model writes 10 tokens, one at a time, and works out K and V for the whole text at every step. How many K and V pairs in total?",
+        th: "ไม่มี cache โมเดลเขียนทีละตัวจนครบ 10 token และต้องคำนวณ K กับ V ของข้อความทั้งหมดใหม่ทุกขั้น รวมแล้วกี่คู่",
+        zh: "没有缓存。模型逐个写出 10 个 token，每一步都把全文的 K 和 V 重算一遍。总共要算多少对？",
+      },
+      unit: { en: "pairs", th: "คู่", zh: "对" },
+      answer: 55, tol: 0, calc: () => LK.kvWorkWithoutCache(10),
+      working: {
+        en: "1 + 2 + 3 + … + 10 = 55. With a cache it would be 10, and the gap keeps growing with length.",
+        th: "1 + 2 + 3 + … + 10 = 55 ถ้ามี cache จะเหลือ 10 และยิ่งยาวยิ่งห่างกัน",
+        zh: "1 + 2 + 3 + … + 10 = 55。有缓存只要 10 对，文本越长差距越大。",
+      },
+      slips: [
+        { near: 10, say: { en: "That is with a cache: one new pair per token.", th: "นั่นคือตอนมี cache ที่คำนวณเพิ่มแค่ตัวละหนึ่งคู่", zh: "那是有缓存的情况：每个 token 只算一对新的。" } },
+        { near: 100, say: { en: "The text is short at first. Step 1 has one token, step 2 has two, and so on.", th: "ตอนแรกข้อความยังสั้น ขั้นที่ 1 มีหนึ่งตัว ขั้นที่ 2 มีสองตัว ไล่ไปเรื่อย ๆ", zh: "一开始文本很短：第 1 步 1 个 token，第 2 步 2 个，依此类推。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
