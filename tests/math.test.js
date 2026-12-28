@@ -490,3 +490,16 @@ test("the shape checker wants the fields in order and nothing else", () => {
   for (const b of ['{"town', '{"city": 3', '{"city": "x", "temp": "31', '{"city": "x", "temp": null', '{"city": "x", "temp": 31, "unit": "k', ok + " "]) assert.equal(LK.shapeState(b, f), "bad", b);
   assert.equal(LK.shapeState('{"city": "x", "temp": null', [f[0], ["temp", "number", true], f[2]]), "part");
 });
+
+// ------------------------------------------------------------ many tries
+test("a vote amplifies whatever is most common, a checker does not need a majority", () => {
+  close(LK.voteWins([0.45, 0.55], 1), 0.45, 1e-9);
+  // three tries at 60%: 0.6^3 + 3 * 0.6^2 * 0.4
+  close(LK.voteWins([0.6, 0.4], 3), 0.648, 1e-9);
+  const all = [0.4, 0.3, 0.2, 0.1], total = all.reduce((s, _, i) => s + LK.voteWins(all.slice(i).concat(all.slice(0, i)), 7), 0);
+  close(total, 1, 1e-9);
+  assert.ok(LK.voteWins([0.45, 0.1375, 0.1375, 0.1375, 0.1375], 25) > 0.95);
+  assert.ok(LK.voteWins([0.45, 0.55], 25) < 0.35);
+  close(LK.checkWins(0.3, 1, 0.9, 0.1), 0.3, 1e-9);
+  close(LK.checkWins(0.3, 10, 1, 0), 1 - Math.pow(0.7, 10), 1e-9);
+});
