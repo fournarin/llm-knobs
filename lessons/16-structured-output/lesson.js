@@ -4,7 +4,7 @@
 
   const DEF = { rule: "none", step: 1, ask: "cm", empty: "no" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const END = "";
 
   const ASKS = {
@@ -94,6 +94,7 @@
       return b;
     }));
     chart();
+    if (missions) missions.check();
   }
 
   function note() {
@@ -119,6 +120,39 @@
   }
 
   const show = Knobs.bind(st, DEF, { rule: {}, ask: {}, empty: {}, step: {} }, draw);
+
+  missions = Missions.create($("#missions"), "structured", [
+    {
+      text: { en: "Get valid JSON that your program still can't use.", th: "ทำให้ได้ JSON ที่ถูกต้อง แต่โปรแกรมยังใช้ไม่ได้", zh: "得到合法、但你的程序仍用不了的 JSON。" },
+      hint: { en: "Ask for JSON without saying which fields.", th: "ขอ JSON โดยไม่บอกว่าเอาฟิลด์อะไร", zh: "只要求 JSON，不说要哪些字段。" },
+      after: { en: "“location” and “31°C” are reasonable. They just aren't what the code looks for.", th: "“location” กับ “31°C” ก็สมเหตุสมผล แค่ไม่ใช่สิ่งที่โค้ดมองหา", zh: "“location”和“31°C”都很合理，只是代码找的不是它们。" },
+      check: () => now.valid && !now.reads && st.ask === "cm",
+    },
+    {
+      text: { en: "Find the token where your fields strike out 80% of what the model wanted.", th: "หา token ที่ฟิลด์ของคุณตัดสิ่งที่โมเดลอยากเขียนไป 80%", zh: "找到一个 token：你的字段划掉了模型 80% 的意愿。" },
+      hint: { en: "Choose your fields and step to the unit.", th: "เลือกฟิลด์ของคุณ แล้วเลื่อนไปที่ unit", zh: "选“我的字段”，一步步走到 unit。" },
+      after: { en: "It wanted “°C”. Only “c” or “f” may pass, so it settles for its third choice.", th: "มันอยากเขียน “°C” แต่ผ่านได้แค่ “c” กับ “f” จึงได้ตัวเลือกอันดับสามมาแทน", zh: "它想写“°C”，但只有“c”或“f”能通过，于是退到第三选择。" },
+      check: () => st.rule === "schema" && st.ask === "cm" && now.s.cut > 0.799,
+    },
+    {
+      text: { en: "Force the model to invent a temperature.", th: "บังคับให้โมเดลแต่งอุณหภูมิขึ้นมา", zh: "逼模型编一个气温出来。" },
+      hint: { en: "Ask about a place that doesn't exist, with your fields on.", th: "ถามถึงที่ที่ไม่มีจริง โดยใช้ฟิลด์ของคุณ", zh: "打开你的字段，问一个不存在的地方。" },
+      after: { en: "It wanted to leave it empty. The rule didn't allow that.", th: "มันอยากปล่อยว่าง แต่กฎไม่อนุญาต", zh: "它本想留空，规则不允许。" },
+      check: () => now.made,
+    },
+    {
+      text: { en: "Keep the fields and get an honest answer about Atlantis.", th: "ใช้ฟิลด์เดิม แต่ให้ได้คำตอบที่ซื่อสัตย์เรื่องแอตแลนติส", zh: "保留字段，同时得到关于亚特兰蒂斯的诚实回答。" },
+      hint: { en: "Give the model a way out.", th: "เหลือทางออกให้โมเดล", zh: "给模型一条出路。" },
+      after: { en: "Your code can now see that there is no temperature, and say so.", th: "ทีนี้โค้ดของคุณเห็นแล้วว่าไม่มีอุณหภูมิ และบอกผู้ใช้ตามนั้นได้", zh: "现在你的代码能看出没有气温，并如实告诉用户。" },
+      check: () => st.ask === "at" && st.rule === "schema" && now.reads && !now.made,
+    },
+  ]);
+
+  Coach.attach($("#rule").closest(".control"), {
+    en: "Start here: ask for JSON and see what gets struck out.",
+    th: "เริ่มตรงนี้ ขอเป็น JSON แล้วดูว่าอะไรถูกตัดออก",
+    zh: "从这里开始：要求 JSON，看看什么被划掉。",
+  }, $("#jsonBench"));
 
   show();
 })();
