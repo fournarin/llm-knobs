@@ -219,6 +219,7 @@
     { dir: "07-prompt-caching", goals: { "prompt-caching": 4 } },
     { dir: "08-retrieval", goals: { retrieval: 4 } },
     { dir: "09-agents", goals: { agents: 4 } },
+    { dir: "10-evals", goals: { evals: 4 } },
   ];
   function goalsDone(lesson) {
     let done = 0, total = 0;
