@@ -318,4 +318,10 @@ window.GLOSSARY = [
     th: { match: ["byte-pair encoding"], def: "วิธีสร้าง tokenizer โดยเริ่มจากไบต์เดี่ยว ๆ แล้วรวมสองชิ้นที่อยู่ติดกันบ่อยที่สุดไปเรื่อย ๆ" },
     zh: { match: ["字节对编码"], def: "构建 tokenizer 的方法：从单个字节开始，不断把最常相邻出现的两块合并。" },
   },
+  {
+    id: "vocabulary", at: "11-tokens", name: { en: "Vocabulary", th: "คลังคำ (vocabulary)", zh: "词表（vocabulary）" },
+    en: { match: ["vocabulary"], def: "The fixed list of pieces a model can read and write. Each has a number, and the model scores all of them at every step." },
+    th: { match: ["คลังคำ", "คลังชิ้นส่วน"], def: "รายการชิ้นส่วนทั้งหมดที่โมเดลอ่านและเขียนได้ แต่ละชิ้นมีหมายเลข และโมเดลให้คะแนนทุกชิ้นในทุกขั้น" },
+    zh: { match: ["词表"], def: "模型能读写的全部碎片的固定列表。每块有一个编号，模型每一步都要给所有块打分。" },
+  },
 ];
