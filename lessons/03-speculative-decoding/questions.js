@@ -1,0 +1,68 @@
+// Lesson 03 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.speculative = [
+    {
+      q: {
+        en: "The small model is terrible and nearly every guess it makes gets rejected. What happens to the text you get?",
+        th: "โมเดลเล็กเดาแย่มาก แทบทุกคำที่เดาถูกปฏิเสธ ข้อความที่ได้จะเป็นยังไง",
+        zh: "小模型很差，几乎每个猜测都被拒绝。你得到的文字会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It gets worse, because bad guesses slip in", th: "แย่ลง เพราะคำเดาผิด ๆ หลุดเข้ามา", zh: "变差，因为错误的猜测会混进来" },
+          why: { en: "Nothing gets in without passing the big model's check, and a rejected guess is replaced by the big model's own token.", th: "ไม่มีคำไหนผ่านได้ถ้าโมเดลใหญ่ไม่ตรวจ คำที่ถูกปฏิเสธจะถูกแทนด้วย token ของโมเดลใหญ่เอง", zh: "每个猜测都要过大模型这一关，被拒绝的会换成大模型自己的 token。" },
+        },
+        {
+          text: { en: "Same odds as the big model alone, only slower to arrive", th: "โอกาสของแต่ละคำเท่ากับใช้โมเดลใหญ่ตัวเดียว แค่ช้าลง", zh: "和单用大模型的概率一样，只是来得更慢" },
+          why: { en: "The check protects the text. What you lose is time: every round pays for drafts that get thrown away.", th: "การตรวจรับประกันข้อความ สิ่งที่เสียคือเวลา เพราะทุกรอบต้องจ่ายค่าร่างที่ทิ้งไป", zh: "检查保证了文字不变，损失的是时间：每轮都为丢掉的草稿买单。" },
+          ok: true,
+        },
+        {
+          text: { en: "It copies the small model's style", th: "สำนวนจะไปเหมือนโมเดลเล็ก", zh: "会带上小模型的风格" },
+          why: { en: "The accept rule cancels out the small model's preferences exactly. That is what the 20,000-sample test above shows.", th: "กฎการรับคำหักล้างความชอบของโมเดลเล็กออกพอดี ดูได้จากการทดลองสุ่ม 20,000 ครั้งด้านบน", zh: "接受规则正好抵消了小模型的偏好，上面 20,000 次采样的实验就是在验证这一点。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "The small model drafts a token with probability 0.4. The big model would give it 0.1. How often is that draft kept?",
+        th: "โมเดลเล็กร่าง token ตัวหนึ่งด้วยความน่าจะเป็น 0.4 ส่วนโมเดลใหญ่ให้แค่ 0.1 ร่างนี้จะถูกเก็บไว้บ่อยแค่ไหน",
+        zh: "小模型以 0.4 的概率起草了一个 token，大模型只给它 0.1。这个草稿被保留的机会是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 25, tol: 0.5,
+      working: {
+        en: "Keep it with probability min(1, p/q) = 0.1 / 0.4 = 25%. The small model proposes it four times too often, so three out of four get thrown back.",
+        th: "เก็บด้วยความน่าจะเป็น min(1, p/q) = 0.1 / 0.4 = 25% โมเดลเล็กเสนอบ่อยเกินไป 4 เท่า จึงถูกตีกลับสามในสี่ครั้ง",
+        zh: "保留概率是 min(1, p/q) = 0.1 / 0.4 = 25%。小模型提得多了 4 倍，所以四次里有三次被退回。",
+      },
+      slips: [
+        { near: 10, tol: 0.5, say: { en: "That is how often the big model would pick it. The check compares the two models: how does 0.1 relate to 0.4?", th: "นั่นคือโอกาสที่โมเดลใหญ่จะเลือก แต่การตรวจดูทั้งสองโมเดลเทียบกัน 0.1 เป็นเท่าไหร่ของ 0.4", zh: "那是大模型自己选它的概率。检查比较的是两个模型：0.1 是 0.4 的多少？" } },
+        { near: 0.25, tol: 0.005, say: { en: "Right idea. Write it as a percentage.", th: "คิดถูกแล้ว เขียนเป็นเปอร์เซ็นต์", zh: "思路对了，写成百分数。" } },
+        { near: 4, tol: 0.1, say: { en: "0.1 × 0.4 is the wrong way to combine them. The rule divides p by q.", th: "กฎนี้ไม่ได้เอา 0.1 คูณ 0.4 แต่เอา p หารด้วย q", zh: "不是 0.1 乘 0.4，规则是用 p 除以 q。" } },
+        { near: 30, tol: 0.5, say: { en: "The rule uses the ratio p/q, not the difference.", th: "กฎนี้ใช้อัตราส่วน p/q ไม่ใช่ผลต่าง", zh: "规则用的是比值 p/q，不是差。" } },
+      ],
+    },
+    {
+      q: {
+        en: "Half the drafts are accepted (α = 0.5) and the small model drafts 3 tokens per round. How many tokens does a round give on average?",
+        th: "คำร่างผ่านครึ่งหนึ่ง (α = 0.5) และโมเดลเล็กร่างรอบละ 3 token เฉลี่ยแล้วหนึ่งรอบได้กี่ token",
+        zh: "草稿有一半被接受（α = 0.5），小模型每轮起草 3 个 token。平均每轮得到几个 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 1.875, tol: 0.03,
+      working: {
+        en: "The first draft passes half the time, the second a quarter, the third an eighth: 0.5 + 0.25 + 0.125 = 0.875. Add the token the big model always supplies: 1.875.",
+        th: "ตัวแรกผ่านครึ่งหนึ่ง ตัวที่สองหนึ่งในสี่ ตัวที่สามหนึ่งในแปด รวม 0.5 + 0.25 + 0.125 = 0.875 บวกกับ token ที่โมเดลใหญ่ให้เสมออีก 1 ตัว ได้ 1.875",
+        zh: "第一个有一半机会通过，第二个四分之一，第三个八分之一：0.5 + 0.25 + 0.125 = 0.875。再加上大模型每轮必给的 1 个：1.875。",
+      },
+      slips: [
+        { near: 1.5, tol: 0.02, say: { en: "3 × 0.5 treats the drafts as independent. A draft only counts if every one before it passed too.", th: "3 × 0.5 คิดเหมือนแต่ละตัวแยกกัน แต่คำร่างจะนับก็ต่อเมื่อตัวก่อนหน้าผ่านหมดด้วย", zh: "3 × 0.5 把每个草稿当成互不相关。其实前面的都通过，后面的才算数。" } },
+        { near: 2.5, tol: 0.02, say: { en: "You remembered the extra token. But a draft only counts if every one before it passed, so they are worth 0.5, 0.25 and 0.125.", th: "จำ token ที่แถมมาได้แล้ว แต่คำร่างจะนับเมื่อตัวก่อนหน้าผ่านหมด จึงมีค่า 0.5, 0.25 และ 0.125", zh: "你记得多出来的那个。但前面都通过后面才算，所以三个草稿分别值 0.5、0.25 和 0.125。" } },
+        { near: 0.875, tol: 0.02, say: { en: "Those are the accepted drafts. Every round also gets one token from the big model.", th: "นั่นคือคำร่างที่ผ่าน แต่ทุกรอบยังได้ token จากโมเดลใหญ่อีกหนึ่งตัว", zh: "这是通过的草稿数。每一轮还会得到大模型的一个 token。" } },
+        { near: 2, tol: 0.02, say: { en: "Close. 2 is what you would get with endless drafts. Three drafts give slightly less.", th: "ใกล้แล้ว 2 คือค่าที่ได้ถ้าร่างไม่จำกัด ร่างแค่สามตัวได้น้อยกว่านิดหน่อย", zh: "很接近。2 是无限起草时的结果，只起草三个会略少一点。" } },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);

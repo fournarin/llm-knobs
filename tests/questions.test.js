@@ -48,3 +48,9 @@ test("kv cache answers", () => {
   const perToken = LK.kvBytesPerToken({ layers: 40, kvHeads: 8, headDim: 128 }, "fp16");
   assert.equal(perToken / 1024, Q["kv-cache"][1].answer);
 });
+
+test("speculative decoding answers", () => {
+  const keep = Math.min(1, 0.1 / 0.4);
+  close(keep * 100, Q.speculative[1].answer, 1e-9);
+  close(LK.expectedTokensPerRound(0.5, 3), Q.speculative[2].answer, 1e-9);
+});
