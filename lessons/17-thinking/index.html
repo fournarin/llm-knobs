@@ -204,6 +204,17 @@ for tries in (1, 5, 25):
 
 <div class="quiz" data-quiz="thinking"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">More and more common since reasoning models arrived.</span><span lang="th">เจอบ่อยขึ้นเรื่อย ๆ ตั้งแต่มี reasoning model</span><span lang="zh">推理模型出现之后，越来越常见。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Why does chain of thought improve accuracy?</span><span lang="th">ทำไม chain of thought ถึงทำให้แม่นขึ้น</span><span lang="zh">思维链为什么能提高准确率？</span></summary>
+  <p><span lang="en">A fixed amount of computing happens per token. Splitting a problem into steps spends more tokens on it, and each step conditions on written results instead of having to do everything in one pass. It helps most on problems with several dependent steps, and little on looking up a fact.</span><span lang="th">การคำนวณต่อ token มีปริมาณคงที่ การแบ่งโจทย์เป็นขั้นคือใช้ token กับมันมากขึ้น และแต่ละขั้นอาศัยผลที่เขียนไว้แล้ว แทนที่จะต้องทำทุกอย่างในรอบเดียว ช่วยมากที่สุดกับโจทย์ที่มีหลายขั้นต่อเนื่องกัน และช่วยน้อยกับการนึกข้อเท็จจริง</span><span lang="zh">每个 token 的计算量是固定的。把问题拆成步骤，就在它上面花了更多 token，而且每一步都以已写出的结果为条件，不必一次算完。对多步相互依赖的问题帮助最大，对查找事实帮助很小。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Wei et al. <i>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.</i> 2022. <a href="https://arxiv.org/abs/2201.11903">arXiv:2201.11903</a></li>
