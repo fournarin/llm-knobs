@@ -294,4 +294,10 @@ window.GLOSSARY = [
     th: { match: ["agent"], def: "โมเดลที่ทำงานวนเป็นรอบและเลือกขั้นต่อไปเอง คือเรียก tool อ่านผล แล้วตัดสินใจใหม่จนงานเสร็จ" },
     zh: { match: ["智能体"], def: "在循环里自己决定下一步的模型：调用工具、读结果、再决定，直到任务完成。" },
   },
+  {
+    id: "injection", at: "09-agents", name: { en: "Prompt injection", th: "Prompt injection", zh: "提示注入（prompt injection）" },
+    en: { match: ["untrusted text", "ignore your task"], def: "Text from outside, such as a web page or an email, that is written to give the model orders. The model can't reliably tell it from yours." },
+    th: { match: ["ข้อความที่ไม่น่าเชื่อถือ"], def: "ข้อความจากภายนอก เช่น หน้าเว็บหรืออีเมล ที่เขียนมาเพื่อสั่งโมเดล ซึ่งโมเดลแยกออกจากคำสั่งของคุณได้ไม่แน่นอน" },
+    zh: { match: ["不可信文字"], def: "来自外部的文字，比如网页或邮件，故意写来给模型下命令。模型并不能可靠地把它和你的指令分开。" },
+  },
 ];
