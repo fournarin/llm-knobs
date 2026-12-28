@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,65 @@
   </ul>
   <p><span lang="en">Easier after lesson 7, <a href="../07-prompt-caching/index.html">Prompt caching</a>.</span><span lang="th">ถ้าผ่านบทที่ 7 <a href="../07-prompt-caching/index.html">Prompt caching</a> มาแล้วจะง่ายขึ้น</span><span lang="zh">学过第 7 课<a href="../07-prompt-caching/index.html">提示缓存</a>会更轻松。</span></p>
 </div>
+
+<section class="bench" data-share id="agentBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Send an agent on a job</span><span lang="th">ส่ง agent ไปทำงานหนึ่งชิ้น</span><span lang="zh">派智能体去做一项任务</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#aEnd:finished:ทำจบ:完成,#aPaid:paid:จ่าย:付费">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="steps"><span lang="en">steps in the job</span><span lang="th">จำนวนขั้นของงาน</span><span lang="zh">任务的步数</span> <output id="stepsOut"></output></label>
+          <input id="steps" type="range" min="1" max="50" step="1" value="20">
+        </div>
+        <div class="control" data-dock>
+          <label for="good"><span lang="en">each step goes right</span><span lang="th">แต่ละขั้นทำถูก</span><span lang="zh">每一步做对的概率</span> <output id="goodOut"></output></label>
+          <input id="good" type="range" min="80" max="100" step="0.5" value="95">
+        </div>
+        <div class="control">
+          <label for="tool"><span lang="en">size of one tool result</span><span lang="th">ขนาดผลลัพธ์ของ tool หนึ่งครั้ง</span><span lang="zh">一次工具结果的大小</span> <output id="toolOut"></output></label>
+          <input id="tool" type="range" min="0" max="100" step="1" value="50">
+        </div>
+        <div class="control">
+          <label><span lang="en">check each step, retry once</span><span lang="th">ตรวจทุกขั้น ถ้าผิดลองใหม่หนึ่งครั้ง</span><span lang="zh">检查每一步，错了重试一次</span></label>
+          <div class="seg" id="check"><button data-v="off" aria-pressed="true"><span lang="en">off</span><span lang="th">ปิด</span><span lang="zh">关</span></button><button data-v="on" aria-pressed="false"><span lang="en">on</span><span lang="th">เปิด</span><span lang="zh">开</span></button></div>
+        </div>
+        <div class="control" data-short="old results|ผลลัพธ์เก่า|旧结果">
+          <label><span lang="en">old tool results</span><span lang="th">ผลลัพธ์เก่าของ tool</span><span lang="zh">旧的工具结果</span></label>
+          <div class="seg" id="keep"><button data-v="all" aria-pressed="true"><span lang="en">keep all</span><span lang="th">เก็บทั้งหมด</span><span lang="zh">全部保留</span></button><button data-v="3" aria-pressed="false"><span lang="en">last 3 only</span><span lang="th">แค่ 3 อันล่าสุด</span><span lang="zh">只留最近 3 个</span></button></div>
+        </div>
+        <div class="control" data-short="cache|แคช|缓存">
+          <label><span lang="en">prompt cache</span><span lang="th">prompt cache</span><span lang="zh">提示缓存</span></label>
+          <div class="seg" id="cache"><button data-v="off" aria-pressed="true"><span lang="en">off</span><span lang="th">ปิด</span><span lang="zh">关</span></button><button data-v="on" aria-pressed="false"><span lang="en">on</span><span lang="th">เปิด</span><span lang="zh">开</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="bars" width="100%" role="img" aria-label="Prompt size at every step"></svg>
+      <div class="legend">
+        <span><i style="background:#5b8fe0"></i><span lang="en">read from cache</span><span lang="th">อ่านจากแคช</span><span lang="zh">从缓存读取</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">paid in full</span><span lang="th">จ่ายราคาเต็ม</span><span lang="zh">全价支付</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">jobs that reach the end with no mistake</span><span lang="th">งานที่ไปถึงปลายทางโดยไม่พลาดเลย</span><span lang="zh">没有失误、走到最后的任务</span></small><b id="aEnd"></b></div>
+        <div class="stat"><small><span lang="en">prompt tokens paid for in one job</span><span lang="th">พรอมต์ token ที่จ่ายในงานหนึ่งชิ้น</span><span lang="zh">一项任务付费的提示 token</span></small><b id="aPaid"></b></div>
+        <div class="stat"><small><span lang="en">prompt at the last step</span><span lang="th">พรอมต์ในขั้นสุดท้าย</span><span lang="zh">最后一步的提示长度</span></small><b id="aLast"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The instructions and the task take 3,000 tokens and each decision 150. A trimmed result leaves a note of 20 tokens. Reading from the cache costs 0.1× and writing 1.25×, as in lesson 7. One mistake is counted as the end of the job, though a real agent sometimes recovers. Retries are not added to the bill.</span>
+      <span lang="th">คำสั่งกับโจทย์ใช้ 3,000 token การตัดสินใจแต่ละครั้ง 150 ผลลัพธ์ที่ถูกตัดเหลือโน้ตไว้ 20 token อ่านแคช 0.1× เขียน 1.25× เหมือนบทที่ 7 ที่นี่นับว่าพลาดครั้งเดียวคืองานล้ม แต่ agent จริงบางครั้งแก้ตัวได้ และค่าใช้จ่ายไม่ได้รวมการลองใหม่</span>
+      <span lang="zh">指令和任务占 3,000 个 token，每次决定 150 个，被删掉的结果留下 20 个 token 的备注。读缓存 0.1×，写入 1.25×，和第 7 课一样。这里把一次失误算作任务失败，真实的智能体有时能补救。重试的费用没有计入。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="errors-multiply"><span lang="en">Errors multiply</span><span lang="th">ความผิดพลาดคูณกัน</span><span lang="zh">错误会相乘</span></h2>
 
