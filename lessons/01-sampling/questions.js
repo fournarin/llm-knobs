@@ -140,5 +140,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "At every step, tokens that make no sense hold 2% of the chance between them. The model writes 100 tokens. How likely is at least one bad pick?",
+        th: "ในแต่ละขั้น token ที่ไม่เข้าท่ารวมกันมีโอกาส 2% ถ้าโมเดลเขียน 100 token มีโอกาสเท่าไหร่ที่จะเลือกพลาดอย่างน้อยหนึ่งครั้ง",
+        zh: "每一步里，不通顺的 token 合起来占 2% 的概率。模型写 100 个 token，至少选错一次的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 86.7, tol: 1, calc: () => (1 - 0.98 ** 100) * 100,
+      working: {
+        en: "The chance of 100 clean steps is 0.98¹⁰⁰ = 13.3%. So 86.7% of texts hold at least one. That is why cutting the tail helps.",
+        th: "โอกาสที่จะไม่พลาดเลย 100 ขั้นคือ 0.98¹⁰⁰ = 13.3% ดังนั้น 86.7% ของข้อความจะมีพลาดอย่างน้อยหนึ่งจุด นี่คือเหตุผลที่ควรตัดหางทิ้ง",
+        zh: "100 步都不出错的概率是 0.98¹⁰⁰ = 13.3%，所以 86.7% 的文本至少错一处。这就是要剪掉尾部的原因。",
+      },
+      slips: [
+        { near: 2, say: { en: "That is the risk of one step. There are a hundred of them.", th: "นั่นคือความเสี่ยงของขั้นเดียว แต่นี่มีร้อยขั้น", zh: "那是一步的风险，这里有一百步。" } },
+        { near: 100, tol: 1, say: { en: "2% × 100 counts how many you expect on average. Some texts get lucky and have none.", th: "2% × 100 คือจำนวนเฉลี่ยที่คาดว่าจะเจอ แต่บางข้อความก็โชคดีไม่เจอเลย", zh: "2% × 100 是平均会出现几次；有些文本运气好，一次也没有。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
