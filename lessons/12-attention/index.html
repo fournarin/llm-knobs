@@ -218,6 +218,29 @@ for row in range(size):
 [0.25, 0.25, 0.25, 0.25]</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Measure the typical size of a score between random vectors of 4, 64 and 1,024 numbers, before and after dividing by the square root of the length.</span><span lang="th">วัดขนาดโดยทั่วไปของคะแนนระหว่างเวกเตอร์สุ่มยาว 4, 64 และ 1,024 ก่อนและหลังหารด้วยรากของความยาว</span><span lang="zh">测量长度为 4、64、1,024 的随机向量之间分数的典型大小，除以长度平方根之前和之后各是多少。</span></summary>
+  <p><span lang="en">Average the squares of many scores and take the root of that.</span><span lang="th">เฉลี่ยกำลังสองของคะแนนหลาย ๆ อันแล้วถอดราก</span><span lang="zh">把许多分数的平方取平均，再开根号。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math, random
+
+random.seed(2)
+
+def typical(size, tries=400):
+    total = 0
+    for _ in range(tries):
+        total += sum(random.gauss(0, 1) * random.gauss(0, 1) for _ in range(size)) ** 2
+    return math.sqrt(total / tries)
+
+for size in (4, 64, 1024):
+    s = typical(size)
+    print(f"{size} numbers: {s:.1f} before, {s / math.sqrt(size):.1f} after")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">4 numbers: 1.9 before, 0.9 after
+64 numbers: 8.1 before, 1.0 after
+1024 numbers: 31.2 before, 1.0 after</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
