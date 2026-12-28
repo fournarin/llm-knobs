@@ -188,6 +188,17 @@ refill right away -&gt; 105 steps, 95% of the seats used</samp>
 
 <div class="quiz" data-quiz="serving"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Common for ML engineer and platform roles.</span><span lang="th">เจอบ่อยในตำแหน่ง ML engineer และทีมแพลตฟอร์ม</span><span lang="zh">ML 工程师和平台岗位常问。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Users say your chat is slow. What do you measure first?</span><span lang="th">ผู้ใช้บอกว่าแชตของคุณช้า คุณวัดอะไรก่อน</span><span lang="zh">用户说你的聊天很慢，你先量什么？</span></summary>
+  <p><span lang="en">Split it: time to first token and time per token. A slow start points at the queue or long prompts, so look at waiting requests, batch size and prompt length. A slow stream points at the batch being too full or the GPU being too small. Look at the slowest 5% as well, not only the average.</span><span lang="th">แยกเป็นสองส่วน คือเวลาจนถึง token แรกและเวลาต่อ token ถ้าเริ่มช้าให้ดูคิวหรือพรอมต์ยาว เช่น จำนวนคำขอที่รอ batch size และความยาวพรอมต์ ถ้าเริ่มเร็วแต่พิมพ์ช้า แปลว่า batch แน่นไปหรือ GPU เล็กไป และดู 5% ที่ช้าที่สุดด้วย ไม่ใช่แค่ค่าเฉลี่ย</span><span lang="zh">拆成两项：首个 token 的时间，和每个 token 的时间。开头慢，看排队或长提示：等待请求数、批大小、提示长度。输出慢，说明批次太满或 GPU 太小。还要看最慢的 5%，不能只看平均。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Yu et al. <i>Orca: A Distributed Serving System for Transformer-Based Generative Models.</i> OSDI 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">usenix.org</a> <span lang="en">(changing the batch after every step)</span><span lang="th">(เปลี่ยน batch หลังทุกรอบ)</span><span lang="zh">（每一步之后更换批次）</span></li>
