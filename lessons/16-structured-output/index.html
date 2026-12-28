@@ -186,6 +186,37 @@ an object:  {'{': 1.0}
 a number:   {'31': 1.0}</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Write a function that reads a model's answer and returns either the data or a short reason why it was refused. Check the fields and the range of the temperature.</span><span lang="th">เขียนฟังก์ชันที่อ่านคำตอบของโมเดล แล้วคืนข้อมูลหรือเหตุผลสั้น ๆ ว่าทำไมไม่รับ ให้ตรวจทั้งฟิลด์และช่วงของอุณหภูมิ</span><span lang="zh">写一个函数读取模型的回答，返回数据，或一句拒绝的理由。要检查字段和气温范围。</span></summary>
+  <p><span lang="en">json.loads() raises an error on broken text. Everything after that is ordinary checking, as for any user input.</span><span lang="th">json.loads() จะ error ถ้าข้อความพัง หลังจากนั้นก็ตรวจเหมือนข้อมูลจากผู้ใช้ทั่วไป</span><span lang="zh">json.loads() 遇到坏文本会报错，之后就是像对待用户输入一样的普通检查。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import json
+
+def read(answer):
+    try:
+        data = json.loads(answer)
+    except json.JSONDecodeError:
+        return "refused: not JSON"
+    if not isinstance(data, dict) or set(data) != {"city", "temp"}:
+        return "refused: wrong fields"
+    if data["temp"] is not None and not (isinstance(data["temp"], (int, float)) and -90 &lt;= data["temp"] &lt;= 60):
+        return "refused: impossible temperature"
+    return data
+
+for answer in ('{"city": "Chiang Mai", "temp": 31}', 'Sure! {"city": "Chiang Mai"', '{"city": "Oslo", "temp": 310}', '{"city": "Atlantis", "temp": null}'):
+    print(read(answer))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">{'city': 'Chiang Mai', 'temp': 31}
+refused: not JSON
+refused: impossible temperature
+{'city': 'Atlantis', 'temp': None}</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="structured"></div>
