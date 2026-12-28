@@ -102,5 +102,27 @@
         { near: 32, say: { en: "32 is a usual number of heads in a layer. Here you split one head's 128 numbers into twos.", th: "32 คือจำนวน head ที่พบบ่อยใน layer แต่โจทย์ให้แบ่ง 128 ตัวเลขของ head เดียวเป็นคู่", zh: "32 是一层里常见的头数。这里要把一个头的 128 个数两两分组。" } },
       ],
     },
+    {
+      q: {
+        en: "Which pairs help the model tell the token right before from the one two back?",
+        th: "คู่ไหนช่วยให้โมเดลแยก token ที่อยู่ติดกันออกจากตัวที่อยู่ถัดไปอีกหนึ่ง",
+        zh: "哪些数对帮助模型区分“前一个 token”和“再前一个 token”？",
+      },
+      options: [
+        {
+          text: { en: "The fast ones", th: "คู่ที่หมุนเร็ว", zh: "转得快的" },
+          why: { en: "They turn a lot from one token to the next, so one step makes a clear difference.", th: "หมุนไปมากในหนึ่ง token ขยับแค่ก้าวเดียวก็เห็นต่างชัด", zh: "每过一个 token 就转很多，差一步也很明显。" },
+          ok: true,
+        },
+        {
+          text: { en: "The slow ones", th: "คู่ที่หมุนช้า", zh: "转得慢的" },
+          why: { en: "They hardly move over one token. They are the ones that tell far from very far.", th: "แทบไม่ขยับในหนึ่ง token คู่พวกนี้ใช้แยกไกลกับไกลมาก", zh: "一个 token 几乎不动；它们用来区分远和更远。" },
+        },
+        {
+          text: { en: "All of them equally", th: "ทุกคู่เท่ากัน", zh: "都一样" },
+          why: { en: "The slowest pairs turn less than a thousandth of a circle per token. They can't show such a small step.", th: "คู่ที่ช้าสุดหมุนไม่ถึงหนึ่งในพันของรอบต่อ token จึงบอกระยะใกล้ขนาดนี้ไม่ได้", zh: "最慢的每个 token 转不到千分之一圈，看不出这么小的一步。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
