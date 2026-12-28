@@ -230,6 +230,26 @@ for c in chunks(text):
 - holiday falls in between.</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">For each question you know the right page. Measure in how many cases it is among the first 1 and the first 3 results.</span><span lang="th">แต่ละคำถามเรารู้ว่าหน้าไหนถูก วัดว่ามีกี่กรณีที่หน้านั้นอยู่ในผลลัพธ์อันดับแรก และสามอันดับแรก</span><span lang="zh">每个问题都知道正确页面。测一测它出现在第 1 名、前 3 名里的比例。</span></summary>
+  <p><span lang="en">Look only at the first k results and count how often the right page is in them.</span><span lang="th">ดูแค่ k ผลลัพธ์แรก แล้วนับว่ามีหน้าที่ถูกอยู่กี่ครั้ง</span><span lang="zh">只看前 k 个结果，数正确页面出现的次数。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">results = {                         <i># question: pages in the order they came back</i>
+    "refund": ["prices", "refunds", "shipping"],
+    "E-42": ["errors", "battery", "setup"],
+    "delivery time": ["shipping", "prices", "setup"],
+    "cancel": ["setup", "prices", "errors"],
+}
+right = {"refund": "refunds", "E-42": "errors", "delivery time": "shipping", "cancel": "account"}
+
+for k in (1, 3):
+    hits = sum(right[q] in pages[:k] for q, pages in results.items())
+    print(f"recall at {k}: {hits}/{len(results)}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">recall at 1: 2/4
+recall at 3: 3/4</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
