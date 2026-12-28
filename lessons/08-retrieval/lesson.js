@@ -161,6 +161,13 @@
     zh: "从这里开始：按词搜不到，试试按意思搜。",
   }, $("#findBench"));
 
+  Predict.create($("#guess"), "retrieval", {
+    q: { en: "A help page says “The money goes to the card you paid with.” A customer asks “How do I get a refund?” Will a keyword search find that sentence?", th: "หน้าช่วยเหลือเขียนว่า “เงินจะกลับเข้าบัตรที่ใช้จ่าย” แล้วลูกค้าถามว่า “ขอรีฟันด์ยังไง” การค้นด้วยคำจะเจอประโยคนี้ไหม", zh: "帮助页写着“钱会回到你付款用的卡上。”顾客问“怎么申请退款？”关键词搜索能找到这句话吗？" },
+    options: [{ en: "yes, it is clearly the answer", th: "เจอ เพราะเป็นคำตอบชัด ๆ", zh: "能，这显然就是答案" }, { en: "no", th: "ไม่เจอ", zh: "不能" }, { en: "yes, but ranked low", th: "เจอ แต่อยู่อันดับท้าย ๆ", zh: "能，但排名很靠后" }],
+    answer: 1,
+    why: { en: "No. The two share no words that count, so the score is exactly zero. A person sees the link at once because they know what a refund is. The bench below starts on this question.", th: "ไม่เจอ สองประโยคนี้ไม่มีคำสำคัญตรงกันเลย คะแนนจึงเป็นศูนย์พอดี คนอ่านเชื่อมได้ทันทีเพราะรู้ว่ารีฟันด์คืออะไร เครื่องทดลองด้านล่างเริ่มที่คำถามนี้", zh: "不能。两句话没有一个相同的关键词，得分正好是零。人一眼就能看出联系，因为知道退款是什么。下面的实验台就从这个问题开始。" },
+  });
+
   document.addEventListener("langchange", () => { names(); draw(); });
   show();
 })();
