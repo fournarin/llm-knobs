@@ -204,6 +204,10 @@ needs 12.6 of 21.6 GB, fits, at best 198 tokens/s</samp>
   <summary><span lang="en">What hardware do you need to serve a 70B model?</span><span lang="th">ต้องใช้ฮาร์ดแวร์อะไรถึงจะให้บริการโมเดล 70B ได้</span><span lang="zh">要对外服务一个 70B 模型，需要什么硬件？</span></summary>
   <p><span lang="en">Start with the weights: 70 × 2 bytes is 140 GB in 16 bits, 70 in 8, 35 in 4. Add the cache: for Llama 3.1 70B, 80 layers × 8 heads × 128 × 2 × 2 bytes is about 0.33 MB per token, so 2.7 GB for an 8k chat. In 4 bits a single 80 GB card holds it with about 13 such chats. In 16 bits plan for at least two or three 80 GB cards.</span><span lang="th">เริ่มจากน้ำหนัก 70 × 2 ไบต์ คือ 140 GB แบบ 16-bit, 70 แบบ 8-bit และ 35 แบบ 4-bit บวก cache สำหรับ Llama 3.1 70B คือ 80 layer × 8 head × 128 × 2 × 2 ไบต์ ราว 0.33 MB ต่อ token แชต 8k จึงใช้ 2.7 GB แบบ 4-bit การ์ด 80 GB ใบเดียวใส่ได้พร้อมแชตแบบนี้ราว 13 แชต ส่วน 16-bit ให้เตรียมการ์ด 80 GB อย่างน้อยสองถึงสามใบ</span><span lang="zh">先算权重：70 × 2 字节，16 位是 140 GB，8 位 70，4 位 35。再加缓存：Llama 3.1 70B 是 80 层 × 8 头 × 128 × 2 × 2 字节，每个 token 约 0.33 MB，8k 对话约 2.7 GB。4 位时一张 80 GB 的卡能放下它和约 13 个这样的对话。16 位至少要准备两到三张 80 GB 的卡。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Two cards have the same memory, but one writes three times as fast. Why?</span><span lang="th">การ์ดสองใบมี memory เท่ากัน แต่ใบหนึ่งเขียนเร็วกว่าสามเท่า เพราะอะไร</span><span lang="zh">两块卡显存一样大，其中一块写得快三倍，为什么？</span></summary>
+  <p><span lang="en">Writing token by token is limited by reading the weights, so memory bandwidth decides, not the number of cores. Reading a long prompt is different: there many tokens are handled at once, and raw computing power matters more.</span><span lang="th">การเขียนทีละ token ติดที่การอ่านน้ำหนัก memory bandwidth จึงเป็นตัวตัดสิน ไม่ใช่จำนวนคอร์ แต่การอ่านพรอมต์ยาวต่างออกไป เพราะทำหลาย token พร้อมกัน พลังคำนวณจึงสำคัญกว่า</span><span lang="zh">逐个写 token 受限于读取权重，所以决定因素是显存带宽，而不是核心数。读长提示则不同：一次处理许多 token，纯算力更重要。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
