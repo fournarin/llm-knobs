@@ -37,5 +37,22 @@
         { near: 40, say: { en: "That is what one person sees. Count all ten.", th: "นั่นคือความเร็วที่คนเดียวเห็น ต้องนับทั้งสิบคน", zh: "那是一个人看到的速度，要算上十个人。" } },
       ],
     },
+    {
+      q: {
+        en: "The same GPU writes 600 tokens per second with 20 seats busy. How fast does each person see text?",
+        th: "GPU เขียนรวม 600 token ต่อวินาทีโดยมี 20 ที่นั่งทำงาน แต่ละคนเห็นข้อความเร็วเท่าไหร่",
+        zh: "GPU 在 20 个座位都忙时每秒写 600 个 token。每个人看到的速度是多少？",
+      },
+      unit: { en: "tokens/s", th: "token/วิ", zh: "token/秒" },
+      answer: 30, tol: 0.1, calc: () => 600 / 20,
+      working: {
+        en: "600 / 20 = 30 tokens per second, still faster than most people read.",
+        th: "600 / 20 = 30 token ต่อวินาที ยังเร็วกว่าที่คนส่วนใหญ่อ่าน",
+        zh: "600 / 20 = 30，每秒 30 个 token，仍比多数人的阅读速度快。",
+      },
+      slips: [
+        { near: 12000, say: { en: "Divide, because the seats share the total.", th: "ต้องหาร เพราะที่นั่งแบ่งยอดรวมกัน", zh: "应该除，座位是在分享总数。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
