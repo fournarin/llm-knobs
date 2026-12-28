@@ -166,5 +166,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Someone searches “the warranty for the headphones” in a headphone shop's help pages. Which word moves the BM25 score most?",
+        th: "มีคนค้นว่า “ประกันของหูฟัง” ในหน้าช่วยเหลือของร้านขายหูฟัง คำไหนมีผลกับคะแนน BM25 มากที่สุด",
+        zh: "有人在耳机店的帮助页里搜“耳机的保修”。哪个词对 BM25 分数影响最大？",
+      },
+      options: [
+        {
+          text: { en: "headphones, because it is the product", th: "หูฟัง เพราะเป็นตัวสินค้า", zh: "耳机，因为它是商品" },
+          why: { en: "In this shop nearly every page says headphones, so it tells the pages apart very little.", th: "ในร้านนี้แทบทุกหน้ามีคำว่าหูฟัง จึงแทบไม่ช่วยแยกหน้า", zh: "这家店几乎每页都有“耳机”，所以它几乎分不出页面。" },
+        },
+        {
+          text: { en: "The small words, because they appear most often", th: "คำเล็ก ๆ อย่าง “ของ” เพราะเจอบ่อยที่สุด", zh: "“的”这样的小词，因为出现最多" },
+          why: { en: "A word found everywhere is worth close to nothing. That is the idea behind the score.", th: "คำที่มีอยู่ทุกที่แทบไม่มีค่า นี่คือหลักของคะแนนนี้", zh: "到处都有的词几乎不值分，这正是这种打分的思路。" },
+        },
+        {
+          text: { en: "warranty, because few pages have it", th: "ประกัน เพราะมีแค่ไม่กี่หน้าที่พูดถึง", zh: "保修，因为只有少数页面提到" },
+          why: { en: "The fewer pages use a word, the more it counts when it matches.", th: "ยิ่งมีน้อยหน้าที่ใช้คำนั้น เวลาตรงกันก็ยิ่งได้คะแนนมาก", zh: "用到某个词的页面越少，匹配上时得分就越高。" },
+          ok: true,
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
