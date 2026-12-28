@@ -148,6 +148,25 @@
   <span lang="th">quantize แค่ weight ก็ช่วยประหยัด memory และถ้า batch เล็กก็ทำให้ decode เร็วขึ้นด้วย เพราะตอนนั้น GPU ใช้เวลาส่วนใหญ่รออ่าน weight จาก memory ถ้า quantize activation ด้วย เช่นแบบ W8A8 GPU จะใช้การคำนวณ int8 ที่เร็วกว่าได้ แต่ activation ที่มีค่าผิดปกติทำให้ยากขึ้น</span><span lang="zh">只量化权重就能省显存；batch 小的时候还能加快解码，因为这时 GPU 大部分时间在等从显存读权重。连激活也一起量化（比如 W8A8）能让 GPU 用更快的 int8 运算，但激活里的离群值让这件事更难。</span>
 </p>
 
+<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<p><span lang="en">Six weights, 4 bits, one shared scale. The second print shows what one outlier does to its neighbours.</span><span lang="th">weight หกตัว 4 bit ใช้ scale ร่วมกัน บรรทัดที่สองที่พิมพ์ออกมาคือผลที่ตัวใหญ่ผิดปกติหนึ่งตัวทำกับเพื่อนในกลุ่ม</span><span lang="zh">六个权重，4 位，共用一个缩放系数。第二行输出就是一个离群值对同组其他权重的影响。</span></p>
+<figure class="snippet">
+  <pre class="code" tabindex="0">def quantize(weights, bits=4):
+    steps = 2 ** (bits - 1) - 1                    <i># 4 bits: -7 .. 7</i>
+    scale = max(abs(w) for w in weights) / steps   <i># the biggest weight just fits</i>
+    codes = [round(w / scale) for w in weights]    <i># what gets stored</i>
+    return codes, [round(q * scale, 2) for q in codes]
+
+group = [0.31, -0.12, 0.08, -0.45, 0.22, 0.05]
+print(quantize(group))
+
+group[0] = 6.0         <i># one outlier in the same group</i>
+print(quantize(group))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">([5, -2, 1, -7, 3, 1], [0.32, -0.13, 0.06, -0.45, 0.19, 0.06])
+([7, 0, 0, -1, 0, 0], [6.0, 0.0, 0.0, -0.86, 0.0, 0.0])</samp>
+</figure>
+
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="quantization"></div>
 
