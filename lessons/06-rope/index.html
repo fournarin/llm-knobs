@@ -211,6 +211,10 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
   <summary><span lang="en">Before RoPE, models learned one vector per position. What is the drawback?</span><span lang="th">ก่อนมี RoPE โมเดลเรียนรู้เวกเตอร์หนึ่งตัวต่อหนึ่งตำแหน่ง มีข้อเสียอะไร</span><span lang="zh">RoPE 之前，模型为每个位置学一个向量。缺点是什么？</span></summary>
   <p><span lang="en">The table ends where training ended: there is no vector for position 1,025 if you trained on 1,024. And the model has to learn separately that “three words apart” means the same at the start and in the middle. RoPE needs no table, and the distance comes out of the maths.</span><span lang="th">ตารางจบตรงที่เทรนไว้ ถ้าเทรนแค่ 1,024 ก็ไม่มีเวกเตอร์ของตำแหน่งที่ 1,025 และโมเดลต้องเรียนรู้เองว่า “ห่างกันสามคำ” ตรงต้นเรื่องกับกลางเรื่องหมายถึงอย่างเดียวกัน RoPE ไม่ต้องมีตาราง และระยะห่างออกมาจากคณิตศาสตร์เลย</span><span lang="zh">表到训练长度为止：只训练到 1,024，就没有第 1,025 个位置的向量。模型还得分别学会，开头的“相隔三个词”和中间的是一回事。RoPE 不需要表，距离直接由数学得出。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Keys are cached after they are turned. What does that rule out?</span><span lang="th">key ถูกเก็บลง cache หลังหมุนแล้ว แบบนี้ทำอะไรไม่ได้บ้าง</span><span lang="zh">key 是旋转之后才缓存的，这意味着什么做不到？</span></summary>
+  <p><span lang="en">You can't reuse them at another position. If you cut a piece from the middle of a chat, everything after it moves up, but its cached keys are still turned for the old places. You either work them out again or turn them back by the shift. That is one more reason caches reuse only an unchanged start.</span><span lang="th">เอาไปใช้ที่ตำแหน่งอื่นไม่ได้ ถ้าตัดส่วนกลางของแชตออก ทุกอย่างหลังจากนั้นเลื่อนขึ้นมา แต่ key ใน cache ยังหมุนไว้สำหรับตำแหน่งเดิม ต้องคำนวณใหม่หรือหมุนกลับตามระยะที่เลื่อน นี่เป็นอีกเหตุผลที่แคชใช้ซ้ำได้แค่ส่วนต้นที่ไม่เปลี่ยน</span><span lang="zh">它们不能换个位置再用。从对话中间删掉一段，后面的内容都会前移，可缓存里的 key 还是按旧位置旋转的。要么重算，要么按移动的距离转回去。这也是缓存只能复用未变开头的原因之一。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
