@@ -203,6 +203,28 @@ for bits in (8, 6, 4, 3):
 3 bits: 0.0383</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Put one outlier among 64 weights. Compare the average error with one scale for all 64 and with one scale per group of 8.</span><span lang="th">ใส่ค่าโดดหนึ่งตัวในน้ำหนัก 64 ตัว แล้วเทียบค่าผิดพลาดเฉลี่ยระหว่างใช้สเกลเดียวทั้งหมดกับสเกลต่อกลุ่มละ 8</span><span lang="zh">在 64 个权重里放一个离群值，比较全部共用一个缩放和每 8 个一组各用一个缩放时的平均误差。</span></summary>
+  <p><span lang="en">Split the list with slices. Only the group that holds the outlier should suffer.</span><span lang="th">แบ่งรายการด้วย slice ควรมีแค่กลุ่มที่มีค่าโดดที่เสียหาย</span><span lang="zh">用切片分组。只有包含离群值的那组会受影响。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import random
+
+def error(weights, bits=4):
+    scale = max(abs(w) for w in weights) / (2 ** (bits - 1) - 1)
+    return sum(abs(w - round(w / scale) * scale) for w in weights)
+
+random.seed(3)
+weights = [random.gauss(0, 0.1) for _ in range(64)]
+weights[20] = 3.0
+
+groups = [weights[i:i + 8] for i in range(0, 64, 8)]
+print(f"one scale:   {error(weights) / 64:.4f}")
+print(f"8 per group: {sum(error(g) for g in groups) / 64:.4f}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">one scale:   0.0852
+8 per group: 0.0160</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
