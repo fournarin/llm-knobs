@@ -370,6 +370,36 @@
   // How many requests before writing once and reading back beats never caching.
   function cacheBreakEven(write, read) { return Math.floor((write - read) / (1 - read) + 1e-9) + 1; }
 
+  // ------------------------------------------------------------- retrieval
+
+  // BM25 for one query over a list of token lists. k1 and b as in Robertson & Zaragoza;
+  // the +1 inside the log keeps a word that is in most chunks from scoring below zero.
+  function bm25(query, docs, k1, b) {
+    k1 = k1 ?? 1.2; b = b ?? 0.75;
+    const N = docs.length, avg = docs.reduce((a, d) => a + d.length, 0) / N;
+    const terms = Array.from(new Set(query));
+    const idf = terms.map((q) => { const n = docs.filter((d) => d.includes(q)).length; return Math.log(1 + (N - n + 0.5) / (n + 0.5)); });
+    return docs.map((d) => terms.reduce((sum, q, i) => {
+      const tf = d.filter((x) => x === q).length;
+      return sum + (idf[i] * tf) / (k1 * (1 - b + (b * d.length) / avg) + tf);
+    }, 0));
+  }
+
+  function cosine(a, b) { return dot(a, b) / (Math.sqrt(dot(a, a)) * Math.sqrt(dot(b, b))); }
+
+  // Positions 1, 2, 3... for the scores above zero, best first; null for the rest.
+  function ranks(scores) {
+    const out = scores.map(() => null);
+    scores.map((s, i) => ({ s, i })).filter((x) => x.s > 1e-9).sort((a, b) => b.s - a.s || a.i - b.i).forEach((x, r) => { out[x.i] = r + 1; });
+    return out;
+  }
+
+  // Reciprocal rank fusion: add 1 / (60 + rank) from every list a chunk shows up in.
+  function fuse(lists, k) {
+    k = k ?? 60;
+    return lists[0].map((_, i) => lists.reduce((a, l) => a + (l[i] ? 1 / (k + l[i]) : 0), 0));
+  }
+
   function fmtBytes(b) {
     const units = ["B", "KiB", "MiB", "GiB", "TiB"];
     let i = 0;
@@ -390,7 +420,7 @@
     quantize, relError, meanAbsRelError, bitsPerWeight, normals,
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
-    cacheRun, cacheBreakEven,
+    cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
     fmtBytes, fmtInt,
   };
 
