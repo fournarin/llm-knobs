@@ -71,5 +71,27 @@
         { near: 700, say: { en: "The base model is kept only once.", th: "โมเดลฐานเก็บแค่ชุดเดียว", zh: "基础模型只存一份。" } },
       ],
     },
+    {
+      q: {
+        en: "Training starts with random numbers in one strip and zeros in the other. Why not random in both?",
+        th: "ตอนเริ่มเทรน แถบหนึ่งเป็นตัวเลขสุ่ม อีกแถบเป็นศูนย์ ทำไมไม่สุ่มทั้งสองแถบ",
+        zh: "训练开始时，一条填随机数，另一条全是零。为什么不两条都随机？",
+      },
+      options: [
+        {
+          text: { en: "So that the model starts out exactly as it was", th: "เพื่อให้โมเดลเริ่มต้นเหมือนเดิมทุกอย่าง", zh: "这样模型一开始和原来完全一样" },
+          why: { en: "Anything times zero is zero, so the first step begins from the trained model and not from noise.", th: "อะไรคูณศูนย์ก็ได้ศูนย์ ก้าวแรกจึงเริ่มจากโมเดลที่เทรนมาแล้ว ไม่ใช่จากสัญญาณรบกวน", zh: "任何数乘零都是零，所以第一步是从训练好的模型出发，而不是从噪声出发。" },
+          ok: true,
+        },
+        {
+          text: { en: "Zeros take less memory", th: "ศูนย์ใช้ memory น้อยกว่า", zh: "零占的显存更少" },
+          why: { en: "A zero takes as many bytes as any other number here.", th: "ศูนย์ใช้ไบต์เท่ากับตัวเลขอื่น", zh: "在这里零和其他数占的字节一样多。" },
+        },
+        {
+          text: { en: "Two random strips can't be multiplied", th: "แถบสุ่มสองแถบคูณกันไม่ได้", zh: "两条随机的带子不能相乘" },
+          why: { en: "They can. The result would be a random push on every layer from the first moment.", th: "คูณได้ แต่ผลลัพธ์คือการผลักแบบสุ่มในทุก layer ตั้งแต่วินาทีแรก", zh: "可以相乘，但结果是一开始就对每一层做随机的推动。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
