@@ -118,5 +118,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "The top token has a 95% chance and top-p is 0.9. You raise top-k from 5 to 50. What changes?",
+        th: "token อันดับหนึ่งมีโอกาส 95% และตั้ง top-p ไว้ที่ 0.9 ถ้าเพิ่ม top-k จาก 5 เป็น 50 อะไรเปลี่ยน",
+        zh: "第一名的概率是 95%，top-p 为 0.9。把 top-k 从 5 提高到 50，什么会变？",
+      },
+      options: [
+        {
+          text: { en: "Rare tokens get a chance to appear", th: "token หายากเริ่มมีโอกาสโผล่มา", zh: "罕见的 token 开始有机会出现" },
+          why: { en: "top-k lets them through, but top-p comes next and stops after the first token.", th: "top-k ปล่อยให้ผ่านก็จริง แต่ด่านต่อไปคือ top-p ซึ่งหยุดตั้งแต่ตัวแรก", zh: "top-k 放它们过去了，但接下来的 top-p 在第一个 token 之后就停了。" },
+        },
+        {
+          text: { en: "Nothing", th: "ไม่เปลี่ยน", zh: "什么都不变" },
+          why: { en: "One token already covers 90%, so top-p keeps only that one, whatever top-k allows.", th: "ตัวเดียวก็เกิน 90% แล้ว top-p จึงเก็บไว้แค่ตัวนั้น ไม่ว่า top-k จะยอมให้กี่ตัว", zh: "一个 token 就超过了 90%，所以 top-p 只留它，不管 top-k 允许多少。" },
+          ok: true,
+        },
+        {
+          text: { en: "The top token's chance falls below 95%", th: "โอกาสของตัวอันดับหนึ่งลดลงต่ำกว่า 95%", zh: "第一名的概率降到 95% 以下" },
+          why: { en: "Cutting tokens can only raise the chances of those left. Here the survivor ends at 100%.", th: "การตัดทำให้ตัวที่เหลือมีโอกาสเพิ่มขึ้นเท่านั้น ในข้อนี้ตัวที่รอดได้ 100%", zh: "去掉 token 只会让留下的概率变大，这里留下的那个会变成 100%。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
