@@ -112,8 +112,8 @@
       g.appendChild(svg("line", { x1: cx, y1: cy, x2: qx, y2: qy, stroke: bad ? "var(--bad)" : "var(--accent)", "stroke-width": 2.6, "stroke-linecap": "round" }));
       g.appendChild(svg("circle", { cx, cy, r: 2.6, fill: "var(--ink)" }));
       const wl = LK.ropeWavelength(pi, st.base, D) * st.stretch;
-      g.appendChild(svg("text", { x: cx, y: cy + R + 16, "text-anchor": "middle", "font-size": small ? 10 : 11, class: "muted" }, t({ en: "pair ", th: "คู่ ", zh: "第 " }) + (pi + 1) + t({ en: "", th: "", zh: " 对" })));
-      g.appendChild(svg("text", { x: cx, y: cy + R + 30, "text-anchor": "middle", "font-size": small ? 9.5 : 10.5, fill: bad ? "var(--bad)" : "var(--ink-2)" }, "↻ " + fmtTok(wl)));
+      g.appendChild(svg("text", { x: cx, y: cy + R + 16, "text-anchor": "middle", "font-size": small ? 11 : 12, class: "muted" }, t({ en: "pair ", th: "คู่ ", zh: "第 " }) + (pi + 1) + t({ en: "", th: "", zh: " 对" })));
+      g.appendChild(svg("text", { x: cx, y: cy + R + 30, "text-anchor": "middle", "font-size": small ? 11 : 11.5, fill: bad ? "var(--bad)" : "var(--ink-2)" }, "↻ " + fmtTok(wl)));
       el.appendChild(g);
     });
   }
@@ -129,14 +129,14 @@
     const y = (v) => padT + ((1 - v) / 1.3) * (H - padT - padB);       // 1 at top, -0.3 at bottom
     [1, 0.5, 0].forEach((v) => {
       el.appendChild(svg("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-dasharray": v === 0 ? null : "2 4" }));
-      el.appendChild(svg("text", { x: padL - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 10, class: "muted" }, String(v)));
+      el.appendChild(svg("text", { x: padL - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, class: "muted" }, String(v)));
     });
-    [1, 10, 100, 1000, 10000].forEach((d) => el.appendChild(svg("text", { x: lx(d), y: H - 8, "text-anchor": "middle", "font-size": 10, class: "muted" }, fmtTok(d))));
+    [1, 10, 100, 1000, 10000].forEach((d) => el.appendChild(svg("text", { x: lx(d), y: H - 8, "text-anchor": "middle", "font-size": 11, class: "muted" }, fmtTok(d))));
     // trained length
     const tx = lx(c.trained / c.s);
     el.appendChild(svg("rect", { x: tx, y: padT, width: W - padR - tx, height: H - padT - padB, fill: "rgba(255,77,77,0.06)" }));
     el.appendChild(svg("line", { x1: tx, x2: tx, y1: padT, y2: H - padB, stroke: "rgba(255,120,120,0.6)", "stroke-dasharray": "3 3" }));
-    el.appendChild(svg("text", { x: tx - 4, y: padT + 10, "text-anchor": "end", "font-size": 10, fill: "rgba(255,150,150,0.9)" }, t({ en: "trained on ", th: "เทรนมา ", zh: "训练长度 " }) + fmtTok(c.trained / c.s)));
+    el.appendChild(svg("text", { x: tx - 4, y: padT + 10, "text-anchor": "end", "font-size": 11, fill: "rgba(255,150,150,0.9)" }, t({ en: "trained on ", th: "เทรนมา ", zh: "训练长度 " }) + fmtTok(c.trained / c.s)));
     let d = "";
     for (let k = 0; k <= 240; k++) {
       const dist = Math.round(Math.pow(MAX_DIST + 1, k / 240)) - 1;
@@ -144,7 +144,7 @@
     }
     el.appendChild(svg("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2 }));
     el.appendChild(svg("circle", { cx: lx(c.dist), cy: y(c.score), r: 5, fill: "var(--accent)", stroke: "#fff", "stroke-width": 1.5 }));
-    el.appendChild(svg("text", { x: padL + 2, y: padT - 2, "font-size": 10, class: "muted" }, t({ en: "score vs distance", th: "คะแนนเทียบกับระยะห่าง", zh: "分数随距离变化" })));
+    el.appendChild(svg("text", { x: padL + 2, y: padT - 2, "font-size": 11, class: "muted" }, t({ en: "score vs distance", th: "คะแนนเทียบกับระยะห่าง", zh: "分数随距离变化" })));
   }
 
   // ------------------------------------------------------------ wiring
