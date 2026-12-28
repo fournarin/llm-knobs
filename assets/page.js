@@ -179,6 +179,24 @@
     return { done, total, all: done >= total };
   }
 
+  // remember the lesson you opened last, and offer it on the home page
+  const HERE = COURSE.findIndex((l) => location.pathname.includes("/" + l.dir + "/"));
+  if (HERE >= 0) { try { localStorage.setItem("llm-knobs-last", COURSE[HERE].dir); } catch (e) {} }
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("startBtn");
+    if (!btn) return;
+    let last = -1;
+    try { last = COURSE.findIndex((l) => l.dir === localStorage.getItem("llm-knobs-last")); } catch (e) {}
+    if (last < 0) return;
+    // finished that one? then the next lesson that still has goals left
+    let to = last;
+    for (let i = 0; i < COURSE.length && goalsDone(COURSE[to]).all; i++) to = (to + 1) % COURSE.length;
+    if (goalsDone(COURSE[to]).all) return;
+    const n = COURSE[to].dir.slice(0, 2);
+    btn.href = "lessons/" + COURSE[to].dir + "/index.html";
+    btn.innerHTML = '<span lang="en">Continue with lesson ' + n + '</span><span lang="th">เรียนต่อบทที่ ' + n + '</span><span lang="zh">继续第 ' + n + ' 课</span> →';
+  });
+
   // a tick next to every lesson whose goals are all done
   function paintTicks() {
     document.querySelectorAll(".nav-links a").forEach((a, i) => {
