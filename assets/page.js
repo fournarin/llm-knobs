@@ -54,6 +54,17 @@
   window.syncSliders = function () { document.querySelectorAll('input[type="range"]').forEach(fill); };
   document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches('input[type="range"]')) fill(e.target); }, true);
   document.addEventListener("DOMContentLoaded", window.syncSliders);
+
+  // Screen readers get the number shown next to a slider ("32k", "off"), not its raw position.
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('.control input[type="range"]').forEach((el) => {
+      const out = el.closest(".control").querySelector("output");
+      if (!out) return;
+      const say = () => { if (out.textContent) el.setAttribute("aria-valuetext", out.textContent); };
+      new MutationObserver(say).observe(out, { childList: true, characterData: true, subtree: true });
+      say();
+    });
+  });
   // phones: a docked panel shows only its main knobs; this button shows the rest
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".panel").forEach((panel) => {
