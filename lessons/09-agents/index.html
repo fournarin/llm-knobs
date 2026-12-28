@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 · Agents that take many steps · llm-knobs</title>
+<meta name="description" content="An agent calls tools in a loop. See why 95% per step means one run in three finishes, why the bill grows with the square of the steps, and what trimming, caching and checking each step do about it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="09 · Agents that take many steps · llm-knobs">
+<meta property="og:description" content="An agent calls tools in a loop. See why 95% per step means one run in three finishes, why the bill grows with the square of the steps, and what trimming, caching and checking each step do about it.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/09-agents/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/09.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/09-agents/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 9</span><span lang="th">บทที่ 9</span><span lang="zh">第 9 课</span></p>
+<h1><span lang="en">Agents: small errors and long prompts add up</span><span lang="th">Agent: พลาดทีละนิดกับพรอมต์ที่ยาวขึ้นเรื่อย ๆ</span><span lang="zh">智能体：小错误和长提示会累积</span></h1>
+<p class="lede">
+  <span lang="en">An agent is a model in a loop: it picks a tool, reads the result, and decides again. Two things grow quietly while it works. The chance that something has gone wrong, and the prompt, because every result is sent again with every later step. Set the length of the job and watch both.</span>
+  <span lang="th">agent คือโมเดลที่ทำงานวนเป็นรอบ เลือก tool อ่านผล แล้วตัดสินใจใหม่ ระหว่างนั้นมีสองอย่างที่โตขึ้นเงียบ ๆ อย่างแรกคือโอกาสที่จะมีอะไรผิดไปแล้ว อย่างที่สองคือพรอมต์ เพราะผลลัพธ์ทุกอันถูกส่งซ้ำไปกับทุกขั้นที่เหลือ ลองปรับจำนวนขั้นแล้วดูทั้งสองอย่าง</span>
+  <span lang="zh">智能体就是循环中的模型：选一个工具，读结果，再做决定。过程中有两样东西在悄悄变大：出错的概率，以及提示，因为每个结果都会随之后的每一步再发送一次。调一调任务的步数，看看这两者。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Work out how often a job of many steps gets to the end</span><span lang="th">คำนวณได้ว่างานหลายขั้นจะไปถึงปลายทางบ่อยแค่ไหน</span><span lang="zh">算出多步骤任务有多大机会走到最后</span></li>
+    <li><span lang="en">Say why the bill grows faster than the number of steps</span><span lang="th">บอกได้ว่าทำไมค่าใช้จ่ายโตเร็วกว่าจำนวนขั้น</span><span lang="zh">说清为什么费用比步数涨得更快</span></li>
+    <li><span lang="en">Choose between trimming old results and caching them</span><span lang="th">เลือกได้ว่าจะตัดผลลัพธ์เก่าทิ้งหรือแคชไว้</span><span lang="zh">在删掉旧结果和缓存它们之间做选择</span></li>
+  </ul>
+  <p><span lang="en">Easier after lesson 7, <a href="../07-prompt-caching/index.html">Prompt caching</a>.</span><span lang="th">ถ้าผ่านบทที่ 7 <a href="../07-prompt-caching/index.html">Prompt caching</a> มาแล้วจะง่ายขึ้น</span><span lang="zh">学过第 7 课<a href="../07-prompt-caching/index.html">提示缓存</a>会更轻松。</span></p>
+</div>
+
+<h2 id="errors-multiply"><span lang="en">Errors multiply</span><span lang="th">ความผิดพลาดคูณกัน</span><span lang="zh">错误会相乘</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Passing a message down a line of twenty people.</b> Each one gets it right 95% of the time, which sounds excellent. But it only arrives intact if all twenty do.</span>
+  <span lang="th"><b>เหมือนเล่นกระซิบต่อกันยี่สิบคน</b> แต่ละคนส่งต่อถูก 95% ของครั้ง ฟังดูดีมาก แต่ข้อความจะถึงปลายทางครบก็ต่อเมื่อทั้งยี่สิบคนส่งถูก</span>
+  <span lang="zh"><b>像二十个人排队传话。</b>每个人有 95% 的机会传对，听起来很好。但要二十个人全都传对，话才会原样送到。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">0.95 multiplied by itself 20 times is 0.36.</b> So an agent that is right 95% of the time per step finishes about one job in three. At 99% per step it is 82%. That is why making a job shorter often helps more than a better model: ten steps at 95% beat twenty steps at 97%.</span>
+  <span lang="th"><b class="lead">0.95 คูณกัน 20 ครั้งได้ 0.36</b> agent ที่ทำถูก 95% ในแต่ละขั้นจึงทำงานจบราวหนึ่งในสาม ถ้าเป็น 99% ต่อขั้นจะได้ 82% การทำให้งานสั้นลงจึงมักช่วยได้มากกว่าเปลี่ยนโมเดล สิบขั้นที่ 95% ยังดีกว่ายี่สิบขั้นที่ 97%</span>
+  <span lang="zh"><b class="lead">0.95 自乘 20 次是 0.36。</b>每步 95% 正确的智能体，大约三次任务完成一次；每步 99% 则是 82%。所以缩短任务往往比换更好的模型更有效：十步、每步 95%，胜过二十步、每步 97%。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Checking changes the sum.</b> If a mistake is noticed and the step is tried once more, both tries have to fail: 0.05 × 0.05 = 0.25%. Twenty such steps finish 95% of the time. The check must be real, though: a test that runs, a total that has to match, a file that has to exist. Asking the model whether it is sure finds far fewer mistakes.</span>
+  <span lang="th"><b class="lead">การตรวจทำให้ผลเปลี่ยนไปมาก</b> ถ้าจับได้ว่าพลาดแล้วลองใหม่อีกครั้ง ต้องพลาดทั้งสองครั้งงานถึงจะล้ม 0.05 × 0.05 = 0.25% ยี่สิบขั้นแบบนี้จบ 95% ของครั้ง แต่ต้องตรวจด้วยของจริง เช่น เทสต์ที่รันได้ ยอดที่ต้องตรงกัน ไฟล์ที่ต้องมีอยู่ การถามโมเดลว่ามั่นใจไหมจับความผิดพลาดได้น้อยกว่ามาก</span>
+  <span lang="zh"><b class="lead">检查会改变结果。</b>如果发现出错并重试一次，要两次都失败才算失败：0.05 × 0.05 = 0.25%。二十个这样的步骤有 95% 的机会全部完成。但检查必须是实在的：能跑的测试、必须对上的总数、必须存在的文件。问模型“你确定吗”，能发现的错误少得多。</span>
+</p>
+
+<h2 id="the-prompt-grows-too"><span lang="en">The prompt grows too</span><span lang="th">พรอมต์ก็โตตาม</span><span lang="zh">提示也在变长</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Every step sends the whole story again.</b> The model remembers nothing between calls, so step 20 includes the results of the 19 before it. With 2,000 tokens per result, twenty steps add up to 468,500 prompt tokens. Double the steps and you pay almost four times as much.</span>
+  <span lang="th"><b class="lead">ทุกขั้นต้องส่งเรื่องทั้งหมดใหม่</b> โมเดลไม่จำอะไรข้ามการเรียก ขั้นที่ 20 จึงมีผลลัพธ์ของ 19 ขั้นก่อนหน้าติดไปด้วย ถ้าผลลัพธ์ยาวครั้งละ 2,000 token ยี่สิบขั้นรวมเป็นพรอมต์ 468,500 token เพิ่มขั้นเป็นสองเท่า จ่ายเกือบสี่เท่า</span>
+  <span lang="zh"><b class="lead">每一步都要把全部经过重新发一遍。</b>模型在两次调用之间什么都不记得，所以第 20 步包含前 19 步的结果。每个结果 2,000 个 token，二十步加起来是 468,500 个提示 token。步数翻倍，费用几乎变成四倍。</span>
+</p>
+
+<ol class="facts">
+  <li><span lang="en"><b>Send less back.</b> Have the tool return the ten rows that matter instead of the whole table. It is the cheapest fix, and the model also has less to get lost in.</span><span lang="th"><b>ส่งกลับให้น้อยลง</b> ให้ tool คืนแค่สิบแถวที่สำคัญแทนที่จะเป็นทั้งตาราง เป็นวิธีที่ถูกที่สุด และโมเดลก็มีของให้หลงน้อยลงด้วย</span><span lang="zh"><b>少返回一点。</b>让工具只返回有用的十行，而不是整张表。这是最便宜的办法，模型也更不容易迷失。</span></li>
+  <li><span lang="en"><b>Drop old results.</b> Keep the last few and leave a short note for the rest. The prompt stops growing. But the text in the middle changes at every step, so a cache can only read back what comes before the change.</span><span lang="th"><b>ทิ้งผลลัพธ์เก่า</b> เก็บแค่ไม่กี่อันล่าสุด ที่เหลือทิ้งโน้ตสั้น ๆ ไว้ พรอมต์จะหยุดโต แต่ข้อความตรงกลางเปลี่ยนทุกขั้น แคชจึงอ่านกลับได้แค่ส่วนที่อยู่ก่อนจุดเปลี่ยน</span><span lang="zh"><b>丢掉旧结果。</b>只留最近几个，其余留一句简短备注。提示就不再增长。但中间的文字每一步都在变，缓存只能读回变动之前的部分。</span></li>
+  <li><span lang="en"><b>Cache it.</b> If nothing earlier is ever edited, each step reads back all of the last one. The prompt still grows, and a very long one costs attention as well as money.</span><span lang="th"><b>แคชไว้</b> ถ้าไม่แก้อะไรที่ผ่านมาเลย แต่ละขั้นจะอ่านขั้นก่อนหน้ากลับมาได้ทั้งหมด แต่พรอมต์ยังโตต่อ และพรอมต์ที่ยาวมากไม่ได้แพงอย่างเดียว โมเดลยังหาของสำคัญยากขึ้นด้วย</span><span lang="zh"><b>缓存它。</b>只要不改动前面的内容，每一步都能把上一步整个读回来。提示仍在变长，而很长的提示不只费钱，也更难抓住重点。</span></li>
+</ol>
+
+<h2 id="do-you-need-an-agent"><span lang="en">Do you need an agent?</span><span lang="th">จำเป็นต้องใช้ agent ไหม</span><span lang="zh">真的需要智能体吗？</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">If you know the steps, write them down.</b> A fixed sequence of calls is cheaper, faster and easier to test. A loop earns its price when the number of steps can't be known in advance: finding a bug, researching a question. Even then, give it a limit on steps and tokens, and ask a person before anything that can't be undone.</span>
+  <span lang="th"><b class="lead">ถ้ารู้ขั้นตอนอยู่แล้วก็เขียนไว้เลย</b> การเรียกตามลำดับที่กำหนดถูกกว่า เร็วกว่า และทดสอบง่ายกว่า การวนเองคุ้มเมื่อบอกล่วงหน้าไม่ได้ว่าต้องกี่ขั้น เช่น หาบั๊กหรือค้นคว้าคำถาม ถึงอย่างนั้นก็ควรจำกัดจำนวนขั้นและ token และให้คนยืนยันก่อนทำสิ่งที่ย้อนกลับไม่ได้</span>
+  <span lang="zh"><b class="lead">步骤已知，就把它写死。</b>固定的调用顺序更便宜、更快，也更好测试。只有事先不知道要几步时，循环才值得：找 bug、研究一个问题。即便如此，也要限制步数和 token，并在做无法撤销的事之前先问人。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Yao et al. <i>ReAct: Synergizing Reasoning and Acting in Language Models.</i> ICLR 2023. <a href="https://arxiv.org/abs/2210.03629">arXiv:2210.03629</a></li>
+  <li>Yao et al. <i>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains.</i> 2024. <a href="https://arxiv.org/abs/2406.12045">arXiv:2406.12045</a> <span lang="en">(how often an agent succeeds several times in a row)</span><span lang="th">(วัดว่า agent ทำสำเร็จติดกันหลายครั้งบ่อยแค่ไหน)</span><span lang="zh">（衡量智能体连续多次成功的概率）</span></li>
+  <li>Liu et al. <i>Lost in the Middle: How Language Models Use Long Contexts.</i> TACL 2024. <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a></li>
+  <li>Greshake et al. <i>Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection.</i> 2023. <a href="https://arxiv.org/abs/2302.12173">arXiv:2302.12173</a></li>
+</ol>
+
+</main>
+</body>
+</html>
