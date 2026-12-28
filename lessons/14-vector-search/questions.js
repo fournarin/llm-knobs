@@ -116,5 +116,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Tests show recall of 88% on your graph index, and you need 95%. What do you try first?",
+        th: "ผลทดสอบบอกว่า recall ของ index แบบกราฟอยู่ที่ 88% แต่ต้องการ 95% ลองอะไรก่อน",
+        zh: "测试显示你的图索引召回率是 88%，而你需要 95%。先试什么？",
+      },
+      options: [
+        {
+          text: { en: "Raise the size of the candidate list at search time", th: "เพิ่มขนาดรายชื่อผู้สมัครตอนค้น", zh: "调大搜索时的候选名单" },
+          why: { en: "It changes one setting, needs no rebuild, and costs a bit of time per search.", th: "เปลี่ยนค่าเดียว ไม่ต้องสร้างใหม่ และเสียเวลาเพิ่มนิดเดียวต่อครั้ง", zh: "只改一个设置，不用重建，每次搜索多花一点时间。" },
+          ok: true,
+        },
+        {
+          text: { en: "Switch to a larger embedding model", th: "เปลี่ยนไปใช้โมเดล embedding ที่ใหญ่ขึ้น", zh: "换更大的嵌入模型" },
+          why: { en: "That changes what counts as close. It doesn't help the index find what is close.", th: "แบบนั้นเปลี่ยนนิยามว่าอะไรใกล้ แต่ไม่ช่วยให้ index หาสิ่งที่ใกล้เจอ", zh: "那改变的是“什么算近”，帮不了索引找到近的。" },
+        },
+        {
+          text: { en: "Return 20 results instead of 10", th: "คืนผลลัพธ์ 20 อันแทน 10", zh: "返回 20 个结果而不是 10 个" },
+          why: { en: "It may help a little by accident, but you would also send twice as much on. Turn the real knob.", th: "อาจช่วยได้นิดหน่อยโดยบังเอิญ แต่ต้องส่งข้อมูลต่อเพิ่มสองเท่า ไปปรับค่าที่ตรงจุดดีกว่า", zh: "碰巧可能有点用，但传下去的内容也翻倍了。应该调真正的旋钮。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
