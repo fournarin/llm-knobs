@@ -72,5 +72,27 @@
         { near: 3072, say: { en: "That is in MB.", th: "นั่นเป็น MB", zh: "那是 MB。" } },
       ],
     },
+    {
+      q: {
+        en: "A search that opens the nearest group misses the single closest point. How is that possible?",
+        th: "การค้นที่เปิดกลุ่มใกล้สุดกลับพลาดจุดที่ใกล้ที่สุดไป เป็นไปได้ยังไง",
+        zh: "只打开最近一组的搜索，漏掉了最近的那个点。怎么会这样？",
+      },
+      options: [
+        {
+          text: { en: "The question is near a border and that point belongs to the group next door", th: "คำถามอยู่ใกล้ขอบ และจุดนั้นอยู่กลุ่มข้าง ๆ", zh: "问题靠近边界，而那个点属于隔壁组" },
+          why: { en: "Groups are chosen by their centre, not by their closest member.", th: "กลุ่มถูกเลือกจากศูนย์กลาง ไม่ใช่จากสมาชิกที่ใกล้ที่สุด", zh: "选组看的是中心，不是组里最近的成员。" },
+          ok: true,
+        },
+        {
+          text: { en: "The distances were rounded", th: "ระยะถูกปัดเศษ", zh: "距离被四舍五入了" },
+          why: { en: "That could swap two almost equal points, not hide the best one.", th: "การปัดเศษอาจสลับสองจุดที่ใกล้เคียงกัน แต่ไม่ทำให้จุดที่ดีสุดหายไป", zh: "那最多让两个几乎相等的点互换，不会藏起最好的。" },
+        },
+        {
+          text: { en: "The index is broken", th: "index เสีย", zh: "索引坏了" },
+          why: { en: "It works as designed. Skipping is the point, and so is the risk.", th: "มันทำงานตามที่ออกแบบ การข้ามคือจุดประสงค์ และเป็นความเสี่ยงด้วย", zh: "它按设计在工作。跳过正是目的，也正是风险。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
