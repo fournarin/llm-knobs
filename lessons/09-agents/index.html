@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="runs3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -104,6 +109,11 @@
         <div class="stat"><small><span lang="en">prompt tokens paid for in one job</span><span lang="th">พรอมต์ token ที่จ่ายในงานหนึ่งชิ้น</span><span lang="zh">一项任务付费的提示 token</span></small><b id="aPaid"></b></div>
         <div class="stat"><small><span lang="en">prompt at the last step</span><span lang="th">พรอมต์ในขั้นสุดท้าย</span><span lang="zh">最后一步的提示长度</span></small><b id="aLast"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">100 jobs in 3D</span><span lang="th">งาน 100 ชิ้นในแบบ 3D</span><span lang="zh">用 3D 看 100 次任务</span></b>
+        <span><span lang="en">Each thread is one job, going left to right. It turns red and falls at the step where it first goes wrong.</span><span lang="th">แต่ละเส้นคืองานหนึ่งชิ้น เดินจากซ้ายไปขวา จะเปลี่ยนเป็นสีแดงแล้วร่วงลงตรงขั้นแรกที่พลาด</span><span lang="zh">每条线是一次任务，从左走到右。在第一次出错的那一步变红并掉下去。</span></span>
+      </div>
+      <div class="scene runs" id="runs3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The numbers above show the same jobs.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ ตัวเลขด้านบนแสดงงานชุดเดียวกัน|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的数字说的是同样的任务。"></div>
     </div>
   </div>
   <div class="bench-foot">
