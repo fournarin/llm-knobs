@@ -62,6 +62,12 @@
     <code><span lang="en">GB = billions of weights × bits / 8</span><span lang="th">GB = น้ำหนัก (พันล้าน) × bit / 8</span><span lang="zh">GB = 权重数（十亿）× 位数 / 8</span></code>
     <p class="rule"><span lang="en">8 bits is nearly free. 4 bits is the usual choice. Below that, test carefully.</span><span lang="th">8 bit แทบไม่เสียอะไร 4 bit คือตัวเลือกปกติ ต่ำกว่านั้นต้องทดสอบให้ดี</span><span lang="zh">8 位几乎没损失，4 位是常用选择，再低就要仔细测试。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></a></h2>
+    <p><span lang="en">Many experts exist, only a few work on each token.</span><span lang="th">มี expert หลายตัว แต่ทำงานแค่ไม่กี่ตัวต่อ token</span><span lang="zh">专家很多，每个 token 只用其中几个。</span></p>
+    <code><span lang="en">work per token = shared + chosen × expert</span><span lang="th">งานต่อ token = ส่วนร่วม + จำนวนที่เลือก × expert</span><span lang="zh">每个 token 的计算 = 共享 + 选中数 × 专家</span></code>
+    <p class="rule"><span lang="en">Memory of a big model, speed of a small one.</span><span lang="th">ใช้ memory แบบโมเดลใหญ่ เร็วแบบโมเดลเล็ก</span><span lang="zh">大模型的显存，小模型的速度。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
