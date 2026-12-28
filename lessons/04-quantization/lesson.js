@@ -71,7 +71,7 @@
     for (let b = 0; b < bands; b++) {
       const y0 = b * (bandH + gap), top = y0 + bandH * 0.22, bot = y0 + bandH * 0.8;
       el.appendChild(svg("rect", { x: padL, y: y0, width: W - padL - padR, height: bandH, rx: 6, fill: "rgba(255,255,255,0.025)", stroke: "var(--line)" }));
-      if (bands > 1) el.appendChild(svg("text", { x: padL - 6, y: y0 + bandH / 2 + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, "#" + (b + 1)));
+      if (bands > 1) el.appendChild(svg("text", { x: padL - 6, y: y0 + bandH / 2 + 4, "font-size": 11, "text-anchor": "end", class: "muted" }, "#" + (b + 1)));
       // the grid this group's scale allows
       const scale = q.scales[b], step = x(scale) - x(0);
       if (step >= 2.5) {
@@ -97,7 +97,7 @@
     // shared axis
     const ay = bands * (bandH + gap) + 12;
     [-A, 0, A].forEach((v, k) => {
-      el.appendChild(svg("text", { x: x(v), y: ay, "font-size": 10, "text-anchor": ["start", "middle", "end"][k], class: "muted" }, (v / 1.06).toFixed(2)));
+      el.appendChild(svg("text", { x: x(v), y: ay, "font-size": 11, "text-anchor": ["start", "middle", "end"][k], class: "muted" }, (v / 1.06).toFixed(2)));
     });
   }
 
