@@ -42,3 +42,9 @@ test("sampling answers", () => {
   assert.equal(keep.filter(Boolean).length, Q.sampling[1].answer);
   close(LK.renormalize(p, keep)[0] * 100, Q.sampling[2].answer, 0.05);
 });
+
+test("kv cache answers", () => {
+  assert.equal(LK.kvWorkWithCache(1001) - LK.kvWorkWithCache(1000), Q["kv-cache"][0].answer);
+  const perToken = LK.kvBytesPerToken({ layers: 40, kvHeads: 8, headDim: 128 }, "fp16");
+  assert.equal(perToken / 1024, Q["kv-cache"][1].answer);
+});

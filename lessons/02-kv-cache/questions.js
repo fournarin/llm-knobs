@@ -1,0 +1,67 @@
+// Lesson 02 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS["kv-cache"] = [
+    {
+      q: {
+        en: "The model has already read 1,000 tokens and writes one more, with the cache on. In each head of each layer, how many new K and V pairs does it compute?",
+        th: "โมเดลอ่านไปแล้ว 1,000 token และกำลังเขียนเพิ่มอีกหนึ่งตัวโดยเปิด cache อยู่ ในแต่ละ head ของแต่ละ layer ต้องคำนวณ K กับ V ใหม่กี่คู่",
+        zh: "模型已经读了 1,000 个 token，开着缓存再写一个。每一层的每个头要新算几对 K 和 V？",
+      },
+      unit: { en: "pairs", th: "คู่", zh: "对" },
+      answer: 1, tol: 0,
+      working: {
+        en: "Only the new token needs a K and a V. The other 1,000 pairs are read back from memory.",
+        th: "มีแค่ token ใหม่ที่ต้องคำนวณ K กับ V อีก 1,000 คู่อ่านกลับมาจาก memory ได้เลย",
+        zh: "只有新 token 需要算 K 和 V，另外 1,000 对直接从显存读回来。",
+      },
+      slips: [
+        { near: 1000.5, tol: 0.5, say: { en: "That is the cost without a cache, when everything is worked out again. With it, the old pairs are just read back.", th: "นั่นคือตอนไม่มี cache ที่ต้องคำนวณใหม่ทั้งหมด ถ้ามี cache คู่เก่าแค่อ่านกลับมา", zh: "那是没有缓存、全部重算时的量。有了缓存，旧的只要读回来。" } },
+        { near: 2, say: { en: "K and V together count as one pair here.", th: "ข้อนี้นับ K กับ V รวมกันเป็นหนึ่งคู่", zh: "这里 K 和 V 合起来算一对。" } },
+        { near: 0, say: { en: "The new token has no K and V yet, so there is a little work left to do.", th: "token ใหม่ยังไม่มี K กับ V ของตัวเอง ยังมีงานให้ทำอยู่นิดหนึ่ง", zh: "新 token 还没有自己的 K 和 V，所以还是有一点活要干。" } },
+      ],
+    },
+    {
+      q: {
+        en: "A model has 40 layers, 8 KV heads per layer and 128 numbers per head, stored as fp16 (2 bytes each). How much cache does one token take?",
+        th: "โมเดลมี 40 layer แต่ละ layer มี KV head 8 หัว หัวละ 128 ตัวเลข เก็บแบบ fp16 (ตัวละ 2 byte) หนึ่ง token ใช้ cache เท่าไหร่",
+        zh: "一个模型有 40 层，每层 8 个 KV 头，每个头 128 个数，用 fp16 存（每个 2 字节）。一个 token 占多少缓存？",
+      },
+      unit: { en: "KiB", th: "KiB", zh: "KiB" },
+      answer: 160, tol: 1,
+      working: {
+        en: "2 (K and V) × 40 × 8 × 128 × 2 bytes = 163,840 bytes. Divide by 1,024 and you get 160 KiB.",
+        th: "2 (K กับ V) × 40 × 8 × 128 × 2 byte = 163,840 byte หารด้วย 1,024 ได้ 160 KiB",
+        zh: "2（K 和 V）× 40 × 8 × 128 × 2 字节 = 163,840 字节，除以 1,024 是 160 KiB。",
+      },
+      slips: [
+        { near: 80, tol: 2, say: { en: "Half way there. Either K or V got left out, or fp16 was counted as one byte.", th: "ได้ครึ่งเดียว อาจลืม K หรือ V ไปตัวหนึ่ง หรือนับ fp16 เป็น 1 byte", zh: "只算到一半：可能漏了 K 或 V，也可能把 fp16 当成了 1 字节。" } },
+        { near: 163.84, tol: 0.5, say: { en: "Your count is right in kB. For KiB, divide the bytes by 1,024 instead of 1,000.", th: "คูณถูกแล้วแต่เป็น kB ถ้าจะเอา KiB ให้หารด้วย 1,024 ไม่ใช่ 1,000", zh: "乘法没错，但这是 kB。要换成 KiB，应除以 1,024 而不是 1,000。" } },
+        { near: 163840, tol: 1, say: { en: "Right number of bytes. Now turn it into KiB.", th: "จำนวน byte ถูกแล้ว เหลือแค่แปลงเป็น KiB", zh: "字节数对了，再换算成 KiB。" } },
+        { near: 40, tol: 1, say: { en: "Two doublings are missing: K and V are both stored, and each number takes 2 bytes.", th: "ขาดคูณสองไปสองครั้ง คือต้องเก็บทั้ง K และ V และแต่ละตัวเลขใช้ 2 byte", zh: "少乘了两次 2：K 和 V 都要存，而且每个数占 2 字节。" } },
+      ],
+    },
+    {
+      q: {
+        en: "A 24 GiB GPU holds 15 GiB of weights and 8 GiB of cache. You want to serve twice as many people, each with a chat of the same length. What happens?",
+        th: "GPU 24 GiB มี weight 15 GiB และ cache 8 GiB อยากรับคนเพิ่มเป็นสองเท่า แต่ละคนคุยยาวเท่าเดิม จะเกิดอะไรขึ้น",
+        zh: "一块 24 GiB 的显卡放着 15 GiB 权重和 8 GiB 缓存。你想服务两倍的人，每人的对话长度不变，会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It fits, because everyone shares the same cache", th: "พอ เพราะทุกคนใช้ cache ร่วมกัน", zh: "放得下，因为大家共用缓存" },
+          why: { en: "Each chat is different text, so each one needs its own cache.", th: "แต่ละคนคุยคนละเรื่อง ข้อความต่างกัน จึงต้องมี cache ของตัวเอง", zh: "每段对话的内容都不同，所以各有各的缓存。" },
+        },
+        {
+          text: { en: "The weights double to 30 GiB", th: "weight เพิ่มเป็น 30 GiB", zh: "权重翻倍到 30 GiB" },
+          why: { en: "All requests read the same copy of the weights, so that part stays at 15 GiB.", th: "ทุกคำขออ่าน weight ชุดเดียวกัน ส่วนนี้จึงยังเป็น 15 GiB", zh: "所有请求读的是同一份权重，这部分还是 15 GiB。" },
+        },
+        {
+          text: { en: "The cache doubles and no longer fits", th: "cache เพิ่มเป็นสองเท่าแล้วใส่ไม่พอ", zh: "缓存翻倍，放不下了" },
+          why: { en: "15 + 16 = 31 GiB, 7 more than the card has.", th: "15 + 16 = 31 GiB เกินที่การ์ดมีไป 7 GiB", zh: "15 + 16 = 31 GiB，比显卡多出 7 GiB。" },
+          ok: true,
+        },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);
