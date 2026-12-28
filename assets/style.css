@@ -1036,3 +1036,7 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
   h2, h3, details.qa summary { break-after: avoid; }
   .snippet, ol.facts li, details.qa { break-inside: avoid; }
 }
+/* end of a lesson: what comes next, and why */
+main > .onward { max-width: 720px; margin: 84px 0 18px; font-size: 18px; line-height: 1.6; color: var(--ink); }
+@media (min-width: 1100px) { main.lesson > .onward, main.lesson > nav.pager { max-width: 720px; margin-left: auto; margin-right: auto; } }
+.onward + nav.pager { margin-top: 0; }
