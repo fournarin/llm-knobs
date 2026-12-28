@@ -154,5 +154,12 @@
     zh: "从这里开始：要求 JSON，看看什么被划掉。",
   }, $("#jsonBench"));
 
+  Predict.create($("#guess"), "structured", {
+    q: { en: "Your schema says the temperature must be a number. A user asks about the weather in Atlantis. What does a model under that rule write?", th: "schema ของคุณบอกว่าอุณหภูมิต้องเป็นตัวเลข ผู้ใช้ถามอากาศที่แอตแลนติส โมเดลที่อยู่ใต้กฎนี้จะเขียนอะไร", zh: "你的 schema 规定气温必须是数字。用户问亚特兰蒂斯的天气，受此规则约束的模型会写什么？" },
+    options: [{ en: "An error message", th: "ข้อความแจ้งข้อผิดพลาด", zh: "一条错误信息" }, { en: "A number", th: "ตัวเลข", zh: "一个数字" }, { en: "Nothing", th: "ไม่เขียนอะไรเลย", zh: "什么都不写" }],
+    answer: 1,
+    why: { en: "Every other token has been struck out. The result is valid JSON with an invented temperature. Try it, then find the setting that fixes it.", th: "token อื่นถูกตัดออกหมด ผลคือ JSON ที่ถูกต้องพร้อมอุณหภูมิที่แต่งขึ้น ลองดู แล้วหาค่าที่แก้ปัญหานี้", zh: "其他 token 都被划掉了。结果是合法的 JSON，气温却是编的。试一试，再找出能修好它的设置。" },
+  });
+
   show();
 })();
