@@ -5,7 +5,7 @@
   const MAX = 25, TOKENS = 800, GOOD = 0.9, BAD = 0.1;
   const DEF = { tries: 5, how: "vote", skill: 45, wrong: "spread" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const p3d = window.Paths3D && $("#paths3d") ? Paths3D.create($("#paths3d")) : null;
 
   // the right answer first, then four wrong ones
@@ -31,6 +31,7 @@
       const count = s.map((_, a) => picks.filter((x) => x === a).length);
       p3d.update({ picks, final: st.how === "check" && picks.includes(0) ? 0 : count.indexOf(Math.max(...count)) });
     }
+    if (missions) missions.check();
   }
 
   function note() {
@@ -61,6 +62,39 @@
   }
 
   const show = Knobs.bind(st, DEF, { tries: {}, how: {}, wrong: {}, skill: { out: (v) => v + "%" } }, draw);
+
+  missions = Missions.create($("#missions"), "thinking", [
+    {
+      text: { en: "Turn a model that is right 45% of the time into one that is right 90% of the time.", th: "เปลี่ยนโมเดลที่ถูก 45% ให้ถูก 90%", zh: "把正确率 45% 的模型变成正确率 90%。" },
+      hint: { en: "Leave the model alone. Raise the tries.", th: "ไม่ต้องแตะโมเดล เพิ่มจำนวนครั้ง", zh: "别动模型，增加尝试次数。" },
+      after: { en: "Its mistakes scatter, so the right answer is still the most common one.", th: "ความผิดกระจายกันไป คำตอบที่ถูกจึงยังซ้ำมากที่สุด", zh: "它的错误是分散的，所以正确答案仍然最常见。" },
+      check: () => st.skill <= 45 && st.how === "vote" && now.right >= 0.9,
+    },
+    {
+      text: { en: "Make 10 or more tries worse than a single one.", th: "ทำให้ลอง 10 ครั้งขึ้นไปแย่กว่าลองครั้งเดียว", zh: "让 10 次以上的尝试比只试一次更糟。" },
+      hint: { en: "What if every wrong try makes the same mistake?", th: "ถ้าทุกครั้งที่ผิด ผิดเรื่องเดียวกันล่ะ", zh: "如果每次错的都是同一个错误呢？" },
+      after: { en: "The vote is working fine. It elected the popular mistake.", th: "การโหวตทำงานถูกแล้ว แค่มันเลือกความผิดยอดนิยม", zh: "投票本身没问题，只是选出了最流行的错误。" },
+      check: () => st.tries >= 10 && now.gain < -0.03,
+    },
+    {
+      text: { en: "Rescue that case without a better model.", th: "กู้สถานการณ์นั้นโดยไม่ใช้โมเดลที่ดีกว่า", zh: "不换更好的模型，挽救刚才的情况。" },
+      hint: { en: "Keep the shared mistake and let a checker choose.", th: "ปล่อยให้ผิดเรื่องเดียวกันไว้ แล้วให้ผู้ตรวจเลือก", zh: "保留共同错误，改由检查器来选。" },
+      after: { en: "A checker doesn't count heads. One accepted answer is enough.", th: "ผู้ตรวจไม่ได้นับเสียง คำตอบเดียวที่ผ่านก็พอ", zh: "检查器不数人头，有一个被认可的答案就够了。" },
+      check: () => st.wrong === "same" && st.how === "check" && st.skill <= 50 && now.gain > 0.3,
+    },
+    {
+      text: { en: "Waste tokens: 20 tries or more for less than 11 points.", th: "เปลือง token: ลอง 20 ครั้งขึ้นไปแต่ได้เพิ่มไม่ถึง 11 จุด", zh: "浪费 token：试 20 次以上，提升却不到 11 个百分点。" },
+      hint: { en: "Start with a model that is already good.", th: "เริ่มจากโมเดลที่เก่งอยู่แล้ว", zh: "从一个本来就很好的模型开始。" },
+      after: { en: "Twenty times the price and the wait for the last few points. Sometimes worth it, mostly not.", th: "จ่ายและรอยี่สิบเท่าเพื่อไม่กี่จุดสุดท้าย บางครั้งคุ้ม ส่วนใหญ่ไม่", zh: "为最后几个百分点付二十倍的钱和时间。有时值得，多数时候不值得。" },
+      check: () => st.tries >= 20 && st.skill >= 80 && now.gain < 0.11,
+    },
+  ]);
+
+  Coach.attach($("#tries").closest(".control"), {
+    en: "Start here: give the model more tries.",
+    th: "เริ่มตรงนี้ ให้โมเดลลองหลายครั้งขึ้น",
+    zh: "从这里开始：多给模型几次机会。",
+  }, $("#thinkBench"));
 
   show();
 })();
