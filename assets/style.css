@@ -83,14 +83,8 @@ em { color: var(--ink); }
 code { font-family: var(--mono); font-size: 0.86em; }
 code { background: var(--surface-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; color: var(--ink); white-space: nowrap; }
 
-.grad {
-  background: linear-gradient(180deg, #ffffff 30%, #9c9cab 110%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.grad-accent {
-  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.grad { color: var(--ink); }
+.grad-accent { color: var(--accent-ink); }
 
 /* -------------------------------------------------------------- nav */
 .nav {
