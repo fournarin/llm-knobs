@@ -32,6 +32,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 10 | [Evals: is it better, or was it lucky?](https://fournarin.github.io/llm-knobs/lessons/10-evals/) | Your new prompt scored 5 points higher on 100 tests. How often is that just luck? |
 | 11 | [Tokens: the pieces a model reads instead of letters](https://fournarin.github.io/llm-knobs/lessons/11-tokens/) | Why can the same sentence cost several times more in Thai than in English? |
 | 12 | [Attention: how one word looks at the others](https://fournarin.github.io/llm-knobs/lessons/12-attention/) | How does a model know that “it” is the cat in one sentence and the street in another? |
+| 13 | [Serving many people at once](https://fournarin.github.io/llm-knobs/lessons/13-serving/) | Why does a chat app slow down at busy hours, and what can one GPU do about it? |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">

@@ -32,6 +32,7 @@
 | 10 | [Evals: ดีขึ้นจริงหรือแค่โชคดี](https://fournarin.github.io/llm-knobs/lessons/10-evals/?lang=th) | พรอมต์ใหม่ได้คะแนนสูงกว่า 5 แต้มจาก 100 เทสต์ บ่อยแค่ไหนที่เป็นแค่โชค |
 | 11 | [Token: ชิ้นส่วนที่โมเดลอ่านแทนตัวอักษร](https://fournarin.github.io/llm-knobs/lessons/11-tokens/?lang=th) | ทำไมประโยคเดียวกันภาษาไทยถึงแพงกว่าภาษาอังกฤษได้หลายเท่า |
 | 12 | [Attention: คำหนึ่งมองคำอื่นยังไง](https://fournarin.github.io/llm-knobs/lessons/12-attention/?lang=th) | โมเดลรู้ได้ยังไงว่า “it” คือแมวในประโยคหนึ่ง แต่เป็นถนนในอีกประโยค |
+| 13 | [ให้บริการหลายคนพร้อมกัน](https://fournarin.github.io/llm-knobs/lessons/13-serving/?lang=th) | ทำไมแอปแชตถึงช้าตอนคนเยอะ แล้ว GPU ตัวเดียวช่วยอะไรได้บ้าง |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
