@@ -29,6 +29,7 @@
 | 07 | [Prompt caching: ส่วนที่ซ้ำ จ่ายเต็มแค่ครั้งเดียว](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/?lang=th) | ทำไมแค่ใส่วันที่ไว้บรรทัดแรก สิบคำขอที่ใช้แคชถึงแพงกว่าไม่ใช้ 11% แล้วจะลดให้เหลือ 22% ได้ยังไง |
 | 08 | [ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/?lang=th) | ทำไมค้นด้วยคำแล้วหาเรื่องคืนเงินไม่เจอ ส่วนค้นด้วยความหมายสับสน E-42 กับ E-24 และจะแยกยังไงว่าการค้นผิดหรือโมเดลผิด |
 | 09 | [Agent: พลาดทีละนิดกับพรอมต์ที่ยาวขึ้นเรื่อย ๆ](https://fournarin.github.io/llm-knobs/lessons/09-agents/?lang=th) | ทำไม agent ที่ทำถูก 95% ในแต่ละขั้นถึงทำงานจบแค่หนึ่งในสาม |
+| 10 | [Evals: ดีขึ้นจริงหรือแค่โชคดี](https://fournarin.github.io/llm-knobs/lessons/10-evals/?lang=th) | พรอมต์ใหม่ได้คะแนนสูงกว่า 5 แต้มจาก 100 เทสต์ บ่อยแค่ไหนที่เป็นแค่โชค |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
