@@ -142,5 +142,27 @@
         { near: 0.02, tol: 0.001, say: { en: "That is how far it turns over a single token.", th: "นั่นคือมุมที่หมุนใน token เดียว", zh: "那是一个 token 转过的角度。" } },
       ],
     },
+    {
+      q: {
+        en: "Take the position signal away completely. Which two inputs look the same to the last token?",
+        th: "ถ้าเอาสัญญาณบอกตำแหน่งออกหมด ข้อความคู่ไหนที่ token สุดท้ายมองว่าเหมือนกัน",
+        zh: "把位置信号完全拿掉，对最后一个 token 来说，哪两段输入是一样的？",
+      },
+      options: [
+        {
+          text: { en: "“the cat slept” and “the dog slept”", th: "“แมว นอน แล้ว” กับ “หมา นอน แล้ว”", zh: "“猫 睡 了”和“狗 睡 了”" },
+          why: { en: "Different words have different keys and values, with or without positions.", th: "คนละคำก็มี key กับ value ต่างกันอยู่แล้ว จะมีตำแหน่งหรือไม่ก็ตาม", zh: "词不同，key 和 value 就不同，和位置无关。" },
+        },
+        {
+          text: { en: "“dog bites man today” and “man bites dog today”", th: "“หมา กัด คน วันนี้” กับ “คน กัด หมา วันนี้”", zh: "“狗 咬 人 今天”和“人 咬 狗 今天”" },
+          why: { en: "The same words are there, only in another order. Attention adds up what it finds, and a sum doesn't care about order.", th: "มีคำชุดเดียวกันแค่สลับลำดับ attention เอาสิ่งที่เจอมารวมกัน และผลรวมไม่สนลำดับ", zh: "词都一样，只是顺序不同。注意力把找到的东西加起来，而求和不在乎顺序。" },
+          ok: true,
+        },
+        {
+          text: { en: "“yes” and “yes yes yes”", th: "“ใช่” กับ “ใช่ ใช่ ใช่”", zh: "“是”和“是 是 是”" },
+          why: { en: "Close, and attention alone would indeed struggle here too. But the question asks about order: which pair has exactly the same words?", th: "ใกล้เคียง attention อย่างเดียวก็แยกคู่นี้ยากเหมือนกัน แต่จุดสำคัญคือลำดับ คู่ไหนมีคำครบเหมือนกันทุกคำ", zh: "有点接近，单靠注意力确实也难分辨。但这里的关键是顺序：哪一对用的词完全相同？" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
