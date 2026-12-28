@@ -58,5 +58,27 @@
         { near: 13, tol: 0.5, say: { en: "That is English.", th: "นั่นคือภาษาอังกฤษ", zh: "那是英语的页数。" } },
       ],
     },
+    {
+      q: {
+        en: "A model that writes good code miscounts the letters in a word. What is the best explanation?",
+        th: "โมเดลที่เขียนโค้ดเก่งกลับนับตัวอักษรในคำผิด คำอธิบายไหนดีที่สุด",
+        zh: "一个代码写得很好的模型，却数错了单词里的字母。最好的解释是什么？",
+      },
+      options: [
+        {
+          text: { en: "It gets the word as one or two pieces and never sees the letters", th: "มันได้คำนั้นมาเป็นหนึ่งหรือสองชิ้น และไม่เคยเห็นตัวอักษร", zh: "它拿到的是一两个碎片，从没看到字母" },
+          why: { en: "The spelling has to come from memory. Ask it to write the letters out one by one first, and it usually gets it right.", th: "การสะกดต้องมาจากความจำ ลองให้มันเขียนตัวอักษรออกมาทีละตัวก่อน มักจะตอบถูก", zh: "拼写只能靠记忆。让它先把字母一个个写出来，通常就对了。" },
+          ok: true,
+        },
+        {
+          text: { en: "It can't count above ten", th: "มันนับเกินสิบไม่ได้", zh: "它数不过十" },
+          why: { en: "It counts words or items in a list far beyond ten.", th: "มันนับคำหรือรายการในลิสต์ได้เกินสิบไปมาก", zh: "数单词或列表项时，它能远超十。" },
+        },
+        {
+          text: { en: "The temperature is too high", th: "temperature สูงเกินไป", zh: "temperature 太高了" },
+          why: { en: "At temperature 0 it makes the same mistake, only every time.", th: "ที่ temperature 0 มันก็ยังผิดแบบเดิม แถมผิดทุกครั้ง", zh: "temperature 为 0 时它照样错，而且每次都错。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
