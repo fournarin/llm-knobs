@@ -229,6 +229,23 @@ for temperature in (0.2, 0.5, 1, 1.5, 2):
 2: 55.0%</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Write min-p: keep every word whose chance is at least a tenth of the top word's chance.</span><span lang="th">เขียน min-p คือเก็บทุกคำที่มีโอกาสอย่างน้อยหนึ่งในสิบของคำอันดับหนึ่ง</span><span lang="zh">写出 min-p：保留所有概率不低于第一名十分之一的词。</span></summary>
+  <p><span lang="en">Find the biggest chance first, multiply it by 0.1, and use that as the limit. A sure model keeps few words, an unsure one keeps many.</span><span lang="th">หาโอกาสที่มากที่สุดก่อน คูณด้วย 0.1 แล้วใช้เป็นเกณฑ์ ถ้าโมเดลมั่นใจจะเหลือไม่กี่คำ ถ้าไม่มั่นใจจะเหลือหลายคำ</span><span lang="zh">先找最大的概率，乘以 0.1 作为门槛。模型有把握时留得少，没把握时留得多。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def min_p(chances, share=0.1):
+    limit = max(chances.values()) * share
+    return [w for w, p in chances.items() if p &gt;= limit]
+
+sure = {"Bangkok": 0.90, "the": 0.06, "a": 0.03, "in": 0.01}
+unsure = {"red": 0.30, "blue": 0.28, "green": 0.22, "old": 0.18, "of": 0.02}
+print(min_p(sure))
+print(min_p(unsure))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">['Bangkok']
+['red', 'blue', 'green', 'old']</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
