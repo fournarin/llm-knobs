@@ -94,6 +94,11 @@
     const topIdx = LK.order(after)[0];
     el.kept.textContent = keptN + " / " + keep.length;
     el.top.textContent = pct(after[topIdx]);
+    el.chart.setAttribute("aria-label", t({
+      en: keptN + " of " + keep.length + " tokens can still be picked. Most likely: " + LK.order(after).slice(0, 3).filter((i) => keep[i]).map((i) => st.s.tokens[i].trim() + " " + pct(after[i])).join(", ") + ".",
+      th: "ยังเลือกได้ " + keptN + " จาก " + keep.length + " token โอกาสสูงสุดคือ " + LK.order(after).slice(0, 3).filter((i) => keep[i]).map((i) => st.s.tokens[i].trim() + " " + pct(after[i])).join(", "),
+      zh: keep.length + " 个 token 中还有 " + keptN + " 个可选。最可能的是：" + LK.order(after).slice(0, 3).filter((i) => keep[i]).map((i) => st.s.tokens[i].trim() + " " + pct(after[i])).join("，") + "。",
+    }));
     el.ent.textContent = LK.entropyBits(after).toFixed(2) + " bits";
 
     // the formula with this prompt's top logit plugged in
