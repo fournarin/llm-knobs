@@ -106,5 +106,12 @@
     zh: "从这里开始：每一步要多准，20 步才走得完？",
   }, $("#agentBench"));
 
+  Predict.create($("#guess"), "agents", {
+    q: { en: "Your agent needs 20 steps, and each one goes right 95% of the time. How many jobs in 100 finish without a mistake?", th: "agent ของคุณต้องทำ 20 ขั้น แต่ละขั้นถูก 95% ของครั้ง จาก 100 งานจะจบโดยไม่พลาดเลยกี่งาน", zh: "你的智能体要走 20 步，每步有 95% 的机会做对。100 次任务里有多少次能无失误地完成？" },
+    options: [{ en: "about 95", th: "ราว 95", zh: "约 95 次" }, { en: "about 75", th: "ราว 75", zh: "约 75 次" }, { en: "about 36", th: "ราว 36", zh: "约 36 次" }],
+    answer: 2,
+    why: { en: "All twenty have to go right, so the chances multiply: 0.95 × 0.95 × … twenty times is 0.36. The bench below starts here.", th: "ต้องถูกครบทั้งยี่สิบขั้น โอกาสจึงคูณกัน 0.95 × 0.95 × … ยี่สิบครั้งได้ 0.36 เครื่องทดลองด้านล่างเริ่มจากค่านี้", zh: "二十步都得对，所以概率相乘：0.95 连乘二十次是 0.36。下面的实验台就从这里开始。" },
+  });
+
   show();
 })();
