@@ -81,5 +81,23 @@
         { near: 4, say: { en: "You also get the token the big model predicted right after the last draft.", th: "ยังมีตัวที่โมเดลใหญ่ทายต่อจากตัวร่างสุดท้ายให้อีกหนึ่ง", zh: "还有大模型在最后一个草稿之后预测的那一个。" } },
       ],
     },
+    {
+      q: {
+        en: "A round gives 3.36 tokens on average. It costs one big-model step plus 4 draft steps, each 0.05 of a big step. How many times faster than plain decoding is that?",
+        th: "หนึ่งรอบได้เฉลี่ย 3.36 token ใช้เวลาเท่าโมเดลใหญ่หนึ่งขั้น บวกร่าง 4 ขั้น ขั้นละ 0.05 ของขั้นใหญ่ เร็วกว่าแบบปกติกี่เท่า",
+        zh: "一轮平均得到 3.36 个 token，代价是大模型一步加上 4 步起草，每步起草是大模型一步的 0.05。比普通解码快几倍？",
+      },
+      unit: { en: "times", th: "เท่า", zh: "倍" },
+      answer: 2.8, tol: 0.02, calc: () => 3.36 / (1 + 4 * 0.05),
+      working: {
+        en: "The round costs 1 + 4 × 0.05 = 1.2 steps. 3.36 / 1.2 = 2.8 times.",
+        th: "หนึ่งรอบใช้ 1 + 4 × 0.05 = 1.2 ขั้น 3.36 / 1.2 = 2.8 เท่า",
+        zh: "一轮花 1 + 4 × 0.05 = 1.2 步，3.36 / 1.2 = 2.8 倍。",
+      },
+      slips: [
+        { near: 3.36, say: { en: "That leaves out the time spent drafting.", th: "ยังไม่ได้นับเวลาที่ใช้ร่าง", zh: "这没有算上起草的时间。" } },
+        { near: 3.2, tol: 0.02, say: { en: "That adds only one draft step. There are four in each round.", th: "นี่นับขั้นร่างแค่ครั้งเดียว แต่ละรอบมีสี่ครั้ง", zh: "这只算了一步起草，每轮有四步。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
