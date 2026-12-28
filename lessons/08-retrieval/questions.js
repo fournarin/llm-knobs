@@ -65,5 +65,22 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Five passages in your documents answer a question. The search returns 10 results and 4 of those five are among them. What is recall at 10?",
+        th: "ในเอกสารมี 5 ส่วนที่ตอบคำถามนี้ได้ ระบบค้นคืนมา 10 ผลลัพธ์ และมี 4 ใน 5 ส่วนนั้นอยู่ด้วย recall at 10 เป็นเท่าไหร่",
+        zh: "文档里有 5 段能回答某个问题。搜索返回 10 条结果，其中包含这 5 段里的 4 段。recall at 10 是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 80, tol: 0.5, calc: () => 4 / 5 * 100,
+      working: {
+        en: "It asks how much of what you needed was found: 4 of 5, or 80%.",
+        th: "ถามว่าสิ่งที่ต้องการถูกพบกี่ส่วน 4 จาก 5 คือ 80%",
+        zh: "它问的是需要的内容找到了多少：5 段中的 4 段，80%。",
+      },
+      slips: [
+        { near: 40, say: { en: "4 of 10 is precision: how much of what came back was useful.", th: "4 จาก 10 คือ precision หรือสัดส่วนของผลลัพธ์ที่มีประโยชน์", zh: "10 条中的 4 条是精确率：返回的结果里有多少有用。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
