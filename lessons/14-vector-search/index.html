@@ -189,6 +189,17 @@ open 3:  146 distances, found 10 of 10</samp>
 
 <div class="quiz" data-quiz="vectors"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Expect these for search, RAG and data roles.</span><span lang="th">เจอได้ในงานด้าน search, RAG และข้อมูล</span><span lang="zh">搜索、RAG 和数据岗位会问到。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">How does HNSW find neighbours without looking at everything?</span><span lang="th">HNSW หาเพื่อนบ้านโดยไม่ดูทุกจุดได้ยังไง</span><span lang="zh">HNSW 怎么做到不看全部就找到邻居？</span></summary>
+  <p><span lang="en">Points are linked to nearby points. The search moves to the closest link again and again until it can't improve. Upper layers hold few points with long links, so the first steps cover a lot of ground, and the bottom layer holds everything for the last careful steps. The size of the candidate list trades speed for recall.</span><span lang="th">แต่ละจุดเชื่อมกับจุดใกล้เคียง การค้นขยับไปยังจุดเชื่อมที่ใกล้ที่สุดซ้ำ ๆ จนดีกว่านี้ไม่ได้ ชั้นบนมีจุดน้อยและเส้นเชื่อมยาว ก้าวแรก ๆ จึงไปได้ไกล ส่วนชั้นล่างสุดมีทุกจุดสำหรับก้าวสุดท้ายที่ต้องละเอียด ขนาดรายชื่อผู้สมัครคือค่าที่แลกความเร็วกับ recall</span><span lang="zh">点与附近的点相连，搜索不断走向最近的连接，直到无法更近。上层点少、连接长，开头几步就能走很远；最底层包含所有点，用来走最后细致的几步。候选名单的大小决定速度与召回率的取舍。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Malkov, Yashunin. <i>Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.</i> 2016. <a href="https://arxiv.org/abs/1603.09320">arXiv:1603.09320</a></li>
