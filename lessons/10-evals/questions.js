@@ -20,5 +20,23 @@
         { near: 9, say: { en: "More questions do help, just more slowly than you might hope.", th: "คำถามมากขึ้นช่วยได้ แค่ช้ากว่าที่หวัง", zh: "题多确实有用，只是比想象中慢。" } },
       ],
     },
+    {
+      q: {
+        en: "One prompt is right 80% of the time and another 60%. The judge gives the wrong verdict 25% of the time. How big does the gap look, in points?",
+        th: "พรอมต์หนึ่งตอบถูก 80% อีกอันถูก 60% แต่คนให้คะแนนตัดสินผิด 25% ช่องว่างที่เห็นจะเหลือกี่แต้ม",
+        zh: "一个提示正确率 80%，另一个 60%。评委有 25% 的判定是错的。看到的差距是多少分？",
+      },
+      unit: { en: "points", th: "แต้ม", zh: "分" },
+      answer: 10, tol: 0.1, calc: () => ((0.8 * 0.75 + 0.2 * 0.25) - (0.6 * 0.75 + 0.4 * 0.25)) * 100,
+      working: {
+        en: "80% becomes 0.8 × 0.75 + 0.2 × 0.25 = 65%. 60% becomes 55%. The 20 points shrink to 10.",
+        th: "80% กลายเป็น 0.8 × 0.75 + 0.2 × 0.25 = 65% ส่วน 60% กลายเป็น 55% จาก 20 แต้มเหลือ 10",
+        zh: "80% 变成 0.8 × 0.75 + 0.2 × 0.25 = 65%，60% 变成 55%。20 分缩成 10 分。",
+      },
+      slips: [
+        { near: 20, say: { en: "That is the real gap. Wrong verdicts pull both scores towards 50%.", th: "นั่นคือช่องว่างจริง แต่การตัดสินผิดดึงทั้งสองคะแนนเข้าหา 50%", zh: "那是真实差距。误判会把两个分数都拉向 50%。" } },
+        { near: 15, say: { en: "Right answers marked wrong are only half of it. Some wrong answers are marked right as well.", th: "ข้อถูกที่โดนตัดสินผิดเป็นแค่ครึ่งเดียว ยังมีข้อผิดที่โดนตัดสินว่าถูกด้วย", zh: "对的被判错只是一半，还有错的被判对。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
