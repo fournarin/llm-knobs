@@ -204,6 +204,10 @@ rank 64: 524,288 numbers, 3.12% of the table</samp>
   <summary><span lang="en">Explain LoRA and why it works.</span><span lang="th">อธิบาย LoRA และทำไมมันถึงได้ผล</span><span lang="zh">解释 LoRA 以及它为什么有效。</span></summary>
   <p><span lang="en">The original weights stay frozen and each chosen layer gets a trained low-rank update A × B. It works because the change needed to adapt a trained model usually has a few strong directions, so a small rank catches most of it. Training needs far less memory, since gradients and optimiser state exist only for the strips.</span><span lang="th">น้ำหนักเดิมถูกแช่แข็งไว้ แต่ละ layer ที่เลือกจะได้ส่วนอัปเดตแบบ low-rank คือ A × B ที่ผ่านการเทรน มันได้ผลเพราะการเปลี่ยนแปลงที่ใช้ปรับโมเดลที่เทรนมาแล้วมักมีทิศทางแรง ๆ ไม่กี่ทิศ rank เล็กจึงจับได้เกือบหมด และใช้ memory น้อยลงมาก เพราะ gradient กับข้อมูลของ optimizer มีแค่ของแถบสองแถบ</span><span lang="zh">原权重保持冻结，选定的每一层得到一个训练出来的低秩更新 A × B。它有效，是因为适配一个训练好的模型所需的改动通常只有少数几个强方向，小秩就能抓住大半。训练所需显存少得多，因为只有细带才有梯度和优化器状态。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why does full fine-tuning need so much more memory than running the model?</span><span lang="th">ทำไม fine-tune เต็มรูปแบบถึงใช้ memory มากกว่าการรันโมเดลขนาดนั้น</span><span lang="zh">为什么全量微调比运行模型多用那么多显存？</span></summary>
+  <p><span lang="en">Besides the weights you keep a gradient for every weight, and Adam keeps two more numbers for each, often at 4 bytes. You also store activations for the backward pass. For a 7B model that comes to roughly 80 GB or more instead of 14. With LoRA the extra numbers exist only for the strips.</span><span lang="th">นอกจากน้ำหนักแล้วยังต้องเก็บ gradient ของทุกตัว และ Adam เก็บเพิ่มอีกสองตัวเลขต่อน้ำหนัก ซึ่งมักใช้ตัวละ 4 ไบต์ รวมถึง activation สำหรับขา backward โมเดล 7B จึงใช้ราว 80 GB ขึ้นไปแทนที่จะเป็น 14 ส่วน LoRA มีตัวเลขเพิ่มแค่ของแถบสองแถบ</span><span lang="zh">除了权重，还要为每个权重保存梯度，Adam 又为每个权重多存两个数，通常各 4 字节，再加上反向传播用的激活值。7B 模型大约要 80 GB 以上，而不是 14 GB。用 LoRA，这些额外的数只有细带才有。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
