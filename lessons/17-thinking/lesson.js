@@ -96,5 +96,12 @@
     zh: "从这里开始：多给模型几次机会。",
   }, $("#thinkBench"));
 
+  Predict.create($("#guess"), "thinking", {
+    q: { en: "A model gets a question right 45% of the time. Its mistakes are all different. You ask 25 times and take the most common answer. How often is that right?", th: "โมเดลตอบคำถามหนึ่งถูก 45% และเวลาผิดก็ผิดไม่ซ้ำกัน ถ้าถาม 25 ครั้งแล้วเอาคำตอบที่ซ้ำมากสุด จะถูกบ่อยแค่ไหน", zh: "模型答对某题的概率是 45%，错误各不相同。问 25 次，取最常见的答案，正确率是多少？" },
+    options: [{ en: "Still about 45%", th: "ยังราว 45%", zh: "还是约 45%" }, { en: "Less, because it is wrong more often than right", th: "น้อยลง เพราะผิดบ่อยกว่าถูก", zh: "更低，因为错的比对的多" }, { en: "About 95%", th: "ราว 95%", zh: "约 95%" }],
+    answer: 2,
+    why: { en: "The right answer doesn't need a majority, only more votes than each single wrong one. With 45% against about 14% each, 25 tries nearly always settle it.", th: "คำตอบที่ถูกไม่ต้องได้เกินครึ่ง แค่ได้มากกว่าคำตอบผิดแต่ละแบบ 45% สู้กับราว 14% ต่อแบบ ถาม 25 ครั้งแทบตัดสินได้ทุกครั้ง", zh: "正确答案不需要过半，只要比每一个错误答案票多。45% 对各约 14%，25 次几乎总能分出胜负。" },
+  });
+
   show();
 })();
