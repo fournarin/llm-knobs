@@ -98,5 +98,23 @@
         { near: 0.0875, tol: 0.002, say: { en: "4 bits give 7 steps above zero, not 8.", th: "4 bit มีฝั่งบวก 7 ขั้น ไม่ใช่ 8", zh: "4 位在零以上是 7 步，不是 8 步。" } },
       ],
     },
+    {
+      q: {
+        en: "The values a group can store are 0.1 apart: 0, 0.1, 0.2 and so on. What is a weight of 0.34 stored as?",
+        th: "ค่าที่กลุ่มนี้เก็บได้ห่างกัน 0.1 คือ 0, 0.1, 0.2 ไปเรื่อย ๆ weight 0.34 จะถูกเก็บเป็นเท่าไหร่",
+        zh: "某组能存的数值相隔 0.1：0、0.1、0.2……权重 0.34 会存成多少？",
+      },
+      unit: { en: "as a weight", th: "ค่าที่เก็บ", zh: "存储值" },
+      answer: 0.3, tol: 0.001, calc: () => Math.round(0.34 / 0.1) * 0.1,
+      working: {
+        en: "0.34 / 0.1 = 3.4, which rounds to 3 steps, so 0.3. The missing 0.04 is the rounding error.",
+        th: "0.34 / 0.1 = 3.4 ปัดเป็น 3 ขั้น จึงได้ 0.3 ส่วน 0.04 ที่หายไปคือความคลาดเคลื่อน",
+        zh: "0.34 / 0.1 = 3.4，取整为 3 步，也就是 0.3。少掉的 0.04 就是舍入误差。",
+      },
+      slips: [
+        { near: 0.34, say: { en: "0.34 isn't one of the values this group can store.", th: "0.34 ไม่ได้อยู่ในค่าที่กลุ่มนี้เก็บได้", zh: "0.34 不在这组能存的数值里。" } },
+        { near: 0.4, say: { en: "0.3 is nearer: 0.04 away instead of 0.06.", th: "0.3 ใกล้กว่า ห่าง 0.04 แทนที่จะเป็น 0.06", zh: "0.3 更近：差 0.04，而不是 0.06。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
