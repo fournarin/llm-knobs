@@ -213,6 +213,10 @@ for tries in (1, 5, 25):
   <summary><span lang="en">Why does chain of thought improve accuracy?</span><span lang="th">ทำไม chain of thought ถึงทำให้แม่นขึ้น</span><span lang="zh">思维链为什么能提高准确率？</span></summary>
   <p><span lang="en">A fixed amount of computing happens per token. Splitting a problem into steps spends more tokens on it, and each step conditions on written results instead of having to do everything in one pass. It helps most on problems with several dependent steps, and little on looking up a fact.</span><span lang="th">การคำนวณต่อ token มีปริมาณคงที่ การแบ่งโจทย์เป็นขั้นคือใช้ token กับมันมากขึ้น และแต่ละขั้นอาศัยผลที่เขียนไว้แล้ว แทนที่จะต้องทำทุกอย่างในรอบเดียว ช่วยมากที่สุดกับโจทย์ที่มีหลายขั้นต่อเนื่องกัน และช่วยน้อยกับการนึกข้อเท็จจริง</span><span lang="zh">每个 token 的计算量是固定的。把问题拆成步骤，就在它上面花了更多 token，而且每一步都以已写出的结果为条件，不必一次算完。对多步相互依赖的问题帮助最大，对查找事实帮助很小。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">When does majority voting over samples fail?</span><span lang="th">การโหวตเสียงข้างมากจากหลายตัวอย่างล้มเหลวเมื่อไหร่</span><span lang="zh">对多次采样做多数投票，什么时候会失败？</span></summary>
+  <p><span lang="en">When the errors are correlated: a common misconception, a misleading prompt, or a temperature so low that all samples are the same. Voting then amplifies the favourite wrong answer. It also needs answers that can be compared, so it doesn't fit essays.</span><span lang="th">เมื่อความผิดพลาดสัมพันธ์กัน เช่น ความเข้าใจผิดที่พบบ่อย พรอมต์ที่ชวนให้หลงทาง หรือ temperature ต่ำจนทุกตัวอย่างเหมือนกัน การโหวตจะขยายคำตอบผิดยอดนิยม และต้องเป็นคำตอบที่เทียบกันได้ จึงไม่เหมาะกับเรียงความ</span><span lang="zh">当错误彼此相关时：普遍的误解、误导性的提示，或温度太低导致所有样本一样。这时投票会放大最受欢迎的错误答案。它还要求答案可以比较，所以不适合作文。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
