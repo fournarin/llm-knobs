@@ -191,6 +191,27 @@ needs 24.6 of 21.6 GB, too big, at best 59 tokens/s
 needs 12.6 of 21.6 GB, fits, at best 198 tokens/s</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Llama 3.1 8B runs in 4 bits on a 12 GB card, with 10% kept free. How long can a single chat get before the memory is full?</span><span lang="th">รัน Llama 3.1 8B แบบ 4 bit บนการ์ด 12 GB โดยกันไว้ 10% แชตเดียวยาวได้แค่ไหนก่อน memory จะเต็ม</span><span lang="zh">Llama 3.1 8B 以 4 位运行在 12 GB 的卡上，留出 10%。单个对话最长能有多少 token 才会占满显存？</span></summary>
+  <p><span lang="en">Take the room, subtract the weights, and divide by the bytes per token. The model itself stops at 131,072 tokens.</span><span lang="th">เอาพื้นที่ที่มี ลบน้ำหนัก แล้วหารด้วยไบต์ต่อ token ตัวโมเดลเองหยุดที่ 131,072 token</span><span lang="zh">用可用空间减去权重，再除以每个 token 的字节数。模型本身最多支持 131,072 个 token。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">room = 12e9 * 0.9
+weights = 8.03e9 * 4 / 8
+per_token = 2 * 32 * 8 * 128 * 2
+
+fits = int((room - weights) / per_token)
+print(f"{fits:,} tokens fit in memory")
+print(f"usable: {min(fits, 131_072):,}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">51,765 tokens fit in memory
+usable: 51,765</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="sizing"></div>
