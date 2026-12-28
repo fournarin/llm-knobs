@@ -215,6 +215,30 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
 0.92 x with a bad, slow one</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Find the draft length from 1 to 12 that gives the best speedup when 80% of guesses are accepted and a draft step costs 5% of a big one.</span><span lang="th">หาความยาว draft ตั้งแต่ 1 ถึง 12 ที่เร็วที่สุด เมื่อการเดาผ่าน 80% และหนึ่งขั้นของ draft มีต้นทุน 5% ของตัวใหญ่</span><span lang="zh">当猜测有 80% 被接受、草稿一步的成本是大模型的 5% 时，找出 1 到 12 之间加速最多的草稿长度。</span></summary>
+  <p><span lang="en">Use the speedup formula from above and let max() compare the lengths for you.</span><span lang="th">ใช้สูตรความเร็วจากด้านบน แล้วให้ max() เทียบแต่ละความยาวให้</span><span lang="zh">用上面的加速公式，让 max() 替你比较各个长度。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def speedup(alpha, gamma, c):
+    tokens = (1 - alpha ** (gamma + 1)) / (1 - alpha)
+    return tokens / (gamma * c + 1)
+
+best = max(range(1, 13), key=lambda g: speedup(0.8, g, 0.05))
+print("best length:", best)
+for g in (2, best, 12):
+    print(g, round(speedup(0.8, g, 0.05), 2))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">best length: 8
+2 2.22
+8 3.09
+12 2.95</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="speculative"></div>
 
