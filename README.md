@@ -28,6 +28,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |
 | 07 | [Prompt caching: pay once for the part that repeats](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/) | Why does putting the date on the first line make ten cached requests cost 11% more than no cache, and how do you get them down to 22%? |
 | 08 | [Retrieval for RAG: finding the page before writing the answer](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/) | Why does keyword search miss a refund while meaning search mixes up errors E-42 and E-24, and how do you tell a bad search from a bad model? |
+| 09 | [Agents: small errors and long prompts add up](https://fournarin.github.io/llm-knobs/lessons/09-agents/) | Why does an agent that is right 95% of the time finish only one job in three? |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">
