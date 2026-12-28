@@ -116,6 +116,18 @@
     <code><span lang="en">total tokens/s = seats / step time</span><span lang="th">token/วิ รวม = ที่นั่ง / เวลาต่อรอบ</span><span lang="zh">总 token/秒 = 座位数 / 每步时间</span></code>
     <p class="rule"><span lang="en">Refill seats one by one. Watch the wait for the first token and the time per token.</span><span lang="th">เติมทีละที่นั่ง ดูเวลารอ token แรกกับเวลาต่อ token</span><span lang="zh">逐个补座位。盯住首个 token 的等待和每个 token 的时间。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/14-vector-search/index.html"><span class="n">14</span><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></a></h2>
+    <p><span lang="en">An index lets a search skip almost everything, and now and then it misses.</span><span lang="th">index ทำให้การค้นข้ามแทบทุกอย่าง และนาน ๆ ทีก็พลาด</span><span lang="zh">索引让搜索几乎全部跳过，偶尔会漏。</span></p>
+    <code><span lang="en">recall = found / truly closest</span><span lang="th">recall = ที่เจอ / ที่ใกล้จริง</span><span lang="zh">召回率 = 找到的 / 真正最近的</span></code>
+    <p class="rule"><span lang="en">Under 100,000 vectors, compare with all of them. Above that, tune effort against recall.</span><span lang="th">ต่ำกว่า 100,000 เวกเตอร์ เทียบกับทุกตัวไปเลย มากกว่านั้นปรับความพยายามเทียบกับ recall</span><span lang="zh">十万以下直接全部比较；更多时，在力度与召回率之间调节。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/15-lora/index.html"><span class="n">15</span><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></a></h2>
+    <p><span lang="en">Leave the model frozen and train two thin strips beside each table.</span><span lang="th">แช่แข็งโมเดลไว้ แล้วเทรนแถบบาง ๆ สองแถบข้างแต่ละตาราง</span><span lang="zh">冻结模型，只在每张表旁训练两条细带。</span></p>
+    <code><span lang="en">W + A × B, with 2 × width × rank numbers</span><span lang="th">W + A × B ใช้ 2 × ความกว้าง × rank ตัวเลข</span><span lang="zh">W + A × B，共 2 × 宽度 × 秩 个数</span></code>
+    <p class="rule"><span lang="en">Form: tune. Facts: search. Try a better prompt before either.</span><span lang="th">เรื่องรูปแบบให้ปรับโมเดล เรื่องข้อเท็จจริงให้ค้นหา แต่ลองแก้พรอมต์ก่อน</span><span lang="zh">形式靠微调，事实靠搜索，两者之前先改提示。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
