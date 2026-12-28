@@ -1082,3 +1082,5 @@ main > .onward { max-width: 720px; margin: 84px 0 18px; font-size: 18px; line-he
 @media (max-width: 560px) { .handbook { grid-template-columns: 1fr; gap: 10px; } }
 /* Firefox: the slider thumb shows keyboard focus too */
 input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
+/* phones: result labels at a readable size */
+@media (max-width: 560px) { .stat small { font-size: 12px; } }
