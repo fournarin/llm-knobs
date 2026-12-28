@@ -188,6 +188,18 @@
   document.addEventListener("DOMContentLoaded", paintProgress);
   document.addEventListener("langchange", paintProgress);
 
+  // "en|th|zh" in an attribute, for text that CSS or a screen reader takes from there
+  const SAY = { "data-fallback": "data-fallback", "data-say": "aria-label", "data-alt": "alt" };
+  function paintAttributes() {
+    const at = LANGS.indexOf(document.documentElement.getAttribute("data-lang"));
+    for (const from in SAY) document.querySelectorAll("[" + from + "]").forEach((el) => {
+      const all = el["_" + from] || (el["_" + from] = el.getAttribute(from).split("|"));
+      if (all.length === LANGS.length) el.setAttribute(SAY[from], all[at]);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", paintAttributes);
+  document.addEventListener("langchange", paintAttributes);
+
   // pictures with words in them come in each language
   function swapImages() {
     const l = document.documentElement.getAttribute("data-lang") || "en";
