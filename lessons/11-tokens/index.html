@@ -22,6 +22,8 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="corpus.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +57,51 @@
   </ul>
   <p><span lang="en">You can start here. No earlier lesson is needed.</span><span lang="th">เริ่มที่บทนี้ได้เลย ไม่ต้องผ่านบทไหนมาก่อน</span><span lang="zh">可以直接从这里开始，不需要先学别的课。</span></p>
 </div>
+
+<section class="bench" data-share id="tokBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Train a tokenizer</span><span lang="th">เทรน tokenizer</span><span lang="zh">训练一个 tokenizer</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#kCount:tokens:token:token,#kPer:per character:ต่อตัวอักษร:每字符">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="merges"><span lang="en">pairs joined so far</span><span lang="th">จำนวนคู่ที่รวมไปแล้ว</span><span lang="zh">已合并的字节对</span> <output id="mergesOut"></output></label>
+          <input id="merges" type="range" min="0" max="300" step="5" value="15">
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">text it learns from</span><span lang="th">ข้อความที่ใช้เรียน</span><span lang="zh">训练用的文本</span></label>
+          <div class="seg" id="mix"><button data-v="en" aria-pressed="true"><span lang="en">English only</span><span lang="th">อังกฤษล้วน</span><span lang="zh">只有英语</span></button><button data-v="some" aria-pressed="false"><span lang="en">a little Thai and Chinese</span><span lang="th">มีไทยกับจีนนิดหน่อย</span><span lang="zh">少量泰语和中文</span></button><button data-v="even" aria-pressed="false"><span lang="en">equal shares</span><span lang="th">เท่า ๆ กัน</span><span lang="zh">各占一份</span></button></div>
+        </div>
+        <div class="control">
+          <label for="text"><span lang="en">text to cut</span><span lang="th">ข้อความที่จะตัด</span><span lang="zh">要切的文本</span></label>
+          <select id="text"></select>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <div class="chips" id="chips"></div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">tokens for this text</span><span lang="th">token ของข้อความนี้</span><span lang="zh">这段文本的 token 数</span></small><b id="kCount"></b></div>
+        <div class="stat"><small><span lang="en">tokens per character</span><span lang="th">token ต่อหนึ่งตัวอักษร</span><span lang="zh">每个字符的 token 数</span></small><b id="kPer"></b></div>
+        <div class="stat"><small><span lang="en">next to the same sentence in English</span><span lang="th">เทียบกับประโยคเดียวกันภาษาอังกฤษ</span><span lang="zh">与同一句英语相比</span></small><b id="kRatio"></b></div>
+      </div>
+      <div class="fan-head"><b><span lang="en">Last pairs it joined</span><span lang="th">คู่ล่าสุดที่รวมกัน</span><span lang="zh">最近合并的对</span></b><span><span lang="en">Each is now a piece of its own. · marks a space.</span><span lang="th">แต่ละคู่กลายเป็นชิ้นของตัวเองแล้ว เครื่องหมาย · คือช่องว่าง</span><span lang="zh">每一对现在都是独立的一块。· 表示空格。</span></span></div>
+      <div class="chips small" id="last"></div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">This is byte-pair encoding, the method behind most tokenizers, on about a page of text per language. It starts from bytes: an English letter is one byte, a Thai or Chinese character three. Real tokenizers do the same on billions of words and stop at 32,000 to 200,000 pieces, so they do far better than this one, but the order of the languages is the same. A piece that is only part of a character shows its bytes.</span>
+      <span lang="th">นี่คือ byte-pair encoding วิธีที่ tokenizer ส่วนใหญ่ใช้ เรียนจากข้อความราวหนึ่งหน้าต่อภาษา มันเริ่มจากไบต์ ตัวอักษรอังกฤษหนึ่งตัวคือหนึ่งไบต์ ส่วนไทยกับจีนคือสามไบต์ ของจริงทำแบบเดียวกันกับข้อความหลายพันล้านคำและหยุดที่ 32,000 ถึง 200,000 ชิ้น จึงทำได้ดีกว่านี้มาก แต่ลำดับของภาษายังเหมือนเดิม ชิ้นที่เป็นแค่บางส่วนของตัวอักษรจะแสดงเป็นไบต์</span>
+      <span lang="zh">这就是字节对编码（BPE），大多数 tokenizer 用的方法，这里每种语言只用了约一页文本。它从字节开始：一个英文字母是一个字节，一个泰文或中文字符是三个。真正的 tokenizer 在数十亿词上做同样的事，做到 32,000 到 200,000 块为止，所以效果好得多，但各语言的先后顺序是一样的。只含半个字符的块会显示它的字节。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="how-it-learns-to-cut"><span lang="en">How it learns to cut</span><span lang="th">มันเรียนวิธีตัดยังไง</span><span lang="zh">它怎样学会切分</span></h2>
 
