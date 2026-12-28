@@ -367,3 +367,22 @@ test("prompt cache: how many requests until it pays off", () => {
   assert.equal(LK.cacheBreakEven(1.25, 0.1), 2);
   assert.equal(LK.cacheBreakEven(2, 0.1), 3);
 });
+
+// ------------------------------------------------------------ retrieval
+test("BM25 matches a hand calculation", () => {
+  const docs = [["a", "b"], ["a", "a", "c", "d"], ["e", "f"]];
+  const [x, y, z] = LK.bm25(["a"], docs, 1.2, 0.75);
+  const idf = Math.log(1 + (3 - 2 + 0.5) / 2.5), avg = 8 / 3;
+  close(x, idf * (1 / (1.2 * (0.25 + (0.75 * 2) / avg) + 1)));
+  close(y, idf * (2 / (1.2 * (0.25 + (0.75 * 4) / avg) + 2)));
+  assert.equal(z, 0);
+});
+
+test("ranks skip zeros and fusion rewards being high in either list", () => {
+  assert.deepEqual(LK.ranks([0.2, 0, 0.9]), [2, null, 1]);
+  const f = LK.fuse([[1, null, 2], [3, 1, null]]);
+  close(f[0], 1 / 61 + 1 / 63);
+  close(f[1], 1 / 61);
+  close(LK.cosine([1, 0, 0], [0, 2, 0]), 0);
+  close(LK.cosine([1, 2, 3], [2, 4, 6]), 1);
+});
