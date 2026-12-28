@@ -186,6 +186,17 @@ for tests in (20, 100, 500):
 
 <div class="quiz" data-quiz="evals"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Teams ask these to see whether you would ship on a hunch.</span><span lang="th">ทีมถามเรื่องนี้เพื่อดูว่าคุณจะปล่อยของด้วยความรู้สึกหรือเปล่า</span><span lang="zh">团队问这些，是想看你会不会凭感觉上线。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">The new prompt scores 75% and the old one 70% on 100 questions. Do you ship it?</span><span lang="th">พรอมต์ใหม่ได้ 75% พรอมต์เก่าได้ 70% จาก 100 คำถาม จะปล่อยใช้ไหม</span><span lang="zh">新提示在 100 道题上得 75%，旧的得 70%。你会上线吗？</span></summary>
+  <p><span lang="en">Not on that alone. Each score can be off by about 9 points, so a gap of 5 is well within the noise. I would look at the questions where the two disagree, add more of that kind, and check that nothing important got worse. If the change is cheap and safe, a small live trial settles it.</span><span lang="th">ยังไม่พอ แต่ละคะแนนคลาดได้ราว 9 แต้ม ช่องว่าง 5 จึงอยู่ในช่วงแกว่งปกติ ผมจะดูข้อที่สองแบบตอบต่างกัน เพิ่มคำถามแนวนั้น แล้วเช็กว่าไม่มีเรื่องสำคัญที่แย่ลง ถ้าเปลี่ยนแล้วเสี่ยงน้อย การลองกับผู้ใช้จริงกลุ่มเล็กจะให้คำตอบได้</span><span lang="zh">光凭这个不行。每个分数都可能偏差约 9 分，5 分的差距完全在波动范围内。我会看两者判断不同的那些题，补充更多同类题目，并确认没有重要的地方变差。如果改动成本低、风险小，小范围线上试验就能定论。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Zheng et al. <i>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.</i> NeurIPS 2023. <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a> <span lang="en">(position, length and self-preference of model judges)</span><span lang="th">(ความเอนเอียงของโมเดลที่ให้คะแนน เรื่องลำดับ ความยาว และชอบคำตอบตัวเอง)</span><span lang="zh">（模型评委对位置、长度和自己答案的偏好）</span></li>
