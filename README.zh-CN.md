@@ -33,6 +33,7 @@
 | 11 | [Token：模型读的不是字母，而是碎片](https://fournarin.github.io/llm-knobs/lessons/11-tokens/?lang=zh) | 为什么同一句话，用泰语可能比英语贵好几倍？ |
 | 12 | [注意力：一个词怎样看其他词](https://fournarin.github.io/llm-knobs/lessons/12-attention/?lang=zh) | 模型怎么知道同一个“它”，在这句指猫，在那句指街道？ |
 | 13 | [同时服务很多人](https://fournarin.github.io/llm-knobs/lessons/13-serving/?lang=zh) | 为什么聊天应用在高峰期会变慢？一块 GPU 能怎么应对？ |
+| 14 | [在上百万个向量里搜索](https://fournarin.github.io/llm-knobs/lessons/14-vector-search/?lang=zh) | 只看 1% 的文档，怎么还能找到对的那些？ |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="前前六节课各自的 3D 场景。">
