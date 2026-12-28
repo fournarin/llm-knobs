@@ -1,0 +1,44 @@
+// The "Check yourself" questions: complete in every language, one right option each,
+// and every number worked out again with the lesson's own maths.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const LK = require("../assets/math.js");
+
+const lessons = path.join(__dirname, "../lessons");
+for (const dir of fs.readdirSync(lessons)) {
+  const file = path.join(lessons, dir, "questions.js");
+  if (fs.existsSync(file)) require(file);
+}
+const Q = globalThis.QUESTIONS;
+const close = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b}`);
+
+const said = (x, where) => {
+  for (const lang of ["en", "th", "zh"]) assert.ok(x && x[lang] && x[lang].trim(), `${where}: missing ${lang}`);
+};
+
+for (const key in Q) {
+  Q[key].forEach((item, i) => {
+    test(`${key} question ${i + 1} is complete`, () => {
+      said(item.q, "question");
+      if (item.options) {
+        assert.equal(item.options.filter((o) => o.ok).length, 1);
+        item.options.forEach((o) => { said(o.text, "option"); said(o.why, "why"); });
+      } else {
+        said(item.unit, "unit"); said(item.working, "working");
+        item.slips.forEach((s) => {
+          said(s.say, "slip");
+          assert.ok(Math.abs(s.near - item.answer) > item.tol + (s.tol || 0), "a slip overlaps the right answer");
+        });
+      }
+    });
+  });
+}
+
+test("sampling answers", () => {
+  const p = [0.5, 0.3, 0.15, 0.05];
+  const keep = LK.topPMask(p, 0.9);
+  assert.equal(keep.filter(Boolean).length, Q.sampling[1].answer);
+  close(LK.renormalize(p, keep)[0] * 100, Q.sampling[2].answer, 0.05);
+});

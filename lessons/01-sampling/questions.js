@@ -1,0 +1,64 @@
+// Lesson 01 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.sampling = [
+    {
+      q: {
+        en: "You keep top-k at 3 and raise the temperature from 0.7 to 1.5. What changes?",
+        th: "ตั้ง top-k ไว้ที่ 3 แล้วเพิ่ม temperature จาก 0.7 เป็น 1.5 อะไรเปลี่ยนไป",
+        zh: "top-k 保持为 3，把 temperature 从 0.7 提高到 1.5，什么会变？",
+      },
+      options: [
+        {
+          text: { en: "Different tokens make it into the top 3", th: "token ที่ติด 3 อันดับแรกเปลี่ยนตัว", zh: "进入前 3 名的 token 换了" },
+          why: { en: "Dividing every score by the same number can't change who is ahead of whom.", th: "ทุกคะแนนถูกหารด้วยเลขเดียวกัน ใครนำใครอยู่ก็ยังเหมือนเดิม", zh: "所有分数除以同一个数，谁排在谁前面不会变。" },
+        },
+        {
+          text: { en: "The same 3 tokens stay, and their chances move closer together", th: "ยังเป็น 3 ตัวเดิม แต่โอกาสของแต่ละตัวเข้าใกล้กันมากขึ้น", zh: "还是那 3 个 token，但它们的概率更接近了" },
+          why: { en: "The order is fixed, so the same three survive. The gaps between their scores shrink, so the odds even out.", th: "ลำดับไม่เปลี่ยน ตัวที่รอดจึงเป็นชุดเดิม แต่ช่องว่างระหว่างคะแนนแคบลง โอกาสเลยใกล้กันขึ้น", zh: "顺序不变，所以留下的还是这三个；分数差距缩小，概率就更平均。" },
+          ok: true,
+        },
+        {
+          text: { en: "Nothing, because top-k already picked the tokens", th: "ไม่เปลี่ยนเลย เพราะ top-k เลือกไว้แล้ว", zh: "什么都不变，因为 top-k 已经选好了" },
+          why: { en: "top-k only decides who stays in. Temperature still sets the odds among those three.", th: "top-k ตัดสินแค่ว่าใครอยู่ต่อ ส่วนโอกาสของสามตัวนั้น temperature ยังเป็นคนกำหนด", zh: "top-k 只决定谁留下，这三个之间的概率仍由 temperature 决定。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "Four tokens have chances of 50%, 30%, 15% and 5%. With top-p = 0.9, how many stay?",
+        th: "token สี่ตัวมีโอกาส 50%, 30%, 15% และ 5% ถ้าตั้ง top-p = 0.9 จะเหลือกี่ตัว",
+        zh: "四个 token 的概率是 50%、30%、15% 和 5%。top-p = 0.9 时留下几个？",
+      },
+      unit: { en: "tokens", th: "ตัว", zh: "个" },
+      answer: 3, tol: 0,
+      working: {
+        en: "50 + 30 = 80%, still short. Adding the 15% one makes 95%, which passes 90%, so it stops there.",
+        th: "50 + 30 = 80% ยังไม่ถึง พอบวกตัว 15% เข้าไปได้ 95% เกิน 90% แล้ว จึงหยุดตรงนั้น",
+        zh: "50 + 30 = 80%，还不够；加上 15% 的那个是 95%，超过 90%，到此为止。",
+      },
+      slips: [
+        { near: 2, say: { en: "Two tokens only add up to 80%. top-p keeps going until the total reaches 90%.", th: "สองตัวรวมกันได้แค่ 80% top-p จะเก็บต่อจนผลรวมถึง 90%", zh: "两个加起来只有 80%，top-p 会一直加到总和达到 90%。" } },
+        { near: 4, say: { en: "After three tokens the total is already 95%, so there is no need for the fourth.", th: "แค่สามตัวก็ได้ 95% แล้ว ไม่ต้องใช้ตัวที่สี่", zh: "三个加起来已经有 95%，不需要第四个。" } },
+      ],
+    },
+    {
+      q: {
+        en: "Same four tokens, and the 5% one is gone. What is the top token's chance now?",
+        th: "token ชุดเดิม ตัว 5% ถูกตัดไปแล้ว ตอนนี้ตัวอันดับหนึ่งมีโอกาสเท่าไหร่",
+        zh: "还是这四个 token，5% 的那个被去掉了。现在第一名的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 52.6, tol: 0.7,
+      working: {
+        en: "The survivors are scaled up so they add to 100% again: 50 / 95 = 52.6%.",
+        th: "ตัวที่รอดถูกขยายให้รวมกันได้ 100% เหมือนเดิม 50 / 95 = 52.6%",
+        zh: "留下的会按比例放大，重新加起来等于 100%：50 / 95 = 52.6%。",
+      },
+      slips: [
+        { near: 50, say: { en: "That was its chance before the cut. The three survivors only add up to 95% now, and they have to make 100%.", th: "นั่นคือโอกาสก่อนตัด ตอนนี้สามตัวที่เหลือรวมกันได้แค่ 95% ต้องขยายให้เต็ม 100%", zh: "那是去掉之前的概率。留下的三个现在只有 95%，要重新凑成 100%。" } },
+        { near: 55, say: { en: "The missing 5% isn't handed to the winner. It is shared out in proportion.", th: "5% ที่หายไปไม่ได้ยกให้ตัวอันดับหนึ่งคนเดียว แต่แบ่งตามสัดส่วน", zh: "少掉的 5% 不是全给第一名，而是按比例分给大家。" } },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);
