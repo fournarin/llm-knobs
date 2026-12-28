@@ -336,4 +336,10 @@ window.GLOSSARY = [
     th: { match: ["mask"], def: "กฎที่ซ่อนคำที่อยู่ข้างหลังระหว่างทำ attention โดยให้คะแนนเป็นลบอนันต์" },
     zh: { match: ["遮罩"], def: "在注意力中挡住后面词的规则：把它们的分数设为负无穷。" },
   },
+  {
+    id: "dotproduct", at: "12-attention", name: { en: "Dot product", th: "Dot product", zh: "点积（dot product）" },
+    en: { match: ["number by number"], def: "Multiply two lists of numbers place by place and add up the results. It is large when both point the same way." },
+    th: { match: ["คูณกับ key ของแต่ละคำทีละตัวเลข"], def: "เอาตัวเลขสองชุดมาคูณกันทีละตำแหน่งแล้วบวกรวม ค่าจะมากเมื่อทั้งสองชี้ไปทางเดียวกัน" },
+    zh: { match: ["逐个数相乘再相加"], def: "两串数字对应位置相乘再相加。方向一致时数值就大。" },
+  },
 ];
