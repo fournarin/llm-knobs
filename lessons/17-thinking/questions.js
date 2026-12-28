@@ -37,5 +37,22 @@
         { near: 100, say: { en: "Five tries at 20% don't add up like that. They can all fail.", th: "20% ห้าครั้งไม่ได้บวกกันแบบนั้น มันพลาดหมดได้", zh: "五次 20% 不能这样相加，它们可能全部失败。" } },
       ],
     },
+    {
+      q: {
+        en: "One try writes 1,500 tokens at $10 per million. You use 10 tries for each of 2,000 questions a day. What does a day cost?",
+        th: "ลองหนึ่งครั้งเขียน 1,500 token ราคา $10 ต่อล้าน token ใช้ 10 ครั้งต่อคำถาม วันละ 2,000 คำถาม ค่าใช้จ่ายต่อวันเท่าไหร่",
+        zh: "一次尝试写 1,500 个 token，每百万 $10。每天 2,000 个问题，每题试 10 次，一天花多少？",
+      },
+      unit: { en: "dollars", th: "ดอลลาร์", zh: "美元" },
+      answer: 300, tol: 1, calc: () => 1500 * 10 * 2000 * 10 / 1e6,
+      working: {
+        en: "30 million tokens a day at $10 per million is $300. A single try would be $30.",
+        th: "วันละ 30 ล้าน token ล้านละ $10 เป็น $300 ถ้าลองครั้งเดียวจะเป็น $30",
+        zh: "每天 3,000 万 token，每百万 $10，共 $300。只试一次是 $30。",
+      },
+      slips: [
+        { near: 30, say: { en: "That is for one try per question.", th: "นั่นคือลองข้อละครั้งเดียว", zh: "那是每题只试一次的价格。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
