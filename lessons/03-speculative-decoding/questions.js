@@ -165,5 +165,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Each drafted token passes 80% of the time. How often do all 4 drafts in a round pass?",
+        th: "token ที่ร่างแต่ละตัวผ่าน 80% ของครั้ง ร่างครบ 4 ตัวแล้วผ่านหมดบ่อยแค่ไหน",
+        zh: "每个草稿 token 有 80% 的机会通过。一轮 4 个全部通过的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 41, tol: 0.6, calc: () => 0.8 ** 4 * 100,
+      working: {
+        en: "All four have to pass in a row: 0.8 × 0.8 × 0.8 × 0.8 = 41%.",
+        th: "ต้องผ่านติดกันทั้งสี่ 0.8 × 0.8 × 0.8 × 0.8 = 41%",
+        zh: "四个要连续通过：0.8 × 0.8 × 0.8 × 0.8 = 41%。",
+      },
+      slips: [
+        { near: 80, say: { en: "That is the chance for one token.", th: "นั่นคือโอกาสของตัวเดียว", zh: "那是一个 token 的概率。" } },
+        { near: 20, say: { en: "Chances multiply, they aren't subtracted one by one.", th: "โอกาสต้องคูณกัน ไม่ใช่ลบออกทีละตัว", zh: "概率要相乘，不是一个个减。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
