@@ -82,5 +82,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Your bot must answer with an order number and a delivery date. What is the first check to build?",
+        th: "บอตของคุณต้องตอบพร้อมเลขคำสั่งซื้อและวันส่ง ควรทำการตรวจแบบไหนก่อน",
+        zh: "你的机器人回答时必须带订单号和送达日期。先做哪种检查？",
+      },
+      options: [
+        {
+          text: { en: "A model that rates each answer from 1 to 10", th: "โมเดลที่ให้คะแนนแต่ละคำตอบ 1 ถึง 10", zh: "让模型给每个回答打 1 到 10 分" },
+          why: { en: "It costs money, drifts, and a 7 doesn't tell you that the date is missing.", th: "เสียเงิน ให้คะแนนไม่คงที่ และเลข 7 ไม่ได้บอกว่าวันที่หายไป", zh: "要花钱、会飘，而且一个 7 分并不能告诉你缺了日期。" },
+        },
+        {
+          text: { en: "A program that looks up both in the answer and compares them with the database", th: "โปรแกรมที่หาทั้งสองอย่างในคำตอบแล้วเทียบกับฐานข้อมูล", zh: "用程序在回答里找出两者，并和数据库比对" },
+          why: { en: "It is exact, instant and free to repeat. Keep the model judge for tone.", th: "แม่น เร็ว และทำซ้ำได้ฟรี เก็บโมเดลให้คะแนนไว้ดูเรื่องน้ำเสียง", zh: "精确、即时、可免费重复。语气之类再交给模型评委。" },
+          ok: true,
+        },
+        {
+          text: { en: "Asking users to rate the chat", th: "ให้ผู้ใช้ให้คะแนนแชต", zh: "请用户给对话打分" },
+          why: { en: "Useful later, but few people answer, and they can't know that the date was wrong.", th: "มีประโยชน์ทีหลัง แต่คนตอบน้อย และเขาไม่รู้ว่าวันที่ผิด", zh: "以后有用，但回复的人少，他们也不知道日期错了。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
