@@ -91,5 +91,12 @@
     zh: "从这里开始：多合并几对，看碎片变大。",
   }, $("#tokBench"));
 
+  Predict.create($("#guess"), "tokens", {
+    q: { en: "A tokenizer learned from English text only. You give it “แมว” (cat in Thai, three characters). How many tokens?", th: "tokenizer ตัวหนึ่งเรียนจากข้อความอังกฤษล้วน คุณใส่คำว่า “แมว” ซึ่งมีสามตัวอักษร จะได้กี่ token", zh: "某个 tokenizer 只从英语文本学习。给它“แมว”（泰语的“猫”，三个字符），会得到几个 token？" },
+    options: [{ en: "1", th: "1", zh: "1" }, { en: "3", th: "3", zh: "3" }, { en: "9", th: "9", zh: "9" }],
+    answer: 2,
+    why: { en: "Each Thai character is stored as three bytes, and this tokenizer never saw them side by side, so nothing was joined: 3 × 3 = 9. “cat” is one token. Pick the Thai sentence below and see.", th: "ตัวอักษรไทยหนึ่งตัวเก็บเป็นสามไบต์ และ tokenizer นี้ไม่เคยเห็นไบต์พวกนี้อยู่ติดกันเลยไม่ได้รวมอะไรไว้ 3 × 3 = 9 ส่วน “cat” ใช้แค่หนึ่ง token ลองเลือกประโยคไทยด้านล่างดู", zh: "每个泰文字符存成三个字节，而这个 tokenizer 从没见过它们挨在一起，所以什么都没合并：3 × 3 = 9。“cat”只要一个 token。在下面选泰语句子看看。" },
+  });
+
   show();
 })();
