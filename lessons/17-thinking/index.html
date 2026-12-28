@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,58 @@
   </ul>
   <p><span lang="en">Lessons 1 (sampling) and 10 (measuring a prompt) help.</span><span lang="th">บทที่ 1 (การสุ่ม token) กับบทที่ 10 (วัดผลพรอมต์) ช่วยให้ง่ายขึ้น</span><span lang="zh">学过第 1 课（采样）和第 10 课（衡量提示）会更轻松。</span></p>
 </div>
+
+<section class="bench" data-share id="thinkBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Ask the same question many times</span><span lang="th">ถามคำถามเดิมหลายรอบ</span><span lang="zh">同一个问题问很多遍</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tRight:right:ถูก:正确,#tCost:tokens:token:token">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="tries"><span lang="en">tries</span><span lang="th">จำนวนครั้ง</span><span lang="zh">尝试次数</span> <output id="triesOut"></output></label>
+          <input id="tries" type="range" min="1" max="25" step="1" value="5">
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">the final answer is</span><span lang="th">คำตอบสุดท้ายมาจาก</span><span lang="zh">最终答案来自</span></label>
+          <div class="seg" id="how"><button data-v="vote" aria-pressed="true"><span lang="en">the most common</span><span lang="th">คำตอบที่ซ้ำมากสุด</span><span lang="zh">最常见的</span></button><button data-v="check" aria-pressed="false"><span lang="en">what a checker accepts</span><span lang="th">ตัวที่ผู้ตรวจยอมรับ</span><span lang="zh">检查器认可的</span></button></div>
+        </div>
+        <div class="control">
+          <label for="skill"><span lang="en">right on a single try</span><span lang="th">ถูกเมื่อลองครั้งเดียว</span><span lang="zh">单次答对率</span> <output id="skillOut"></output></label>
+          <input id="skill" type="range" min="10" max="90" step="5" value="45">
+        </div>
+        <div class="control" data-short="wrong tries|ครั้งที่ผิด|答错时">
+          <label><span lang="en">wrong tries</span><span lang="th">ครั้งที่ผิด</span><span lang="zh">答错时</span></label>
+          <div class="seg" id="wrong"><button data-v="spread" aria-pressed="true"><span lang="en">all differ</span><span lang="th">ผิดไม่ซ้ำกัน</span><span lang="zh">各不相同</span></button><button data-v="same" aria-pressed="false"><span lang="en">share one mistake</span><span lang="th">ผิดเรื่องเดียวกัน</span><span lang="zh">犯同一个错</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="gain" width="100%" role="img" aria-label="Chance of a right final answer for one to 25 tries"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">your choice</span><span lang="th">แบบที่คุณเลือก</span><span lang="zh">你的选择</span></span>
+        <span><i style="background:#6f86b8"></i><span lang="en">the other way</span><span lang="th">อีกแบบ</span><span lang="zh">另一种</span></span>
+        <span><i style="background:var(--faint)"></i><span lang="en">one try</span><span lang="th">ลองครั้งเดียว</span><span lang="zh">只试一次</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">chance the final answer is right</span><span lang="th">โอกาสที่คำตอบสุดท้ายถูก</span><span lang="zh">最终答案正确的概率</span></small><b id="tRight"></b></div>
+        <div class="stat"><small><span lang="en">compared with one try</span><span lang="th">เทียบกับลองครั้งเดียว</span><span lang="zh">与只试一次相比</span></small><b id="tGain"></b></div>
+        <div class="stat"><small><span lang="en">tokens written</span><span lang="th">token ที่เขียน</span><span lang="zh">写出的 token</span></small><b id="tCost"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The chances are worked out exactly from your settings, for tries that don't influence each other. Real tries are less independent, so real gains level off sooner. The checker here accepts 90% of right answers and 10% of wrong ones. One try is counted as 800 tokens.</span>
+      <span lang="th">โอกาสเหล่านี้คำนวณตรงจากค่าที่ตั้งไว้ โดยถือว่าแต่ละครั้งไม่มีผลต่อกัน ของจริงเป็นอิสระน้อยกว่านี้ ผลที่ได้จึงนิ่งเร็วกว่า ผู้ตรวจในหน้านี้ยอมรับคำตอบที่ถูก 90% และคำตอบที่ผิด 10% นับว่าลองหนึ่งครั้งใช้ 800 token</span>
+      <span lang="zh">概率按你的设置精确计算，假设各次尝试互不影响。真实的尝试没那么独立，所以收益会更早见顶。这里的检查器接受 90% 的正确答案和 10% 的错误答案。每次尝试按 800 个 token 计。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="room-to-think"><span lang="en">Room to think</span><span lang="th">ที่ว่างให้คิด</span><span lang="zh">给思考留空间</span></h2>
 

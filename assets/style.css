@@ -1123,3 +1123,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 .json-out span.after { opacity: 0.5; }
 .json-out span.end { padding: 3px 6px; color: var(--faint); font-size: 12px; }
 .json-out span.end.at { color: #1a0a02; }
+/* lesson 17 */
+.scene.paths { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 30%, #0f101b, #06060b 72%); }
+@media (max-width: 560px) { .scene.paths { aspect-ratio: 1 / 1; } }
