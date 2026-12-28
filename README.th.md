@@ -33,6 +33,7 @@
 | 11 | [Token: ชิ้นส่วนที่โมเดลอ่านแทนตัวอักษร](https://fournarin.github.io/llm-knobs/lessons/11-tokens/?lang=th) | ทำไมประโยคเดียวกันภาษาไทยถึงแพงกว่าภาษาอังกฤษได้หลายเท่า |
 | 12 | [Attention: คำหนึ่งมองคำอื่นยังไง](https://fournarin.github.io/llm-knobs/lessons/12-attention/?lang=th) | โมเดลรู้ได้ยังไงว่า “it” คือแมวในประโยคหนึ่ง แต่เป็นถนนในอีกประโยค |
 | 13 | [ให้บริการหลายคนพร้อมกัน](https://fournarin.github.io/llm-knobs/lessons/13-serving/?lang=th) | ทำไมแอปแชตถึงช้าตอนคนเยอะ แล้ว GPU ตัวเดียวช่วยอะไรได้บ้าง |
+| 14 | [ค้นหาเวกเตอร์เป็นล้าน](https://fournarin.github.io/llm-knobs/lessons/14-vector-search/?lang=th) | ทำไมค้นแค่ 1% ของเอกสารแล้วยังเจออันที่ใช่ |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
