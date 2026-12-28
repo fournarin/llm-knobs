@@ -215,6 +215,26 @@ refused: impossible temperature
 {'city': 'Atlantis', 'temp': None}</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Only “yes”, “no” and “unsure” are allowed. Given the letters written so far, print which letters may come next.</span><span lang="th">อนุญาตแค่ “yes”, “no” และ “unsure” จากตัวอักษรที่เขียนมาแล้ว พิมพ์ว่าตัวถัดไปเป็นอะไรได้บ้าง</span><span lang="zh">只允许“yes”“no”“unsure”。根据已写的字母，打印下一个字母可以是什么。</span></summary>
+  <p><span lang="en">Keep the words that start with what is written, and look at the letter that follows.</span><span lang="th">เก็บคำที่ขึ้นต้นด้วยสิ่งที่เขียนแล้ว แล้วดูตัวอักษรถัดไป</span><span lang="zh">保留以已写内容开头的词，再看后面那个字母。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">words = ["yes", "no", "unsure"]
+
+def may_follow(written):
+    fits = [w for w in words if w.startswith(written)]
+    return sorted({w[len(written)] if len(w) &gt; len(written) else "(end)" for w in fits})
+
+for written in ("", "u", "ye", "no", "maybe"):
+    print(repr(written), may_follow(written))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">'' ['n', 'u', 'y']
+'u' ['n']
+'ye' ['s']
+'no' ['(end)']
+'maybe' []</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
