@@ -72,5 +72,27 @@
         { near: 6, say: { en: "Close: 0.5⁶ is still 1.6%.", th: "เกือบแล้ว 0.5⁶ ยังเป็น 1.6%", zh: "很接近：0.5⁶ 仍有 1.6%。" } },
       ],
     },
+    {
+      q: {
+        en: "Twenty samples all give the same answer. What do you know?",
+        th: "ตัวอย่างยี่สิบครั้งให้คำตอบเดียวกันหมด คุณรู้อะไร",
+        zh: "二十次采样都给出同一个答案，你知道了什么？",
+      },
+      options: [
+        {
+          text: { en: "The answer is almost certainly right", th: "คำตอบถูกแทบแน่นอน", zh: "答案几乎肯定正确" },
+          why: { en: "It may be a mistake the model makes every time.", th: "อาจเป็นความผิดที่โมเดลทำทุกครั้ง", zh: "也许是模型每次都犯的错误。" },
+        },
+        {
+          text: { en: "The model is consistent, and whether it is right needs another check", th: "โมเดลสม่ำเสมอ ส่วนถูกไหมต้องตรวจด้วยวิธีอื่น", zh: "模型很稳定，至于对不对还需要别的检查" },
+          why: { en: "Agreement among copies of one model is not twenty opinions.", th: "ความเห็นตรงกันของโมเดลตัวเดียวไม่ใช่ความเห็นยี่สิบคน", zh: "同一个模型的二十份拷贝意见一致，并不等于二十个人的意见。" },
+          ok: true,
+        },
+        {
+          text: { en: "The temperature must be zero", th: "temperature ต้องเป็นศูนย์แน่", zh: "温度一定是零" },
+          why: { en: "Possible, but an easy question gives the same picture at any temperature.", th: "เป็นไปได้ แต่คำถามง่าย ๆ ก็ให้ผลแบบนี้ที่ temperature ใดก็ได้", zh: "有可能，但简单的问题在任何温度下都会这样。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
