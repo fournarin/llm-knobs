@@ -25,6 +25,8 @@
     write(key, saved) { try { localStorage.setItem("llm-knobs-quiz-" + key, JSON.stringify(saved)); } catch (e) {} },
   };
 
+  const FIRST = 3;
+
   // key: where to keep the results, or null for a one-off round.
   // opts.from(i): a link to show under question i. opts.solved(i, how): called when it is solved.
   // opts.again(): replaces the "Do them again" button's own reset.
@@ -33,6 +35,8 @@
     let saved = key ? results.read(key) : {};
     const save = () => { if (key) results.write(key, saved); };
     const paints = [];
+    // a lesson shows its first few questions; the rest wait behind a button
+    let all = !key || list.length <= FIRST + 1 || Object.keys(saved).some((i) => i >= FIRST);
 
     function solved(i, tries) {
       if (saved[i]) return;
@@ -116,7 +120,7 @@
         const paint = (item.options ? choice : number)(item, i, li);
         const from = opts.from && opts.from(i);
         if (from) { const p = make("p", "quiz-from"); p.appendChild(from); li.appendChild(p); }
-        paints.push(() => { q.textContent = t(item.q); if (from) from.parentNode.hidden = !saved[i]; paint(); });
+        paints.push(() => { li.hidden = !all && i >= FIRST; q.textContent = t(item.q); if (from) from.parentNode.hidden = !saved[i]; paint(); });
       });
       const foot = make("div", "quiz-foot"), score = make("span"), again = make("button", "quiz-show");
       again.type = "button";
@@ -125,14 +129,20 @@
         saved = {}; save(); build(); document.dispatchEvent(new CustomEvent("quizchange")); host.querySelector("button, input").focus();
       });
       foot.append(score, again);
-      host.append(ol, foot);
+      const more = make("button", "btn quiz-more");
+      more.type = "button";
+      more.addEventListener("click", () => { all = true; paintAll(); ol.children[FIRST].querySelector("button, input").focus({ preventScroll: true }); });
+      host.append(ol, foot, more);
       paints.push(() => {
-        const n = list.filter((x, i) => saved[i]).length, first = list.filter((x, i) => saved[i] === "first").length;
-        foot.hidden = n < list.length;
+        const shown = all ? list : list.slice(0, FIRST), total = shown.length, rest = list.length - total;
+        const n = shown.filter((x, i) => saved[i]).length, first = shown.filter((x, i) => saved[i] === "first").length;
+        foot.hidden = n < total;
+        more.hidden = all;
+        more.textContent = t({ en: rest + " more questions", th: "มีโจทย์อีก " + rest + " ข้อ", zh: "还有 " + rest + " 道题" });
         score.textContent = t({
-          en: first === list.length ? "All " + list.length + " right on the first try." : "All " + list.length + " solved, " + first + " on the first try.",
-          th: first === list.length ? "ถูกทั้ง " + list.length + " ข้อตั้งแต่ครั้งแรก" : "ทำได้ครบ " + list.length + " ข้อ ถูกตั้งแต่ครั้งแรก " + first + " ข้อ",
-          zh: first === list.length ? list.length + " 题全部一次答对。" : list.length + " 题都做出来了，其中 " + first + " 题一次答对。",
+          en: first === total ? "All " + total + " right on the first try." : "All " + total + " solved, " + first + " on the first try.",
+          th: first === total ? "ถูกทั้ง " + total + " ข้อตั้งแต่ครั้งแรก" : "ทำได้ครบ " + total + " ข้อ ถูกตั้งแต่ครั้งแรก " + first + " ข้อ",
+          zh: first === total ? total + " 题全部一次答对。" : total + " 题都做出来了，其中 " + first + " 题一次答对。",
         });
         again.textContent = opts.again ? t({ en: "Give me another round", th: "ขออีกชุด", zh: "再来一组" }) : t({ en: "Do them again", th: "ทำใหม่อีกรอบ", zh: "再做一遍" });
       });
