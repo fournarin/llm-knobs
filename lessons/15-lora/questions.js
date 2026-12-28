@@ -36,5 +36,22 @@
         { near: 0.5, say: { en: "Count both strips.", th: "นับทั้งสองแถบ", zh: "两条都要算。" } },
       ],
     },
+    {
+      q: {
+        en: "A LoRA has 12 million numbers, stored in 2 bytes each. How big is the file?",
+        th: "LoRA มีตัวเลข 12 ล้านตัว เก็บตัวละ 2 ไบต์ ไฟล์ใหญ่เท่าไหร่",
+        zh: "一个 LoRA 有 1,200 万个数，每个 2 字节。文件多大？",
+      },
+      unit: { en: "MB", th: "MB", zh: "MB" },
+      answer: 24, tol: 0.1, calc: () => 12e6 * 2 / 1e6,
+      working: {
+        en: "12 million × 2 bytes = 24 MB. The 14 GB base model isn't in the file, so whoever loads it needs exactly the same base.",
+        th: "12 ล้าน × 2 ไบต์ = 24 MB โมเดลฐาน 14 GB ไม่ได้อยู่ในไฟล์ คนที่โหลดไปใช้จึงต้องมีโมเดลฐานตัวเดียวกันเป๊ะ",
+        zh: "1,200 万 × 2 字节 = 24 MB。14 GB 的基础模型不在文件里，所以加载的人必须有完全相同的基础模型。",
+      },
+      slips: [
+        { near: 6, say: { en: "Multiply by the bytes, don't divide.", th: "ต้องคูณจำนวนไบต์ ไม่ใช่หาร", zh: "应该乘以字节数，不是除。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
