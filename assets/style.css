@@ -1129,3 +1129,14 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 /* lesson 18 */
 .scene.card3d { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 35%, #0f111c, #06060b 72%); }
 @media (max-width: 560px) { .scene.card3d { aspect-ratio: 1 / 1; } }
+/* cheat sheet */
+.cheat { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: 14px; }
+.cheat li { display: flex; flex-direction: column; gap: 10px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.02); }
+.cheat h2 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+.cheat h2 a { color: var(--ink); text-decoration: none; }
+.cheat h2 a:hover { color: var(--accent-ink); }
+.cheat h2 .n { margin-right: 6px; font: 600 12px var(--mono); color: var(--accent-ink); }
+.cheat p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+.cheat code { align-self: flex-start; white-space: normal; max-width: 100%; padding: 7px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.cheat p.rule { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+@media print { .cheat { grid-template-columns: 1fr 1fr; gap: 8px; } .cheat li { padding: 12px; background: #fff; break-inside: avoid; } }
