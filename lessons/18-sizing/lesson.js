@@ -111,5 +111,12 @@
     zh: "从这里开始：选想用的模型，再选你的显卡。",
   }, $("#sizeBench"));
 
+  Predict.create($("#guess"), "sizing", {
+    q: { en: "Roughly how much memory do the weights of a 14B model take in 4 bits?", th: "น้ำหนักของโมเดล 14B แบบ 4 bit ใช้ memory ราวเท่าไหร่", zh: "14B 模型用 4 位存储，权重大约占多少显存？" },
+    options: [{ en: "About 7 GB", th: "ราว 7 GB", zh: "约 7 GB" }, { en: "About 14 GB", th: "ราว 14 GB", zh: "约 14 GB" }, { en: "About 56 GB", th: "ราว 56 GB", zh: "约 56 GB" }],
+    answer: 0,
+    why: { en: "14 billion weights × half a byte = 7 GB. With the cache on top it runs on a 12 GB card.", th: "14 พันล้านน้ำหนัก × ครึ่งไบต์ = 7 GB บวก cache แล้วก็ยังรันบนการ์ด 12 GB ได้", zh: "140 亿个权重 × 半个字节 = 7 GB，加上缓存也能在 12 GB 的卡上运行。" },
+  });
+
   show();
 })();
