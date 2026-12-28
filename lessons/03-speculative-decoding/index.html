@@ -249,6 +249,10 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
   <summary><span lang="en">Can you speculate without a second model?</span><span lang="th">ทำ speculative decoding โดยไม่มีโมเดลที่สองได้ไหม</span><span lang="zh">没有第二个模型也能投机解码吗？</span></summary>
   <p><span lang="en">Yes. When the answer copies from the prompt, as in editing code or summarising a contract, you can guess that the last few words will continue the way they did earlier in the text. Those guesses are nearly free, and the check stays the same, so a bad guess costs little and never changes the output odds.</span><span lang="th">ได้ ถ้าคำตอบลอกจากพรอมต์ เช่น แก้โค้ดหรือสรุปสัญญา เราทายได้ว่าคำสองสามคำล่าสุดจะต่อเหมือนที่เคยปรากฏก่อนหน้านี้ การทายแบบนี้แทบไม่เสียอะไร และการตรวจยังเหมือนเดิม ทายผิดจึงเสียน้อยและไม่เปลี่ยนโอกาสของผลลัพธ์</span><span lang="zh">可以。当回答会照抄提示里的内容时，比如改代码或总结合同，可以猜最近几个词会像前文那样接下去。这种猜测几乎不花钱，检查方式不变，猜错代价很小，也不会改变输出的概率。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What changes for a user who watches the text appear?</span><span lang="th">คนที่นั่งดูข้อความไหลออกมาจะเห็นอะไรต่างไป</span><span lang="zh">对看着文字逐渐出现的用户来说，有什么不同？</span></summary>
+  <p><span lang="en">The text comes in small bursts instead of one token at a time: a round may bring five tokens, the next only one. The total is faster, but the rhythm is uneven, so some interfaces smooth it out. The first token is not faster, because prefill still has to happen, for both models.</span><span lang="th">ข้อความจะมาเป็นช่วงสั้น ๆ แทนที่จะมาทีละตัว รอบหนึ่งอาจได้ห้า token รอบถัดไปได้ตัวเดียว รวมแล้วเร็วขึ้นแต่จังหวะไม่สม่ำเสมอ บางหน้าจอจึงช่วยเกลี่ยให้เนียน ส่วน token แรกไม่ได้เร็วขึ้น เพราะยังต้อง prefill และต้องทำทั้งสองโมเดล</span><span lang="zh">文字会一小段一小段地出现，而不是一个一个来：这一轮可能有五个 token，下一轮只有一个。总体更快，但节奏不均匀，有些界面会做平滑。首个 token 不会更快，因为 prefill 仍然要做，而且两个模型都要做。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
