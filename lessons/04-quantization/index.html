@@ -180,6 +180,31 @@ print(quantize(group))</pre>
 ([7, 0, 0, -1, 0, 0], [6.0, 0.0, 0.0, -0.86, 0.0, 0.0])</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Quantize the same six weights to 8, 6, 4 and 3 bits and print the average error of each.</span><span lang="th">ทำ quantization กับน้ำหนักหกตัวเดิมที่ 8, 6, 4 และ 3 bit แล้วพิมพ์ค่าผิดพลาดเฉลี่ยของแต่ละแบบ</span><span lang="zh">把同样六个权重量化到 8、6、4、3 位，分别打印平均误差。</span></summary>
+  <p><span lang="en">Turn the codes back into weights and average the distance to the originals. Expect the error to roughly double with each bit you take away.</span><span lang="th">แปลงโค้ดกลับเป็นน้ำหนัก แล้วเฉลี่ยระยะห่างจากของเดิม ลดหนึ่ง bit ค่าผิดพลาดจะเพิ่มราวสองเท่า</span><span lang="zh">把代码还原成权重，求与原值差距的平均。每少一位，误差大约翻倍。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def error(weights, bits):
+    steps = 2 ** (bits - 1) - 1
+    scale = max(abs(w) for w in weights) / steps
+    back = [round(w / scale) * scale for w in weights]
+    return sum(abs(a - b) for a, b in zip(weights, back)) / len(weights)
+
+group = [0.31, -0.12, 0.08, -0.45, 0.22, 0.05]
+for bits in (8, 6, 4, 3):
+    print(bits, "bits:", f"{error(group, bits):.4f}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">8 bits: 0.0007
+6 bits: 0.0041
+4 bits: 0.0129
+3 bits: 0.0383</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="quantization"></div>
 
