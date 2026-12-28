@@ -217,11 +217,8 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 }
 .btn:hover { border-color: rgba(255, 255, 255, 0.26); background: rgba(255, 255, 255, 0.08); color: var(--ink); }
 .btn:active { transform: translateY(1px); }
-.btn.primary {
-  background: linear-gradient(180deg, #ff8a4c, var(--accent)); border-color: rgba(255, 160, 110, 0.6); color: #1a0a03;
-  box-shadow: 0 0 0 1px rgba(255, 107, 44, 0.35), 0 8px 28px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-.btn.primary:hover { background: linear-gradient(180deg, #ff9a62, #ff7a3d); color: #1a0a03; box-shadow: 0 0 0 1px rgba(255, 107, 44, 0.5), 0 10px 34px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.btn.primary { background: var(--accent-ink); border-color: transparent; color: #1a0a03; }
+.btn.primary:hover { background: #ffb07c; border-color: transparent; color: #1a0a03; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 7px 10px; }
 .btn.ghost:hover { color: var(--ink); background: var(--surface-2); }
 .btn:disabled { opacity: .4; cursor: default; transform: none; }
@@ -232,7 +229,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 .stat { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; }
 .stat small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .stat b { display: block; font: 650 24px/1.2 var(--display); letter-spacing: -0.025em; font-variant-numeric: tabular-nums; margin-top: 5px; }
-.stat.hot b { color: var(--accent-ink); text-shadow: 0 0 18px rgba(255, 107, 44, 0.35); }
+.stat.hot b { color: var(--accent-ink); }
 
 .formula { font: 13px/1.95 var(--mono); color: var(--ink-2); overflow-x: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .formula .hl { color: var(--accent-ink); font-weight: 600; }
@@ -350,7 +347,7 @@ footer.bottom a { color: var(--ink-2); }
   border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
   transition: border-color .25s, transform .25s var(--ease), box-shadow .25s;
 }
-.card:hover { border-color: rgba(255, 107, 44, 0.4); transform: translateY(-3px); box-shadow: 0 24px 60px -30px var(--accent-glow); color: var(--ink); }
+.card:hover { border-color: rgba(255, 255, 255, 0.24); color: var(--ink); }
 .card .thumb { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--line); background: radial-gradient(100% 120% at 50% 0%, #151520, #08080c); }
 .card .thumb svg, .card .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .card .thumb { overflow: hidden; }
