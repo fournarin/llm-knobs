@@ -113,5 +113,12 @@
     zh: "从这里开始：一组一组地多打开。",
   }, $("#vecBench"));
 
+  Predict.create($("#guess"), "vectors", {
+    q: { en: "1,000 points are sorted into 30 groups. A search opens only the group nearest to the question. How many of the ten closest points does it find, on average?", th: "จุด 1,000 จุดถูกจัดเป็น 30 กลุ่ม การค้นเปิดเฉพาะกลุ่มที่ใกล้คำถามที่สุด โดยเฉลี่ยจะเจอกี่จุดจากสิบจุดที่ใกล้ที่สุด", zh: "1,000 个点分成 30 组，搜索只打开离问题最近的一组。平均能找到最近十个里的几个？" },
+    options: [{ en: "About 1", th: "ราว 1 จุด", zh: "约 1 个" }, { en: "About 7", th: "ราว 7 จุด", zh: "约 7 个" }, { en: "All 10", th: "ครบ 10 จุด", zh: "全部 10 个" }],
+    answer: 1,
+    why: { en: "It looks at a few percent of the points and gets most of the answer, because close points tend to share a group. The rest sit just over a border.", th: "มันดูแค่ไม่กี่เปอร์เซ็นต์ของจุดแต่ได้คำตอบส่วนใหญ่ เพราะจุดที่ใกล้กันมักอยู่กลุ่มเดียวกัน ที่เหลืออยู่เลยขอบไปนิดเดียว", zh: "只看了百分之几的点就拿到大半答案，因为相近的点往往同组。其余的刚好在边界另一侧。" },
+  });
+
   show();
 })();
