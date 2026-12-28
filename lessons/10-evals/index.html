@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 · Evals you can trust · llm-knobs</title>
+<meta name="description" content="A new prompt scores 75% and the old one 70%. Is it better, or was it lucky? Set the number of tests and see how often the worse one wins, how wide the margin is, and what an unreliable judge does to it.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="10 · Evals you can trust · llm-knobs">
+<meta property="og:description" content="A new prompt scores 75% and the old one 70%. Is it better, or was it lucky? Set the number of tests and see how often the worse one wins, how wide the margin is, and what an unreliable judge does to it.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/10-evals/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/10.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/10-evals/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 10</span><span lang="th">บทที่ 10</span><span lang="zh">第 10 课</span></p>
+<h1><span lang="en">Evals: is it better, or was it lucky?</span><span lang="th">Evals: ดีขึ้นจริงหรือแค่โชคดี</span><span lang="zh">评测：是真的更好，还是运气好？</span></h1>
+<p class="lede">
+  <span lang="en">You change a prompt and the score goes from 70% to 75%. Before you ship it, ask what would happen if you ran the test again with other questions. With few tests, scores jump around by more than most improvements are worth. Here you know which version is better, so you can count how often a test gets it wrong.</span>
+  <span lang="th">คุณแก้พรอมต์แล้วคะแนนขึ้นจาก 70% เป็น 75% ก่อนจะปล่อยใช้ ลองถามตัวเองว่าถ้าทดสอบใหม่ด้วยคำถามชุดอื่นจะได้เท่าเดิมไหม ถ้าเทสต์น้อย คะแนนจะแกว่งมากกว่าที่พรอมต์ดีขึ้นจริงเสียอีก ในหน้านี้เรารู้อยู่แล้วว่าแบบไหนดีกว่า จึงนับได้ว่าการทดสอบบอกผิดบ่อยแค่ไหน</span>
+  <span lang="zh">你改了提示，分数从 70% 升到 75%。上线之前先想想：换一批问题再测一次，结果会怎样？测试题少的时候，分数的波动比大多数改进还大。在这里你已经知道哪个版本更好，所以可以数一数测试有多常判断错。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Say how far a score could be off, from the number of tests</span><span lang="th">บอกได้ว่าคะแนนอาจคลาดไปแค่ไหน จากจำนวนเทสต์</span><span lang="zh">根据测试数量说出分数可能偏多少</span></li>
+    <li><span lang="en">Choose how many tests a decision needs</span><span lang="th">เลือกได้ว่าการตัดสินใจหนึ่งครั้งต้องใช้กี่เทสต์</span><span lang="zh">决定一个判断需要多少道测试</span></li>
+    <li><span lang="en">Spot when the judge is the problem, not the model</span><span lang="th">จับได้ว่าเมื่อไรปัญหาอยู่ที่คนให้คะแนน ไม่ใช่โมเดล</span><span lang="zh">看出什么时候问题在评委，而不在模型</span></li>
+  </ul>
+  <p><span lang="en">You can start here. Only percentages are needed.</span><span lang="th">เริ่มที่บทนี้ได้เลย ใช้แค่ความรู้เรื่องเปอร์เซ็นต์</span><span lang="zh">可以直接从这里开始，只需要懂百分比。</span></p>
+</div>
+
+<h2 id="a-score-is-a-sample"><span lang="en">A score is a sample</span><span lang="th">คะแนนคือตัวอย่าง ไม่ใช่ค่าจริง</span><span lang="zh">分数只是一个样本</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Flip a fair coin ten times.</b> Six heads doesn't mean the coin is bent. You need many more flips before you can tell a slightly bent coin from an unlucky one.</span>
+  <span lang="th"><b>โยนเหรียญปกติสิบครั้ง</b> ได้หัวหกครั้งไม่ได้แปลว่าเหรียญเบี้ยว ต้องโยนอีกมากกว่าจะแยกได้ว่าเหรียญเบี้ยวนิด ๆ หรือแค่บังเอิญ</span>
+  <span lang="zh"><b>把一枚正常硬币抛十次。</b>出现六次正面，不代表硬币有问题。要抛很多次，才能分清是硬币略微不均匀，还是运气。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">With 100 questions and a score near 70%, the true value may be 9 points away on either side.</b> The margin shrinks with the square root of the number of tests: four times as many questions make it half as wide. At 1,000 questions it is under 3 points.</span>
+  <span lang="th"><b class="lead">ถ้ามี 100 คำถามและได้คะแนนราว 70% ค่าจริงอาจห่างไปได้ถึง 9 แต้มทั้งสองฝั่ง</b> ช่วงนี้แคบลงตามรากที่สองของจำนวนเทสต์ ต้องใช้คำถามสี่เท่าถึงจะแคบลงครึ่งหนึ่ง ที่ 1,000 คำถามจะเหลือไม่ถึง 3 แต้ม</span>
+  <span lang="zh"><b class="lead">100 道题、得分约 70% 时，真实水平可能上下相差 9 分。</b>误差范围随题数的平方根缩小：题数变四倍，范围才减半。1,000 道题时不到 3 分。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Comparing two scores is harder than reading one.</b> Both of them wobble. With 100 questions each, a prompt that is really 5 points better loses about one time in five. If you try ten small changes and keep whatever scores highest, some of what you keep is luck.</span>
+  <span lang="th"><b class="lead">การเทียบสองคะแนนยากกว่าการอ่านคะแนนเดียว</b> เพราะแกว่งทั้งคู่ ถ้าใช้คนละ 100 คำถาม พรอมต์ที่ดีกว่าจริง 5 แต้มยังแพ้ราวหนึ่งในห้าครั้ง ถ้าคุณลองแก้เล็ก ๆ สิบแบบแล้วเก็บอันที่คะแนนสูงสุด บางส่วนที่เก็บไว้ก็คือโชค</span>
+  <span lang="zh"><b class="lead">比较两个分数，比看一个分数更难。</b>两边都在波动。各测 100 道题时，真正好 5 分的提示大约五次里会输一次。如果你试了十个小改动，留下得分最高的，那其中有一部分只是运气。</span>
+</p>
+
+<h2 id="get-more-from-each-test"><span lang="en">Get more from each test</span><span lang="th">ใช้แต่ละเทสต์ให้คุ้มขึ้น</span><span lang="zh">让每道测试更有用</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Give both versions the same questions.</b> Then look only at the ones where they differ. If 90 of 100 answers have the same verdict, the ten that changed hold all the news, and you can read them.</span><span lang="th"><b>ให้ทั้งสองแบบตอบคำถามชุดเดียวกัน</b> แล้วดูเฉพาะข้อที่ผลต่างกัน ถ้า 90 จาก 100 ข้อตัดสินเหมือนกัน เรื่องที่น่ารู้ทั้งหมดอยู่ในอีกสิบข้อ ซึ่งนั่งอ่านเองได้</span><span lang="zh"><b>两个版本用同一批题。</b>然后只看结果不同的那些。如果 100 道里有 90 道判定一样，新信息全在另外十道里，而十道你可以亲自读。</span></li>
+  <li><span lang="en"><b>Take questions from real use.</b> Real users misspell, change the subject and ask for things you don't offer. A tidy test set gives a tidy score that doesn't last.</span><span lang="th"><b>เอาคำถามจากการใช้งานจริง</b> คนจริงพิมพ์ผิด เปลี่ยนเรื่อง และขอสิ่งที่คุณไม่มี ชุดทดสอบที่เรียบร้อยเกินไปให้คะแนนสวยที่อยู่ได้ไม่นาน</span><span lang="zh"><b>题目取自真实使用。</b>真实用户会打错字、换话题、要你没有的东西。太整齐的测试集给出的漂亮分数，维持不了多久。</span></li>
+  <li><span lang="en"><b>Prefer checks a program can do.</b> Does the JSON parse, is the total right, is the order number in the answer? They cost nothing to repeat and never have a bad day.</span><span lang="th"><b>ใช้การตรวจที่โปรแกรมทำได้ก่อน</b> JSON อ่านได้ไหม ยอดรวมถูกไหม มีเลขคำสั่งซื้อในคำตอบหรือเปล่า ตรวจซ้ำกี่ครั้งก็ไม่เสียเงินและไม่มีวันอารมณ์ไม่ดี</span><span lang="zh"><b>优先用程序能做的检查。</b>JSON 能解析吗？总额对吗？回答里有订单号吗？重复多少次都不花钱，也不会有状态不好的时候。</span></li>
+</ol>
+
+<h2 id="who-checks-the-judge"><span lang="en">Who checks the judge?</span><span lang="th">แล้วใครตรวจคนให้คะแนน</span><span lang="zh">谁来检查评委？</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">A judge that errs hides real differences.</b> If one verdict in four is wrong, a gap of 5 points looks like 2.5, and you need about four times as many tests to see it. This holds for tired people as well as for a model that grades other models.</span>
+  <span lang="th"><b class="lead">คนให้คะแนนที่พลาดบ่อยจะบังความต่างที่มีจริง</b> ถ้าตัดสินผิดหนึ่งในสี่ ช่องว่าง 5 แต้มจะเหลือให้เห็นแค่ 2.5 และต้องใช้เทสต์ราวสี่เท่าถึงจะเห็น เป็นเหมือนกันทั้งคนที่เหนื่อยแล้วและโมเดลที่ให้คะแนนโมเดลอื่น</span>
+  <span lang="zh"><b class="lead">爱出错的评委会掩盖真实差距。</b>如果四次判定错一次，5 分的差距看起来只有 2.5 分，要用大约四倍的题才看得出来。疲惫的人如此，给别的模型打分的模型也如此。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Model judges also have habits.</b> Zheng et al. found that they favour the answer shown first, longer answers, and answers written by themselves. Show each pair in both orders, tell the judge exactly what counts, and compare a sample of its verdicts with your own before you trust the rest.</span>
+  <span lang="th"><b class="lead">โมเดลที่เป็นคนให้คะแนนก็มีนิสัยของมัน</b> Zheng และคณะพบว่ามันเอนเอียงไปทางคำตอบที่แสดงก่อน คำตอบที่ยาวกว่า และคำตอบที่ตัวมันเองเขียน ให้สลับลำดับแล้วถามทั้งสองแบบ บอกเกณฑ์ให้ชัด และเทียบผลตัดสินบางส่วนกับของคุณเองก่อนจะเชื่อที่เหลือ</span>
+  <span lang="zh"><b class="lead">模型评委也有自己的习惯。</b>Zheng 等人发现，它们偏爱先出现的答案、更长的答案，以及自己写的答案。每一对都要交换顺序各问一次，把标准说清楚，并先抽一部分判定和你自己的对比，再相信其余的。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Zheng et al. <i>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.</i> NeurIPS 2023. <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a> <span lang="en">(position, length and self-preference of model judges)</span><span lang="th">(ความเอนเอียงของโมเดลที่ให้คะแนน เรื่องลำดับ ความยาว และชอบคำตอบตัวเอง)</span><span lang="zh">（模型评委对位置、长度和自己答案的偏好）</span></li>
+  <li>Miller. <i>Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations.</i> 2024. <a href="https://arxiv.org/abs/2411.00640">arXiv:2411.00640</a></li>
+  <li>Card et al. <i>With Little Power Comes Great Responsibility.</i> EMNLP 2020. <a href="https://arxiv.org/abs/2010.06595">arXiv:2010.06595</a> <span lang="en">(how often small tests miss real improvements)</span><span lang="th">(เทสต์เล็ก ๆ พลาดของที่ดีขึ้นจริงบ่อยแค่ไหน)</span><span lang="zh">（小规模测试多常错过真正的改进）</span></li>
+</ol>
+
+</main>
+</body>
+</html>
