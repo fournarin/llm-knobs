@@ -207,6 +207,10 @@ a number:   {'31': 1.0}</samp>
   <summary><span lang="en">Accuracy dropped after you switched on strict JSON. Why might that be?</span><span lang="th">เปิดโหมด strict JSON แล้วความแม่นยำตก เป็นเพราะอะไรได้บ้าง</span><span lang="zh">开启严格 JSON 后准确率下降了，可能是什么原因？</span></summary>
   <p><span lang="en">Likely the schema leaves no room to think: the answer field comes first, or there is no place for reasoning. Put a reasoning field first, or let the model answer freely and turn that into JSON in a second step. Also check that field names are natural words and that the prompt shows the format.</span><span lang="th">น่าจะเพราะ schema ไม่เหลือที่ให้คิด เช่น ฟิลด์คำตอบมาก่อน หรือไม่มีที่ให้เขียนเหตุผล ลองวางฟิลด์เหตุผลไว้แรกสุด หรือให้โมเดลตอบอิสระก่อนแล้วแปลงเป็น JSON ในขั้นที่สอง และเช็กว่าชื่อฟิลด์เป็นคำธรรมชาติและพรอมต์แสดงรูปแบบไว้แล้ว</span><span lang="zh">很可能是 schema 没给思考留空间：答案字段排在最前，或没有地方写推理。把推理字段放在最前面，或让模型先自由回答，再用第二步转成 JSON。还要检查字段名是否自然，提示里是否展示了格式。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">The output always parses now. What can still go wrong?</span><span lang="th">ผลลัพธ์ parse ได้เสมอแล้ว ยังมีอะไรพลาดได้อีก</span><span lang="zh">输出现在总能解析，还会出什么问题？</span></summary>
+  <p><span lang="en">The values. They may be invented, out of range, or copied from a hostile page the model read. Check them like any user input: ranges, known ids, and permissions before an action. Leave an empty or unknown option, and count how often it is used.</span><span lang="th">ตัวค่า มันอาจถูกแต่งขึ้น เกินช่วง หรือลอกมาจากหน้าเว็บประสงค์ร้ายที่โมเดลอ่าน ให้ตรวจเหมือนข้อมูลจากผู้ใช้ ทั้งช่วงค่า id ที่มีจริง และสิทธิ์ก่อนลงมือทำ เหลือตัวเลือกว่างหรือไม่ทราบไว้ และนับว่ามันถูกใช้บ่อยแค่ไหน</span><span lang="zh">数值本身。它们可能是编的、超出范围，或抄自模型读过的恶意网页。要像对待用户输入一样检查：范围、已知 id，以及执行动作前的权限。留一个空值或未知选项，并统计它被用了多少次。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
