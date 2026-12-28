@@ -1,0 +1,69 @@
+// Lesson 05 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.moe = [
+    {
+      q: {
+        en: "A model has 8 experts per layer and each token uses 2. Compared with running all 8 for every token, what gets smaller?",
+        th: "โมเดลมี expert 8 ตัวต่อ layer แต่ละ token ใช้ 2 ตัว ถ้าเทียบกับให้ทุก token ใช้ครบทั้ง 8 ตัว อะไรที่ลดลง",
+        zh: "一个模型每层有 8 个专家，每个 token 用 2 个。和每个 token 都跑全部 8 个相比，什么变少了？",
+      },
+      options: [
+        {
+          text: { en: "The memory the model needs", th: "memory ที่โมเดลใช้", zh: "模型需要的显存" },
+          why: { en: "All 8 have to stay loaded, because the next token may be sent to any of them.", th: "ต้องโหลดไว้ครบทั้ง 8 ตัว เพราะ token ถัดไปอาจถูกส่งไปหาตัวไหนก็ได้", zh: "8 个都得一直放在显存里，因为下一个 token 可能去任何一个。" },
+        },
+        {
+          text: { en: "The compute for each token", th: "งานคำนวณต่อหนึ่ง token", zh: "每个 token 的计算量" },
+          why: { en: "Each token runs through 2 experts instead of 8. The other 6 sit in memory and do nothing for it.", th: "แต่ละ token ผ่าน expert แค่ 2 ตัวแทนที่จะเป็น 8 อีก 6 ตัวอยู่ใน memory เฉย ๆ ไม่ได้ทำงานให้ token นี้", zh: "每个 token 只经过 2 个专家而不是 8 个，另外 6 个待在显存里，不为它干活。" },
+          ok: true,
+        },
+        {
+          text: { en: "The size of the download", th: "ขนาดไฟล์ที่ต้องดาวน์โหลด", zh: "下载文件的大小" },
+          why: { en: "The file holds every expert, used or not.", th: "ไฟล์มี expert ทุกตัวอยู่แล้ว จะได้ใช้หรือไม่ก็ตาม", zh: "文件里包含所有专家，不管用没用到。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "64 tokens go into a layer with 16 experts, each token picks 2, and the capacity factor is 1.25. How many slots does each expert get?",
+        th: "token 64 ตัวเข้า layer ที่มี expert 16 ตัว แต่ละ token เลือก 2 ตัว และ capacity factor คือ 1.25 expert แต่ละตัวมีกี่ช่อง",
+        zh: "64 个 token 进入一层，有 16 个专家，每个 token 选 2 个，容量系数是 1.25。每个专家有几个位置？",
+      },
+      unit: { en: "slots", th: "ช่อง", zh: "个" },
+      answer: 10, tol: 0,
+      working: {
+        en: "64 × 2 = 128 choices, spread over 16 experts is 8 each. Times 1.25 gives 10.",
+        th: "64 × 2 = 128 การเลือก หารให้ expert 16 ตัวได้ตัวละ 8 คูณ 1.25 ได้ 10",
+        zh: "64 × 2 = 128 次选择，分给 16 个专家是每个 8 次，再乘 1.25 等于 10。",
+      },
+      slips: [
+        { near: 8, say: { en: "That is the even share. The capacity factor adds a quarter on top.", th: "นั่นคือส่วนแบ่งที่เท่ากันพอดี capacity factor เผื่อเพิ่มให้อีกหนึ่งในสี่", zh: "这是平均份额，容量系数会在上面再多给四分之一。" } },
+        { near: 5, say: { en: "Each token picks 2 experts, so there are 128 choices to seat, not 64.", th: "แต่ละ token เลือก expert 2 ตัว จึงมี 128 การเลือกที่ต้องหาที่ให้ ไม่ใช่ 64", zh: "每个 token 选 2 个专家，所以要安排 128 次选择，不是 64 次。" } },
+        { near: 4, say: { en: "That is 64 / 16. Each token picks 2 experts, and the capacity factor comes on top.", th: "นั่นคือ 64 / 16 แต่ละ token เลือก 2 ตัว แล้วยังต้องคูณ capacity factor", zh: "那是 64 / 16。每个 token 选 2 个专家，还要再乘容量系数。" } },
+      ],
+    },
+    {
+      q: {
+        en: "During training the router keeps sending most tokens to one expert. You raise the capacity factor until nothing is dropped. What have you fixed?",
+        th: "ระหว่างเทรน router เอาแต่ส่ง token ส่วนใหญ่ไปหา expert ตัวเดียว คุณเพิ่ม capacity factor จนไม่มีอะไรถูกทิ้ง แบบนี้แก้อะไรไปแล้วบ้าง",
+        zh: "训练时路由器总把大部分 token 发给同一个专家。你把容量系数调高，直到不再丢弃。这解决了什么？",
+      },
+      options: [
+        {
+          text: { en: "The drops, but the other experts still sit mostly idle", th: "แก้การทิ้ง token แต่ expert ตัวอื่นยังว่างอยู่เป็นส่วนใหญ่", zh: "解决了丢弃，但其他专家大多还闲着" },
+          why: { en: "Extra room only hides the problem, and you pay for empty slots everywhere else.", th: "การเพิ่มที่แค่ซ่อนปัญหาไว้ แถมยังต้องจ่ายให้ช่องว่างของตัวอื่นด้วย", zh: "加位置只是把问题藏起来，别处的空位你也得付出代价。" },
+          ok: true,
+        },
+        {
+          text: { en: "The router, which now spreads the tokens out", th: "แก้ router ให้กระจาย token แล้ว", zh: "解决了路由器，它现在会分散 token" },
+          why: { en: "Capacity never touches the router's scores. Spreading the load takes a balancing loss or a bias on those scores.", th: "capacity ไม่ได้แตะคะแนนของ router เลย ถ้าจะให้กระจายต้องใช้ loss สำหรับปรับสมดุลหรือใส่ bias ให้คะแนน", zh: "容量根本不碰路由器的分数。要分散负载，得用均衡损失，或者给分数加偏置。" },
+        },
+        {
+          text: { en: "Everything. No drops means a balanced model", th: "แก้ครบแล้ว ไม่มี token ถูกทิ้งแปลว่าสมดุล", zh: "全解决了，不丢弃就说明均衡" },
+          why: { en: "One expert is still doing most of the work. It just has more chairs now.", th: "expert ตัวเดียวยังทำงานเกือบทั้งหมดอยู่ดี แค่มีเก้าอี้ให้มากขึ้น", zh: "大部分活还是那一个专家在干，只是椅子多了几把。" },
+        },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);

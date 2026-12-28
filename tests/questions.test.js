@@ -66,3 +66,7 @@ test("quantization answers", () => {
     assert.ok(zeros > 15, `seed ${seed}: only ${zeros} of 31`);
   }
 });
+
+test("mixture of experts answers", () => {
+  assert.equal(LK.capacityFor(64, 2, 16, 1.25), Q.moe[1].answer);
+});
