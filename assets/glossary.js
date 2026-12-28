@@ -378,4 +378,10 @@ window.GLOSSARY = [
     th: { match: ["QLoRA"], def: "LoRA บนโมเดลที่บีบเหลือ 4 bit ทำให้ปรับโมเดลใหญ่ได้บนการ์ดใบเดียว" },
     zh: { match: ["QLoRA"], def: "在压到 4 位的模型上做 LoRA，让一块卡也能微调大模型。" },
   },
+  {
+    id: "json", at: "16-structured-output", name: { en: "JSON", th: "JSON", zh: "JSON" },
+    en: { match: ["JSON"], def: "A plain-text way to write data as names and values, such as {\"city\": \"Chiang Mai\"}. Almost every program can read it." },
+    th: { match: ["JSON"], def: "วิธีเขียนข้อมูลเป็นข้อความธรรมดา แบบชื่อกับค่า เช่น {\"city\": \"Chiang Mai\"} โปรแกรมแทบทุกตัวอ่านได้" },
+    zh: { match: ["JSON"], def: "用纯文本写数据的方式，由名称和值组成，例如 {\"city\": \"Chiang Mai\"}，几乎所有程序都能读。" },
+  },
 ];
