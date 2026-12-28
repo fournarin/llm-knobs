@@ -94,5 +94,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A laptop with 128 GB holds a 70B model easily, yet a desktop card with 24 GB feels ten times faster with an 8B. Why?",
+        th: "โน้ตบุ๊ก 128 GB ใส่โมเดล 70B ได้สบาย แต่การ์ดตั้งโต๊ะ 24 GB กับ 8B รู้สึกเร็วกว่าสิบเท่า เพราะอะไร",
+        zh: "128 GB 的笔记本轻松装下 70B，可 24 GB 的台式显卡跑 8B 却感觉快十倍，为什么？",
+      },
+      options: [
+        {
+          text: { en: "Far more has to be read for every token, over a slower connection", th: "ต้องอ่านข้อมูลมากกว่าเยอะต่อ token ผ่านการเชื่อมต่อที่ช้ากว่า", zh: "每个 token 要读的数据多得多，通道还更慢" },
+          why: { en: "The size is about nine times bigger and the bandwidth roughly half.", th: "ขนาดใหญ่กว่าราวเก้าเท่า และ bandwidth ราวครึ่งหนึ่ง", zh: "大小约是九倍，带宽大约只有一半。" },
+          ok: true,
+        },
+        {
+          text: { en: "The laptop is out of memory", th: "โน้ตบุ๊ก memory เต็ม", zh: "笔记本内存不够" },
+          why: { en: "It fits with room to spare in 8 or 4 bits.", th: "แบบ 8 หรือ 4 bit ใส่ได้เหลือที่ว่าง", zh: "8 位或 4 位时绰绰有余。" },
+        },
+        {
+          text: { en: "Bigger models write longer answers", th: "โมเดลใหญ่เขียนคำตอบยาวกว่า", zh: "大模型写的回答更长" },
+          why: { en: "The length of the answer doesn't change the speed per token.", th: "ความยาวคำตอบไม่เปลี่ยนความเร็วต่อ token", zh: "回答长度不改变每个 token 的速度。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
