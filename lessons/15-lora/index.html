@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="lora3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -93,6 +98,11 @@
         <div class="stat"><small><span lang="en">of the table's own numbers</span><span lang="th">เทียบกับตัวเลขทั้งตาราง</span><span lang="zh">相当于整张表的</span></small><b id="tShare"></b></div>
         <div class="stat"><small><span lang="en">size of the add-on file</span><span lang="th">ขนาดไฟล์ส่วนเสริม</span><span lang="zh">附件文件大小</span></small><b id="tFile"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">The strips and what they make</span><span lang="th">แถบสองแถบ กับสิ่งที่มันสร้าง</span><span lang="zh">两条细带和它们的乘积</span></b>
+        <span><span lang="en">A stands on the left, B at the back. Every bar in the middle is one row of A times one column of B. Orange adds, blue takes away.</span><span lang="th">A อยู่ด้านซ้าย B อยู่ด้านหลัง แต่ละแท่งตรงกลางคือแถวหนึ่งของ A คูณคอลัมน์หนึ่งของ B สีส้มคือเพิ่ม สีน้ำเงินคือลด</span><span lang="zh">A 在左边，B 在后面。中间每根柱子都是 A 的一行乘 B 的一列。橙色是增加，蓝色是减少。</span></span>
+      </div>
+      <div class="scene strips" id="lora3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above still works.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ กราฟด้านบนยังใช้ได้|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的图仍然有效。"></div>
     </div>
   </div>
   <div class="bench-foot">
