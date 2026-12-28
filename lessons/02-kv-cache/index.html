@@ -223,6 +223,27 @@ print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</p
 64.0 GiB with 32 KV heads</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">A 24 GB card holds a 16 GB model. How many Llama 3.1 8B chats of 8,192 tokens fit beside it?</span><span lang="th">การ์ด 24 GB ใส่โมเดล 16 GB แล้ว จะใส่แชต Llama 3.1 8B ยาว 8,192 token ได้อีกกี่แชต</span><span lang="zh">24 GB 的显卡已放了 16 GB 的模型，旁边还能放几个 8,192 token 的 Llama 3.1 8B 对话？</span></summary>
+  <p><span lang="en">Work out the bytes for one chat, then divide the free memory by it and round down.</span><span lang="th">หาว่าหนึ่งแชตใช้กี่ไบต์ แล้วเอา memory ที่เหลือหารแล้วปัดลง</span><span lang="zh">先算一个对话的字节数，再用剩余显存去除，向下取整。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">GB = 1000 ** 3
+per_token = 2 * 32 * 8 * 128 * 2        <i># K and V, layers, heads, size, bytes</i>
+one_chat = per_token * 8192
+
+free = (24 - 16) * GB
+print(f"{one_chat / GB:.2f} GB per chat")
+print(free // one_chat, "chats")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">1.07 GB per chat
+7 chats</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="kv-cache"></div>
 
