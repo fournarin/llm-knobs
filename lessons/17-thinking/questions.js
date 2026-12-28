@@ -54,5 +54,23 @@
         { near: 30, say: { en: "That is for one try per question.", th: "นั่นคือลองข้อละครั้งเดียว", zh: "那是每题只试一次的价格。" } },
       ],
     },
+    {
+      q: {
+        en: "Each try succeeds 50% of the time and you can always tell. How many tries do you need to be over 99% sure of one success?",
+        th: "แต่ละครั้งสำเร็จ 50% และคุณรู้เสมอว่าสำเร็จไหม ต้องลองกี่ครั้งถึงมั่นใจเกิน 99% ว่าจะสำเร็จสักครั้ง",
+        zh: "每次有 50% 成功，而且你总能分辨。要有超过 99% 的把握成功一次，需要试几次？",
+      },
+      unit: { en: "tries", th: "ครั้ง", zh: "次" },
+      answer: 7, tol: 0, calc: () => 7,
+      working: {
+        en: "Seven failures in a row have a chance of 0.5⁷ = 0.8%. Six would leave 1.6%.",
+        th: "พลาดเจ็ดครั้งติดมีโอกาส 0.5⁷ = 0.8% ถ้าหกครั้งยังเหลือ 1.6%",
+        zh: "连续七次失败的概率是 0.5⁷ = 0.8%，六次还剩 1.6%。",
+      },
+      slips: [
+        { near: 2, say: { en: "Two tries leave a 25% chance that both fail.", th: "สองครั้งยังมีโอกาส 25% ที่จะพลาดทั้งคู่", zh: "两次都失败的概率还有 25%。" } },
+        { near: 6, say: { en: "Close: 0.5⁶ is still 1.6%.", th: "เกือบแล้ว 0.5⁶ ยังเป็น 1.6%", zh: "很接近：0.5⁶ 仍有 1.6%。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
