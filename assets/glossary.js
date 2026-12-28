@@ -148,4 +148,22 @@ window.GLOSSARY = [
     th: { match: ["activation"], def: "ตัวเลขที่ไหลผ่านโมเดลระหว่างรัน คือสถานะภายในของแต่ละ token ในแต่ละ layer weight คงที่ แต่ activation เปลี่ยนตามข้อความที่ใส่เข้าไป" },
     zh: { match: ["激活"], def: "模型运行时在内部流动的数字，也就是每个 token 在每一层的隐藏状态。权重是固定的，激活会随输入变化。" },
   },
+  {
+    id: "prefill",
+    en: { match: ["Prefill"], def: "The first pass over your prompt. It reads every token at once and fills the cache." },
+    th: { match: ["Prefill", "prefill"], def: "รอบแรกที่อ่านพรอมต์ของคุณ อ่านทุก token พร้อมกันแล้วเติม cache ให้เต็ม" },
+    zh: { match: ["Prefill", "prefill", "预填充"], def: "对提示的第一遍处理：一次读完所有 token，把缓存填好。" },
+  },
+  {
+    id: "gib",
+    en: { match: ["GiB"], def: "1,073,741,824 bytes, about 7% more than a GB. GPU memory is counted in GiB; downloads are usually quoted in GB." },
+    th: { match: ["GiB"], def: "1,073,741,824 byte มากกว่า GB ราว 7% memory ของ GPU นับเป็น GiB ส่วนไฟล์ดาวน์โหลดมักบอกเป็น GB" },
+    zh: { match: ["GiB"], def: "1,073,741,824 字节，比 GB 多约 7%。显存按 GiB 算，下载文件通常按 GB 标。" },
+  },
+  {
+    id: "bandwidth",
+    en: { match: ["memory bandwidth"], def: "How many bytes the GPU can read from its memory each second." },
+    th: { match: ["bandwidth"], def: "จำนวน byte ที่ GPU อ่านจาก memory ได้ในหนึ่งวินาที" },
+    zh: { match: ["带宽"], def: "显卡每秒能从显存读出多少字节。" },
+  },
 ];
