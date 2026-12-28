@@ -306,4 +306,10 @@ window.GLOSSARY = [
     th: { match: ["ช่วงคลาดเคลื่อน", "ช่วงนี้"], def: "คะแนนที่วัดจากตัวอย่างอาจห่างจากค่าจริงได้แค่ไหน ปกติใช้ช่วงที่ถูก 95 ใน 100 ครั้ง" },
     zh: { match: ["误差范围"], def: "用样本测出的分数与真实值可能相差多少。通常取 100 次里有 95 次成立的范围。" },
   },
+  {
+    id: "judge", at: "10-evals", name: { en: "Model as judge", th: "ให้โมเดลเป็นคนให้คะแนน", zh: "模型评委（LLM as judge）" },
+    en: { match: ["Model judges", "model that grades"], def: "A language model asked to grade another model's answers. Fast and cheap, but it has to be checked against people first." },
+    th: { match: ["โมเดลที่ให้คะแนน"], def: "การใช้โมเดลภาษาให้คะแนนคำตอบของโมเดลอื่น เร็วและถูก แต่ต้องเทียบกับคนก่อนว่าตัดสินตรงกันแค่ไหน" },
+    zh: { match: ["模型评委"], def: "让一个语言模型给另一个模型的回答打分。又快又便宜，但要先和人的判断核对。" },
+  },
 ];
