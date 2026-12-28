@@ -230,6 +230,10 @@ Counter({'Bangkok': 706, 'the': 178, 'a': 116})</samp>
   <summary><span lang="en">When would you choose greedy decoding on purpose?</span><span lang="th">เมื่อไหร่ที่ควรเลือก greedy decoding</span><span lang="zh">什么时候应该刻意选择贪心解码？</span></summary>
   <p><span lang="en">When you want the same answer every run and the output is short and checkable: classification, extraction into a fixed format, unit-test style evals. For long free text it tends to repeat itself.</span><span lang="th">เมื่ออยากได้คำตอบเดิมทุกครั้งและคำตอบสั้นตรวจได้ เช่น จัดหมวดหมู่ ดึงข้อมูลออกมาเป็นรูปแบบตายตัว หรือ eval ที่ต้องเทียบผลซ้ำ ถ้าเป็นข้อความยาวอิสระมักจะวนซ้ำ</span><span lang="zh">当你希望每次运行都得到同一个答案，而且输出短、容易检查时：分类、按固定格式抽取信息、需要可重复比较的评测。长篇自由文本则容易重复。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why do many people prefer top-p to top-k?</span><span lang="th">ทำไมหลายคนชอบใช้ top-p มากกว่า top-k</span><span lang="zh">为什么很多人更喜欢 top-p 而不是 top-k？</span></summary>
+  <p><span lang="en">A fixed k is too wide when the model is sure and too narrow when it isn't. Top-p adapts: it keeps one token when that token has nearly all the chance, and dozens when the chance is spread out. Some people set both, with top-k as a safety limit.</span><span lang="th">k ที่ตายตัวจะกว้างไปตอนโมเดลมั่นใจ และแคบไปตอนไม่มั่นใจ top-p ปรับตามสถานการณ์ ถ้าตัวเดียวกินโอกาสเกือบหมดก็เก็บไว้ตัวเดียว ถ้ากระจายก็เก็บหลายสิบตัว บางคนตั้งทั้งคู่ ให้ top-k เป็นเพดานกันพลาด</span><span lang="zh">固定的 k 在模型有把握时太宽，没把握时又太窄。top-p 会自己调整：一个 token 几乎占满概率时只留它，概率分散时就留几十个。也有人两个都设，用 top-k 当保险上限。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
