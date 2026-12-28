@@ -28,7 +28,7 @@
     const v = new THREE.Vector3();
 
     ctx.onFrame((dt) => {
-      runT = (runT + dt) % 4.2;
+      runT = ctx.reduced ? 2.9 : (runT + dt) % 4.2;
       // fast over the cached part, slow over the rest, then a short rest
       const a = Math.min(1, runT / 0.5), b = Math.min(1, Math.max(0, (runT - 0.5) / 2.4));
       const x = runT < 0.5 ? X0 + (hitX - X0) * a : hitX + (endX - hitX) * b;
