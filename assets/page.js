@@ -255,6 +255,34 @@
     pager.after(p);
   });
 
+  // the sections of a lesson: folded up under the intro, or down the side on a wide screen
+  document.addEventListener("DOMContentLoaded", () => {
+    const heads = Array.from(document.querySelectorAll("main.lesson > h2[id]"));
+    const at = document.querySelector("main.lesson > .brief") || document.querySelector("main.lesson > .page-head");
+    if (heads.length < 3 || !at) return;
+    const nav = document.createElement("nav"), box = document.createElement("details"), sum = document.createElement("summary"), ul = document.createElement("ul");
+    nav.className = "toc"; nav.setAttribute("aria-labelledby", "tocTitle");
+    sum.id = "tocTitle"; sum.innerHTML = '<span lang="en">On this page</span><span lang="th">ในหน้านี้</span><span lang="zh">本页内容</span>';
+    const links = heads.map((h) => {
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.append(...Array.from(h.childNodes).map((n) => n.cloneNode(true)));
+      li.appendChild(a); ul.appendChild(li);
+      return a;
+    });
+    box.append(sum, ul); nav.appendChild(box); at.after(nav);
+    const wide = window.matchMedia("(min-width: 1500px)");
+    const fit = () => { box.open = wide.matches; };
+    wide.addEventListener("change", fit); fit();
+    ul.addEventListener("click", () => { if (!wide.matches) box.open = false; });
+    const mark = () => {
+      let cur = -1;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 140) cur = i; });
+      links.forEach((a, i) => { if (i === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    };
+    window.addEventListener("scroll", mark, { passive: true }); mark();
+  });
+
   // every heading in a lesson has a link to itself, for sending someone to one section
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("main.lesson > :is(h2, h3)[id]").forEach((h) => {
