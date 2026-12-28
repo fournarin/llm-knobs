@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="gpu3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -102,6 +107,11 @@
         <div class="stat"><small><span lang="en">tokens per second for one person, at best</span><span lang="th">token ต่อวินาทีต่อคน อย่างมากที่สุด</span><span lang="zh">单人每秒 token，上限</span></small><b id="tSpeed"></b></div>
         <div class="stat"><small><span lang="en">people who fit at this length</span><span lang="th">จำนวนคนที่ใส่ได้ที่ความยาวนี้</span><span lang="zh">这个长度下最多人数</span></small><b id="tMax"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">Gigabyte by gigabyte</span><span lang="th">ทีละกิกะไบต์</span><span lang="zh">一个 GB 一个 GB 地看</span></b>
+        <span><span lang="en">The glass box is the card. Orange blocks are weights, blue ones are the chats. Red ones have no room.</span><span lang="th">กล่องแก้วคือการ์ด บล็อกสีส้มคือน้ำหนักโมเดล สีน้ำเงินคือแชต สีแดงคือส่วนที่ไม่มีที่ให้</span><span lang="zh">玻璃盒是显卡，橙色方块是权重，蓝色是对话，红色的放不下。</span></span>
+      </div>
+      <div class="scene card3d" id="gpu3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The bars above show the same numbers.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ แถบด้านบนแสดงตัวเลขชุดเดียวกัน|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的条形图是同样的数字。"></div>
     </div>
   </div>
   <div class="bench-foot">
