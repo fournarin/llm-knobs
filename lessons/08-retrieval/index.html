@@ -204,6 +204,34 @@ meaning Error E-24 means the left side lost its connection.
 both    Error E-42 means the battery is too hot.</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Cut a text into chunks of 8 words where each chunk repeats the last 2 words of the one before.</span><span lang="th">ตัดข้อความเป็นท่อนละ 8 คำ โดยแต่ละท่อนซ้ำ 2 คำสุดท้ายของท่อนก่อนหน้า</span><span lang="zh">把一段文字切成每块 8 个词，每块重复前一块的最后 2 个词。</span></summary>
+  <p><span lang="en">Move forward by 6 words at a time, and stop once a chunk has reached the end.</span><span lang="th">ขยับไปข้างหน้าทีละ 6 คำ แล้วหยุดเมื่อท่อนไปถึงท้ายข้อความแล้ว</span><span lang="zh">每次前进 6 个词，某一块到达结尾时停下。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def chunks(text, size=8, overlap=2):
+    words, out = text.split(), []
+    for start in range(0, len(words), size - overlap):
+        out.append(" ".join(words[start:start + size]))
+        if start + size &gt;= len(words):
+            break
+    return out
+
+text = ("Refunds go back to the card you paid with. It takes five days, "
+        "and longer if a public holiday falls in between.")
+for c in chunks(text):
+    print("-", c)</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">- Refunds go back to the card you paid
+- you paid with. It takes five days, and
+- days, and longer if a public holiday falls
+- holiday falls in between.</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="retrieval"></div>
