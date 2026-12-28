@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="arcs3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -100,6 +105,11 @@
         <div class="stat"><small><span lang="en">with a weight of</span><span lang="th">ด้วยน้ำหนัก</span><span lang="zh">权重</span></small><b id="tWeight"></b></div>
         <div class="stat"><small><span lang="en">words it may not see</span><span lang="th">คำที่ห้ามมอง</span><span lang="zh">不能看的词</span></small><b id="tHidden"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">The same look in 3D</span><span lang="th">การมองครั้งเดียวกันในแบบ 3D</span><span lang="zh">用 3D 看同一次注意力</span></b>
+        <span><span lang="en">An arc runs from the word that looks to every word it takes from. A thicker, brighter arc carries more.</span><span lang="th">เส้นโค้งลากจากคำที่กำลังมองไปยังทุกคำที่มันหยิบข้อมูลมา ยิ่งหนาและสว่างยิ่งหยิบมาก</span><span lang="zh">从正在看的词向每个被取用的词拉一道弧线，越粗越亮，拿得越多。</span></span>
+      </div>
+      <div class="scene arcs" id="arcs3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The chart above shows the same weights.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ กราฟด้านบนแสดงน้ำหนักชุดเดียวกัน|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的图显示同样的权重。"></div>
     </div>
   </div>
   <div class="bench-foot">
