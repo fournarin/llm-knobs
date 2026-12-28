@@ -166,4 +166,28 @@ window.GLOSSARY = [
     th: { match: ["bandwidth"], def: "จำนวน byte ที่ GPU อ่านจาก memory ได้ในหนึ่งวินาที" },
     zh: { match: ["带宽"], def: "显卡每秒能从显存读出多少字节。" },
   },
+  {
+    id: "expert",
+    en: { match: ["experts"], def: "One of several feed-forward blocks in the same layer, each with its own weights. A token only goes through a few of them." },
+    th: { match: ["expert"], def: "บล็อก feed-forward ตัวหนึ่งจากหลายตัวใน layer เดียวกัน แต่ละตัวมี weight ของตัวเอง token หนึ่งตัวผ่านแค่บางตัว" },
+    zh: { match: ["专家"], def: "同一层里多个前馈模块中的一个，各有自己的权重。一个 token 只经过其中几个。" },
+  },
+  {
+    id: "router",
+    en: { match: ["router"], def: "A small layer that scores every expert for a token and sends the token to the few with the highest scores." },
+    th: { match: ["router"], def: "layer เล็ก ๆ ที่ให้คะแนน expert ทุกตัวสำหรับ token นั้น แล้วส่ง token ไปหาตัวที่คะแนนสูงสุดไม่กี่ตัว" },
+    zh: { match: ["路由器"], def: "一个很小的层，为每个 token 给所有专家打分，再把它送到分数最高的几个。" },
+  },
+  {
+    id: "capacity",
+    en: { match: ["capacity"], def: "How many tokens one expert can take from a batch. The capacity factor is how much room it gets compared with an even share." },
+    th: { match: ["capacity"], def: "จำนวน token ที่ expert ตัวหนึ่งรับได้ในหนึ่ง batch ส่วน capacity factor คือให้ที่มากกว่าส่วนแบ่งเท่า ๆ กันกี่เท่า" },
+    zh: { match: ["容量"], def: "一个专家在一个 batch 里最多接收多少个 token。容量系数表示它的位置是平均份额的多少倍。" },
+  },
+  {
+    id: "residual",
+    en: { match: ["residual connection"], def: "A path that carries a token's numbers around a block unchanged. If the block is skipped, the token still gets through." },
+    th: { match: ["residual connection"], def: "ทางลัดที่พาตัวเลขของ token อ้อมบล็อกไปโดยไม่เปลี่ยน ถ้าข้ามบล็อกนั้น token ก็ยังไปต่อได้" },
+    zh: { match: ["残差连接"], def: "让 token 的数字原样绕过一个模块的通路。就算跳过这个模块，token 也能继续往下走。" },
+  },
 ];
