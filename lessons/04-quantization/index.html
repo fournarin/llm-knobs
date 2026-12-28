@@ -210,6 +210,10 @@ print(quantize(group))</pre>
   <summary><span lang="en">Would you quantize every layer the same way?</span><span lang="th">จะ quantize ทุก layer แบบเดียวกันไหม</span><span lang="zh">你会对每一层都用同样的量化吗？</span></summary>
   <p><span lang="en">Not always. The embeddings and the last layer that scores the vocabulary are often kept in more bits, since they are a small share of the size and errors there reach every token. Layers with large activations are the other candidates. Measure: turn one part back to 16 bits and see whether the score recovers.</span><span lang="th">ไม่เสมอไป ชั้น embedding กับชั้นสุดท้ายที่ให้คะแนนคำมักเก็บด้วย bit ที่มากกว่า เพราะเป็นส่วนเล็กของขนาดทั้งหมด แต่ความผิดพลาดตรงนั้นกระทบทุก token อีกกลุ่มคือ layer ที่มี activation ใหญ่ วิธีดูคือเปลี่ยนทีละส่วนกลับเป็น 16 bit แล้วดูว่าคะแนนดีขึ้นไหม</span><span lang="zh">不一定。嵌入层和最后给词表打分的那层常常保留更多位，因为它们只占很小的体积，而误差会影响每个 token。激活值很大的层也是候选。用测量说话：把某一部分换回 16 位，看分数是否恢复。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What is quantization-aware training, and when is it worth it?</span><span lang="th">quantization-aware training คืออะไร และคุ้มเมื่อไร</span><span lang="zh">什么是量化感知训练？什么时候值得做？</span></summary>
+  <p><span lang="en">The model is trained while its weights are being rounded, so it learns to work with the errors. It gives better results at very low bit counts than rounding a finished model, but it needs data, GPUs and time. Rounding afterwards is the first thing to try. Reach for training when 4 bits isn't small enough.</span><span lang="th">คือเทรนโมเดลไปพร้อมกับปัดเศษ weight ให้มันเรียนรู้ที่จะทำงานกับความคลาดเคลื่อน ได้ผลดีกว่าการปัดเศษทีหลังเมื่อใช้ bit น้อยมาก แต่ต้องมีข้อมูล GPU และเวลา ควรลองปัดเศษทีหลังก่อน แล้วค่อยใช้วิธีนี้เมื่อ 4 bit ยังเล็กไม่พอ</span><span lang="zh">训练时就把权重舍入，让模型学会在误差下工作。在位数很低时，效果比训练完再舍入好，但需要数据、GPU 和时间。先试训练后量化；4 位还不够小时再考虑它。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
