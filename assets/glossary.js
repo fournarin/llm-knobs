@@ -402,4 +402,10 @@ window.GLOSSARY = [
     th: { match: ["โมเดลที่เรียกว่า “reasoning”"], def: "โมเดลที่ถูกเทรนให้เขียนวิธีคิดยาว ๆ ก่อนตอบ ซึ่งมักถูกซ่อนไว้" },
     zh: { match: ["“推理”模型"], def: "经过训练、在回答前先写一长段过程（常被隐藏）的模型。" },
   },
+  {
+    id: "oom", at: "18-sizing", name: { en: "Out of memory", th: "Memory หมด", zh: "显存不足（OOM）" },
+    en: { match: ["runs out of memory"], def: "The error when a card has no room left for weights or cache. Often written OOM." },
+    th: { match: ["memory หมด"], def: "ข้อผิดพลาดเมื่อการ์ดไม่เหลือที่ให้น้ำหนักหรือ cache มักเขียนย่อว่า OOM" },
+    zh: { match: ["显存不足"], def: "显卡没有空间再放权重或缓存时的错误，常写作 OOM。" },
+  },
 ];
