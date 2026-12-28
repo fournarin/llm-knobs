@@ -141,5 +141,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "During training you raise the capacity factor from 1.25 to 3 and nothing is dropped any more. What do you pay?",
+        th: "ตอนเทรนคุณเพิ่ม capacity factor จาก 1.25 เป็น 3 แล้วไม่มี token ถูกทิ้งอีก คุณเสียอะไรไป",
+        zh: "训练时把容量系数从 1.25 提高到 3，不再有 token 被丢。代价是什么？",
+      },
+      options: [
+        {
+          text: { en: "Each token has to visit more experts", th: "token แต่ละตัวต้องไปหา expert มากขึ้น", zh: "每个 token 要去更多专家那里" },
+          why: { en: "How many experts a token visits is top-k. Capacity only sets the room at each one.", th: "จำนวน expert ที่ token ไปหาคือ top-k ส่วน capacity กำหนดแค่ที่ว่างของแต่ละตัว", zh: "去几个专家由 top-k 决定，容量只决定每个专家有多少位置。" },
+        },
+        {
+          text: { en: "Memory and time for slots that stay empty", th: "memory และเวลาของช่องที่ว่างเปล่า", zh: "空着的位置占用的显存和时间" },
+          why: { en: "Every expert gets the bigger batch, including the quiet ones. Balancing the router avoids both problems.", th: "expert ทุกตัวได้ช่องเพิ่ม รวมถึงตัวที่ไม่ค่อยมีงาน ถ้าทำให้ router กระจายงานดีจะไม่เสียทั้งสองทาง", zh: "每个专家的批次都变大，包括没什么活的。让路由更均衡，两个问题都能避免。" },
+          ok: true,
+        },
+        {
+          text: { en: "Nothing, it is a free fix", th: "ไม่เสียอะไร แก้ได้ฟรี", zh: "没有代价" },
+          why: { en: "If it were free, every model would do it. The room is reserved whether it is used or not.", th: "ถ้าฟรีจริงทุกโมเดลคงทำแล้ว ที่ว่างถูกจองไว้ไม่ว่าจะใช้หรือไม่", zh: "要是免费，大家早就这么做了。位置无论用不用都要占着。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
