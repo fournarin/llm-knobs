@@ -117,11 +117,7 @@ code { background: var(--surface-2); border: 1px solid var(--line); padding: 1px
 
 /* ---------------------------------------------------------- headers */
 .page-head { padding: 64px 0 6px; }
-.chip {
-  display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px/1 var(--sans); color: var(--accent-ink);
-  background: var(--accent-soft); border: 1px solid rgba(255, 107, 44, 0.25); padding: 7px 11px; border-radius: 999px; margin-bottom: 20px;
-}
-.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.where { margin: 0 0 14px; font-size: 15px; color: var(--accent-ink); }
 .lede { font-size: 19px; line-height: 1.62; color: var(--muted); max-width: 700px; margin-top: 18px; }
 
 /* ---------------------------------------------------------- benches */
