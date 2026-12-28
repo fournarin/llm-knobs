@@ -541,6 +541,51 @@
     };
   }
 
+  // --------------------------------------------------------------- finding neighbours
+  function gap2(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return s; }
+  function nearestFew(ids, pts, q, k) { return ids.map((i) => [gap2(pts[i], q), i]).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1]); }
+  // Groups: k-means puts every point with its closest centre. A search opens only the nearest groups.
+  function groupPoints(pts, k, seed, rounds) {
+    const r = rng(seed), size = pts[0].length;
+    let mids = Array.from({ length: k }, () => pts[Math.floor(r() * pts.length)].slice()), of = [];
+    for (let n = 0; n < (rounds || 8); n++) {
+      of = pts.map((p) => { let b = 0, bd = Infinity; mids.forEach((m, j) => { const d = gap2(p, m); if (d < bd) { bd = d; b = j; } }); return b; });
+      mids = mids.map((m, j) => { const mine = pts.filter((_, i) => of[i] === j); return mine.length ? Array.from({ length: size }, (_, a) => mine.reduce((s, p) => s + p[a], 0) / mine.length) : m; });
+    }
+    const groups = mids.map(() => []); of.forEach((g, i) => groups[g].push(i));
+    return { mids, groups, of };
+  }
+  function searchGroups(ix, pts, q, open, k) {
+    const near = nearestFew(ix.mids.map((_, i) => i), ix.mids, q, open), seen = near.flatMap((g) => ix.groups[g]);
+    return { found: nearestFew(seen, pts, q, k), seen, compared: ix.mids.length + seen.length };
+  }
+  // Graph: every point knows its nearest neighbours and a few far ones. A search walks towards the question.
+  function linkPoints(pts, near, far, seed) {
+    const r = rng(seed), all = pts.map((_, i) => i), links = pts.map(() => new Set());
+    pts.forEach((p, i) => {
+      nearestFew(all, pts, p, near + 1).forEach((j) => { if (j !== i) { links[i].add(j); links[j].add(i); } });
+      for (let n = 0; n < far; n++) { const j = Math.floor(r() * pts.length); if (j !== i) { links[i].add(j); links[j].add(i); } }
+    });
+    return links.map((s) => [...s]);
+  }
+  function searchGraph(links, pts, q, keep, k, start) {
+    const at = start || 0, seen = [at], known = new Set(seen), steps = [];
+    let best = [[gap2(pts[at], q), at]], todo = best.slice();
+    while (todo.length) {
+      todo.sort((a, b) => a[0] - b[0]);
+      const [d, i] = todo.shift();
+      if (best.length >= keep && d > best[best.length - 1][0]) break;
+      for (const j of links[i]) if (!known.has(j)) {
+        const g = gap2(pts[j], q); known.add(j); seen.push(j);
+        if (best.length < keep || g < best[best.length - 1][0]) {
+          best.push([g, j]); best.sort((a, b) => a[0] - b[0]); if (best.length > keep) best.pop();
+          todo.push([g, j]); steps.push([i, j]);
+        }
+      }
+    }
+    return { found: best.slice(0, k).map((x) => x[1]), seen, steps, compared: seen.length };
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -550,7 +595,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

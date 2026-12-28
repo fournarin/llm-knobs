@@ -450,3 +450,18 @@ test("refilling seats never loses a token and beats waiting for the batch", () =
   // one seat: every token takes one step of 21 ms
   close(LK.serve([{ at: 0, out: 10 }], { seats: 1, base: 20, per: 1, refill: true }).span, 210, 1e-9);
 });
+
+// ------------------------------------------------------------ vector search
+test("both indexes skip most points and still find nearly all neighbours", () => {
+  const n = 600, z = LK.normals(3 * n, 1, 21), pts = Array.from({ length: n }, (_, i) => z.slice(i * 3, i * 3 + 3)), all = pts.map((_, i) => i);
+  const ix = LK.groupPoints(pts, 20, 3), links = LK.linkPoints(pts, 6, 1, 4);
+  assert.equal(ix.groups.flat().length, n);
+  let g = 0, w = 0, seen = 0;
+  for (let q = 0; q < 20; q++) {
+    const at = LK.normals(3, 1, 300 + q), truth = new Set(LK.nearestFew(all, pts, at, 10));
+    const a = LK.searchGroups(ix, pts, at, 5, 10), b = LK.searchGraph(links, pts, at, 40, 10);
+    g += a.found.filter((i) => truth.has(i)).length; w += b.found.filter((i) => truth.has(i)).length; seen += b.compared;
+    assert.equal(LK.searchGroups(ix, pts, at, 20, 10).found.filter((i) => truth.has(i)).length, 10);
+  }
+  assert.ok(g / 200 > 0.9 && w / 200 > 0.95); assert.ok(seen / 20 < n / 2);
+});
