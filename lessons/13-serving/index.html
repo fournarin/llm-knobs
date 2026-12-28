@@ -201,6 +201,10 @@ refill right away -&gt; 105 steps, 95% of the seats used</samp>
   <summary><span lang="en">What does continuous batching fix, and when does it not help?</span><span lang="th">continuous batching แก้อะไร และตอนไหนที่มันไม่ช่วย</span><span lang="zh">连续批处理解决什么问题？什么时候没用？</span></summary>
   <p><span lang="en">It removes the empty seats left when answers in a batch end at different times. If all answers have the same length, or there is no queue, there is nothing to refill and the gain disappears.</span><span lang="th">มันกำจัดที่นั่งว่างที่เกิดจากคำตอบใน batch จบไม่พร้อมกัน ถ้าคำตอบยาวเท่ากันหมด หรือไม่มีคิวรออยู่ ก็ไม่มีอะไรให้เติมและจะไม่ได้ประโยชน์</span><span lang="zh">它消除了批内回答长短不一留下的空座位。如果所有回答一样长，或者根本没人排队，就没有可补的，好处也就没了。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">How do you decide how many requests to run at once?</span><span lang="th">คุณตัดสินใจยังไงว่าจะรันพร้อมกันกี่คำขอ</span><span lang="zh">你怎么决定同时跑多少个请求？</span></summary>
+  <p><span lang="en">Start from memory: what is left after the weights, divided by the KV cache of a typical request. Then load test with real lengths and lower it until the time per token is acceptable. More seats than that only move the waiting from the queue into the stream.</span><span lang="th">เริ่มจาก memory เอาที่เหลือหลังใส่น้ำหนักโมเดล หารด้วย KV cache ของคำขอทั่วไป แล้วทดสอบโหลดด้วยความยาวจริง ลดลงจนเวลาต่อ token รับได้ ที่นั่งมากกว่านั้นแค่ย้ายการรอจากในคิวมาอยู่ระหว่างพิมพ์</span><span lang="zh">从显存开始：放完权重后剩下的，除以一个典型请求的 KV 缓存。再用真实长度做压测，往下调到每个 token 的时间可以接受。座位再多，只是把等待从排队挪到了输出过程里。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
