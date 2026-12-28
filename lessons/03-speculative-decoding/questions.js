@@ -143,5 +143,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You are choosing a small model to draft for a big one. For the check on this page to work, what must the two have in common?",
+        th: "คุณกำลังเลือกโมเดลเล็กมาร่างให้โมเดลใหญ่ การตรวจแบบในหน้านี้จะใช้ได้ ทั้งสองต้องมีอะไรเหมือนกัน",
+        zh: "你在挑一个小模型给大模型起草。要让这页讲的检查成立，两者必须有什么相同？",
+      },
+      options: [
+        {
+          text: { en: "The same list of tokens", th: "ชุด token เดียวกัน", zh: "同一套 token" },
+          why: { en: "The rule compares both models' chances for the same token. If they cut text differently, there is nothing to compare.", th: "กฎนี้เทียบโอกาสของ token ตัวเดียวกันจากทั้งสองโมเดล ถ้าตัดคำไม่เหมือนกันก็ไม่มีอะไรให้เทียบ", zh: "规则比较的是两个模型给同一个 token 的概率。切分方式不同，就没法比。" },
+          ok: true,
+        },
+        {
+          text: { en: "The same number of layers", th: "จำนวน layer เท่ากัน", zh: "层数相同" },
+          why: { en: "Then it wouldn't be small. A shallow draft model is fine, as long as it guesses well.", th: "ถ้าเท่ากันก็ไม่เล็กแล้ว โมเดลร่างจะตื้นแค่ไหนก็ได้ ขอแค่ทายแม่น", zh: "那就不小了。起草模型浅一点没关系，猜得准就行。" },
+        },
+        {
+          text: { en: "The same training data", th: "ข้อมูลเทรนชุดเดียวกัน", zh: "相同的训练数据" },
+          why: { en: "That tends to raise the acceptance rate, but it isn't required. The output stays right with any draft.", th: "ช่วยให้ร่างผ่านบ่อยขึ้น แต่ไม่จำเป็น ร่างแย่แค่ไหนผลก็ยังถูก", zh: "这通常能提高接受率，但不是必须。草稿再差，输出也是对的。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
