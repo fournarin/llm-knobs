@@ -187,5 +187,27 @@
         { near: 20, say: { en: "The write isn't paid back in tenths. Each reuse saves you 0.9 of a full prompt.", th: "ไม่ได้ค่อย ๆ คืนทุนทีละหนึ่งในสิบ การใช้ซ้ำแต่ละครั้งประหยัด 0.9 ของพรอมต์", zh: "不是一次只回本十分之一；每次复用省下 0.9 份提示。" } },
       ],
     },
+    {
+      q: {
+        en: "In a chat of 30 messages, the user edits message 12 and sends it again. What can come from the cache?",
+        th: "แชตมี 30 ข้อความ ผู้ใช้กลับไปแก้ข้อความที่ 12 แล้วส่งใหม่ ส่วนไหนอ่านจากแคชได้",
+        zh: "一段 30 条消息的对话，用户改了第 12 条再发送。哪些能从缓存读取？",
+      },
+      options: [
+        {
+          text: { en: "The instructions and messages 1 to 11", th: "คำสั่งและข้อความที่ 1 ถึง 11", zh: "指令和第 1 到 11 条消息" },
+          why: { en: "Everything up to the edit is unchanged, so it can be read back as long as it hasn't expired.", th: "ทุกอย่างก่อนจุดที่แก้เหมือนเดิม จึงอ่านกลับได้ตราบใดที่แคชยังไม่หมดอายุ", zh: "改动之前的内容都没变，只要没过期就能读回来。" },
+          ok: true,
+        },
+        {
+          text: { en: "Everything except message 12", th: "ทุกอย่างยกเว้นข้อความที่ 12", zh: "除第 12 条以外的全部" },
+          why: { en: "What follows message 12 was worked out with the old text in view.", th: "สิ่งที่อยู่หลังข้อความที่ 12 คำนวณมาโดยเห็นข้อความเก่า", zh: "第 12 条之后的内容，是看着旧文字算出来的。" },
+        },
+        {
+          text: { en: "Nothing, the chat is a new one now", th: "ไม่ได้เลย เพราะกลายเป็นแชตใหม่", zh: "什么都不能，已经是新对话了" },
+          why: { en: "The start is still letter for letter the same, and that is what the cache compares.", th: "ช่วงต้นยังเหมือนเดิมทุกตัวอักษร ซึ่งเป็นสิ่งที่แคชเอาไปเทียบ", zh: "开头仍然一字不差，缓存比较的正是这个。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
