@@ -203,6 +203,10 @@ for tests in (20, 100, 500):
   <summary><span lang="en">When is it fine to let a model grade the answers?</span><span lang="th">เมื่อไรที่ให้โมเดลเป็นคนให้คะแนนได้</span><span lang="zh">什么时候可以让模型来打分？</span></summary>
   <p><span lang="en">When a program can't check it, the standard can be written down, and you have measured the judge: grade 50 to 100 answers yourself and see how often you agree. Ask yes-or-no questions rather than for a mark out of ten, and check again whenever you change the judge's model or prompt.</span><span lang="th">เมื่อโปรแกรมตรวจเองไม่ได้ เขียนเกณฑ์ออกมาได้ และวัดตัวคนให้คะแนนแล้ว คือให้คะแนนเอง 50 ถึง 100 คำตอบแล้วดูว่าตรงกันบ่อยแค่ไหน ควรถามแบบใช่หรือไม่ใช่มากกว่าให้คะแนนเต็มสิบ และตรวจซ้ำทุกครั้งที่เปลี่ยนโมเดลหรือพรอมต์ของคนให้คะแนน</span><span lang="zh">当程序没法检查、标准能写清楚，而且你测量过评委的时候：自己给 50 到 100 个回答打分，看一致率有多高。多问是非题，少让它打十分制；每次更换评委的模型或提示，都要重新核对。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A model tops the public leaderboards but does worse on your task. How come?</span><span lang="th">โมเดลได้อันดับหนึ่งในตารางสาธารณะ แต่ทำงานของคุณได้แย่กว่า เพราะอะไร</span><span lang="zh">某模型在公开榜单上第一，在你的任务上却更差，为什么？</span></summary>
+  <p><span lang="en">Public tests measure other things: exam questions in English, short prompts, one turn. Some of the questions may also have been in the training data, which lifts the score without lifting the skill. Your prompt may be tuned to the old model too. Trust your own test set over any table.</span><span lang="th">เทสต์สาธารณะวัดคนละเรื่อง เช่น ข้อสอบภาษาอังกฤษ พรอมต์สั้น ๆ คุยตาเดียว บางข้ออาจอยู่ในข้อมูลเทรนด้วย ทำให้คะแนนสูงโดยไม่ได้เก่งขึ้น และพรอมต์ของคุณอาจถูกปรับมาเพื่อโมเดลเก่า ให้เชื่อชุดทดสอบของตัวเองมากกว่าตารางไหน ๆ</span><span lang="zh">公开测试衡量的是别的东西：英文考题、短提示、单轮对话。有些题可能还出现在训练数据里，分数高了，能力并没有。你的提示也可能是为旧模型调的。相信自己的测试集，胜过任何榜单。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
