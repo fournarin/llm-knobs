@@ -21,7 +21,7 @@
   const DEF = { model: "l8", gpu: "g4090", bits: "16", ctx: 3, users: 1 };
   const st = Object.assign({}, DEF);
   let now = null;
-
+  const g3d = window.Gpu3D && $("#gpu3d") ? Gpu3D.create($("#gpu3d")) : null;
   const tokens = (v) => 1024 * Math.pow(2, v);
   const gb = (x) => (x < 10 ? x.toFixed(1) : Math.round(x)) + " GB";
   const plan = (k) => LK.planCard(MODELS[st.model], { bits: +st.bits, tokens: tokens(st.ctx), users: st.users }, CARDS[k]);
@@ -36,7 +36,7 @@
     $("#benchNote").textContent = note(p);
     $("#benchFormula").innerHTML = (MODELS[st.model].params / 1e9).toFixed(1) + " × " + st.bits + "/8 + " + st.users + " × " + (p.chat < 0.95 ? p.chat.toFixed(2) : p.chat.toFixed(1)) + " = " + p.need.toFixed(1) + " GB";
     bars();
-
+    if (g3d) g3d.update({ weights: p.weights, need: p.need, room: p.room, fits: p.fits, gb: CARDS[st.gpu].gb, name: CARDS[st.gpu].name });
   }
 
   function note(p) {
