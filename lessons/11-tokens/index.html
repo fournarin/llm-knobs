@@ -185,6 +185,17 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
 
 <div class="quiz" data-quiz="tokens"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Short questions that show whether you have looked at real tokens.</span><span lang="th">คำถามสั้น ๆ ที่บอกได้ว่าคุณเคยดู token จริงหรือเปล่า</span><span lang="zh">几个短问题，能看出你有没有真正看过 token。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">How many tokens is a page of text?</span><span lang="th">ข้อความหนึ่งหน้ามีกี่ token</span><span lang="zh">一页文字有多少 token？</span></summary>
+  <p><span lang="en">For English, count about four tokens for every three words, so a 500-word page is near 670. Other languages, code and tables need more, and the number depends on the tokenizer. For a budget, run the real tokenizer or the provider's counting endpoint on your own text.</span><span lang="th">ถ้าเป็นภาษาอังกฤษ คิดคร่าว ๆ ว่าสี่คำใช้ราวห้าถึงหก token หน้าละ 500 คำจึงอยู่แถว 670 ภาษาอื่น โค้ด และตารางใช้มากกว่า และขึ้นกับ tokenizer ด้วย ถ้าจะคิดงบให้ใช้ tokenizer จริงหรือ API นับ token ของผู้ให้บริการกับข้อความของคุณเอง</span><span lang="zh">英语大约每四个词用五到六个 token，所以 500 词的一页约 670 个。其他语言、代码和表格更多，而且取决于 tokenizer。做预算时，用真正的 tokenizer 或服务商的计数接口跑一遍自己的文本。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Sennrich, Haddow, Birch. <i>Neural Machine Translation of Rare Words with Subword Units.</i> ACL 2016. <a href="https://arxiv.org/abs/1508.07909">arXiv:1508.07909</a> <span lang="en">(byte-pair encoding for text)</span><span lang="th">(การใช้ byte-pair encoding กับข้อความ)</span><span lang="zh">（把字节对编码用于文本）</span></li>
