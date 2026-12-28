@@ -188,6 +188,28 @@
   <span lang="th">เครื่องคำนวณนับแค่ weight กับ cache เซิร์ฟเวอร์จริงยังต้องเผื่อที่ให้ activation ตัว framework และ memory ที่แตกเป็นชิ้น ให้ถือว่าตัวเลขนี้เป็นกรณีดีที่สุด ขนาด int4 ยังไม่นับ memory เล็กน้อยที่ใช้เก็บค่า scale การจอง memory แบบ paged อย่าง PagedAttention ของ vLLM มีไว้ลดส่วนที่เสียเปล่านี้</span><span lang="zh">计算器只统计权重和缓存。真实的服务还要给激活值、框架本身和内存碎片留空间，所以请把结果当作最理想的情况。int4 的大小也没有算上量化缩放因子带来的少量额外开销。vLLM 的 PagedAttention 这类分页分配方式，就是为了减少这部分浪费。</span>
 </div>
 
+<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<p><span lang="en">The calculator above is one multiplication. Put in the numbers from any model’s <code>config.json</code>.</span><span lang="th">เครื่องคำนวณด้านบนคือการคูณบรรทัดเดียว เอาตัวเลขจาก <code>config.json</code> ของโมเดลไหนมาใส่ก็ได้</span><span lang="zh">上面的计算器其实就是一个乘法。把任意模型 <code>config.json</code> 里的数字填进去就行。</span></p>
+<figure class="snippet">
+  <pre class="code" tabindex="0">def cache_bytes(layers, kv_heads, head_dim, tokens, requests=1, bytes_each=2):
+    per_token = 2 * layers * kv_heads * head_dim * bytes_each   <i># 2 = one K, one V</i>
+    return per_token * tokens * requests
+
+GiB = 1024 ** 3
+<i># Llama 3.1 8B, from its config.json</i>
+llama = dict(layers=32, kv_heads=8, head_dim=128)
+
+print(cache_bytes(**llama, tokens=1) / 1024, "KiB per token")
+print(cache_bytes(**llama, tokens=8_192) / GiB, "GiB for one 8k chat")
+print(cache_bytes(**llama, tokens=131_072) / GiB, "GiB for one 128k chat")
+print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">128.0 KiB per token
+1.0 GiB for one 8k chat
+16.0 GiB for one 128k chat
+64.0 GiB with 32 KV heads</samp>
+</figure>
+
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="kv-cache"></div>
 
