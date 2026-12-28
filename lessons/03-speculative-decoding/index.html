@@ -237,6 +237,22 @@ for g in (2, best, 12):
 12 2.95</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">A draft step costs 20% of a big one and you draft 4 tokens. From which acceptance rate on is it faster than not drafting?</span><span lang="th">หนึ่งขั้นของ draft มีต้นทุน 20% ของตัวใหญ่ และร่างครั้งละ 4 token อัตราการผ่านต้องถึงเท่าไหร่ถึงจะเร็วกว่าไม่ใช้</span><span lang="zh">草稿一步成本是大模型的 20%，每次起草 4 个 token。接受率到多少才比不起草更快？</span></summary>
+  <p><span lang="en">Step the rate up by one percent at a time and stop at the first value where the speedup passes 1.</span><span lang="th">เพิ่มอัตราทีละหนึ่งเปอร์เซ็นต์ แล้วหยุดที่ค่าแรกที่ความเร็วเกิน 1 เท่า</span><span lang="zh">每次把接受率加 1%，在加速比首次超过 1 时停下。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def speedup(alpha, gamma, c):
+    tokens = sum(alpha ** n for n in range(gamma + 1))
+    return tokens / (gamma * c + 1)
+
+for percent in range(0, 100):
+    if speedup(percent / 100, 4, 0.2) &gt; 1:
+        print(f"from {percent}% on")
+        break</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">from 46% on</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
