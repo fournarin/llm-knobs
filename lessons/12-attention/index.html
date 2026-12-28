@@ -207,6 +207,10 @@ tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it':
   <summary><span lang="en">Explain softmax(QKᵀ/√d)V in plain words.</span><span lang="th">อธิบาย softmax(QKᵀ/√d)V ด้วยภาษาธรรมดา</span><span lang="zh">用大白话解释 softmax(QKᵀ/√d)V。</span></summary>
   <p><span lang="en">Every word asks a question (Q) and is compared with the label of every word (K). Dividing by √d keeps the scores from growing with the vector length. Softmax turns each row into shares that add to 1, and those shares decide how much of each word's content (V) is mixed into the answer.</span><span lang="th">ทุกคำตั้งคำถาม (Q) แล้วเทียบกับป้ายของทุกคำ (K) การหารด้วย √d กันไม่ให้คะแนนโตตามความยาวเวกเตอร์ softmax เปลี่ยนแต่ละแถวเป็นสัดส่วนที่รวมกันได้ 1 และสัดส่วนนั้นกำหนดว่าจะผสมเนื้อหาของแต่ละคำ (V) เข้ามาเท่าไหร่</span><span lang="zh">每个词提出一个问题（Q），和每个词的标签（K）比较。除以 √d，让分数不随向量变长而增大。softmax 把每一行变成总和为 1 的份额，决定从每个词的内容（V）里混入多少。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why does attention get expensive for long inputs?</span><span lang="th">ทำไม attention ถึงแพงเมื่อข้อความยาว</span><span lang="zh">为什么输入一长，注意力就变贵？</span></summary>
+  <p><span lang="en">Every word is compared with every earlier word, so twice the length means about four times the comparisons while reading the prompt. When writing, each new token looks back over the whole cache, so the cost per token grows with the length. Kernels like FlashAttention avoid storing the whole table but still do the comparisons.</span><span lang="th">ทุกคำถูกเทียบกับทุกคำก่อนหน้า ความยาวสองเท่าจึงเทียบราวสี่เท่าตอนอ่านพรอมต์ ส่วนตอนเขียน token ใหม่แต่ละตัวต้องมองย้อน cache ทั้งหมด ต้นทุนต่อ token จึงโตตามความยาว วิธีอย่าง FlashAttention ช่วยให้ไม่ต้องเก็บตารางทั้งหมด แต่ยังต้องเทียบครบอยู่ดี</span><span lang="zh">每个词都要和前面所有词比较，长度翻倍，读提示时的比较次数约为四倍。生成时，每个新 token 要回看整个缓存，单个 token 的代价随长度增长。FlashAttention 这类实现避免了存下整张表，但比较仍然要做。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
