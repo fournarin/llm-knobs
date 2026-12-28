@@ -65,5 +65,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model shares 1.63 billion parameters and has 8 experts of 5.63 billion each. A token uses 2 experts. How many billion parameters does it run through?",
+        th: "โมเดลมีส่วนที่ใช้ร่วมกัน 1.63 พันล้านพารามิเตอร์ และ expert 8 ตัว ตัวละ 5.63 พันล้าน token หนึ่งใช้ 2 expert มันผ่านกี่พันล้านพารามิเตอร์",
+        zh: "模型有 16.3 亿共享参数，和 8 个各 56.3 亿参数的专家，每个 token 用 2 个专家。一个 token 要经过多少十亿参数？",
+      },
+      unit: { en: "billion", th: "พันล้าน", zh: "十亿" },
+      answer: 12.89, tol: 0.06, calc: () => 1.63 + 2 * 5.63,
+      working: {
+        en: "1.63 + 2 × 5.63 = 12.89 billion, out of 46.67 billion held in memory.",
+        th: "1.63 + 2 × 5.63 = 12.89 พันล้าน จากทั้งหมด 46.67 พันล้านที่อยู่ใน memory",
+        zh: "1.63 + 2 × 5.63 = 12.89（十亿），而显存里一共有 46.67。",
+      },
+      slips: [
+        { near: 46.67, tol: 0.1, say: { en: "That is everything in memory. This token skips 6 of the 8 experts.", th: "นั่นคือทั้งหมดใน memory แต่ token นี้ข้าม expert ไป 6 จาก 8 ตัว", zh: "那是显存里的全部。这个 token 跳过了 8 个专家里的 6 个。" } },
+        { near: 11.26, tol: 0.02, say: { en: "Add the part every token goes through as well.", th: "อย่าลืมบวกส่วนที่ทุก token ต้องผ่าน", zh: "别忘了加上每个 token 都要经过的共享部分。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
