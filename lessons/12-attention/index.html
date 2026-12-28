@@ -169,6 +169,29 @@
   <span lang="zh"><b class="lead">只看一眼不够。</b>一层里有好几个头，很多 7B 模型有 32 个，每个都有自己的 query 和 key。有的跟着前一个词，有的把词和它之前的同一个词连起来，这有助于重复某种模式。各个头的结果并排放好再混合。没有人分配这些工作，它们在训练中自己出现，研究者事后才发现。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">One look, in plain Python: score, softmax, and see where the weight goes.</span><span lang="th">การมองหนึ่งครั้งด้วย Python ธรรมดา ให้คะแนน ทำ softmax แล้วดูว่าน้ำหนักไปที่ไหน</span><span lang="zh">用纯 Python 看一眼：打分、softmax，再看权重去了哪里。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+keys = {"cat": (2, 0), "cross": (0, 0), "street": (0, 2), "it": (0.8, 0.8)}   <i># (living, place)</i>
+
+def look(query, scale=1.0):
+    scores = {w: scale * sum(q * k for q, k in zip(query, key)) for w, key in keys.items()}
+    total = sum(math.exp(s) for s in scores.values())
+    return {w: round(math.exp(s) / total, 2) for w, s in scores.items()}
+
+print("tired:", look((2, 0)))
+print("wide: ", look((0, 2)))
+print("tired, scores four times as big:", look((2, 0), scale=4))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">tired: {'cat': 0.89, 'cross': 0.02, 'street': 0.02, 'it': 0.08}
+wide:  {'cat': 0.02, 'cross': 0.02, 'street': 0.89, 'it': 0.08}
+tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it': 0.0}</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Vaswani et al. <i>Attention Is All You Need.</i> NeurIPS 2017. <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a> <span lang="en">(section 3.2.1, with the note on √d)</span><span lang="th">(หัวข้อ 3.2.1 พร้อมหมายเหตุเรื่อง √d)</span><span lang="zh">（3.2.1 节，含关于 √d 的说明）</span></li>
