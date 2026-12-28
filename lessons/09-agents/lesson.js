@@ -4,7 +4,7 @@
 
   const DEF = { steps: 20, good: 95, tool: 50, check: "off", keep: "all", cache: "off" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const r3d = window.Runs3D && $("#runs3d") ? Runs3D.create($("#runs3d")) : null;
   const fmt = (n) => LK.fmtInt(Math.round(n));
   const sizeOf = (v) => { const x = 200 * Math.pow(100, v / 100), p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };   // 200 to 20,000
@@ -27,6 +27,7 @@
     $("#benchFormula").innerHTML = (tries === 2 ? "(1 − (1 − " + p + ")²)" : p) + "<sup>" + st.steps + "</sup> = <span class=hl>" + pct(end) + "</span>";
     drawBars(r);
     if (r3d) r3d.update({ steps: st.steps, chance: 1 - Math.pow(1 - st.good / 100, tries) });
+    if (missions) missions.check();
   }
 
   function note(r, end) {
@@ -71,6 +72,39 @@
   const show = Knobs.bind(st, DEF, {
     steps: {}, good: { out: (v) => v + "%" }, tool: { out: (v) => fmt(sizeOf(v)) }, check: {}, keep: {}, cache: {},
   }, draw);
+
+  missions = Missions.create($("#missions"), "agents", [
+    {
+      text: { en: "Get 20 steps to finish at least 9 times in 10, with each step still at 95%.", th: "ทำให้งาน 20 ขั้นจบอย่างน้อย 9 ใน 10 ครั้ง โดยแต่ละขั้นยังถูก 95% เท่าเดิม", zh: "每步仍是 95%，让 20 步的任务十次里至少完成九次。" },
+      hint: { en: "You can't make a step better, but you can notice when it fails.", th: "ทำให้แต่ละขั้นเก่งขึ้นไม่ได้ แต่จับได้ว่ามันพลาดเมื่อไร", zh: "没法让每一步更准，但可以在它出错时发现。" },
+      after: { en: "One honest check per step took it from 36% to 95%.", th: "แค่ตรวจจริงขั้นละครั้ง จาก 36% กลายเป็น 95%", zh: "每步一次实在的检查，就从 36% 提高到 95%。" },
+      check: () => st.steps >= 20 && st.good === 95 && now.end >= 0.9,
+    },
+    {
+      text: { en: "Cut the tokens you pay for to under half, without the cache.", th: "ลด token ที่ต้องจ่ายให้เหลือไม่ถึงครึ่ง โดยไม่ใช้แคช", zh: "不用缓存，把付费的 token 减到一半以下。" },
+      hint: { en: "Old results are sent again and again (on phones, under More).", th: "ผลลัพธ์เก่าถูกส่งซ้ำไปเรื่อย ๆ (บนมือถือ กดปุ่ม \"ปุ่มอื่น\")", zh: "旧结果在一遍遍重发（手机上在“更多”里）。" },
+      after: { en: "The prompt stops growing once only three results are kept.", th: "พอเก็บแค่สามอัน พรอมต์ก็หยุดโต", zh: "只留三个结果后，提示就不再变长了。" },
+      check: () => st.cache === "off" && st.keep === "3" && now.cost < now.plain / 2,
+    },
+    {
+      text: { en: "Turn the cache on and find a job where keeping everything is cheaper than trimming.", th: "เปิดแคช แล้วหางานที่เก็บทุกอย่างไว้ถูกกว่าตัดทิ้ง", zh: "打开缓存，找出一种全部保留比删减更便宜的任务。" },
+      hint: { en: "Switch the old results back and forth and compare the bill.", th: "สลับตัวเลือกผลลัพธ์เก่าไปมาแล้วเทียบค่าใช้จ่าย", zh: "来回切换“旧结果”，比较费用。" },
+      after: { en: "Reading back costs a tenth. Editing the middle throws that away.", th: "อ่านกลับจ่ายแค่หนึ่งในสิบ แต่พอแก้กลางพรอมต์ก็เสียส่วนลดนั้นไป", zh: "读回只要十分之一的价钱，改动中段就把这个优惠丢了。" },
+      check: () => st.cache === "on" && st.keep === "all" && st.steps > 5 && now.cost < now.other,
+    },
+    {
+      text: { en: "Make the last prompt longer than 200,000 tokens.", th: "ทำให้พรอมต์ขั้นสุดท้ายยาวเกิน 200,000 token", zh: "让最后一步的提示超过 200,000 个 token。" },
+      hint: { en: "Big results, many steps, nothing thrown away.", th: "ผลลัพธ์ใหญ่ ๆ หลาย ๆ ขั้น ไม่ทิ้งอะไรเลย", zh: "结果大、步数多，什么都不丢。" },
+      after: { en: "That is a whole novel sent to choose one more tool call, and more than many models accept.", th: "เท่ากับส่งนิยายทั้งเล่มเพื่อเลือกเรียก tool อีกครั้งเดียว และเกินกว่าที่หลายโมเดลรับได้", zh: "为了再选一次工具，发了相当于一整本小说的内容，而且很多模型都装不下。" },
+      check: () => now.last > 200000,
+    },
+  ]);
+
+  Coach.attach($("#good").closest(".control"), {
+    en: "Start here: how good must a step be for 20 of them to work?",
+    th: "เริ่มตรงนี้ แต่ละขั้นต้องแม่นแค่ไหนถึงจะผ่านครบ 20 ขั้น",
+    zh: "从这里开始：每一步要多准，20 步才走得完？",
+  }, $("#agentBench"));
 
   show();
 })();
