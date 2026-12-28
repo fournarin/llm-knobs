@@ -210,6 +210,30 @@ print(walk(1, 50))</pre>
 [1, 30]</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Shrink vectors to one bit per number (is it above zero?), take the 40 best by counting equal bits, then sort those with the full numbers. How many of the true top 10 survive?</span><span lang="th">ย่อเวกเตอร์เหลือหนึ่ง bit ต่อตัวเลข (มากกว่าศูนย์ไหม) เลือก 40 อันดับแรกจากจำนวน bit ที่ตรงกัน แล้วเรียงใหม่ด้วยตัวเลขเต็ม เหลือ 10 อันดับจริงกี่ตัว</span><span lang="zh">把向量压成每个数一个比特（是否大于零），按相同比特数取前 40，再用完整数字排序。真正的前 10 名留下几个？</span></summary>
+  <p><span lang="en">zip() the two bit lists and count the matches. The second step only has to look at 40 vectors.</span><span lang="th">ใช้ zip() กับ bit สองชุดแล้วนับที่ตรงกัน ขั้นที่สองดูแค่ 40 เวกเตอร์</span><span lang="zh">用 zip() 配对两串比特并数相同的。第二步只需看 40 个向量。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import random
+
+random.seed(5)
+size, vec = 64, lambda: [random.gauss(0, 1) for _ in range(64)]
+near = vec()
+docs = [[0.5 * a + b for a, b in zip(near, vec())] if i &lt; 60 else vec() for i in range(1000)]
+question = [a + 0.5 * b for a, b in zip(near, vec())]
+
+dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+bits = lambda v: [x &gt; 0 for x in v]
+truth = sorted(range(1000), key=lambda i: -dot(docs[i], question))[:10]
+
+small, q = [bits(d) for d in docs], bits(question)
+rough = sorted(range(1000), key=lambda i: -sum(a == b for a, b in zip(small[i], q)))[:40]
+final = sorted(rough, key=lambda i: -dot(docs[i], question))[:10]
+print(len(set(truth) &amp; set(final)), "of 10 found with 1/32 of the memory in the first step")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">7 of 10 found with 1/32 of the memory in the first step</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
