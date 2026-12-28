@@ -99,5 +99,27 @@
         { near: 3.2, tol: 0.02, say: { en: "That adds only one draft step. There are four in each round.", th: "นี่นับขั้นร่างแค่ครั้งเดียว แต่ละรอบมีสี่ครั้ง", zh: "这只算了一步起草，每轮有四步。" } },
       ],
     },
+    {
+      q: {
+        en: "The small model drafts a word it gives only 10%. The big model would give it 40%. How often is that draft kept?",
+        th: "โมเดลเล็กร่างคำที่ตัวเองให้โอกาสแค่ 10% ส่วนโมเดลใหญ่ให้ 40% คำนี้จะถูกรับบ่อยแค่ไหน",
+        zh: "小模型起草了一个它只给 10% 概率的词，而大模型会给 40%。这个草稿有多大机会留下？",
+      },
+      options: [
+        {
+          text: { en: "25% of the time", th: "25% ของครั้ง", zh: "25%" },
+          why: { en: "That is 0.1 / 0.4, the wrong way up. The rule is big over small: 0.4 / 0.1, capped at 1.", th: "นั่นคือ 0.1 / 0.4 ซึ่งกลับหัว กฎคือเอาของใหญ่หารของเล็ก 0.4 / 0.1 แต่ไม่เกิน 1", zh: "那是 0.1 / 0.4，写反了。规则是大模型除以小模型：0.4 / 0.1，最多取 1。" },
+        },
+        {
+          text: { en: "40% of the time", th: "40% ของครั้ง", zh: "40%" },
+          why: { en: "40% is how often the word should appear in the end, not how often a draft of it passes.", th: "40% คือคำนี้ควรโผล่บ่อยแค่ไหนในผลสุดท้าย ไม่ใช่โอกาสที่ร่างจะผ่าน", zh: "40% 是这个词最终该出现的频率，不是草稿通过的概率。" },
+        },
+        {
+          text: { en: "Every time", th: "ทุกครั้ง", zh: "每次都留下" },
+          why: { en: "The small model already offers it too rarely, so none are thrown away. Rejected drafts of other words make up the rest.", th: "โมเดลเล็กเสนอคำนี้น้อยไปอยู่แล้วจึงไม่มีเหตุให้ทิ้ง ส่วนที่ขาดจะได้มาจากตอนที่ร่างคำอื่นแล้วไม่ผ่าน", zh: "小模型本来就提得太少，没有理由再丢。缺的部分由其他被拒的草稿补上。" },
+          ok: true,
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
