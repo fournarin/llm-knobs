@@ -194,6 +194,10 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
   <summary><span lang="en">How many tokens is a page of text?</span><span lang="th">ข้อความหนึ่งหน้ามีกี่ token</span><span lang="zh">一页文字有多少 token？</span></summary>
   <p><span lang="en">For English, count about four tokens for every three words, so a 500-word page is near 670. Other languages, code and tables need more, and the number depends on the tokenizer. For a budget, run the real tokenizer or the provider's counting endpoint on your own text.</span><span lang="th">ถ้าเป็นภาษาอังกฤษ คิดคร่าว ๆ ว่าสี่คำใช้ราวห้าถึงหก token หน้าละ 500 คำจึงอยู่แถว 670 ภาษาอื่น โค้ด และตารางใช้มากกว่า และขึ้นกับ tokenizer ด้วย ถ้าจะคิดงบให้ใช้ tokenizer จริงหรือ API นับ token ของผู้ให้บริการกับข้อความของคุณเอง</span><span lang="zh">英语大约每四个词用五到六个 token，所以 500 词的一页约 670 个。其他语言、代码和表格更多，而且取决于 tokenizer。做预算时，用真正的 tokenizer 或服务商的计数接口跑一遍自己的文本。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why not use a vocabulary of ten million pieces?</span><span lang="th">ทำไมไม่ใช้คลังชิ้นส่วนสักสิบล้านชิ้นไปเลย</span><span lang="zh">为什么不用一千万块的词表？</span></summary>
+  <p><span lang="en">Every piece needs its own row of weights at the input and often at the output, and the model scores all of them at every step. Rare pieces are also seen too seldom to be learned well. Going from 32,000 to 128,000 or 200,000 pieces has been worth it, mostly for languages other than English.</span><span lang="th">แต่ละชิ้นต้องมี weight หนึ่งแถวที่ขาเข้าและมักมีที่ขาออกด้วย และโมเดลต้องให้คะแนนทุกชิ้นในทุกขั้น ชิ้นที่หายากก็เจอน้อยเกินกว่าจะเรียนได้ดี แต่การเพิ่มจาก 32,000 เป็น 128,000 หรือ 200,000 คุ้ม โดยเฉพาะกับภาษาที่ไม่ใช่อังกฤษ</span><span lang="zh">每一块在输入端都要有自己的一行权重，输出端往往也要，而且模型每一步都要给全部块打分。少见的块出现太少，也学不好。不过从 32,000 增加到 128,000 或 200,000 是值得的，尤其对英语以外的语言。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
