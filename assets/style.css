@@ -881,3 +881,4 @@ html[data-lang="th"] h3 { line-height: 1.45; }
 html[data-lang="zh"] body { line-height: 1.8; }
 html[data-lang="zh"] h1 { line-height: 1.24; }
 html[data-lang="zh"] h2 { line-height: 1.35; }
+.noscript { margin: 0; padding: 12px 28px; text-align: center; color: var(--ink); background: #1b1b24; }
