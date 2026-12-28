@@ -177,6 +177,13 @@
     zh: "从这里开始：把这一行换个地方。",
   }, $("#cacheBench"));
 
+  Predict.create($("#guess"), "prompt-caching", {
+    q: { en: "Your instructions start with the current time. You send the same 20,000-token prompt 10 times in a row with caching turned on. What happens to the bill?", th: "คำสั่งของคุณขึ้นต้นด้วยเวลาปัจจุบัน แล้วส่งพรอมต์ 20,000 token เดิมติดกัน 10 ครั้งโดยเปิดแคชไว้ ค่าใช้จ่ายจะเป็นยังไง", zh: "你的指令以当前时间开头。开着缓存，把同一段 20,000 个 token 的提示连续发 10 次，账单会怎样？" },
+    options: [{ en: "about 80% cheaper", th: "ถูกลงราว 80%", zh: "便宜约 80%" }, { en: "the same as without a cache", th: "เท่ากับไม่ใช้แคช", zh: "和不用缓存一样" }, { en: "about 10% more expensive", th: "แพงขึ้นราว 10%", zh: "贵约 10%" }],
+    answer: 2,
+    why: { en: "It goes up. The time is different on every request, so everything after it has to be worked out and stored again, and storing costs 1.25 times an ordinary token. The bench below starts in exactly this state. Move the line and watch the bill drop.", th: "แพงขึ้น เพราะเวลาไม่เหมือนเดิมสักคำขอ ทุกอย่างที่อยู่หลังจากนั้นจึงต้องคำนวณและเก็บใหม่ ซึ่งการเก็บแพงเป็น 1.25 เท่าของปกติ เครื่องทดลองด้านล่างเริ่มจากสภาพนี้พอดี ลองย้ายบรรทัดแล้วดูค่าใช้จ่ายลดลง", zh: "会变贵。每次请求的时间都不同，它后面的内容都要重新计算并重新存一遍，而存储的价格是普通 token 的 1.25 倍。下面的实验台正好从这个状态开始，移动那一行，看账单降下来。" },
+  });
+
   document.addEventListener("langchange", () => { names(); draw(); });
   window.addEventListener("resize", draw);
   show();
