@@ -37,5 +37,22 @@
         { near: 10000, say: { en: "The centres have to be compared as well.", th: "ต้องเทียบกับศูนย์กลางด้วย", zh: "中心也要比较。" } },
       ],
     },
+    {
+      q: {
+        en: "The true 10 closest are known. Over 50 test questions the index returns 470 of the 500. What is its recall?",
+        th: "เรารู้ 10 อันที่ใกล้จริงของแต่ละข้อ จากคำถามทดสอบ 50 ข้อ index คืนมาได้ 470 จาก 500 recall เท่าไหร่",
+        zh: "已知每题真正最近的 10 个。50 个测试问题里，索引返回了 500 个中的 470 个。召回率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 94, tol: 0.2, calc: () => 470 / 500 * 100,
+      working: {
+        en: "470 / 500 = 94%. It says nothing about whether those ten were useful, only that they were the nearest.",
+        th: "470 / 500 = 94% ตัวเลขนี้ไม่ได้บอกว่าสิบอันนั้นมีประโยชน์ไหม บอกแค่ว่าใกล้ที่สุดจริง",
+        zh: "470 / 500 = 94%。它不说明这十个是否有用，只说明确实是最近的。",
+      },
+      slips: [
+        { near: 6, say: { en: "That is the share it missed.", th: "นั่นคือส่วนที่พลาด", zh: "那是漏掉的比例。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
