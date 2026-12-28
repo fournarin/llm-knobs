@@ -434,6 +434,30 @@
   // chance that every step goes right when each may be tried a number of times
   function allStepsRight(perStep, steps, tries) { return Math.pow(1 - Math.pow(1 - perStep, tries || 1), steps); }
 
+  // ------------------------------------------------------------------- evals
+  // chance of k right answers out of n, for every k
+  function binomial(n, p) {
+    const out = new Array(n + 1);
+    let logC = 0;
+    for (let k = 0; k <= n; k++) {
+      if (k) logC += Math.log((n - k + 1) / k);
+      out[k] = p <= 0 ? +(k === 0) : p >= 1 ? +(k === n) : Math.exp(logC + k * Math.log(p) + (n - k) * Math.log(1 - p));
+    }
+    return out;
+  }
+
+  // how often the better of two gets the higher score on n tests each; a tie counts as half
+  function betterWins(low, high, n) {
+    const a = binomial(n, low), b = binomial(n, high);
+    let below = 0, win = 0;
+    for (let k = 0; k <= n; k++) { win += b[k] * (below + a[k] / 2); below += a[k]; }
+    return win;
+  }
+
+  const marginOfError = (p, n) => 1.96 * Math.sqrt((p * (1 - p)) / n);
+  // what a judge who is wrong some of the time reports
+  const judged = (p, wrong) => p * (1 - wrong) + (1 - p) * wrong;
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -443,7 +467,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

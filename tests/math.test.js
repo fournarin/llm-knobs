@@ -404,3 +404,14 @@ test("an agent's steps multiply and its prompt grows", () => {
   const k = LK.agentRun({ ...o, cache: true, keep: 3 });
   assert.equal(k.rows[10].hit, 3000 + 6 * 170);
 });
+
+// ---------------------------------------------------------------- evals
+test("a small test often picks the worse prompt", () => {
+  close(LK.binomial(4, 0.5)[2], 6 / 16, 1e-12);
+  close(LK.binomial(1000, 0.7).reduce((a, b) => a + b, 0), 1, 1e-9);
+  close(LK.marginOfError(0.7, 100), 0.09, 0.001);
+  assert.ok(LK.marginOfError(0.7, 1000) < 0.03);
+  close(LK.betterWins(0.7, 0.75, 100), 0.79, 0.01);          // loses about one time in five
+  close(LK.betterWins(0.7, 0.7, 50), 0.5, 1e-9);
+  close(LK.judged(0.75, 0.25) - LK.judged(0.7, 0.25), 0.025, 1e-12);
+});
