@@ -206,6 +206,10 @@ print(quantize(group))</pre>
   <summary><span lang="en">How do you check that a 4-bit model is still good enough?</span><span lang="th">จะเช็กยังไงว่าโมเดล 4 bit ยังดีพอใช้</span><span lang="zh">怎么确认 4 位模型仍然够用？</span></summary>
   <p><span lang="en">Run your own tasks on both versions with the same prompts at temperature 0 and compare case by case. An average can stay flat while long prompts, rare languages, maths or strict formats get worse, so look at those separately. A public benchmark tells you little about your traffic.</span><span lang="th">เอางานของคุณเองมารันทั้งสองเวอร์ชันด้วยพรอมต์เดียวกันที่ temperature 0 แล้วเทียบทีละเคส ค่าเฉลี่ยอาจนิ่งทั้งที่พรอมต์ยาว ภาษาที่มีข้อมูลน้อย คณิตศาสตร์ หรือรูปแบบที่เคร่งครัดแย่ลง จึงต้องดูแยก คะแนน benchmark สาธารณะบอกเรื่องงานของคุณได้น้อย</span><span lang="zh">用自己的任务，在 temperature 0 下以相同提示跑两个版本，逐条比较。平均分可能不变，而长提示、小语种、数学或严格格式却变差了，所以要分开看。公开基准对你的流量说明不了多少。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Would you quantize every layer the same way?</span><span lang="th">จะ quantize ทุก layer แบบเดียวกันไหม</span><span lang="zh">你会对每一层都用同样的量化吗？</span></summary>
+  <p><span lang="en">Not always. The embeddings and the last layer that scores the vocabulary are often kept in more bits, since they are a small share of the size and errors there reach every token. Layers with large activations are the other candidates. Measure: turn one part back to 16 bits and see whether the score recovers.</span><span lang="th">ไม่เสมอไป ชั้น embedding กับชั้นสุดท้ายที่ให้คะแนนคำมักเก็บด้วย bit ที่มากกว่า เพราะเป็นส่วนเล็กของขนาดทั้งหมด แต่ความผิดพลาดตรงนั้นกระทบทุก token อีกกลุ่มคือ layer ที่มี activation ใหญ่ วิธีดูคือเปลี่ยนทีละส่วนกลับเป็น 16 bit แล้วดูว่าคะแนนดีขึ้นไหม</span><span lang="zh">不一定。嵌入层和最后给词表打分的那层常常保留更多位，因为它们只占很小的体积，而误差会影响每个 token。激活值很大的层也是候选。用测量说话：把某一部分换回 16 位，看分数是否恢复。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
