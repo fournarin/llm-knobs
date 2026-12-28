@@ -141,6 +141,33 @@
   <span lang="zh"><b class="lead">位置插值把位置压回来。</b>Chen 等人把每个位置都除以拉伸倍数，再微调不到 1,000 步，让 LLaMA 模型从 2,048 个 token 扩展到 32,768 个。对 Llama 2 来说，除以 4 就能把 16,384 个 token 落进它熟悉的 4,096 里。代价是相邻的词挨得更近，快的对就变得模糊。YaRN 等更新的方法只拉伸慢的对，不动快的对。Llama 3.1 也是这么做的：base 500,000，在 8,192 上训练，然后把慢的对拉伸 8 倍到 131,072，而 2,048 个 token 内就能转满一圈的对完全不动。</span>
 </p>
 
+<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<p><span lang="en">Rotate two short vectors yourself. The first two lines match because the distance is the same.</span><span lang="th">ลองหมุนเวกเตอร์สั้น ๆ สองตัวเอง สองบรรทัดแรกเท่ากันเพราะระยะห่างเท่ากัน</span><span lang="zh">亲手旋转两个短向量。前两行相同，因为距离相同。</span></p>
+<figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+def rotate(vec, position, base=10_000):
+    out = []
+    for i in range(0, len(vec), 2):
+        angle = position * base ** (-i / len(vec))     <i># each pair has its own speed</i>
+        x, y = vec[i], vec[i + 1]
+        out += [x * math.cos(angle) - y * math.sin(angle),
+                x * math.sin(angle) + y * math.cos(angle)]
+    return out
+
+def score(q, k, q_pos, k_pos):
+    return round(sum(a * b for a, b in zip(rotate(q, q_pos), rotate(k, k_pos))), 4)
+
+q, k = [0.3, 0.9, -0.4, 0.7], [0.5, 0.1, 0.8, 0.6]
+print(score(q, k, q_pos=120, k_pos=100))
+print(score(q, k, q_pos=5120, k_pos=5100))     <i># both moved, same distance</i>
+print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">-0.3464
+-0.3464
+-0.4697</samp>
+</figure>
+
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="rope"></div>
 
