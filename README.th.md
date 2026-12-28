@@ -30,6 +30,7 @@
 | 08 | [ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/?lang=th) | ทำไมค้นด้วยคำแล้วหาเรื่องคืนเงินไม่เจอ ส่วนค้นด้วยความหมายสับสน E-42 กับ E-24 และจะแยกยังไงว่าการค้นผิดหรือโมเดลผิด |
 | 09 | [Agent: พลาดทีละนิดกับพรอมต์ที่ยาวขึ้นเรื่อย ๆ](https://fournarin.github.io/llm-knobs/lessons/09-agents/?lang=th) | ทำไม agent ที่ทำถูก 95% ในแต่ละขั้นถึงทำงานจบแค่หนึ่งในสาม |
 | 10 | [Evals: ดีขึ้นจริงหรือแค่โชคดี](https://fournarin.github.io/llm-knobs/lessons/10-evals/?lang=th) | พรอมต์ใหม่ได้คะแนนสูงกว่า 5 แต้มจาก 100 เทสต์ บ่อยแค่ไหนที่เป็นแค่โชค |
+| 11 | [Token: ชิ้นส่วนที่โมเดลอ่านแทนตัวอักษร](https://fournarin.github.io/llm-knobs/lessons/11-tokens/?lang=th) | ทำไมประโยคเดียวกันภาษาไทยถึงแพงกว่าภาษาอังกฤษได้หลายเท่า |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
