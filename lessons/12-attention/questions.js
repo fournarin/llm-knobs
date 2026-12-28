@@ -72,5 +72,27 @@
         { near: 64, say: { en: "That would shrink long vectors too much. The scores grow with √64, not with 64.", th: "แบบนั้นลดมากไป เพราะคะแนนโตตาม √64 ไม่ใช่ 64", zh: "那样缩得太多。分数随 √64 增长，不是随 64。" } },
       ],
     },
+    {
+      q: {
+        en: "Why does each word have a key and a value, instead of one vector for both?",
+        th: "ทำไมแต่ละคำต้องมีทั้ง key และ value แทนที่จะใช้เวกเตอร์เดียวทำทั้งสองอย่าง",
+        zh: "为什么每个词要有 key 和 value 两个向量，而不是共用一个？",
+      },
+      options: [
+        {
+          text: { en: "How a word is found and what it hands over are different things", th: "การถูกหาเจอกับสิ่งที่ส่งให้เป็นคนละเรื่อง", zh: "怎样被找到，和交出什么，是两回事" },
+          why: { en: "A name can be found because it is a person, and hand over that it is female and lives in Paris. Two vectors let the model learn both.", th: "ชื่อคนอาจถูกหาเจอเพราะเป็นคน แต่ส่งข้อมูลว่าอยู่ปารีสให้ สองเวกเตอร์ทำให้โมเดลเรียนทั้งสองเรื่องแยกกันได้", zh: "一个名字可能因为“是人”被找到，而交出的信息是“住在巴黎”。两个向量让模型能分别学会。" },
+          ok: true,
+        },
+        {
+          text: { en: "To keep a backup in case one is lost", th: "เก็บสำรองเผื่ออันหนึ่งหาย", zh: "留一份备份以防丢失" },
+          why: { en: "Nothing gets lost, and the two hold different numbers.", th: "ไม่มีอะไรหาย และสองเวกเตอร์นี้เก็บตัวเลขคนละชุด", zh: "什么都不会丢，两者存的数也不同。" },
+        },
+        {
+          text: { en: "The key is for training and the value for writing", th: "key ใช้ตอนเทรน value ใช้ตอนเขียน", zh: "key 用于训练，value 用于生成" },
+          why: { en: "Both are used every time, which is why the KV cache keeps both.", th: "ใช้ทั้งคู่ทุกครั้ง KV cache จึงต้องเก็บทั้งสอง", zh: "两者每次都用，所以 KV 缓存两个都存。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
