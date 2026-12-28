@@ -245,6 +245,10 @@ print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</p
   <summary><span lang="en">Why is decoding usually memory-bound?</span><span lang="th">ทำไมการ decode มักติดที่ memory</span><span lang="zh">为什么解码通常受限于显存？</span></summary>
   <p><span lang="en">Each step produces one token but must read all the weights and the whole cache. That is a lot of bytes moved for a small amount of arithmetic, so the GPU spends its time waiting on memory.</span><span lang="th">แต่ละรอบได้ token เดียว แต่ต้องอ่าน weight ทั้งหมดและ cache ทั้งก้อน ขนข้อมูลเยอะมากเพื่อคำนวณนิดเดียว GPU เลยเสียเวลารอ memory เป็นส่วนใหญ่</span><span lang="zh">每一步只产出一个 token，却要读取全部权重和整个缓存。为了很少的计算搬运大量数据，GPU 大部分时间都在等显存。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Your server runs out of memory at peak hours. What can you do without buying GPUs?</span><span lang="th">ช่วงคนเยอะเซิร์ฟเวอร์ memory เต็ม ทำอะไรได้บ้างโดยไม่ซื้อ GPU เพิ่ม</span><span lang="zh">高峰期服务器显存不足，不买 GPU 还能怎么办？</span></summary>
+  <p><span lang="en">Find out first whether the weights or the cache fill it. Quantize the weights to make room, store the cache in 8 bits, cap the length of a request, or limit how many run at once and queue the rest. Each has a price: accuracy, length or waiting time. Sharing the cache of a common prompt start costs nothing in quality.</span><span lang="th">ดูก่อนว่าที่เต็มเพราะ weight หรือ cache ทางเลือกคือบีบ weight ให้เล็กลง เก็บ cache เป็น 8 bit จำกัดความยาวของคำขอ หรือจำกัดจำนวนที่รันพร้อมกันแล้วให้ที่เหลือรอคิว แต่ละทางมีราคา คือความแม่น ความยาว หรือเวลารอ ส่วนการใช้ cache ร่วมกันสำหรับต้นพรอมต์ที่เหมือนกันไม่เสียคุณภาพเลย</span><span lang="zh">先弄清占满显存的是权重还是缓存。可以量化权重腾出空间，把缓存存成 8 位，限制单个请求的长度，或限制并发、让其余的排队。各有代价：精度、长度或等待时间。对相同的提示开头共用缓存则不损失质量。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
