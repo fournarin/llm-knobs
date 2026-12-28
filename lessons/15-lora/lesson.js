@@ -6,6 +6,7 @@
   const DEF = { rank: 1, kind: "task", width: "4096" };
   const st = Object.assign({}, DEF);
   let now = null;
+  const l3d = window.Lora3D && $("#lora3d") ? Lora3D.create($("#lora3d")) : null;
 
   // each change is a sum of wavy patterns whose strength falls quickly, slowly or hardly at all
   const FALL = { tone: 0.35, task: 0.78, lang: 0.94 };
@@ -31,7 +32,7 @@
     $("#benchNote").textContent = note();
     $("#benchFormula").innerHTML = "2 × " + w.toLocaleString("en") + " × " + st.rank + " = " + n.toLocaleString("en") + t({ en: " numbers, instead of ", th: " ตัวเลข แทนที่จะเป็น ", zh: " 个数，而不是 " }) + (w * w).toLocaleString("en");
     bars(ps);
-
+    if (l3d) l3d.update({ ps, rank: st.rank, table: LK.lowRank(ps, st.rank), full: LK.lowRank(ps, SIZE) });
   }
 
   function note() {
