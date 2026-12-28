@@ -234,6 +234,10 @@ Counter({'Bangkok': 706, 'the': 178, 'a': 116})</samp>
   <summary><span lang="en">Why do many people prefer top-p to top-k?</span><span lang="th">ทำไมหลายคนชอบใช้ top-p มากกว่า top-k</span><span lang="zh">为什么很多人更喜欢 top-p 而不是 top-k？</span></summary>
   <p><span lang="en">A fixed k is too wide when the model is sure and too narrow when it isn't. Top-p adapts: it keeps one token when that token has nearly all the chance, and dozens when the chance is spread out. Some people set both, with top-k as a safety limit.</span><span lang="th">k ที่ตายตัวจะกว้างไปตอนโมเดลมั่นใจ และแคบไปตอนไม่มั่นใจ top-p ปรับตามสถานการณ์ ถ้าตัวเดียวกินโอกาสเกือบหมดก็เก็บไว้ตัวเดียว ถ้ากระจายก็เก็บหลายสิบตัว บางคนตั้งทั้งคู่ ให้ top-k เป็นเพดานกันพลาด</span><span lang="zh">固定的 k 在模型有把握时太宽，没把握时又太窄。top-p 会自己调整：一个 token 几乎占满概率时只留它，概率分散时就留几十个。也有人两个都设，用 top-k 当保险上限。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">You set temperature to 0 and still get slightly different answers. How can that be?</span><span lang="th">ตั้ง temperature เป็น 0 แล้วคำตอบยังต่างกันเล็กน้อย เป็นไปได้ยังไง</span><span lang="zh">temperature 设成 0，回答还是有细微差别，怎么会这样？</span></summary>
+  <p><span lang="en">The choice isn't random any more, but the scores can still move a little. GPUs add numbers in an order that depends on how requests are batched, and floating-point sums change with the order. When two tokens are nearly tied, that is enough to swap them, and the rest of the text follows. The provider may also have updated the model.</span><span lang="th">การเลือกไม่สุ่มแล้ว แต่คะแนนยังขยับได้นิดหน่อย GPU บวกเลขตามลำดับที่ขึ้นกับว่าคำขอถูกรวมเป็นชุดยังไง และผลบวกทศนิยมเปลี่ยนตามลำดับ ถ้าสอง token คะแนนแทบเท่ากัน แค่นี้ก็สลับกันได้แล้วข้อความที่เหลือก็เปลี่ยนตาม อีกอย่างคือผู้ให้บริการอาจอัปเดตโมเดล</span><span lang="zh">选择不再随机，但分数仍会有微小变化。GPU 把数字相加的顺序取决于请求怎样分批，而浮点数求和的结果会随顺序变化。两个 token 几乎打平时，这点差别就能让它们互换，后面的文字也跟着变。也可能是服务商更新了模型。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
