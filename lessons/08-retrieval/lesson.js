@@ -1,0 +1,133 @@
+// Lesson 08: search a small help page by words, by meaning or by both, and see what reaches the model.
+(function () {
+  "use strict";
+
+  const H = window.HANDBOOK, ASKED = H.questions.filter((q) => q.need).length;
+  const DEF = { q: 1, how: "words", k: 1, size: 1 };
+  const st = Object.assign({}, DEF);
+  const lang = () => document.documentElement.getAttribute("data-lang") || "en";
+  const joiner = () => (lang() === "zh" ? "" : " ");
+  let now = null, missions = null;
+  const s3d = window.Meaning3D && $("#find3d") ? Meaning3D.create($("#find3d")) : null;
+
+  const run = (over) => H.search(Object.assign({ q: st.q, how: st.how, k: st.k, size: st.size, lang: lang() }, over), LK);
+  const say = (ids) => ids.map((i) => H.sentences[i].s[lang()]).join(joiner());
+  const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; };
+
+  function draw() {
+    const r = run(), card = H.questions.map((q, i) => run({ q: i }).found), right = card.filter(Boolean).length;
+    now = { q: st.q, how: st.how, k: st.k, size: st.size, found: r.found, sent: r.sent.length, right, top: r.top.length, none: !r.q.need };
+    $("#kOut").textContent = st.k;
+    $("#fSent").textContent = r.sent.length + " / " + H.sentences.length;
+    $("#fRight").textContent = right + " / " + ASKED;
+    const ok = $("#fFound");
+    ok.textContent = !r.q.need ? t({ en: "not on the page", th: "ไม่มีในหน้านี้", zh: "页面里没有" }) : r.found ? t({ en: "yes", th: "อยู่", zh: "在" }) : t({ en: "no", th: "ไม่อยู่", zh: "不在" });
+    ok.style.color = r.found ? "" : "var(--bad)";
+    $("#findNote").textContent = note(r);
+    drawPage(r); drawPrompt(r); drawCard(card);
+    $("#findFormula").innerHTML = formula(r);
+    if (s3d) s3d.update({ r, how: st.how, sentences: H.sentences, sections: H.sections });
+    if (missions) missions.check();
+  }
+
+  function note(r) {
+    if (!r.top.length) return t({
+      en: "No chunk contains any word from the question, so keyword search returns nothing.",
+      th: "ไม่มีชิ้นไหนมีคำที่ตรงกับคำถามเลย การค้นด้วยคำจึงไม่ได้อะไรกลับมา",
+      zh: "没有一块包含问题里的词，关键词搜索什么都没找到。",
+    });
+    if (!r.q.need) return t({
+      en: "The page never answers this, but the search still hands over its best guess. The prompt has to tell the model it may say “I don't know”.",
+      th: "หน้านี้ไม่มีคำตอบของข้อนี้ แต่การค้นก็ยังส่งอันที่ใกล้ที่สุดมาให้อยู่ดี พรอมต์จึงต้องบอกโมเดลว่าตอบว่า “ไม่รู้” ได้",
+      zh: "页面里没有这个问题的答案，但搜索照样会交出最接近的内容。提示里必须告诉模型可以回答“不知道”。",
+    });
+    const miss = r.q.need.filter((i) => !r.sent.includes(i)).length;
+    const extra = r.sent.length - r.q.need.length;
+    if (r.found && !extra) return t({ en: "The answer made it into the prompt, and nothing else did.", th: "คำตอบเข้าไปอยู่ในพรอมต์แล้ว และไม่มีอย่างอื่นปนไปด้วย", zh: "答案进了提示，没有夹带别的内容。" });
+    if (r.found) return t({
+      en: "The answer made it into the prompt, along with " + extra + (extra === 1 ? " sentence that wasn't needed." : " sentences that weren't needed."),
+      th: "คำตอบเข้าไปอยู่ในพรอมต์แล้ว พร้อมกับประโยคที่ไม่จำเป็นอีก " + extra + " ประโยค",
+      zh: "答案进了提示，同时带上了 " + extra + " 句用不到的内容。",
+    });
+    if (miss < r.q.need.length) return t({
+      en: "This answer needs two sentences and only one of them was sent. The model would answer half the question.",
+      th: "คำตอบข้อนี้ต้องใช้สองประโยค แต่ส่งไปแค่ประโยคเดียว โมเดลจะตอบได้แค่ครึ่งคำถาม",
+      zh: "这个回答需要两句话，只送出了一句。模型只能答对一半。",
+    });
+    return t({
+      en: "The answer is on the page but it wasn't sent, so the model can only guess.",
+      th: "คำตอบอยู่ในหน้านี้แต่ไม่ได้ถูกส่งไป โมเดลจึงทำได้แค่เดา",
+      zh: "答案就在页面里，但没有送出去，模型只能猜。",
+    });
+  }
+
+  // the help page, cut into chunks; the ones that were sent are lit and numbered
+  function drawPage(r) {
+    const box = $("#page"); box.replaceChildren();
+    H.sections.forEach((sec, si) => {
+      const el = make("section"); el.appendChild(make("h4", "", t(sec)));
+      r.chunks.forEach((c, i) => {
+        if (c.sec !== si) return;
+        const at = r.top.indexOf(i), p = make("p", at >= 0 ? "sent" : "");
+        if (at >= 0) p.appendChild(make("b", "", String(at + 1)));
+        c.ids.forEach((id) => {
+          const need = r.q.need && r.q.need.includes(id), s = make("span", need ? "need" : "", H.sentences[id].s[lang()]);
+          if (need) { const m = make("em", "", t({ en: "answer", th: "คำตอบ", zh: "答案" })); s.append(" ", m); }
+          p.append(s, joiner());
+        });
+        el.appendChild(p);
+      });
+      box.appendChild(el);
+    });
+  }
+
+  function drawPrompt(r) {
+    const L = [t({ en: "Answer from the notes below. If they don't say, answer “I don't know”.", th: "ตอบจากข้อมูลด้านล่าง ถ้าในนั้นไม่มี ให้ตอบว่า “ไม่รู้”", zh: "根据下面的资料回答。如果资料里没有，就回答“不知道”。" }), ""];
+    r.top.forEach((i, n) => L.push("[" + (n + 1) + "] " + t(H.sections[r.chunks[i].sec]) + ": " + say(r.chunks[i].ids)));
+    if (!r.top.length) L.push(t({ en: "(nothing found)", th: "(ไม่พบอะไรเลย)", zh: "（什么都没找到）" }));
+    L.push("", t({ en: "Question: ", th: "คำถาม: ", zh: "问题：" }) + t(r.q.q));
+    $("#prompt").textContent = L.join("\n");
+  }
+
+  // every question under the current settings: one good result proves little
+  function drawCard(card) {
+    const box = $("#scorecard");
+    if (!box.children.length) H.questions.forEach((q, i) => {
+      const li = make("li"), b = make("button"); b.type = "button";
+      b.append(make("span", "mark"), make("span", "ask"));
+      b.addEventListener("click", () => { st.q = i; $("#question").value = i; draw(); });
+      li.appendChild(b); box.appendChild(li);
+    });
+    H.questions.forEach((q, i) => {
+      const b = box.children[i].firstChild, state = !q.need ? "none" : card[i] ? "ok" : "miss";
+      b.className = state; b.setAttribute("aria-pressed", String(i === st.q));
+      b.firstChild.textContent = state === "ok" ? t({ en: "sent", th: "ส่งแล้ว", zh: "已送出" }) : state === "miss" ? t({ en: "missed", th: "พลาด", zh: "漏掉" }) : t({ en: "no answer", th: "ไม่มีคำตอบ", zh: "无答案" });
+      b.lastChild.textContent = t(q.q);
+    });
+  }
+
+  function formula(r) {
+    const i = r.top[0], lab = t({ en: "best chunk: ", th: "ชิ้นอันดับแรก: ", zh: "排第一的块：" });
+    if (i === undefined) return lab + t({ en: "none, every score is 0", th: "ไม่มี ทุกชิ้นได้ 0 คะแนน", zh: "没有，全部是 0 分" });
+    const n = (x) => x.toFixed(2);
+    if (st.how === "words") return lab + "BM25 = <span class=hl>" + n(r.words[i]) + "</span>";
+    if (st.how === "meaning") return lab + "cos(" + r.q.v.map(n).join(", ") + " ; " + r.chunks[i].v.map(n).join(", ") + ") = <span class=hl>" + n(r.meaning[i]) + "</span>";
+    const a = LK.ranks(r.words)[i], b = LK.ranks(r.meaning)[i];
+    return lab + (a ? "1/(60+" + a + ")" : "0") + " + " + (b ? "1/(60+" + b + ")" : "0") + " = <span class=hl>" + r.score[i].toFixed(4) + "</span>";
+  }
+
+  // ------------------------------------------------------------ wiring
+  const press = (sel, v) => $(sel).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(v))));
+  const sel = $("#question");
+  H.questions.forEach((q, i) => { const op = make("option"); op.value = i; sel.appendChild(op); });
+  const names = () => H.questions.forEach((q, i) => { sel.options[i].textContent = t(q.q); });
+  function show() { names(); sel.value = st.q; $("#k").value = st.k; press("#how", st.how); press("#chunk", st.size); syncSliders(); draw(); }
+  sel.addEventListener("change", () => { st.q = +sel.value; draw(); });
+  $("#k").addEventListener("input", (e) => { st.k = +e.target.value; draw(); });
+  seg($("#how"), (v) => { st.how = v; draw(); });
+  seg($("#chunk"), (v) => { st.size = +v; draw(); });
+  $("#findReset").addEventListener("click", () => { Object.assign(st, DEF); show(); });
+
+  document.addEventListener("langchange", () => { names(); draw(); });
+  show();
+})();
