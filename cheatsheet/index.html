@@ -56,6 +56,12 @@
     <code><span lang="en">tokens per round = (1 − α^(γ+1)) / (1 − α)</span><span lang="th">token ต่อรอบ = (1 − α^(γ+1)) / (1 − α)</span><span lang="zh">每轮 token = (1 − α^(γ+1)) / (1 − α)</span></code>
     <p class="rule"><span lang="en">Worth it when guesses pass often and the small model is truly cheap.</span><span lang="th">คุ้มเมื่อเดาผ่านบ่อยและโมเดลเล็กถูกจริง ๆ</span><span lang="zh">猜得准、小模型又足够便宜时才划算。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/04-quantization/index.html"><span class="n">04</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a></h2>
+    <p><span lang="en">Store weights with fewer bits, one scale per small group.</span><span lang="th">เก็บน้ำหนักด้วย bit น้อยลง ใช้หนึ่งสเกลต่อกลุ่มเล็ก ๆ</span><span lang="zh">用更少的位存权重，每小组一个缩放系数。</span></p>
+    <code><span lang="en">GB = billions of weights × bits / 8</span><span lang="th">GB = น้ำหนัก (พันล้าน) × bit / 8</span><span lang="zh">GB = 权重数（十亿）× 位数 / 8</span></code>
+    <p class="rule"><span lang="en">8 bits is nearly free. 4 bits is the usual choice. Below that, test carefully.</span><span lang="th">8 bit แทบไม่เสียอะไร 4 bit คือตัวเลือกปกติ ต่ำกว่านั้นต้องทดสอบให้ดี</span><span lang="zh">8 位几乎没损失，4 位是常用选择，再低就要仔细测试。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
