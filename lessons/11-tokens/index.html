@@ -181,6 +181,23 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
 ['the ', 'cat', ' and', ' ', 'the ', 'h', 'at', ' and', ' ', 'the ', 'o', 'the', 'r', ' ', 'cat']</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Print the number of characters and of UTF-8 bytes for “hello”, “สวัสดี” and “你好”.</span><span lang="th">พิมพ์จำนวนตัวอักษรและจำนวนไบต์แบบ UTF-8 ของ “hello”, “สวัสดี” และ “你好”</span><span lang="zh">打印“hello”“สวัสดี”“你好”的字符数和 UTF-8 字节数。</span></summary>
+  <p><span lang="en">Use len() on the string, then on its encode() result.</span><span lang="th">ใช้ len() กับข้อความ แล้วใช้กับผลของ encode()</span><span lang="zh">对字符串用 len()，再对 encode() 的结果用 len()。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">for word in ("hello", "สวัสดี", "你好"):
+    print(word, len(word), "characters,", len(word.encode()), "bytes")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">hello 5 characters, 5 bytes
+สวัสดี 6 characters, 18 bytes
+你好 2 characters, 6 bytes</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="tokens"></div>
