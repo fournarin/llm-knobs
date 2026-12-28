@@ -210,6 +210,21 @@ print(f"usable: {min(fits, 131_072):,}")</pre>
 usable: 51,765</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">A rented card costs $1.50 an hour, all day. An API charges $0.40 per million tokens. From how many tokens a day is the card cheaper?</span><span lang="th">การ์ดเช่าชั่วโมงละ $1.50 ตลอดวัน API คิด $0.40 ต่อล้าน token ต้องใช้วันละกี่ token การ์ดถึงจะถูกกว่า</span><span lang="zh">租卡每小时 $1.50，全天开着。API 每百万 token $0.40。每天多少 token 以上租卡更便宜？</span></summary>
+  <p><span lang="en">Divide the daily price of the card by the price of one token. Then check whether the card could write that many in a day.</span><span lang="th">เอาราคาต่อวันของการ์ดหารด้วยราคาหนึ่ง token แล้วเช็กว่าการ์ดเขียนได้ถึงขนาดนั้นในหนึ่งวันไหม</span><span lang="zh">用显卡一天的价格除以单个 token 的价格，再检查这块卡一天写不写得了这么多。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">card_per_day = 1.50 * 24
+api_per_token = 0.40 / 1e6
+
+even = card_per_day / api_per_token
+print(f"{even / 1e6:.0f} million tokens a day")
+print(f"that is {even / 86_400:,.0f} tokens per second, around the clock")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">90 million tokens a day
+that is 1,042 tokens per second, around the clock</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
