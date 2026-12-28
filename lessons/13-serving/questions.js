@@ -72,5 +72,27 @@
         { near: 48, say: { en: "The model itself has to fit too.", th: "ต้องมีที่ให้ตัวโมเดลด้วย", zh: "模型本身也要占地方。" } },
       ],
     },
+    {
+      q: {
+        en: "Eight answers start together in a batch that only changes when all are done. Seven are short and one is very long. What happens?",
+        th: "คำตอบแปดอันเริ่มพร้อมกันใน batch ที่เปลี่ยนได้เมื่อเสร็จครบ เจ็ดอันสั้น อีกอันยาวมาก จะเกิดอะไรขึ้น",
+        zh: "一个批次要等全部完成才更换，里面八个回答同时开始，七个很短，一个很长。会怎样？",
+      },
+      options: [
+        {
+          text: { en: "Seven seats sit empty until the long one ends", th: "เจ็ดที่นั่งว่างจนกว่าอันยาวจะจบ", zh: "七个座位一直空着，直到长的那个写完" },
+          why: { en: "The queue waits for one person's essay.", th: "ทั้งคิวต้องรอเรียงความของคนคนเดียว", zh: "整条队伍都在等一个人的作文。" },
+          ok: true,
+        },
+        {
+          text: { en: "The long answer is cut off", th: "คำตอบยาวถูกตัด", zh: "长回答被截断" },
+          why: { en: "It finishes normally. The others pay for it.", th: "มันจบตามปกติ คนอื่นต่างหากที่ต้องจ่าย", zh: "它会正常写完，付出代价的是别人。" },
+        },
+        {
+          text: { en: "The GPU gives the free seats to the long answer to speed it up", th: "GPU ยกที่นั่งว่างให้คำตอบยาวเพื่อให้เร็วขึ้น", zh: "GPU 把空座位给长回答来加速" },
+          why: { en: "One answer can use only one seat, because each token needs the one before.", th: "หนึ่งคำตอบใช้ได้แค่ที่นั่งเดียว เพราะแต่ละ token ต้องรอตัวก่อนหน้า", zh: "一个回答只能用一个座位，因为每个 token 都要等前一个。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
