@@ -197,6 +197,10 @@ refill right away -&gt; 105 steps, 95% of the seats used</samp>
   <summary><span lang="en">Users say your chat is slow. What do you measure first?</span><span lang="th">ผู้ใช้บอกว่าแชตของคุณช้า คุณวัดอะไรก่อน</span><span lang="zh">用户说你的聊天很慢，你先量什么？</span></summary>
   <p><span lang="en">Split it: time to first token and time per token. A slow start points at the queue or long prompts, so look at waiting requests, batch size and prompt length. A slow stream points at the batch being too full or the GPU being too small. Look at the slowest 5% as well, not only the average.</span><span lang="th">แยกเป็นสองส่วน คือเวลาจนถึง token แรกและเวลาต่อ token ถ้าเริ่มช้าให้ดูคิวหรือพรอมต์ยาว เช่น จำนวนคำขอที่รอ batch size และความยาวพรอมต์ ถ้าเริ่มเร็วแต่พิมพ์ช้า แปลว่า batch แน่นไปหรือ GPU เล็กไป และดู 5% ที่ช้าที่สุดด้วย ไม่ใช่แค่ค่าเฉลี่ย</span><span lang="zh">拆成两项：首个 token 的时间，和每个 token 的时间。开头慢，看排队或长提示：等待请求数、批大小、提示长度。输出慢，说明批次太满或 GPU 太小。还要看最慢的 5%，不能只看平均。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What does continuous batching fix, and when does it not help?</span><span lang="th">continuous batching แก้อะไร และตอนไหนที่มันไม่ช่วย</span><span lang="zh">连续批处理解决什么问题？什么时候没用？</span></summary>
+  <p><span lang="en">It removes the empty seats left when answers in a batch end at different times. If all answers have the same length, or there is no queue, there is nothing to refill and the gain disappears.</span><span lang="th">มันกำจัดที่นั่งว่างที่เกิดจากคำตอบใน batch จบไม่พร้อมกัน ถ้าคำตอบยาวเท่ากันหมด หรือไม่มีคิวรออยู่ ก็ไม่มีอะไรให้เติมและจะไม่ได้ประโยชน์</span><span lang="zh">它消除了批内回答长短不一留下的空座位。如果所有回答一样长，或者根本没人排队，就没有可补的，好处也就没了。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
