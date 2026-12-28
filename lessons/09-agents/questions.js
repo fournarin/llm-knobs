@@ -78,5 +78,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Your agent edits code. Which check after each edit catches the most mistakes?",
+        th: "agent ของคุณแก้โค้ด หลังแก้แต่ละครั้งควรตรวจแบบไหนถึงจะจับความผิดพลาดได้มากที่สุด",
+        zh: "你的智能体会改代码。每次修改后，哪种检查能发现最多错误？",
+      },
+      options: [
+        {
+          text: { en: "Asking the model whether the edit is correct", th: "ถามโมเดลว่าแก้ถูกไหม", zh: "问模型改得对不对" },
+          why: { en: "It tends to agree with what it just wrote.", th: "มันมักเห็นด้วยกับสิ่งที่เพิ่งเขียนไป", zh: "它往往会赞同自己刚写的东西。" },
+        },
+        {
+          text: { en: "Running the tests", th: "รันเทสต์", zh: "运行测试" },
+          why: { en: "A test doesn't care who wrote the code. It fails or it passes, and the error says where to look.", th: "เทสต์ไม่สนว่าใครเขียน ผ่านก็คือผ่าน ไม่ผ่านก็บอกว่าต้องดูตรงไหน", zh: "测试不管代码是谁写的，过就是过，不过就会指出该看哪里。" },
+          ok: true,
+        },
+        {
+          text: { en: "Checking that the file was saved", th: "ดูว่าไฟล์ถูกบันทึกแล้ว", zh: "检查文件是否已保存" },
+          why: { en: "Good to know, but broken code saves just as well.", th: "ก็ดี แต่โค้ดที่พังก็บันทึกได้เหมือนกัน", zh: "这也有用，但坏掉的代码同样能保存。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
