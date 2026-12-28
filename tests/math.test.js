@@ -386,3 +386,21 @@ test("ranks skip zeros and fusion rewards being high in either list", () => {
   close(LK.cosine([1, 0, 0], [0, 2, 0]), 0);
   close(LK.cosine([1, 2, 3], [2, 4, 6]), 1);
 });
+
+// --------------------------------------------------------------- agents
+test("an agent's steps multiply and its prompt grows", () => {
+  close(LK.allStepsRight(0.95, 20), 0.358, 0.001);
+  close(LK.allStepsRight(0.99, 20), 0.818, 0.001);
+  close(LK.allStepsRight(0.95, 20, 2), 0.951, 0.001);
+  assert.ok(LK.allStepsRight(0.95, 10) > LK.allStepsRight(0.97, 20));
+  const o = { base: 3000, decision: 150, result: 2000, note: 20, steps: 20, keep: Infinity, cache: false, write: 1.25, read: 0.1 };
+  assert.equal(LK.agentRun(o).cost, 468500);
+  const twice = LK.agentRun({ ...o, steps: 40 }).cost / 468500;
+  assert.ok(twice > 3.7 && twice < 4, twice);
+  // nothing edited: every step reads the whole previous prompt back
+  const c = LK.agentRun({ ...o, cache: true });
+  assert.equal(c.rows[5].hit, c.rows[4].total);
+  // trimming edits the middle, so the cache stops there
+  const k = LK.agentRun({ ...o, cache: true, keep: 3 });
+  assert.equal(k.rows[10].hit, 3000 + 6 * 170);
+});
