@@ -128,6 +128,24 @@
     <code><span lang="en">W + A × B, with 2 × width × rank numbers</span><span lang="th">W + A × B ใช้ 2 × ความกว้าง × rank ตัวเลข</span><span lang="zh">W + A × B，共 2 × 宽度 × 秩 个数</span></code>
     <p class="rule"><span lang="en">Form: tune. Facts: search. Try a better prompt before either.</span><span lang="th">เรื่องรูปแบบให้ปรับโมเดล เรื่องข้อเท็จจริงให้ค้นหา แต่ลองแก้พรอมต์ก่อน</span><span lang="zh">形式靠微调，事实靠搜索，两者之前先改提示。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/16-structured-output/index.html"><span class="n">16</span><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></a></h2>
+    <p><span lang="en">Strike out the tokens that would break the format, then pick.</span><span lang="th">ตัด token ที่จะทำให้รูปแบบพังออก แล้วค่อยเลือก</span><span lang="zh">划掉会破坏格式的 token，再挑选。</span></p>
+    <code><span lang="en">new p = p / (1 − struck out)</span><span lang="th">p ใหม่ = p / (1 − ส่วนที่ตัดออก)</span><span lang="zh">新 p = p / (1 − 划掉的部分)</span></code>
+    <p class="rule"><span lang="en">Valid is not true. Let fields be empty and put the reason before the verdict.</span><span lang="th">ถูกรูปแบบไม่ได้แปลว่าจริง ให้ฟิลด์ว่างได้ และวางเหตุผลก่อนคำตัดสิน</span><span lang="zh">合法不等于真实。允许字段为空，把理由放在结论前。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/17-thinking/index.html"><span class="n">17</span><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></a></h2>
+    <p><span lang="en">More tokens, more computing: written steps, several tries, a vote or a check.</span><span lang="th">token มากขึ้นคือคำนวณมากขึ้น ทั้งเขียนขั้นตอน ลองหลายครั้ง โหวต หรือตรวจ</span><span lang="zh">更多 token 就是更多计算：写步骤、多试几次、投票或检查。</span></p>
+    <code><span lang="en">one success in n tries = 1 − (1 − p)^n</span><span lang="th">สำเร็จสักครั้งใน n ครั้ง = 1 − (1 − p)^n</span><span lang="zh">n 次中至少成功一次 = 1 − (1 − p)^n</span></code>
+    <p class="rule"><span lang="en">A real check beats a vote. A vote fails when all tries share a mistake.</span><span lang="th">การตรวจจริงดีกว่าโหวต การโหวตพังเมื่อทุกครั้งผิดเรื่องเดียวกัน</span><span lang="zh">真正的检查胜过投票；大家犯同一个错时，投票就失灵。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/18-sizing/index.html"><span class="n">18</span><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></a></h2>
+    <p><span lang="en">Weights once, a cache for every person, 10% left free.</span><span lang="th">น้ำหนักครั้งเดียว cache ต่อคน เหลือว่าง 10%</span><span lang="zh">权重一份，每人一份缓存，留出 10%。</span></p>
+    <code><span lang="en">top speed ≈ bandwidth / size</span><span lang="th">ความเร็วสูงสุด ≈ bandwidth / ขนาด</span><span lang="zh">最高速度 ≈ 带宽 / 大小</span></code>
+    <p class="rule"><span lang="en">Doesn't fit? Fewer bits, then shorter chats, then a smaller model.</span><span lang="th">ใส่ไม่พอก็ลด bit แล้วลดความยาวแชต แล้วค่อยใช้โมเดลเล็กลง</span><span lang="zh">装不下？先降位数，再缩短对话，最后换小模型。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
