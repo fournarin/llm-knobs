@@ -94,5 +94,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Your help centre has 8,000 chunks. Which index do you set up?",
+        th: "หน้าช่วยเหลือของคุณมี 8,000 ชิ้น ควรตั้ง index แบบไหน",
+        zh: "你的帮助中心有 8,000 个片段。该建哪种索引？",
+      },
+      options: [
+        {
+          text: { en: "None yet: compare with all of them", th: "ยังไม่ต้องมี เทียบกับทุกชิ้นไปเลย", zh: "先不建：全部比一遍" },
+          why: { en: "8,000 distances take about a millisecond, nothing is missed, and there is nothing to tune.", th: "8,000 ครั้งใช้ราวหนึ่งมิลลิวินาที ไม่พลาดอะไร และไม่ต้องปรับค่า", zh: "8,000 次距离大约一毫秒，什么都不会漏，也没什么可调。" },
+          ok: true,
+        },
+        {
+          text: { en: "A graph, because it is the best one", th: "กราฟ เพราะดีที่สุด", zh: "图，因为它最好" },
+          why: { en: "It is best when there is much to skip. Here you would get misses and save nothing you can feel.", th: "มันดีที่สุดเมื่อมีให้ข้ามเยอะ ที่นี่จะได้แต่ความพลาด โดยไม่ประหยัดจนรู้สึกได้", zh: "要跳过的多时它才最好。这里只会带来漏检，却省不出能感觉到的时间。" },
+        },
+        {
+          text: { en: "Groups, one for every topic", th: "กลุ่ม แยกตามหัวข้อ", zh: "分组，每个主题一组" },
+          why: { en: "Groups are found from the vectors, not from your topics, and 8,000 is too few to need them.", th: "กลุ่มมาจากตัวเวกเตอร์ ไม่ใช่หัวข้อของคุณ และ 8,000 ชิ้นน้อยเกินกว่าจะต้องใช้", zh: "组是从向量里找出来的，不是按你的主题分的，而且 8,000 太少，用不着。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
