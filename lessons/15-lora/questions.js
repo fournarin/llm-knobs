@@ -115,5 +115,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Rank 8 and rank 64 score the same on your test, and both miss the target. What next?",
+        th: "rank 8 กับ rank 64 ได้คะแนนทดสอบเท่ากัน และยังไม่ถึงเป้าทั้งคู่ ทำอะไรต่อ",
+        zh: "秩 8 和秩 64 在测试上得分一样，都没达标。下一步？",
+      },
+      options: [
+        {
+          text: { en: "Look at the wrong answers and improve the training examples", th: "ดูข้อที่ผิดแล้วปรับตัวอย่างที่ใช้เทรน", zh: "看错在哪里，改进训练样本" },
+          why: { en: "The strips have room to spare. What they lack is something to learn from.", th: "แถบยังมีที่เหลือ สิ่งที่ขาดคือของให้เรียน", zh: "细带还有余量，缺的是可学的东西。" },
+          ok: true,
+        },
+        {
+          text: { en: "Try rank 256", th: "ลอง rank 256", zh: "试试秩 256" },
+          why: { en: "Eight times more numbers already changed nothing.", th: "ตัวเลขเพิ่มแปดเท่าก็ยังไม่เปลี่ยนอะไรเลย", zh: "数字多了八倍都没有变化。" },
+        },
+        {
+          text: { en: "Train rank 64 for ten times as long", th: "เทรน rank 64 ให้นานขึ้นสิบเท่า", zh: "把秩 64 多训练十倍时间" },
+          why: { en: "That mostly teaches it your examples by heart.", th: "ส่วนใหญ่จะกลายเป็นการท่องจำตัวอย่าง", zh: "那多半只会让它死记例子。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
