@@ -116,5 +116,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Your service goes from 5 to 10 users on the same card. Which part of the memory doubles?",
+        th: "บริการของคุณเพิ่มจาก 5 เป็น 10 คนบนการ์ดเดิม memory ส่วนไหนเพิ่มเป็นสองเท่า",
+        zh: "同一块卡上，你的服务从 5 人增加到 10 人，哪部分显存翻倍？",
+      },
+      options: [
+        {
+          text: { en: "The KV cache", th: "KV cache", zh: "KV 缓存" },
+          why: { en: "Every chat brings its own.", th: "แต่ละแชตมีของตัวเอง", zh: "每个对话都有自己的一份。" },
+          ok: true,
+        },
+        {
+          text: { en: "The weights", th: "น้ำหนักโมเดล", zh: "权重" },
+          why: { en: "Everyone shares one copy.", th: "ทุกคนใช้ชุดเดียวกัน", zh: "所有人共用一份。" },
+        },
+        {
+          text: { en: "Both", th: "ทั้งสองอย่าง", zh: "两者都翻倍" },
+          why: { en: "Only what belongs to a chat grows with the chats.", th: "เฉพาะส่วนที่เป็นของแชตเท่านั้นที่โตตามจำนวนแชต", zh: "只有属于对话的部分才随对话增长。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
