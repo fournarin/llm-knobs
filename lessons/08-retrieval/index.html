@@ -208,6 +208,29 @@ both    Error E-42 means the battery is too hot.</samp>
 
 <div class="quiz" data-quiz="retrieval"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">RAG comes up often when a job is about building with LLMs. The first one is the usual opener.</span><span lang="th">RAG ถูกถามบ่อยในงานที่ต้องสร้างแอปด้วย LLM ข้อแรกมักเป็นคำถามเปิด</span><span lang="zh">做 LLM 应用的岗位经常会问 RAG，第一题通常是开场题。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Context windows are huge now. Why not paste in all the documents?</span><span lang="th">context ยาวมากแล้ว ทำไมไม่แปะเอกสารทั้งหมดไปเลย</span><span lang="zh">上下文窗口已经很大了，为什么不把文档全贴进去？</span></summary>
+  <p><span lang="en">For a small set of documents, do that, and cache the prompt. It stops working when the documents don't fit, change often, or differ per user. Long prompts are also slower and dearer, and Liu et al. found models use what sits in the middle of a long input less well than what is at the start or end.</span><span lang="th">ถ้าเอกสารมีไม่มากก็ทำแบบนั้นได้เลยแล้วแคชพรอมต์ไว้ แต่จะใช้ไม่ได้เมื่อเอกสารยาวเกิน เปลี่ยนบ่อย หรือแต่ละคนเห็นไม่เหมือนกัน พรอมต์ยาวยังช้าและแพงกว่าด้วย และ Liu และคณะพบว่าโมเดลใช้ข้อมูลที่อยู่กลางข้อความยาวได้แย่กว่าที่อยู่ต้นหรือท้าย</span><span lang="zh">文档不多时就这么做，再把提示缓存起来。文档放不下、经常变，或者每个用户能看的不同，就行不通了。长提示也更慢更贵，而且 Liu 等人发现，模型对长输入中间内容的利用不如开头和结尾。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">What does a reranker add?</span><span lang="th">reranker ช่วยอะไร</span><span lang="zh">reranker 有什么用？</span></summary>
+  <p><span lang="en">The first search compares numbers prepared in advance, so it is fast over millions of chunks but rough. A reranker reads the question and one chunk together and gives a better score. It is too slow for everything, so you run it on the top 50 or so and keep the best few.</span><span lang="th">การค้นรอบแรกเทียบตัวเลขที่เตรียมไว้ล่วงหน้า จึงเร็วแม้มีเป็นล้านชิ้นแต่ยังหยาบ reranker อ่านคำถามกับชิ้นหนึ่งไปพร้อมกันจึงให้คะแนนได้แม่นกว่า แต่ช้าเกินกว่าจะใช้กับทุกชิ้น เลยใช้กับราว 50 อันดับแรกแล้วเก็บแค่ไม่กี่อันที่ดีที่สุด</span><span lang="zh">第一轮搜索比较的是事先算好的数字，几百万块也很快，但比较粗。reranker 把问题和一个块放在一起读，打分更准。它太慢，不能对所有块都用，所以只对前 50 个左右重排，再留下最好的几个。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">A RAG answer is wrong. How do you find out why?</span><span lang="th">RAG ตอบผิด จะหาสาเหตุยังไง</span><span lang="zh">RAG 答错了，怎么找原因？</span></summary>
+  <p><span lang="en">Look at the prompt that was sent. If the passage with the answer isn't in it, the search failed: check the chunking, the wording and k. If it is there, the model failed: check the instructions, how much else is in the prompt, and whether two passages disagree.</span><span lang="th">เปิดดูพรอมต์ที่ส่งไปจริง ถ้าไม่มีข้อความที่เป็นคำตอบอยู่ในนั้น แปลว่าการค้นพลาด ให้ดูวิธีหั่นชิ้น คำที่ใช้ และค่า k แต่ถ้ามีอยู่แล้ว แปลว่าโมเดลพลาด ให้ดูคำสั่ง ปริมาณเนื้อหาอื่นในพรอมต์ และดูว่ามีข้อความสองส่วนขัดกันเองไหม</span><span lang="zh">看实际发送的提示。如果里面没有包含答案的那段，是搜索的问题：检查分块、用词和 k。如果有，是模型的问题：检查指令、提示里其他内容有多少，以及有没有两段互相矛盾。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Some documents are private to one customer. Where do you enforce that?</span><span lang="th">เอกสารบางฉบับเป็นของลูกค้ารายเดียว จะกันสิทธิ์ที่ตรงไหน</span><span lang="zh">有些文档只属于某个客户，权限在哪里控制？</span></summary>
+  <p><span lang="en">In the search, before anything is ranked: filter to what this user may read. Asking the model to keep a secret it can already see is not access control.</span><span lang="th">กันที่ขั้นค้น ก่อนจัดอันดับ โดยกรองให้เหลือเฉพาะที่ผู้ใช้คนนี้มีสิทธิ์อ่าน การสั่งให้โมเดลเก็บความลับที่มันเห็นไปแล้วไม่ใช่การควบคุมสิทธิ์</span><span lang="zh">在搜索这一步、排名之前：只留下这个用户有权阅读的内容。让模型对已经看到的内容保密，不算权限控制。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Lewis et al. <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.</em> 2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a> <span lang="en">(where the name RAG comes from)</span><span lang="th">(ที่มาของชื่อ RAG)</span><span lang="zh">（RAG 这个名字的出处）</span></li>
