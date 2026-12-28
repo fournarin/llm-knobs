@@ -236,6 +236,10 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
   <summary><span lang="en">Caching is live. What do you keep an eye on?</span><span lang="th">เปิดใช้แคชแล้ว คุณจะคอยดูอะไร</span><span lang="zh">缓存上线之后，你会盯着什么？</span></summary>
   <p><span lang="en">The share of input tokens read from the cache, the tokens written to it, and the time to the first token. The first should be high and steady. If writes climb while reads don't, something in the prompt changes on every request. Split the numbers by feature, because one broken prompt disappears in an average.</span><span lang="th">สัดส่วน input token ที่อ่านจากแคช จำนวน token ที่เขียนลงแคช และเวลากว่าจะได้ token แรก ตัวแรกควรสูงและนิ่ง ถ้าการเขียนเพิ่มแต่การอ่านไม่เพิ่ม แปลว่ามีอะไรในพรอมต์เปลี่ยนทุกคำขอ ให้แยกดูตามฟีเจอร์ เพราะพรอมต์ที่พังอันเดียวจะหายไปในค่าเฉลี่ย</span><span lang="zh">从缓存读取的输入 token 占比、写入缓存的 token 数，以及首个 token 的等待时间。第一个应该又高又稳。写入上升而读取不变，说明提示里有东西每次都在变。按功能拆开看，否则一个坏掉的提示会淹没在平均值里。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Could one customer notice what another one sent through a shared cache?</span><span lang="th">ลูกค้าคนหนึ่งจะรู้ได้ไหมว่าอีกคนส่งอะไร ผ่านแคชที่ใช้ร่วมกัน</span><span lang="zh">一个客户能不能通过共用的缓存，察觉另一个客户发过什么？</span></summary>
+  <p><span lang="en">In principle, through timing: if a guessed prompt start comes back faster than usual, somebody sent it recently. That is why caches are normally kept separate per organisation. If you run your own server for several customers, keep them apart too, or share only the parts you wrote yourself.</span><span lang="th">ในทางทฤษฎีรู้ได้จากเวลา ถ้าลองเดาต้นพรอมต์แล้วได้คำตอบเร็วผิดปกติ แปลว่ามีคนเพิ่งส่งข้อความนั้น แคชจึงมักแยกตามองค์กร ถ้าคุณรันเซิร์ฟเวอร์เองให้ลูกค้าหลายราย ก็ควรแยกเหมือนกัน หรือใช้ร่วมกันแค่ส่วนที่คุณเขียนเอง</span><span lang="zh">原则上可以，通过时间：如果猜的提示开头返回得比平常快，说明最近有人发过它。所以缓存通常按组织分开。自己给多个客户跑服务器时也要隔离，或者只共用你自己写的部分。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
