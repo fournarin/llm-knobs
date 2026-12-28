@@ -36,6 +36,7 @@
 | 14 | [在上百万个向量里搜索](https://fournarin.github.io/llm-knobs/lessons/14-vector-search/?lang=zh) | 只看 1% 的文档，怎么还能找到对的那些？ |
 | 15 | [LoRA：大模型的小附件](https://fournarin.github.io/llm-knobs/lessons/15-lora/?lang=zh) | 一个 10 MB 的文件，怎么能改变 14 GB 模型的写法？ |
 | 16 | [程序能读懂的回答](https://fournarin.github.io/llm-knobs/lessons/16-structured-output/?lang=zh) | 怎样让模型每一次都给出完全正确的 JSON？ |
+| 17 | [想久一点，再试一次](https://fournarin.github.io/llm-knobs/lessons/17-thinking/?lang=zh) | 为什么同一道题答十遍，模型就变准了？ |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="前前六节课各自的 3D 场景。">
