@@ -886,3 +886,28 @@ html[data-lang="zh"] h2 { line-height: 1.35; }
 /* lesson finished */
 .nav-links .tick { display: inline-block; width: 11px; height: 6px; margin: 0 2px 4px 10px; border-left: 2px solid #7ff0ae; border-bottom: 2px solid #7ff0ae; transform: rotate(-45deg); }
 @media (min-width: 901px) { .nav-links .tick { margin-left: auto; } }
+/* home: the loop every lesson belongs to */
+.loop { margin: 40px 0 70px; }
+.loop h2 { margin: 0 0 8px; }
+.loop-sub { max-width: 620px; margin: 0 0 26px; }
+.loop-steps { position: relative; list-style: none; margin: 0; padding: 0 0 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 34px; }
+.loop-steps > li { position: relative; margin: 0; padding-top: 24px; }
+.loop-steps > li::after { content: ""; position: absolute; left: 0; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.loop-steps b { display: block; font-size: 16.5px; line-height: 1.4; }
+.loop-steps p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.loop-steps ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.loop-steps ul li { margin: 0; padding: 4px 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.loop-steps ul a { color: var(--ink); text-decoration-color: rgba(255, 154, 94, 0.6); }
+.loop-steps ul .n { font: 500 12px/1 var(--mono); color: var(--accent-ink); }
+/* the track: a closed loop, with an arrow on the way back up to the first step */
+.loop-steps::before { content: ""; position: absolute; left: -20px; right: -20px; top: 6px; bottom: 0; border: 1px solid var(--line-strong); border-radius: 16px; pointer-events: none; }
+.loop-steps::after { content: ""; position: absolute; left: -24px; top: 52%; width: 8px; height: 8px; border-left: 1.5px solid var(--ink-2); border-top: 1.5px solid var(--ink-2); transform: rotate(45deg); }
+@media (max-width: 900px) {
+  .loop-steps { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .loop-steps::before, .loop-steps::after { display: none; }
+  .loop-steps > li { padding: 0 0 30px; }
+  .loop-steps > li:last-child { padding-bottom: 0; }
+  .loop-steps > li:not(:last-child)::before { content: ""; position: absolute; left: 4px; bottom: 8px; width: 1px; height: 14px; background: var(--line-strong); }
+  .loop-steps > li::after { display: none; }
+  .loop-steps > li:not(:last-child)::after { display: block; left: 1px; top: auto; bottom: 8px; width: 7px; height: 7px; border-radius: 0; background: none; border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); transform: rotate(45deg); }
+}

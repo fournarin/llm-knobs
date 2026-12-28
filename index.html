@@ -63,6 +63,39 @@
   </div>
 </section>
 
+<section class="loop">
+  <h2><span lang="en">How a model writes one word</span><span lang="th">โมเดลเขียนคำหนึ่งคำยังไง</span><span lang="zh">模型怎样写出一个词</span></h2>
+  <p class="loop-sub"><span lang="en">Every answer you get from an LLM is this loop, run once per token. Each lesson opens up one part of it.</span><span lang="th">ทุกคำตอบที่ได้จาก LLM มาจากการวนรอบนี้ซ้ำ ๆ รอบละหนึ่ง token แต่ละบทจะเปิดดูข้างในทีละส่วน</span><span lang="zh">LLM 的每个回答都来自这个循环，每转一圈写一个 token。每节课拆开其中一块。</span></p>
+  <ol class="loop-steps">
+    <li>
+      <b><span lang="en">Your text becomes tokens</span><span lang="th">ข้อความกลายเป็น token</span><span lang="zh">文字变成 token</span></b>
+      <p><span lang="en">Words and pieces of words, each one turned into a list of numbers.</span><span lang="th">คำหรือเศษของคำ แต่ละชิ้นถูกแปลงเป็นตัวเลขชุดหนึ่ง</span><span lang="zh">词或词的一部分，每个都换成一串数字。</span></p>
+    </li>
+    <li>
+      <b><span lang="en">The layers work on them</span><span lang="th">ผ่านการคำนวณทีละ layer</span><span lang="zh">一层层计算</span></b>
+      <p><span lang="en">Dozens of layers let each token look back at the ones before it.</span><span lang="th">หลายสิบ layer ให้แต่ละ token มองย้อนไปดูตัวที่มาก่อน</span><span lang="zh">几十层计算，让每个 token 回头看前面的 token。</span></p>
+      <ul>
+        <li><a href="lessons/06-rope/index.html"><span class="n">06</span> <span lang="en">RoPE</span><span lang="th">RoPE</span><span lang="zh">RoPE</span></a> <span lang="en">tells them their order</span><span lang="th">บอกว่าใครมาก่อน</span><span lang="zh">告诉它们先后顺序</span></li>
+        <li><a href="lessons/02-kv-cache/index.html"><span class="n">02</span> <span lang="en">KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></a> <span lang="en">saves work already done</span><span lang="th">เก็บงานที่ทำไปแล้ว</span><span lang="zh">留住算过的结果</span></li>
+        <li><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span> <span lang="en">Experts</span><span lang="th">Expert</span><span lang="zh">专家</span></a> <span lang="en">split the layer up</span><span lang="th">แบ่ง layer ออกเป็นส่วน</span><span lang="zh">把一层拆成几份</span></li>
+        <li><a href="lessons/04-quantization/index.html"><span class="n">04</span> <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a> <span lang="en">shrinks the numbers</span><span lang="th">ย่อขนาดตัวเลข</span><span lang="zh">把数字变小</span></li>
+      </ul>
+    </li>
+    <li>
+      <b><span lang="en">Every token gets a score</span><span lang="th">token ทุกตัวได้คะแนน</span><span lang="zh">每个 token 得到一个分数</span></b>
+      <p><span lang="en">One score for each token the model knows, all at once.</span><span lang="th">ให้คะแนน token ทุกตัวที่โมเดลรู้จักในคราวเดียว</span><span lang="zh">模型认识的每个 token 同时得到一个分。</span></p>
+    </li>
+    <li>
+      <b><span lang="en">One is picked and added</span><span lang="th">เลือกมาหนึ่งตัวแล้วต่อท้าย</span><span lang="zh">选出一个，接在后面</span></b>
+      <p><span lang="en">Then the loop runs again with one more token.</span><span lang="th">แล้ววนรอบใหม่โดยมี token เพิ่มมาหนึ่งตัว</span><span lang="zh">然后带着多出来的这个 token 再转一圈。</span></p>
+      <ul>
+        <li><a href="lessons/01-sampling/index.html"><span class="n">01</span> <span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a> <span lang="en">decides which one</span><span lang="th">ตัดสินว่าเลือกตัวไหน</span><span lang="zh">决定选哪一个</span></li>
+        <li><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span> <span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a> <span lang="en">adds several per round</span><span lang="th">ต่อได้ทีละหลายตัว</span><span lang="zh">一圈接上好几个</span></li>
+      </ul>
+    </li>
+  </ol>
+</section>
+
 <div class="outline" id="lessons">
 <section>
   <h2><span lang="en">Picking the next word</span><span lang="th">เลือกคำถัดไป</span><span lang="zh">挑选下一个词</span></h2>
