@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 · Searching millions of vectors · llm-knobs</title>
+<meta name="description" content="A thousand points, one question, and three ways to find the ten closest. See which points each way looks at, which ones it misses, and what a bit more effort buys.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="14 · Searching millions of vectors · llm-knobs">
+<meta property="og:description" content="A thousand points, one question, and three ways to find the ten closest. See which points each way looks at, which ones it misses, and what a bit more effort buys.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/14-vector-search/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/14.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/14-vector-search/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 14</span><span lang="th">บทที่ 14</span><span lang="zh">第 14 课</span></p>
+<h1><span lang="en">Searching millions of vectors</span><span lang="th">ค้นหาเวกเตอร์เป็นล้าน</span><span lang="zh">在上百万个向量里搜索</span></h1>
+<p class="lede">
+  <span lang="en">In lesson 8 the search compared a question with every piece of text. That is fine for a help centre and hopeless for a million pages. Vector databases answer in milliseconds because they skip nearly everything, on purpose, and accept that now and then they will miss something.</span>
+  <span lang="th">ในบทที่ 8 การค้นหาเทียบคำถามกับข้อความทุกชิ้น แบบนั้นพอสำหรับหน้าช่วยเหลือ แต่ไม่ไหวกับหนึ่งล้านหน้า ฐานข้อมูลเวกเตอร์ตอบได้ในไม่กี่มิลลิวินาทีเพราะตั้งใจข้ามแทบทุกอย่าง และยอมรับว่านาน ๆ ทีจะพลาดบางอัน</span>
+  <span lang="zh">第 8 课里，搜索把问题和每一段文字都比了一遍。对帮助中心来说没问题，对一百万页就不行了。向量数据库能在几毫秒内回答，是因为它们故意跳过几乎所有内容，并接受偶尔会漏掉一些。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Explain what an index lets a search skip</span><span lang="th">อธิบายได้ว่า index ช่วยให้การค้นหาข้ามอะไรได้บ้าง</span><span lang="zh">解释索引让搜索跳过了什么</span></li>
+    <li><span lang="en">Compare groups and graphs, the two common kinds</span><span lang="th">เทียบได้ระหว่างแบบกลุ่มกับแบบกราฟ ซึ่งเป็นสองแบบที่ใช้บ่อย</span><span lang="zh">比较分组和图这两种常见做法</span></li>
+    <li><span lang="en">Trade speed against recall with one setting</span><span lang="th">แลกความเร็วกับ recall ได้ด้วยค่าเดียว</span><span lang="zh">用一个设置在速度与召回率之间取舍</span></li>
+  </ul>
+  <p><span lang="en">Do lesson 8 (finding the right page) first. This one makes the same search fast.</span><span lang="th">ควรเรียนบทที่ 8 (การค้นหน้าที่ใช่) มาก่อน บทนี้ทำให้การค้นแบบเดียวกันเร็วขึ้น</span><span lang="zh">最好先学第 8 课（找到对的页面），这一课让同样的搜索变快。</span></p>
+</div>
+
+<h2 id="skip"><span lang="en">The trick is knowing what to skip</span><span lang="th">เคล็ดลับคือรู้ว่าจะข้ามอะไร</span><span lang="zh">诀窍在于知道该跳过什么</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Looking for a book in a library.</b> You don't read every spine. Either you walk to the right shelf, which is the group way, or you ask someone who points you to someone who knows better, until nobody can send you any closer. That is the graph way.</span>
+  <span lang="th"><b>เหมือนหาหนังสือในห้องสมุด</b> คุณไม่ได้อ่านสันหนังสือทุกเล่ม แบบแรกคือเดินไปที่ชั้นที่ใช่ นั่นคือแบบกลุ่ม อีกแบบคือถามคน แล้วเขาชี้ต่อไปหาคนที่รู้มากกว่า จนไม่มีใครพาไปใกล้กว่านี้ได้ นั่นคือแบบกราฟ</span>
+  <span lang="zh"><b>就像在图书馆找书。</b>你不会读每一个书脊。要么走到对的书架前，这是分组的办法；要么问一个人，他指给你更懂的人，直到没人能带你更近，这是图的办法。</span>
+</div>
+
+<ol class="facts">
+  <li><span lang="en"><b>Groups (IVF).</b> Beforehand, the points are sorted into groups around centres. A question is compared with the centres, and only the nearest few groups are opened. The setting is how many.</span><span lang="th"><b>กลุ่ม (IVF)</b> จัดจุดเป็นกลุ่มรอบจุดศูนย์กลางไว้ก่อน เวลาค้นก็เทียบคำถามกับศูนย์กลาง แล้วเปิดเฉพาะไม่กี่กลุ่มที่ใกล้ที่สุด ค่าที่ปรับได้คือจะเปิดกี่กลุ่ม</span><span lang="zh"><b>分组（IVF）。</b>事先把点按中心分好组。问题先和各中心比较，只打开最近的几组。可调的就是打开几组。</span></li>
+  <li><span lang="en"><b>Graphs (HNSW).</b> Beforehand, every point is linked to its neighbours. The search starts somewhere, always steps to whichever link is closest to the question, and keeps a short list of the best so far. The setting is how long that list is.</span><span lang="th"><b>กราฟ (HNSW)</b> เชื่อมทุกจุดเข้ากับเพื่อนบ้านไว้ก่อน การค้นเริ่มจากที่ไหนสักแห่ง แล้วก้าวไปยังจุดเชื่อมที่ใกล้คำถามที่สุดเสมอ พร้อมจดรายชื่อที่ดีที่สุดไว้สั้น ๆ ค่าที่ปรับได้คือรายชื่อนั้นยาวแค่ไหน</span><span lang="zh"><b>图（HNSW）。</b>事先把每个点和它的邻居连起来。搜索从某处出发，总是走向离问题最近的连接，并保留一张目前最好的短名单。可调的就是名单多长。</span></li>
+</ol>
+
+<h2 id="recall"><span lang="en">A fast search that is wrong 5% of the time</span><span lang="th">การค้นที่เร็ว แต่ผิด 5%</span><span lang="zh">一个很快、但有 5% 会错的搜索</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Recall here means: how many of the true closest did we find?</b> Skipping points means the best one may sit just across the border of a group nobody opened. Pick question by question on the bench and you will see it happen. Vendors quote recall together with speed because either one alone is easy to make look good.</span>
+  <span lang="th"><b class="lead">recall ในที่นี้คือ เจอจุดที่ใกล้จริง ๆ ได้กี่จุด</b> พอข้ามบางจุด จุดที่ดีที่สุดอาจอยู่เลยขอบของกลุ่มที่ไม่มีใครเปิด ลองเลื่อนดูทีละคำถามในเครื่องทดลองจะเห็นว่าเกิดขึ้นจริง ผู้ขายจึงบอก recall คู่กับความเร็วเสมอ เพราะตัวเลขเดียวทำให้ดูดีได้ง่าย</span>
+  <span lang="zh"><b class="lead">这里的召回率指：真正最近的那些，我们找到了几个？</b>跳过一些点，就意味着最好的那个可能刚好在没人打开的那组边界外。在实验台上逐个切换问题，你会看到这种情况。厂商总把召回率和速度一起报，因为只看一个很容易显得漂亮。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">95% is often plenty.</b> The third-best page is usually nearly as good as the second-best, and a later step may reorder the results anyway. It is not plenty when there is exactly one right answer, such as looking up a face or a contract. Then turn the effort up, or look at everything.</span>
+  <span lang="th"><b class="lead">95% มักจะพอแล้ว</b> หน้าอันดับสามมักดีแทบเท่าอันดับสอง และขั้นต่อไปอาจเรียงลำดับใหม่อยู่ดี แต่ไม่พอถ้ามีคำตอบที่ถูกแค่อันเดียว เช่น ค้นใบหน้าหรือสัญญา กรณีนั้นให้เพิ่มความพยายาม หรือดูให้ครบทุกจุด</span>
+  <span lang="zh"><b class="lead">95% 往往够用。</b>第三好的页面通常和第二好的差不多，而且后面的步骤可能还会重新排序。但如果正确答案只有一个，比如查一张脸或一份合同，就不够了。那就加大力度，或者全部看一遍。</span>
+</p>
+
+<h2 id="choose"><span lang="en">Which one should you use?</span><span lang="th">ควรใช้แบบไหน</span><span lang="zh">该用哪一种？</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Under about 100,000 vectors, start with neither.</b> Comparing with all of them takes a few milliseconds to tens of milliseconds, is always right, and needs no tuning.</span><span lang="th"><b>ต่ำกว่าราว 100,000 เวกเตอร์ เริ่มแบบไม่ใช้ index ก่อน</b> เทียบกับทุกตัวใช้เวลาไม่กี่ถึงหลายสิบมิลลิวินาที ถูกเสมอ และไม่ต้องปรับค่าอะไร</span><span lang="zh"><b>十万个向量以下，先两种都别用。</b>全部比一遍只要几到几十毫秒，永远正确，也不用调参。</span></li>
+  <li><span lang="en"><b>Graphs find more with less work,</b> as the curve shows, but the links take extra memory, building is slow, and removing points is awkward.</span><span lang="th"><b>กราฟเจอมากกว่าโดยออกแรงน้อยกว่า</b> ตามที่เห็นในเส้นกราฟ แต่เส้นเชื่อมกิน memory เพิ่ม สร้างช้า และลบจุดออกยาก</span><span lang="zh"><b>图用更少的功夫找到更多，</b>曲线上看得出来，但连接要占额外内存，构建慢，删除点也麻烦。</span></li>
+  <li><span lang="en"><b>Groups are lighter</b> and quick to build. They are often combined with compressed vectors when everything has to fit in memory.</span><span lang="th"><b>แบบกลุ่มเบากว่า</b> และสร้างเร็ว มักใช้คู่กับเวกเตอร์ที่บีบอัดแล้วเมื่อต้องใส่ทุกอย่างลง memory</span><span lang="zh"><b>分组更轻，</b>构建也快。需要把所有数据塞进内存时，常与压缩过的向量一起用。</span></li>
+</ol>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Malkov, Yashunin. <i>Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.</i> 2016. <a href="https://arxiv.org/abs/1603.09320">arXiv:1603.09320</a></li>
+  <li>Johnson, Douze, Jégou. <i>Billion-scale Similarity Search with GPUs.</i> 2017. <a href="https://arxiv.org/abs/1702.08734">arXiv:1702.08734</a> <span lang="en">(the library behind it is Faiss)</span><span lang="th">(ไลบรารีที่มากับงานนี้คือ Faiss)</span><span lang="zh">（对应的库是 Faiss）</span></li>
+  <li>Jégou, Douze, Schmid. <i>Product Quantization for Nearest Neighbor Search.</i> IEEE TPAMI 2011. <span lang="en">(groups plus compressed vectors)</span><span lang="th">(แบบกลุ่มคู่กับเวกเตอร์ที่บีบอัด)</span><span lang="zh">（分组加压缩向量）</span></li>
+  <li><span lang="en">Compare real libraries at</span><span lang="th">เทียบไลบรารีจริงได้ที่</span><span lang="zh">真实库的对比见</span> <a href="https://ann-benchmarks.com/">ann-benchmarks.com</a></li>
+</ol>
+
+</main>
+</body>
+</html>
