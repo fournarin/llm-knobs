@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 · Will it fit on my GPU? · llm-knobs</title>
+<meta name="description" content="Pick a model, a card, a context length and a number of users. See gigabyte by gigabyte whether it fits, and how fast it can go at best.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="18 · Will it fit on my GPU? · llm-knobs">
+<meta property="og:description" content="Pick a model, a card, a context length and a number of users. See gigabyte by gigabyte whether it fits, and how fast it can go at best.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/18-sizing/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/18.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/18-sizing/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 18</span><span lang="th">บทที่ 18</span><span lang="zh">第 18 课</span></p>
+<h1><span lang="en">Will it fit on my GPU?</span><span lang="th">ใส่ใน GPU ของฉันได้ไหม</span><span lang="zh">我的显卡装得下吗？</span></h1>
+<p class="lede">
+  <span lang="en">This is the question behind most of the others in this course, and you can answer it with a multiplication and an addition. Weights take space once. Every user takes a bit more. And the speed is limited by how fast the card can read it all.</span>
+  <span lang="th">นี่คือคำถามที่อยู่เบื้องหลังคำถามส่วนใหญ่ในคอร์สนี้ และตอบได้ด้วยการคูณกับการบวก น้ำหนักโมเดลกินที่ครั้งเดียว ผู้ใช้แต่ละคนกินเพิ่มอีกนิด ส่วนความเร็วถูกจำกัดด้วยว่าการ์ดอ่านทั้งหมดนั้นได้เร็วแค่ไหน</span>
+  <span lang="zh">这是本课程大多数问题背后的那个问题，用一次乘法和一次加法就能回答。权重只占一次空间，每个用户再多占一点，而速度取决于显卡读完这一切有多快。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Work out the memory a model needs, in your head</span><span lang="th">คำนวณ memory ที่โมเดลต้องใช้ได้ในหัว</span><span lang="zh">心算出一个模型需要多少显存</span></li>
+    <li><span lang="en">Estimate the best speed from the memory bandwidth</span><span lang="th">ประเมินความเร็วสูงสุดได้จาก memory bandwidth</span><span lang="zh">用显存带宽估算最高速度</span></li>
+    <li><span lang="en">Know what to change first when it doesn't fit</span><span lang="th">รู้ว่าควรเปลี่ยนอะไรก่อนเมื่อใส่ไม่พอ</span><span lang="zh">装不下时知道先改什么</span></li>
+  </ul>
+  <p><span lang="en">Lessons 2 (KV cache), 4 (quantization) and 13 (serving) come together here.</span><span lang="th">บทที่ 2 (KV cache), 4 (quantization) และ 13 (serving) มารวมกันที่นี่</span><span lang="zh">第 2 课（KV 缓存）、第 4 课（量化）和第 13 课（推理服务）在这里汇合。</span></p>
+</div>
+
+<h2 id="one-line"><span lang="en">The one-line answer</span><span lang="th">คำตอบในบรรทัดเดียว</span><span lang="zh">一行就能回答</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Billions of weights × bytes per weight = gigabytes.</b> An 8B model in 16 bits (2 bytes) is 16 GB. In 4 bits (half a byte) it is 4 GB. Add the KV cache of every chat, leave 10% free, and compare with the number on the box.</span>
+  <span lang="th"><b class="lead">จำนวนน้ำหนัก (พันล้าน) × ไบต์ต่อน้ำหนัก = กิกะไบต์</b> โมเดล 8B แบบ 16-bit (2 ไบต์) คือ 16 GB แบบ 4-bit (ครึ่งไบต์) คือ 4 GB บวก KV cache ของทุกแชต เหลือว่างไว้ 10% แล้วเทียบกับตัวเลขบนกล่อง</span>
+  <span lang="zh"><b class="lead">权重数（十亿）× 每个权重的字节数 = GB。</b>8B 模型用 16 位（2 字节）是 16 GB，用 4 位（半个字节）是 4 GB。加上每个对话的 KV 缓存，留出 10%，再和包装盒上的数字比一比。</span>
+</p>
+
+<div class="analogy">
+  <span lang="en"><b>A workshop.</b> The machines take up floor space once, however many customers you have. Each open job needs its own bench. When the floor is full you can buy smaller machines, clear benches sooner, or rent a bigger hall, in that order of price.</span>
+  <span lang="th"><b>เหมือนโรงงานเล็ก ๆ</b> เครื่องจักรกินพื้นที่ครั้งเดียวไม่ว่าจะมีลูกค้ากี่คน แต่งานที่เปิดอยู่แต่ละงานต้องมีโต๊ะของตัวเอง พอพื้นที่เต็ม คุณเลือกใช้เครื่องที่เล็กลง เคลียร์โต๊ะให้เร็วขึ้น หรือเช่าที่ใหญ่กว่า เรียงตามราคาจากถูกไปแพง</span>
+  <span lang="zh"><b>就像一间作坊。</b>不管有多少顾客，机器只占一次地方，而每个进行中的活儿都要一张自己的工作台。地方满了，可以换小一点的机器、早点清空台子，或租更大的厂房，价格依次升高。</span>
+</div>
+
+<h2 id="speed"><span lang="en">Memory sets the speed too</span><span lang="th">memory เป็นตัวกำหนดความเร็วด้วย</span><span lang="zh">速度也由显存决定</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Every token reads all the weights once.</b> So the best speed for one person is bandwidth divided by size. A card that reads 1,008 GB per second gets through a 16 GB model about 60 times a second, and through the 4-bit version about 250 times. Several people at once share the reading, so the total for everyone, the throughput, goes up. This is why a smaller file is not only easier to fit but also faster, and why a laptop with plenty of memory can hold a big model and still feel slow.</span>
+  <span lang="th"><b class="lead">ทุก token ต้องอ่านน้ำหนักทั้งหมดหนึ่งรอบ</b> ความเร็วสูงสุดของหนึ่งคนจึงเท่ากับ bandwidth หารด้วยขนาด การ์ดที่อ่านได้ 1,008 GB ต่อวินาทีอ่านโมเดล 16 GB ได้ราว 60 รอบต่อวินาที และอ่านแบบ 4-bit ได้ราว 250 รอบ ถ้ามีหลายคนพร้อมกันก็ใช้การอ่านรอบเดียวกัน ยอดรวมของทุกคนหรือ throughput จึงเพิ่มขึ้น ไฟล์ที่เล็กลงจึงไม่ได้แค่ใส่ง่ายขึ้น แต่เร็วขึ้นด้วย และนี่คือเหตุผลที่โน้ตบุ๊ก memory เยอะใส่โมเดลใหญ่ได้แต่ยังรู้สึกช้า</span>
+  <span lang="zh"><b class="lead">每个 token 都要把全部权重读一遍。</b>所以单人的最高速度就是带宽除以大小。每秒能读 1,008 GB 的显卡，每秒大约读完 16 GB 的模型 60 遍，4 位版本约 250 遍。几个人同时用时共享这次读取，所有人合计的速度，也就是吞吐量，会上升。文件更小不仅更容易装下，也更快；内存很大的笔记本能装下大模型却仍然觉得慢，也是这个原因。</span>
+</p>
+
+<h2 id="does-not-fit"><span lang="en">When it doesn't fit</span><span lang="th">ถ้าใส่ไม่พอ</span><span lang="zh">装不下的时候</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Fewer bits first.</b> 8 bits is nearly free, 4 bits costs a little quality (lesson 4) and quarters the weights.</span><span lang="th"><b>ลด bit ก่อน</b> 8 bit แทบไม่เสียอะไร 4 bit เสียคุณภาพนิดหน่อย (บทที่ 4) แต่น้ำหนักเหลือหนึ่งในสี่</span><span lang="zh"><b>先降位数。</b>8 位几乎没有代价，4 位损失一点质量（第 4 课），权重变成四分之一。</span></li>
+  <li><span lang="en"><b>Then shorter chats or fewer people.</b> The cache is length times users, so halving either halves it.</span><span lang="th"><b>แล้วลดความยาวแชตหรือจำนวนคน</b> cache คือความยาวคูณจำนวนคน ลดอันใดอันหนึ่งครึ่งหนึ่ง cache ก็ลดครึ่งหนึ่ง</span><span lang="zh"><b>再缩短对话或减少人数。</b>缓存是长度乘人数，任一减半，缓存就减半。</span></li>
+  <li><span lang="en"><b>Then a smaller model.</b> A good 8B on your card beats a 70B that spills into normal memory and crawls.</span><span lang="th"><b>แล้วใช้โมเดลเล็กลง</b> 8B ดี ๆ บนการ์ดของคุณดีกว่า 70B ที่ล้นไปอยู่ใน memory ธรรมดาแล้วคลาน</span><span lang="zh"><b>再换小一点的模型。</b>显卡上跑得好的 8B，胜过溢出到普通内存、慢如爬行的 70B。</span></li>
+  <li><span lang="en"><b>Then more cards.</b> The layers can be split, but the cards have to talk to each other, and that costs time.</span><span lang="th"><b>แล้วค่อยเพิ่มการ์ด</b> แบ่ง layer กันได้ แต่การ์ดต้องคุยกัน ซึ่งเสียเวลา</span><span lang="zh"><b>最后才加显卡。</b>层可以拆开放，但显卡之间要通信，这要花时间。</span></li>
+</ol>
+
+<p>
+  <span lang="en"><b class="lead">A model's name is a hint, not a size.</b> A mixture of experts with 47 billion weights reads only 13 billion of them per token, so it needs the memory of a large model and runs at the speed of a small one (lesson 5).</span>
+  <span lang="th"><b class="lead">ชื่อโมเดลเป็นแค่คำใบ้ ไม่ใช่ขนาด</b> mixture of experts ที่มี 47 พันล้านน้ำหนักอ่านแค่ 13 พันล้านต่อ token จึงใช้ memory แบบโมเดลใหญ่แต่เร็วแบบโมเดลเล็ก (บทที่ 5)</span>
+  <span lang="zh"><b class="lead">模型的名字只是线索，不是大小。</b>有 470 亿权重的混合专家模型，每个 token 只读其中 130 亿，所以它要大模型的显存，却有小模型的速度（第 5 课）。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li><span lang="en">Model shapes: config.json of each model on</span><span lang="th">รูปร่างของโมเดล: config.json ของแต่ละโมเดลบน</span><span lang="zh">模型形状：各模型的 config.json，见</span> <a href="https://huggingface.co/models">Hugging Face</a></li>
+  <li>NVIDIA. <a href="https://www.nvidia.com/en-us/data-center/h100/">H100</a> <span lang="en">(80 GB, 3.35 TB/s for the SXM version)</span><span lang="th">(80 GB, 3.35 TB/s สำหรับรุ่น SXM)</span><span lang="zh">（SXM 版 80 GB、3.35 TB/s）</span></li>
+  <li>Apple. <a href="https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/">M4 Pro and M4 Max</a> <span lang="en">(up to 546 GB/s)</span><span lang="th">(สูงสุด 546 GB/s)</span><span lang="zh">（最高 546 GB/s）</span></li>
+  <li>Pope et al. <i>Efficiently Scaling Transformer Inference.</i> 2022. <a href="https://arxiv.org/abs/2211.05102">arXiv:2211.05102</a></li>
+</ol>
+
+</main>
+</body>
+</html>
