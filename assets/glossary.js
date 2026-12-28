@@ -324,4 +324,10 @@ window.GLOSSARY = [
     th: { match: ["คลังคำ", "คลังชิ้นส่วน"], def: "รายการชิ้นส่วนทั้งหมดที่โมเดลอ่านและเขียนได้ แต่ละชิ้นมีหมายเลข และโมเดลให้คะแนนทุกชิ้นในทุกขั้น" },
     zh: { match: ["词表"], def: "模型能读写的全部碎片的固定列表。每块有一个编号，模型每一步都要给所有块打分。" },
   },
+  {
+    id: "keyvec", at: "12-attention", name: { en: "Key", th: "Key", zh: "Key" },
+    en: { match: ["key"], def: "The vector a word shows to the others so that their queries can find it. It says what the word has to offer." },
+    th: { match: ["key"], def: "เวกเตอร์ที่คำหนึ่งแสดงให้คำอื่นใช้ค้นหา บอกว่าคำนี้มีอะไรให้บ้าง" },
+    zh: { match: ["key"], def: "一个词展示给其他词的向量，供它们的 query 查找，说明这个词能提供什么。" },
+  },
 ];
