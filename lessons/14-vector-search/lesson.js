@@ -5,7 +5,7 @@
   const N = 1000, K = 10, GROUPS = 30, ASKS = 12;
   const DEF = { how: "groups", effort: 1, ask: 5 };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
 
   // 14 loose clouds of points, always the same ones
   const mids = LK.normals(3 * 14, 1.5, 5), jig = LK.normals(3 * N, 0.42, 6), dice = LK.rng(7);
@@ -41,6 +41,7 @@
     $("#benchFormula").innerHTML = t({ en: "recall", th: "recall", zh: "召回率" }) + " = " + now.hits + " / 10 = " + now.hits * 10 + "%";
     if (cloud) cloud.update({ q: asks[i], seen: r.seen, found: r.found, missed: now.missed, steps: r.steps || [] });
     chart();
+    if (missions) missions.check();
   }
 
   function note() {
@@ -78,6 +79,39 @@
   }
 
   const show = Knobs.bind(st, DEF, { how: {}, ask: { out: (v) => v + " / " + ASKS }, effort: {} }, draw);
+
+  missions = Missions.create($("#missions"), "vectors", [
+    {
+      text: { en: "Find a question where opening one group misses seven or more of the ten.", th: "หาคำถามที่เปิดกลุ่มเดียวแล้วพลาดไปเจ็ดจุดขึ้นไป", zh: "找一个只打开一组就漏掉七个以上的问题。" },
+      hint: { en: "Keep the effort at 1 and step through the questions.", th: "ให้ความพยายามอยู่ที่ 1 แล้วเลื่อนดูทีละคำถาม", zh: "力度保持 1，逐个切换问题。" },
+      after: { en: "The question sits near a border, and its neighbours live in the next group.", th: "คำถามอยู่ใกล้ขอบ เพื่อนบ้านของมันอยู่อีกกลุ่มหนึ่ง", zh: "这个问题靠近边界，它的邻居住在隔壁组。" },
+      check: () => st.how === "groups" && st.effort === 1 && now.hits <= 3,
+    },
+    {
+      text: { en: "Stay on groups and find all ten for that kind of question.", th: "ใช้แบบกลุ่มต่อ แล้วหาให้ครบสิบจุด", zh: "继续用分组，把十个全部找到。" },
+      hint: { en: "Open a few more groups.", th: "เปิดกลุ่มเพิ่มอีกหน่อย", zh: "多打开几组。" },
+      after: { en: "A little more effort fixed it, and most points were still skipped.", th: "ออกแรงเพิ่มนิดเดียวก็ครบ และยังข้ามจุดส่วนใหญ่ได้อยู่", zh: "多花一点力气就补上了，大多数点仍被跳过。" },
+      check: () => st.how === "groups" && st.effort > 1 && now.hits === 10 && now.compared < 500,
+    },
+    {
+      text: { en: "Find all ten with the graph, working out fewer than 100 distances.", th: "ใช้กราฟหาให้ครบสิบจุด โดยคำนวณระยะไม่ถึง 100 ครั้ง", zh: "用图找齐十个，计算距离不到 100 次。" },
+      hint: { en: "Pick “graph” and keep the effort low.", th: "เลือก “กราฟ” แล้วใช้ความพยายามต่ำ ๆ", zh: "选“图”，力度调低。" },
+      after: { en: "The orange lines are the walk: a few long steps, then many short ones.", th: "เส้นสีส้มคือทางเดิน เริ่มด้วยก้าวยาวไม่กี่ก้าว แล้วตามด้วยก้าวสั้น ๆ", zh: "橙色的线就是走过的路：先是几大步，再是许多小步。" },
+      check: () => st.how === "graph" && now.hits === 10 && now.compared < 100,
+    },
+    {
+      text: { en: "Pay the full price once.", th: "จ่ายราคาเต็มสักครั้ง", zh: "付一次全价。" },
+      hint: { en: "Look at all of them.", th: "ดูให้ครบทุกจุด", zh: "全部看一遍。" },
+      after: { en: "1,000 distances is nothing for a computer. This is the right choice more often than people think.", th: "1,000 ครั้งไม่ใช่ปัญหาสำหรับคอมพิวเตอร์ วิธีนี้เป็นตัวเลือกที่ถูกบ่อยกว่าที่คนคิด", zh: "1,000 次距离对计算机不算什么。这个选择对的时候，比人们想的要多。" },
+      check: () => st.how === "all",
+    },
+  ]);
+
+  Coach.attach($("#effort").closest(".control"), {
+    en: "Start here: open one more group, then another.",
+    th: "เริ่มตรงนี้ เปิดเพิ่มทีละกลุ่ม",
+    zh: "从这里开始：一组一组地多打开。",
+  }, $("#vecBench"));
 
   show();
 })();
