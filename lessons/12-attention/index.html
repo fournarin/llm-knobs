@@ -215,6 +215,10 @@ tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it':
   <summary><span lang="en">An attention map shows high weight on a word. Is that why the model answered as it did?</span><span lang="th">แผนที่ attention แสดงว่าน้ำหนักไปที่คำหนึ่งสูงมาก แปลว่าคำนั้นคือเหตุผลของคำตอบไหม</span><span lang="zh">注意力图显示某个词权重很高，这就是模型这样回答的原因吗？</span></summary>
   <p><span lang="en">Not by itself. It is one head in one layer, and high weight on a word whose value is small changes little. Many heads also put weight on the first token when they have nothing to do. To test a cause, change the input or switch the head off and see whether the answer moves.</span><span lang="th">ยังสรุปไม่ได้ เพราะเป็นแค่ head เดียวใน layer เดียว และน้ำหนักสูงบนคำที่มี value น้อยแทบไม่เปลี่ยนอะไร หลาย head ยังเทน้ำหนักไปที่ token แรกเวลาไม่มีอะไรทำ ถ้าอยากพิสูจน์สาเหตุ ให้เปลี่ยนข้อความหรือปิด head นั้นแล้วดูว่าคำตอบขยับไหม</span><span lang="zh">单凭这个不能。它只是一层里的一个头，而且权重高但 value 很小的词影响不大。许多头无事可做时，还会把权重放在第一个 token 上。要验证因果，就改输入或关掉那个头，看答案是否变化。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What is the difference between self-attention and cross-attention?</span><span lang="th">self-attention กับ cross-attention ต่างกันยังไง</span><span lang="zh">自注意力和交叉注意力有什么区别？</span></summary>
+  <p><span lang="en">Only where the keys and values come from. In self-attention a text looks at itself. In cross-attention the queries come from one place and the keys and values from another, such as a translation looking at the source sentence or a picture generator looking at your prompt. The formula is the same.</span><span lang="th">ต่างกันแค่ key กับ value มาจากไหน self-attention คือข้อความมองตัวเอง ส่วน cross-attention ใช้ query จากที่หนึ่ง แต่ key กับ value มาจากอีกที่ เช่น คำแปลมองประโยคต้นฉบับ หรือโมเดลสร้างภาพมองพรอมต์ของคุณ สูตรเหมือนกัน</span><span lang="zh">区别只在 key 和 value 从哪来。自注意力是文本看自己；交叉注意力的 query 来自一处，key 和 value 来自另一处，比如译文看原句，或图像生成模型看你的提示。公式相同。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
