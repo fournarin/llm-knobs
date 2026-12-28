@@ -20,5 +20,22 @@
         { near: 142.86, say: { en: "You divided the wrong way round.", th: "หารกลับด้าน", zh: "除反了。" } },
       ],
     },
+    {
+      q: {
+        en: "A step takes 25 ms and 10 seats are busy. How many tokens per second does the GPU write in total?",
+        th: "หนึ่งรอบใช้ 25 ms และมี 10 ที่นั่งทำงานอยู่ GPU เขียนรวมได้กี่ token ต่อวินาที",
+        zh: "一步 25 毫秒，10 个座位在用。GPU 每秒一共写多少个 token？",
+      },
+      unit: { en: "tokens/s", th: "token/วิ", zh: "token/秒" },
+      answer: 400, tol: 1, calc: () => 10 * 1000 / 25,
+      working: {
+        en: "There are 1000 / 25 = 40 steps a second, and each gives 10 tokens: 400.",
+        th: "หนึ่งวินาทีมี 1000 / 25 = 40 รอบ แต่ละรอบได้ 10 token รวมเป็น 400",
+        zh: "每秒 1000 / 25 = 40 步，每步 10 个 token：400。",
+      },
+      slips: [
+        { near: 40, say: { en: "That is what one person sees. Count all ten.", th: "นั่นคือความเร็วที่คนเดียวเห็น ต้องนับทั้งสิบคน", zh: "那是一个人看到的速度，要算上十个人。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
