@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,59 @@
   </ul>
   <p><span lang="en">Lesson 2 (KV cache) helps, because every seat in the batch needs its own cache.</span><span lang="th">ถ้าเรียนบทที่ 2 (KV cache) มาแล้วจะง่ายขึ้น เพราะทุกที่นั่งใน batch ต้องมี cache ของตัวเอง</span><span lang="zh">学过第 2 课（KV 缓存）会更轻松，因为批次里每个座位都需要自己的缓存。</span></p>
 </div>
+
+<section class="bench" data-share id="serveBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Run the queue</span><span lang="th">ลองเดินคิว</span><span lang="zh">让队伍动起来</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tWait:wait:รอ:等待,#tRate:tokens/s:token/วิ:token/秒">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label><span lang="en">a free seat is filled</span><span lang="th">ที่นั่งว่างจะถูกเติม</span><span lang="zh">空座位何时补上</span></label>
+          <div class="seg" id="mode"><button data-v="static" aria-pressed="true"><span lang="en">when all finish</span><span lang="th">เมื่อเสร็จทั้งชุด</span><span lang="zh">全部完成后</span></button><button data-v="cont" aria-pressed="false"><span lang="en">right away</span><span lang="th">ทันที</span><span lang="zh">立刻</span></button></div>
+        </div>
+        <div class="control" data-dock>
+          <label for="seats"><span lang="en">seats in the batch</span><span lang="th">ที่นั่งใน batch</span><span lang="zh">批次座位数</span> <output id="seatsOut"></output></label>
+          <input id="seats" type="range" min="1" max="16" step="1" value="4">
+        </div>
+        <div class="control">
+          <label for="rate"><span lang="en">new questions per second</span><span lang="th">คำถามใหม่ต่อวินาที</span><span lang="zh">每秒新问题数</span> <output id="rateOut"></output></label>
+          <input id="rate" type="range" min="1" max="12" step="1" value="4">
+        </div>
+        <div class="control" data-short="lengths|ความยาว|长度">
+          <label><span lang="en">answer lengths</span><span lang="th">ความยาวคำตอบ</span><span lang="zh">回答长度</span></label>
+          <div class="seg" id="len"><button data-v="mix" aria-pressed="true"><span lang="en">mixed</span><span lang="th">สั้นบ้างยาวบ้าง</span><span lang="zh">长短不一</span></button><button data-v="same" aria-pressed="false"><span lang="en">all the same</span><span lang="th">เท่ากันหมด</span><span lang="zh">都一样</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="gantt" width="100%" role="img" aria-label="Which seat worked on which question, over time"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">writing an answer</span><span lang="th">กำลังเขียนคำตอบ</span><span lang="zh">正在写回答</span></span>
+        <span><i style="background:#3b4a6b"></i><span lang="en">waiting in the queue</span><span lang="th">รออยู่ในคิว</span><span lang="zh">排队等待</span></span>
+        <span><i style="background:var(--ghost)"></i><span lang="en">empty seat</span><span lang="th">ที่นั่งว่าง</span><span lang="zh">空座位</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">average wait for the first word</span><span lang="th">รอคำแรกเฉลี่ย</span><span lang="zh">首字平均等待</span></small><b id="tWait"></b></div>
+        <div class="stat"><small><span lang="en">tokens per second, everyone together</span><span lang="th">token ต่อวินาที รวมทุกคน</span><span lang="zh">每秒 token（所有人合计）</span></small><b id="tRate"></b></div>
+        <div class="stat"><small><span lang="en">seat time left empty</span><span lang="th">เวลาที่ที่นั่งว่าง</span><span lang="zh">座位空置时间</span></small><b id="tIdle"></b></div>
+        <div class="stat"><small><span lang="en">speed one person sees</span><span lang="th">ความเร็วที่แต่ละคนเห็น</span><span lang="zh">单个用户看到的速度</span></small><b id="tEach"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">A small simulation with 24 questions. One step takes 20 ms plus 1.2 ms per seat in use, and gives every seat one token. Real steps depend on the model and the GPU, and reading a long prompt takes extra time that is left out here.</span>
+      <span lang="th">เป็นการจำลองเล็ก ๆ ด้วยคำถาม 24 ข้อ หนึ่งรอบใช้ 20 ms บวก 1.2 ms ต่อที่นั่งที่ใช้งาน และให้ token ที่นั่งละหนึ่งตัว ของจริงขึ้นกับโมเดลและ GPU และการอ่านพรอมต์ยาวใช้เวลาเพิ่ม ซึ่งตรงนี้ไม่ได้รวมไว้</span>
+      <span lang="zh">这是一个 24 个问题的小模拟。每一步耗时 20 毫秒，每个使用中的座位再加 1.2 毫秒，每个座位得到一个 token。真实的耗时取决于模型和 GPU，读取长提示还需要额外时间，这里没有计入。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="why-batch"><span lang="en">Why sharing is almost free</span><span lang="th">ทำไมแบ่งกันใช้ถึงแทบไม่เสียอะไร</span><span lang="zh">为什么共享几乎不花钱</span></h2>
 
