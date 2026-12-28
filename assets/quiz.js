@@ -19,17 +19,26 @@
     return s === "" ? NaN : Number(s);
   }
 
-  function mount(host, key, list) {
-    const store = "llm-knobs-quiz-" + key;
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(store) || "{}"); } catch (e) {}
-    const save = () => { try { localStorage.setItem(store, JSON.stringify(saved)); } catch (e) {} };
+  // What you got in one lesson: { 0: "first", 2: "later" }, by question number.
+  const results = {
+    read(key) { try { return JSON.parse(localStorage.getItem("llm-knobs-quiz-" + key) || "{}"); } catch (e) { return {}; } },
+    write(key, saved) { try { localStorage.setItem("llm-knobs-quiz-" + key, JSON.stringify(saved)); } catch (e) {} },
+  };
+
+  // key: where to keep the results, or null for a one-off round.
+  // opts.from(i): a link to show under question i. opts.solved(i, how): called when it is solved.
+  // opts.again(): replaces the "Do them again" button's own reset.
+  function mount(host, key, list, opts) {
+    opts = opts || {};
+    let saved = key ? results.read(key) : {};
+    const save = () => { if (key) results.write(key, saved); };
     const paints = [];
 
     function solved(i, tries) {
       if (saved[i]) return;
       saved[i] = tries ? "later" : "first";
       save(); paintAll();
+      if (opts.solved) opts.solved(i, saved[i]);
       document.dispatchEvent(new CustomEvent("quizchange"));
     }
 
@@ -105,11 +114,16 @@
         const li = make("li", "quiz-item"), q = make("p", "quiz-q");
         li.appendChild(q); ol.appendChild(li);
         const paint = (item.options ? choice : number)(item, i, li);
-        paints.push(() => { q.textContent = t(item.q); paint(); });
+        const from = opts.from && opts.from(i);
+        if (from) { const p = make("p", "quiz-from"); p.appendChild(from); li.appendChild(p); }
+        paints.push(() => { q.textContent = t(item.q); if (from) from.parentNode.hidden = !saved[i]; paint(); });
       });
       const foot = make("div", "quiz-foot"), score = make("span"), again = make("button", "quiz-show");
       again.type = "button";
-      again.addEventListener("click", () => { saved = {}; save(); build(); document.dispatchEvent(new CustomEvent("quizchange")); host.querySelector("button, input").focus(); });
+      again.addEventListener("click", () => {
+        if (opts.again) { opts.again(); return; }
+        saved = {}; save(); build(); document.dispatchEvent(new CustomEvent("quizchange")); host.querySelector("button, input").focus();
+      });
       foot.append(score, again);
       host.append(ol, foot);
       paints.push(() => {
@@ -120,7 +134,7 @@
           th: first === list.length ? "ถูกทั้ง " + list.length + " ข้อตั้งแต่ครั้งแรก" : "ทำได้ครบ " + list.length + " ข้อ ถูกตั้งแต่ครั้งแรก " + first + " ข้อ",
           zh: first === list.length ? list.length + " 题全部一次答对。" : list.length + " 题都做出来了，其中 " + first + " 题一次答对。",
         });
-        again.textContent = t({ en: "Do them again", th: "ทำใหม่อีกรอบ", zh: "再做一遍" });
+        again.textContent = opts.again ? t({ en: "Give me another round", th: "ขออีกชุด", zh: "再来一组" }) : t({ en: "Do them again", th: "ทำใหม่อีกรอบ", zh: "再做一遍" });
       });
       paintAll();
     }
@@ -129,7 +143,7 @@
     build();
   }
 
-  window.Quiz = { mount };
+  window.Quiz = { mount, results };
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".quiz[data-quiz]").forEach((el) => {
       const list = (window.QUESTIONS || {})[el.dataset.quiz];
