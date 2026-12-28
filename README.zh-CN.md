@@ -31,6 +31,7 @@
 | 09 | [智能体：小错误和长提示会累积](https://fournarin.github.io/llm-knobs/lessons/09-agents/?lang=zh) | 为什么每步 95% 正确的智能体，三次里只有一次能做完？ |
 | 10 | [评测：是真的更好，还是运气好？](https://fournarin.github.io/llm-knobs/lessons/10-evals/?lang=zh) | 新提示在 100 道测试上高了 5 分，有多大可能只是运气？ |
 | 11 | [Token：模型读的不是字母，而是碎片](https://fournarin.github.io/llm-knobs/lessons/11-tokens/?lang=zh) | 为什么同一句话，用泰语可能比英语贵好几倍？ |
+| 12 | [注意力：一个词怎样看其他词](https://fournarin.github.io/llm-knobs/lessons/12-attention/?lang=zh) | 模型怎么知道同一个“它”，在这句指猫，在那句指街道？ |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="前前六节课各自的 3D 场景。">
