@@ -129,5 +129,12 @@
     zh: "从这里开始：增加题数，看两座山分开。",
   }, $("#evalBench"));
 
+  Predict.create($("#guess"), "evals", {
+    q: { en: "Your new prompt really is 5 points better (75% against 70%). You test each on 100 questions. How often does the old one get the higher score?", th: "พรอมต์ใหม่ดีกว่าจริง 5 แต้ม (75% กับ 70%) คุณทดสอบแบบละ 100 คำถาม บ่อยแค่ไหนที่แบบเก่าได้คะแนนสูงกว่า", zh: "新提示确实好 5 分（75% 对 70%）。各测 100 道题，旧提示得分更高的情况有多常见？" },
+    options: [{ en: "almost never", th: "แทบไม่มี", zh: "几乎没有" }, { en: "about 1 time in 20", th: "ราว 1 ใน 20 ครั้ง", zh: "约二十次一次" }, { en: "about 1 time in 5", th: "ราว 1 ใน 5 ครั้ง", zh: "约五次一次" }],
+    answer: 2,
+    why: { en: "Each score wobbles by up to 9 points, more than the 5 you are looking for. The bench below shows both scores as hills. Where they overlap, luck decides.", th: "แต่ละคะแนนแกว่งได้ถึง 9 แต้ม มากกว่า 5 แต้มที่คุณกำลังหา เครื่องทดลองด้านล่างแสดงคะแนนทั้งสองเป็นภูเขา ตรงที่ซ้อนกันคือโชคเป็นคนตัดสิน", zh: "每个分数会上下波动最多 9 分，比你要找的 5 分还大。下面的实验台把两个分数画成两座山，重叠的地方由运气决定。" },
+  });
+
   show();
 })();
