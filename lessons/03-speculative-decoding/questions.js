@@ -183,5 +183,27 @@
         { near: 20, say: { en: "Chances multiply, they aren't subtracted one by one.", th: "โอกาสต้องคูณกัน ไม่ใช่ลบออกทีละตัว", zh: "概率要相乘，不是一个个减。" } },
       ],
     },
+    {
+      q: {
+        en: "Both models run at temperature 0. When is a drafted token kept?",
+        th: "ทั้งสองโมเดลรันที่ temperature 0 token ที่ร่างมาจะถูกรับเมื่อไร",
+        zh: "两个模型都用 temperature 0。草稿 token 什么时候会被留下？",
+      },
+      options: [
+        {
+          text: { en: "When the big model gives it more than 50%", th: "เมื่อโมเดลใหญ่ให้มันเกิน 50%", zh: "大模型给它的概率超过 50% 时" },
+          why: { en: "The top choice can have much less than 50%. What counts is being first.", th: "ตัวอันดับหนึ่งอาจมีไม่ถึง 50% ก็ได้ สำคัญที่ต้องเป็นที่หนึ่ง", zh: "第一名的概率可能远低于 50%，关键在于是不是第一。" },
+        },
+        {
+          text: { en: "When it is also the big model's top choice", th: "เมื่อเป็นตัวอันดับหนึ่งของโมเดลใหญ่ด้วย", zh: "它也是大模型的第一选择时" },
+          why: { en: "At temperature 0 the big model puts 100% on one token. The draft either matches it or is rejected.", th: "ที่ temperature 0 โมเดลใหญ่ให้ 100% กับตัวเดียว ร่างจึงมีแค่ตรงหรือไม่ตรง", zh: "temperature 为 0 时，大模型把 100% 放在一个 token 上，草稿要么对上，要么被拒。" },
+          ok: true,
+        },
+        {
+          text: { en: "Always, because nothing is random", th: "ทุกครั้ง เพราะไม่มีการสุ่ม", zh: "总是留下，因为没有随机" },
+          why: { en: "Nothing is random, but the two models can still disagree on the top token.", th: "ไม่มีการสุ่มก็จริง แต่สองโมเดลยังเลือกอันดับหนึ่งไม่ตรงกันได้", zh: "虽然没有随机，两个模型的第一选择仍可能不同。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
