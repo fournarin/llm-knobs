@@ -214,6 +214,10 @@ print(quantize(group))</pre>
   <summary><span lang="en">What is quantization-aware training, and when is it worth it?</span><span lang="th">quantization-aware training คืออะไร และคุ้มเมื่อไร</span><span lang="zh">什么是量化感知训练？什么时候值得做？</span></summary>
   <p><span lang="en">The model is trained while its weights are being rounded, so it learns to work with the errors. It gives better results at very low bit counts than rounding a finished model, but it needs data, GPUs and time. Rounding afterwards is the first thing to try. Reach for training when 4 bits isn't small enough.</span><span lang="th">คือเทรนโมเดลไปพร้อมกับปัดเศษ weight ให้มันเรียนรู้ที่จะทำงานกับความคลาดเคลื่อน ได้ผลดีกว่าการปัดเศษทีหลังเมื่อใช้ bit น้อยมาก แต่ต้องมีข้อมูล GPU และเวลา ควรลองปัดเศษทีหลังก่อน แล้วค่อยใช้วิธีนี้เมื่อ 4 bit ยังเล็กไม่พอ</span><span lang="zh">训练时就把权重舍入，让模型学会在误差下工作。在位数很低时，效果比训练完再舍入好，但需要数据、GPU 和时间。先试训练后量化；4 位还不够小时再考虑它。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A file is called “32B, 4-bit”. How big is it, and which GPU do you need?</span><span lang="th">ไฟล์หนึ่งชื่อว่า “32B, 4-bit” จะใหญ่แค่ไหน และต้องใช้ GPU แบบไหน</span><span lang="zh">某个文件叫“32B, 4-bit”，它有多大？需要什么 GPU？</span></summary>
+  <p><span lang="en">32 billion × 4 bits is 16 GB, and scales usually push that to 17 to 20 GB. It loads on a 24 GB card with a few GB left for the cache, which is fine for one person and a moderate prompt. For many users or long prompts, work out the cache first and pick the card after.</span><span lang="th">32 พันล้าน × 4 bit คือ 16 GB รวม scale แล้วมักเป็น 17 ถึง 20 GB ใส่การ์ด 24 GB ได้และเหลือไม่กี่ GB ให้ cache ซึ่งพอสำหรับคนเดียวกับพรอมต์ไม่ยาวมาก ถ้ามีผู้ใช้หลายคนหรือพรอมต์ยาว ให้คำนวณ cache ก่อนแล้วค่อยเลือกการ์ด</span><span lang="zh">320 亿 × 4 位是 16 GB，加上缩放系数通常是 17 到 20 GB。24 GB 的显卡能装下，还剩几 GB 给缓存，一个人用、提示不太长的话够了。用户多或提示长时，先算缓存再选显卡。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
