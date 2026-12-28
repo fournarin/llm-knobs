@@ -156,5 +156,27 @@
         { near: 26, say: { en: "That is the size before.", th: "นั่นคือขนาดก่อนเปลี่ยน", zh: "那是改之前的大小。" } },
       ],
     },
+    {
+      q: {
+        en: "You stay at 4 bits but cut the groups from 128 weights to 32. What happens?",
+        th: "ใช้ 4 bit เท่าเดิม แต่ลดขนาดกลุ่มจาก 128 เหลือ 32 จะเป็นยังไง",
+        zh: "仍然用 4 位，但每组从 128 个权重减到 32 个。会怎样？",
+      },
+      options: [
+        {
+          text: { en: "The model gets smaller and less exact", th: "โมเดลเล็กลงและแม่นน้อยลง", zh: "模型变小，精度下降" },
+          why: { en: "The other way round. There are four times as many scales to store, and each fits its group better.", th: "กลับกัน มี scale ให้เก็บมากขึ้นสี่เท่า และแต่ละตัวเข้ากับกลุ่มของมันได้ดีขึ้น", zh: "正相反。要存的缩放系数多了四倍，每个也更贴合自己的组。" },
+        },
+        {
+          text: { en: "The error falls and the model gets a little bigger", th: "คลาดเคลื่อนน้อยลง แต่โมเดลใหญ่ขึ้นนิดหน่อย", zh: "误差变小，模型略微变大" },
+          why: { en: "A big weight now spoils 31 neighbours instead of 127. The price goes from 4.125 to 4.5 bits per weight.", th: "ตัวใหญ่หนึ่งตัวทำให้เพื่อนเสีย 31 ตัวแทนที่จะเป็น 127 แลกกับการใช้ที่จาก 4.125 เป็น 4.5 bit ต่อตัว", zh: "一个大权重现在只拖累 31 个邻居，而不是 127 个；代价是每个权重从 4.125 位变成 4.5 位。" },
+          ok: true,
+        },
+        {
+          text: { en: "Only the speed changes", th: "เปลี่ยนแค่ความเร็ว", zh: "只有速度会变" },
+          why: { en: "The scale of each group decides how its weights are rounded, so the numbers change too.", th: "scale ของแต่ละกลุ่มเป็นตัวกำหนดการปัดเศษ ตัวเลขจึงเปลี่ยนด้วย", zh: "每组的缩放系数决定怎么舍入，所以数值也会变。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
