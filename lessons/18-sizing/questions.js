@@ -37,5 +37,23 @@
         { near: 1800, say: { en: "Divide: a bigger model is slower.", th: "ต้องหาร โมเดลใหญ่ขึ้นก็ช้าลง", zh: "应该除：模型越大越慢。" } },
       ],
     },
+    {
+      q: {
+        en: "A 24 GB card, 10% kept free, runs a model of 8 GB. Each chat needs 1.1 GB. How many people fit?",
+        th: "การ์ด 24 GB กันไว้ 10% รันโมเดลขนาด 8 GB แต่ละแชตใช้ 1.1 GB ใส่ได้กี่คน",
+        zh: "24 GB 的显卡留出 10%，运行 8 GB 的模型，每个对话要 1.1 GB。能容纳多少人？",
+      },
+      unit: { en: "people", th: "คน", zh: "人" },
+      answer: 12, tol: 0, calc: () => Math.floor((24 * 0.9 - 8) / 1.1),
+      working: {
+        en: "24 × 0.9 − 8 = 13.6 GB left, and 13.6 / 1.1 = 12.4. Round down.",
+        th: "24 × 0.9 − 8 = เหลือ 13.6 GB แล้ว 13.6 / 1.1 = 12.4 ปัดลง",
+        zh: "24 × 0.9 − 8 = 剩 13.6 GB，13.6 / 1.1 = 12.4，向下取整。",
+      },
+      slips: [
+        { near: 14, say: { en: "Keep the 10% free first.", th: "กัน 10% ออกก่อน", zh: "先留出 10%。" } },
+        { near: 21, say: { en: "The model has to fit as well.", th: "ต้องมีที่ให้โมเดลด้วย", zh: "模型也要占地方。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
