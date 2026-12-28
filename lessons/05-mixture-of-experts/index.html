@@ -197,6 +197,28 @@ print(f"{total:.0f} billion exist, {active:.1f} billion work ({active / total:.0
   <samp tabindex="0">60 billion exist, 15.2 billion work (25%)</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Send 1,000 tokens through a router that likes two experts a little more. How busy is the busiest one compared with an even split?</span><span lang="th">ส่ง 1,000 token ผ่าน router ที่ชอบ expert สองตัวมากกว่านิดหน่อย ตัวที่งานเยอะสุดหนักกว่าการแบ่งเท่ากันกี่เท่า</span><span lang="zh">让 1,000 个 token 经过一个稍微偏爱两个专家的路由器。最忙的专家是平均分配时的几倍？</span></summary>
+  <p><span lang="en">Draw random scores, add a small bonus for two experts, take the best two each time and count.</span><span lang="th">สุ่มคะแนน บวกโบนัสเล็กน้อยให้สองตัว เลือกสองอันดับแรกทุกครั้งแล้วนับ</span><span lang="zh">随机生成分数，给两个专家加一点分，每次取前两名并计数。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import random
+from collections import Counter
+
+random.seed(4)
+bonus = [0.8, 0.8, 0, 0, 0, 0, 0, 0]
+load = Counter()
+for _ in range(1000):
+    scores = [random.gauss(0, 1) + b for b in bonus]
+    best = sorted(range(8), key=lambda e: scores[e], reverse=True)[:2]
+    load.update(best)
+
+even = 1000 * 2 / 8
+busiest, jobs = load.most_common(1)[0]
+print(f"expert {busiest} got {jobs} tokens, {jobs / even:.1f} times an even share")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">expert 1 got 471 tokens, 1.9 times an even share</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
