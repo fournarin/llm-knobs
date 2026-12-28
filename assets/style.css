@@ -1106,3 +1106,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 .att-line button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scene.arcs { aspect-ratio: 16 / 8; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
 @media (max-width: 560px) { .scene.arcs { aspect-ratio: 4 / 3; } }
+/* lesson 14 */
+.scene.cloud { aspect-ratio: 16 / 10; margin-top: 12px; background: radial-gradient(90% 90% at 50% 45%, #0e101c, #06060b 75%); }
+@media (max-width: 560px) { .scene.cloud { aspect-ratio: 1 / 1; } }
