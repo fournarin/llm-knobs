@@ -37,5 +37,22 @@
         { near: 20, say: { en: "That would be 0.1%.", th: "นั่นคือ 0.1%", zh: "那是 0.1%。" } },
       ],
     },
+    {
+      q: {
+        en: "Output is broken in 5% of tries, at random. You retry once when it is. What share of requests still fails?",
+        th: "ผลลัพธ์พัง 5% ของการลองแบบสุ่ม และคุณลองใหม่หนึ่งครั้งเมื่อพัง คำขอที่ยังล้มเหลวเหลือกี่เปอร์เซ็นต์",
+        zh: "输出随机有 5% 是坏的，坏了就重试一次。仍然失败的请求占多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 0.25, tol: 0.01, calc: () => 0.05 * 0.05 * 100,
+      working: {
+        en: "Both tries have to break: 5% × 5% = 0.25%. A failure that isn't random, like a very long answer, won't go away.",
+        th: "ต้องพังทั้งสองครั้ง 5% × 5% = 0.25% แต่ถ้าพังด้วยเหตุที่ไม่ใช่การสุ่ม เช่น คำตอบยาวมาก ลองใหม่ก็ไม่หาย",
+        zh: "两次都要坏：5% × 5% = 0.25%。不是随机的失败，比如回答过长，重试也没用。",
+      },
+      slips: [
+        { near: 2.5, say: { en: "The second try fails in 5% of the cases, not in half.", th: "ครั้งที่สองพัง 5% ไม่ใช่ครึ่งหนึ่ง", zh: "第二次失败的概率是 5%，不是一半。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
