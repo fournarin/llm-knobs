@@ -672,6 +672,29 @@
     return fixed("}") || (rest ? "bad" : "done");
   }
 
+  // --------------------------------------------------------------- many tries
+  // Chance that the first of these answers gets the most votes. shares add up to 1, ties are split evenly.
+  function voteWins(shares, n) {
+    const lf = [0]; for (let i = 1; i <= n; i++) lf[i] = lf[i - 1] + Math.log(i);
+    let sum = 0;
+    const go = (k, left, counts, lp) => {
+      if (k === shares.length - 1) {
+        if (left && !shares[k]) return;
+        const c = counts.concat(left), top = Math.max(...c);
+        if (c[0] === top) sum += Math.exp(lp + (left ? left * Math.log(shares[k]) : 0) - lf[left] + lf[n]) / c.filter((x) => x === top).length;
+        return;
+      }
+      for (let x = 0; x <= left; x++) { if (x && !shares[k]) break; go(k + 1, left - x, counts.concat(x), lp + (x ? x * Math.log(shares[k]) : 0) - lf[x]); }
+    };
+    go(0, n, [], 0);
+    return sum;
+  }
+  // Try until a checker accepts one, at most n times. good and bad: how often it accepts right and wrong answers.
+  function checkWins(p, n, good, bad) {
+    const yes = p * good, no = (1 - p) * bad, none = Math.pow(1 - yes - no, n);
+    return (yes / (yes + no)) * (1 - none) + none * (p * (1 - good)) / (1 - yes - no);
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -681,7 +704,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers, jsonState, shapeState
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers, jsonState, shapeState, voteWins, checkWins
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;
