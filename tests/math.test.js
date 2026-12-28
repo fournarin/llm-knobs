@@ -476,3 +476,17 @@ test("a table splits into patterns that add back up to it", () => {
   assert.ok(one[0].s > 1 && one[1].s < 1e-9);
   assert.equal(LK.loraNumbers(4096, 4096, 8), 65536);
 });
+
+// ------------------------------------------------------------ structured output
+test("the JSON checker agrees with JSON.parse at every cut", () => {
+  const good = ['{"a": [1, -2.5e3, true, null], "b": {"c": "x\\n\\u00e9"}}', '[]', '{}', '"hi"', '[{"a": 0}, "b"]'];
+  for (const g of good) { assert.equal(LK.jsonState(g), "done"); for (let i = 1; i < g.length; i++) assert.equal(LK.jsonState(g.slice(0, i)), "part", g.slice(0, i)); }
+  for (const b of ['Sure', '{a', '{"a" 1', '[1,]', '{"a": 01', '"a\n', '{} x', 'nul!']) { assert.equal(LK.jsonState(b), "bad", b); assert.throws(() => JSON.parse(b)); }
+});
+test("the shape checker wants the fields in order and nothing else", () => {
+  const f = [["city", "text"], ["temp", "number"], ["unit", ["c", "f"]]], ok = '{"city": "Chiang Mai", "temp": 31, "unit": "c"}';
+  assert.equal(LK.shapeState(ok, f), "done");
+  for (let i = 0; i < ok.length; i++) assert.equal(LK.shapeState(ok.slice(0, i), f), "part", ok.slice(0, i));
+  for (const b of ['{"town', '{"city": 3', '{"city": "x", "temp": "31', '{"city": "x", "temp": null', '{"city": "x", "temp": 31, "unit": "k', ok + " "]) assert.equal(LK.shapeState(b, f), "bad", b);
+  assert.equal(LK.shapeState('{"city": "x", "temp": null', [f[0], ["temp", "number", true], f[2]]), "part");
+});
