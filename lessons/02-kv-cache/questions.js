@@ -63,5 +63,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Llama 3.1 8B needs 128 KiB of cache per token. Twenty people each have a chat of 4,096 tokens. How much cache is that in all?",
+        th: "Llama 3.1 8B ใช้ cache 128 KiB ต่อ token ถ้ามีคนใช้ 20 คน แต่ละคนคุยยาว 4,096 token รวมแล้วใช้ cache เท่าไหร่",
+        zh: "Llama 3.1 8B 每个 token 要 128 KiB 缓存。20 个人各有一段 4,096 个 token 的对话，一共要多少缓存？",
+      },
+      unit: { en: "GiB", th: "GiB", zh: "GiB" },
+      answer: 10, tol: 0.1, calc: () => 128 * 4096 * 20 / 1024 ** 2,
+      working: {
+        en: "128 KiB × 4,096 = 512 MiB for one chat. Times 20 is 10,240 MiB, or 10 GiB.",
+        th: "128 KiB × 4,096 = 512 MiB ต่อหนึ่งแชต คูณ 20 ได้ 10,240 MiB หรือ 10 GiB",
+        zh: "一段对话是 128 KiB × 4,096 = 512 MiB，乘以 20 是 10,240 MiB，也就是 10 GiB。",
+      },
+      slips: [
+        { near: 0.5, say: { en: "That is one chat. Nothing is shared between people, so every chat needs its own.", th: "นั่นคือแชตเดียว cache ไม่ได้ใช้ร่วมกัน แต่ละแชตต้องมีของตัวเอง", zh: "那只是一段对话。缓存不共用，每段对话都要自己的一份。" } },
+        { near: 512, say: { en: "That is one chat in MiB. Multiply by 20 people, then divide by 1,024 to get GiB.", th: "นั่นคือหนึ่งแชตในหน่วย MiB คูณ 20 คน แล้วหาร 1,024 ให้เป็น GiB", zh: "那是一段对话的 MiB 数。乘以 20 人，再除以 1,024 换成 GiB。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
