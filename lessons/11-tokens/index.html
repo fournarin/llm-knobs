@@ -198,6 +198,10 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
   <summary><span lang="en">Why not use a vocabulary of ten million pieces?</span><span lang="th">ทำไมไม่ใช้คลังชิ้นส่วนสักสิบล้านชิ้นไปเลย</span><span lang="zh">为什么不用一千万块的词表？</span></summary>
   <p><span lang="en">Every piece needs its own row of weights at the input and often at the output, and the model scores all of them at every step. Rare pieces are also seen too seldom to be learned well. Going from 32,000 to 128,000 or 200,000 pieces has been worth it, mostly for languages other than English.</span><span lang="th">แต่ละชิ้นต้องมี weight หนึ่งแถวที่ขาเข้าและมักมีที่ขาออกด้วย และโมเดลต้องให้คะแนนทุกชิ้นในทุกขั้น ชิ้นที่หายากก็เจอน้อยเกินกว่าจะเรียนได้ดี แต่การเพิ่มจาก 32,000 เป็น 128,000 หรือ 200,000 คุ้ม โดยเฉพาะกับภาษาที่ไม่ใช่อังกฤษ</span><span lang="zh">每一块在输入端都要有自己的一行权重，输出端往往也要，而且模型每一步都要给全部块打分。少见的块出现太少，也学不好。不过从 32,000 增加到 128,000 或 200,000 是值得的，尤其对英语以外的语言。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Can you give a finished model a better tokenizer?</span><span lang="th">เปลี่ยน tokenizer ให้โมเดลที่เทรนเสร็จแล้วได้ไหม</span><span lang="zh">能给训练好的模型换一个更好的 tokenizer 吗？</span></summary>
+  <p><span lang="en">Not by swapping the file: every number would suddenly mean another piece. You can add pieces, give them starting weights such as the average of their old parts, and train further on text that uses them. People do this for languages the original handled badly.</span><span lang="th">เปลี่ยนแค่ไฟล์ไม่ได้ เพราะตัวเลขทุกตัวจะหมายถึงชิ้นอื่นทันที แต่เพิ่มชิ้นใหม่ได้ โดยตั้ง weight เริ่มต้นเช่นค่าเฉลี่ยของชิ้นย่อยเดิม แล้วเทรนต่อด้วยข้อความที่ใช้ชิ้นเหล่านั้น มีคนทำแบบนี้กับภาษาที่ของเดิมจัดการได้ไม่ดี</span><span lang="zh">不能只换文件：所有数字会突然对应别的块。可以增加新块，用旧碎片权重的平均值等作为初始值，再用包含它们的文本继续训练。对原模型处理不好的语言，有人就是这么做的。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
