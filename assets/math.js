@@ -695,6 +695,14 @@
     return (yes / (yes + no)) * (1 - none) + none * (p * (1 - good)) / (1 - yes - no);
   }
 
+  // --------------------------------------------------------------- will it fit
+  // cfg: { params, layers, kvHeads, headDim, active? }, card: { gb, gbps }. Sizes come back in GB (1e9 bytes).
+  function planCard(cfg, o, card) {
+    const weights = cfg.params * o.bits / 8 / 1e9, chat = kvBytes(cfg, "fp16", o.tokens, 1) / 1e9, room = card.gb * 0.9;
+    const need = weights + chat * o.users, read = (cfg.active || cfg.params) * o.bits / 8 / 1e9;
+    return { weights, chat, cache: chat * o.users, need, room, fits: need <= room, max: Math.max(0, Math.floor((room - weights) / chat)), speed: card.gbps / (read + chat * o.users) };
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -704,7 +712,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers, jsonState, shapeState, voteWins, checkWins
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers, jsonState, shapeState, voteWins, checkWins, planCard
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

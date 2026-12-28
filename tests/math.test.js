@@ -503,3 +503,16 @@ test("a vote amplifies whatever is most common, a checker does not need a majori
   close(LK.checkWins(0.3, 1, 0.9, 0.1), 0.3, 1e-9);
   close(LK.checkWins(0.3, 10, 1, 0), 1 - Math.pow(0.7, 10), 1e-9);
 });
+
+// ------------------------------------------------------------ will it fit
+test("a plan adds weights and chats and compares them with the card", () => {
+  const llama = { params: 8.03e9, layers: 32, kvHeads: 8, headDim: 128 }, card = { gb: 24, gbps: 1008 };
+  const p = LK.planCard(llama, { bits: 16, tokens: 8192, users: 1 }, card);
+  close(p.weights, 16.06, 1e-9); close(p.chat, 2 * 32 * 8 * 128 * 2 * 8192 / 1e9, 1e-9);
+  assert.ok(p.fits); assert.equal(p.max, 5);
+  assert.ok(!LK.planCard(llama, { bits: 16, tokens: 8192, users: 6 }, card).fits);
+  assert.ok(LK.planCard(llama, { bits: 4, tokens: 8192, users: 6 }, card).fits);
+  // a mixture reads only its active weights
+  const moe = { params: 46.7e9, active: 12.9e9, layers: 32, kvHeads: 8, headDim: 128 }, a = LK.planCard(moe, { bits: 4, tokens: 1024, users: 1 }, { gb: 32, gbps: 1792 });
+  assert.ok(a.speed > 200 && a.weights > 23);
+});
