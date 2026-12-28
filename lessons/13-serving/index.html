@@ -205,6 +205,10 @@ refill right away -&gt; 105 steps, 95% of the seats used</samp>
   <summary><span lang="en">How do you decide how many requests to run at once?</span><span lang="th">คุณตัดสินใจยังไงว่าจะรันพร้อมกันกี่คำขอ</span><span lang="zh">你怎么决定同时跑多少个请求？</span></summary>
   <p><span lang="en">Start from memory: what is left after the weights, divided by the KV cache of a typical request. Then load test with real lengths and lower it until the time per token is acceptable. More seats than that only move the waiting from the queue into the stream.</span><span lang="th">เริ่มจาก memory เอาที่เหลือหลังใส่น้ำหนักโมเดล หารด้วย KV cache ของคำขอทั่วไป แล้วทดสอบโหลดด้วยความยาวจริง ลดลงจนเวลาต่อ token รับได้ ที่นั่งมากกว่านั้นแค่ย้ายการรอจากในคิวมาอยู่ระหว่างพิมพ์</span><span lang="zh">从显存开始：放完权重后剩下的，除以一个典型请求的 KV 缓存。再用真实长度做压测，往下调到每个 token 的时间可以接受。座位再多，只是把等待从排队挪到了输出过程里。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What problem does paged attention solve?</span><span lang="th">paged attention แก้ปัญหาอะไร</span><span lang="zh">分页注意力（PagedAttention）解决什么问题？</span></summary>
+  <p><span lang="en">Nobody knows how long an answer will be, so older servers reserved room for the longest one and most of it stayed empty. PagedAttention hands out the cache in small blocks as the text grows, like memory pages in an operating system. Less waste means more seats on the same card.</span><span lang="th">ไม่มีใครรู้ล่วงหน้าว่าคำตอบจะยาวแค่ไหน เซิร์ฟเวอร์รุ่นก่อนจึงจองที่ไว้สำหรับความยาวสูงสุด ซึ่งส่วนใหญ่ว่างเปล่า PagedAttention แจก cache เป็นบล็อกเล็ก ๆ ตามที่ข้อความยาวขึ้น เหมือน page ของระบบปฏิบัติการ เปลืองน้อยลงจึงมีที่นั่งเพิ่มบนการ์ดเดิม</span><span lang="zh">没人知道回答会有多长，旧的服务器只好按最长的预留，大半空着。PagedAttention 随着文字变长，一小块一小块地分配缓存，就像操作系统的内存页。浪费少了，同一块卡就能坐更多人。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
