@@ -501,7 +501,8 @@ b.lead { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px
 
 /* only the next goal is in full colour */
 .missions li.current { border-color: rgba(255, 154, 94, 0.45); box-shadow: 0 0 0 1px rgba(255, 154, 94, 0.12), 0 12px 30px -18px var(--accent-glow); }
-.missions li:not(.done):not(.current) { opacity: 0.55; }
+.missions li:not(.done):not(.current) { background: none; }
+.missions li:not(.done):not(.current) .mtext { color: var(--ink-2); font-weight: 400; }
 
 /* sentence above the decoding demo */
 .step-sentence { margin: 0 0 12px; min-height: 1.6em; font: 500 17px/1.5 var(--sans); color: var(--ink); }
