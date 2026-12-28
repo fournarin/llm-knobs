@@ -34,8 +34,18 @@
     $("#distOut").textContent = fmt(c.dist);
     $("#shiftOut").textContent = fmt(st.shift);
     $("#rScore").textContent = c.score.toFixed(3);
+    $("#scoreChart").setAttribute("aria-label", t({
+      en: "Attention score " + c.score.toFixed(2) + " at a distance of " + fmt(c.dist) + " tokens. It starts at 1 and falls as the distance grows.",
+      th: "คะแนน attention " + c.score.toFixed(2) + " ที่ระยะห่าง " + fmt(c.dist) + " token เริ่มจาก 1 แล้วลดลงเมื่อห่างขึ้น",
+      zh: "相隔 " + fmt(c.dist) + " 个 token 时注意力分数为 " + c.score.toFixed(2) + "。分数从 1 开始，随距离增大而下降。",
+    }));
     $("#rUnseen").textContent = c.unseen.length + " / " + PAIRS;
     $("#rUnseen").style.color = c.unseen.length ? "var(--bad)" : "";
+    $("#dials").setAttribute("aria-label", t({
+      en: "At a distance of " + fmt(c.dist) + " tokens, " + c.unseen.length + " of 64 pairs point to an angle never seen in training.",
+      th: "ที่ระยะห่าง " + fmt(c.dist) + " token มี " + c.unseen.length + " จาก 64 คู่ที่ชี้ไปในมุมที่ไม่เคยเห็นตอนเทรน",
+      zh: "相隔 " + fmt(c.dist) + " 个 token 时，64 对中有 " + c.unseen.length + " 对指向训练中没见过的角度。",
+    }));
     $("#rWave").textContent = fmtTok(LK.ropeWavelength(PAIRS - 1, st.base, D) * st.stretch) + t({ en: " tokens", th: " token", zh: " 个 token" });
     const i = 63, th = Math.pow(st.base, (-2 * i) / D);
     $("#ropeFormula").innerHTML = t({ en: "pair 64: ", th: "คู่ 64: ", zh: "第 64 对：" }) + "θ = <span class=hl>" + fmt(st.base) + "</span><sup>−126/128</sup> = " + th.toPrecision(3) +
