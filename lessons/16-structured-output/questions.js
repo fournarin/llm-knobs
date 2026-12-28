@@ -93,5 +93,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Strict mode is on, yet one answer in a thousand doesn't parse. All of them are very long. What happened?",
+        th: "เปิดโหมด strict แล้ว แต่คำตอบหนึ่งในพันยัง parse ไม่ได้ และทุกอันยาวมาก เกิดอะไรขึ้น",
+        zh: "开了严格模式，仍有千分之一的回答解析失败，而且都特别长。发生了什么？",
+      },
+      options: [
+        {
+          text: { en: "They hit the token limit before the closing bracket", th: "ชนเพดาน token ก่อนจะถึงวงเล็บปิด", zh: "在写到右括号之前就到了 token 上限" },
+          why: { en: "The rule keeps every step legal. It can't write tokens that were never allowed to happen.", th: "กฎทำให้ทุกขั้นถูกต้อง แต่เขียน token ที่ไม่มีโอกาสได้เขียนไม่ได้", zh: "规则保证每一步合法，却写不出没有机会写的 token。" },
+          ok: true,
+        },
+        {
+          text: { en: "The model ignored the rule", th: "โมเดลไม่ทำตามกฎ", zh: "模型没理会规则" },
+          why: { en: "It can't. The forbidden tokens have a chance of exactly zero.", th: "ทำไม่ได้ token ต้องห้ามมีโอกาสเป็นศูนย์พอดี", zh: "不可能，被禁的 token 概率正好是零。" },
+        },
+        {
+          text: { en: "Long strings aren't allowed in JSON", th: "JSON ไม่อนุญาตข้อความยาว", zh: "JSON 不允许长字符串" },
+          why: { en: "JSON sets no limit on length.", th: "JSON ไม่จำกัดความยาว", zh: "JSON 对长度没有限制。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
