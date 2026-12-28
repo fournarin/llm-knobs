@@ -1109,3 +1109,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 /* lesson 14 */
 .scene.cloud { aspect-ratio: 16 / 10; margin-top: 12px; background: radial-gradient(90% 90% at 50% 45%, #0e101c, #06060b 75%); }
 @media (max-width: 560px) { .scene.cloud { aspect-ratio: 1 / 1; } }
+/* lesson 15 */
+.scene.strips { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 20%, #10111d, #06060b 72%); }
+@media (max-width: 560px) { .scene.strips { aspect-ratio: 1 / 1; } }

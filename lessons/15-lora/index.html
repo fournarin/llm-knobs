@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,54 @@
   </ul>
   <p><span lang="en">You can start here. Lesson 4 (quantization) helps with the part on QLoRA.</span><span lang="th">เริ่มที่บทนี้ได้เลย บทที่ 4 (quantization) ช่วยให้เข้าใจส่วน QLoRA ง่ายขึ้น</span><span lang="zh">可以从这里开始。第 4 课（量化）有助于理解 QLoRA 那部分。</span></p>
 </div>
+
+<section class="bench" data-share id="loraBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Catch the change with two strips</span><span lang="th">จับการเปลี่ยนแปลงด้วยแถบสองแถบ</span><span lang="zh">用两条细带抓住改动</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tGot:caught:จับได้:抓住,#tNum:numbers:ตัวเลข:数量">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="rank"><span lang="en">rank</span><span lang="th">rank</span><span lang="zh">秩</span> <output id="rankOut"></output></label>
+          <input id="rank" type="range" min="1" max="32" step="1" value="1">
+        </div>
+        <div class="control" data-dock>
+          <label><span lang="en">what the model should learn</span><span lang="th">สิ่งที่อยากให้โมเดลเรียน</span><span lang="zh">想让模型学什么</span></label>
+          <div class="seg" id="kind"><button data-v="tone" aria-pressed="false"><span lang="en">a tone</span><span lang="th">น้ำเสียง</span><span lang="zh">语气</span></button><button data-v="task" aria-pressed="true"><span lang="en">a new task</span><span lang="th">งานใหม่</span><span lang="zh">新任务</span></button><button data-v="lang" aria-pressed="false"><span lang="en">a language</span><span lang="th">ภาษาใหม่</span><span lang="zh">新语言</span></button></div>
+        </div>
+        <div class="control">
+          <label for="width"><span lang="en">width of the real model</span><span lang="th">ความกว้างของโมเดลจริง</span><span lang="zh">真实模型的宽度</span></label>
+          <select id="width"></select>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="parts" width="100%" role="img" aria-label="How strong each part of the change is, and which parts the rank keeps"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">kept by this rank</span><span lang="th">rank นี้เก็บไว้</span><span lang="zh">这个秩保留的</span></span>
+        <span><i style="background:#3b4a6b"></i><span lang="en">lost</span><span lang="th">หายไป</span><span lang="zh">丢掉的</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">of the change is caught</span><span lang="th">ของการเปลี่ยนแปลงที่จับได้</span><span lang="zh">的改动被抓住</span></small><b id="tGot"></b></div>
+        <div class="stat"><small><span lang="en">numbers to train per table</span><span lang="th">ตัวเลขที่ต้องเทรนต่อตาราง</span><span lang="zh">每张表要训练的数</span></small><b id="tNum"></b></div>
+        <div class="stat"><small><span lang="en">of the table's own numbers</span><span lang="th">เทียบกับตัวเลขทั้งตาราง</span><span lang="zh">相当于整张表的</span></small><b id="tShare"></b></div>
+        <div class="stat"><small><span lang="en">size of the add-on file</span><span lang="th">ขนาดไฟล์ส่วนเสริม</span><span lang="zh">附件文件大小</span></small><b id="tFile"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The three changes are made up, as 32 × 32 tables, to show simple, medium and complicated. The share that is caught is the best any training could do at that rank. The counts and the file size are for a real model: 32 layers, two tables per layer, 2 bytes per number.</span>
+      <span lang="th">การเปลี่ยนแปลงทั้งสามแบบสมมติขึ้นเป็นตารางขนาด 32 × 32 เพื่อให้เห็นแบบง่าย กลาง และซับซ้อน เปอร์เซ็นต์ที่จับได้คือค่าดีที่สุดที่การเทรนจะทำได้ที่ rank นั้น ส่วนจำนวนตัวเลขและขนาดไฟล์คิดจากโมเดลจริง 32 layer แต่ละ layer มีสองตาราง ตัวเลขละ 2 ไบต์</span>
+      <span lang="zh">三种改动都是虚构的 32 × 32 表，用来表示简单、中等和复杂。抓住的比例是该秩下任何训练能达到的最好结果。数量和文件大小按真实模型算：32 层，每层两张表，每个数 2 字节。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="two-strips"><span lang="en">Two strips instead of a table</span><span lang="th">แถบสองแถบแทนตารางทั้งใบ</span><span lang="zh">用两条细带代替一张表</span></h2>
 
