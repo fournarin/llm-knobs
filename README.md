@@ -34,6 +34,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 12 | [Attention: how one word looks at the others](https://fournarin.github.io/llm-knobs/lessons/12-attention/) | How does a model know that “it” is the cat in one sentence and the street in another? |
 | 13 | [Serving many people at once](https://fournarin.github.io/llm-knobs/lessons/13-serving/) | Why does a chat app slow down at busy hours, and what can one GPU do about it? |
 | 14 | [Searching millions of vectors](https://fournarin.github.io/llm-knobs/lessons/14-vector-search/) | How can a search look at 1% of the documents and still find the right ones? |
+| 15 | [LoRA: a small add-on for a big model](https://fournarin.github.io/llm-knobs/lessons/15-lora/) | How can a 10 MB file change how a 14 GB model writes? |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">
