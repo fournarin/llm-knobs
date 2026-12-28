@@ -20,5 +20,22 @@
         { near: 10, say: { en: "Divide the points by the speed: 5 / 50.", th: "เอาจำนวนจุดหารด้วยความเร็ว 5 / 50", zh: "用点数除以速度：5 / 50。" } },
       ],
     },
+    {
+      q: {
+        en: "1,000,000 points are split evenly into 1,000 groups. A search compares the question with every centre and opens 10 groups. How many distances is that?",
+        th: "จุด 1,000,000 จุดแบ่งเท่า ๆ กันเป็น 1,000 กลุ่ม การค้นเทียบคำถามกับทุกศูนย์กลางแล้วเปิด 10 กลุ่ม ต้องคำนวณระยะกี่ครั้ง",
+        zh: "1,000,000 个点平均分成 1,000 组。搜索把问题和每个中心比较，再打开 10 组。一共算几次距离？",
+      },
+      unit: { en: "times", th: "ครั้ง", zh: "次" },
+      answer: 11000, tol: 1, calc: () => 1000 + 10 * 1000000 / 1000,
+      working: {
+        en: "1,000 centres plus 10 groups of 1,000 points: 11,000, about 1% of the collection.",
+        th: "ศูนย์กลาง 1,000 บวก 10 กลุ่ม กลุ่มละ 1,000 จุด เป็น 11,000 หรือราว 1% ของทั้งหมด",
+        zh: "1,000 个中心，加上 10 组、每组 1,000 个点：11,000，约占总数的 1%。",
+      },
+      slips: [
+        { near: 10000, say: { en: "The centres have to be compared as well.", th: "ต้องเทียบกับศูนย์กลางด้วย", zh: "中心也要比较。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
