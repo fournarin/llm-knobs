@@ -300,4 +300,10 @@ window.GLOSSARY = [
     th: { match: ["ข้อความที่ไม่น่าเชื่อถือ"], def: "ข้อความจากภายนอก เช่น หน้าเว็บหรืออีเมล ที่เขียนมาเพื่อสั่งโมเดล ซึ่งโมเดลแยกออกจากคำสั่งของคุณได้ไม่แน่นอน" },
     zh: { match: ["不可信文字"], def: "来自外部的文字，比如网页或邮件，故意写来给模型下命令。模型并不能可靠地把它和你的指令分开。" },
   },
+  {
+    id: "margin", at: "10-evals", name: { en: "Margin of error", th: "ช่วงคลาดเคลื่อน (margin of error)", zh: "误差范围（margin of error）" },
+    en: { match: ["margin"], def: "How far a score measured on a sample may be from the true value. The usual margin holds 95 times out of 100." },
+    th: { match: ["ช่วงคลาดเคลื่อน", "ช่วงนี้"], def: "คะแนนที่วัดจากตัวอย่างอาจห่างจากค่าจริงได้แค่ไหน ปกติใช้ช่วงที่ถูก 95 ใน 100 ครั้ง" },
+    zh: { match: ["误差范围"], def: "用样本测出的分数与真实值可能相差多少。通常取 100 次里有 95 次成立的范围。" },
+  },
 ];
