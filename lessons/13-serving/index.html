@@ -157,6 +157,31 @@
   <span lang="zh"><b class="lead">首个 token 的时间，以及之后每个 token 的时间。</b>前者主要看排队和提示，后者看批次。聊天两个都要短。而夜里批量总结文件的任务两个都不在乎，只看整块卡每秒的 token 数，所以能放多大的批就用多大。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Both ways of filling seats, on the same six answers. The loop counts steps.</span><span lang="th">สองวิธีเติมที่นั่ง กับคำตอบหกอันชุดเดียวกัน โดยนับจำนวนรอบ</span><span lang="zh">两种补座位的方式，用同样的六个回答，数一数步数。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">def steps(lengths, seats, refill):
+    queue, busy, n = list(lengths), [], 0
+    while queue or busy:
+        if refill or not busy:
+            while queue and len(busy) &lt; seats:
+                busy.append(queue.pop(0))
+        busy = [left - 1 for left in busy if left &gt; 1]
+        n += 1
+    return n
+
+answers = [10, 80, 15, 70, 5, 20]      <i># tokens in each answer</i>
+for refill in (False, True):
+    n = steps(answers, 2, refill)
+    print("refill right away" if refill else "wait for the batch", "-&gt;", n, "steps,",
+          f"{sum(answers) / (n * 2):.0%} of the seats used")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">wait for the batch -&gt; 170 steps, 59% of the seats used
+refill right away -&gt; 105 steps, 95% of the seats used</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Yu et al. <i>Orca: A Distributed Serving System for Transformer-Based Generative Models.</i> OSDI 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">usenix.org</a> <span lang="en">(changing the batch after every step)</span><span lang="th">(เปลี่ยน batch หลังทุกรอบ)</span><span lang="zh">（每一步之后更换批次）</span></li>
