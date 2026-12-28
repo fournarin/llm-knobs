@@ -226,6 +226,26 @@ print(f"{sum(done) / len(done):.1f} tries on average when it worked")</pre>
 2.9 tries on average when it worked</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Seven tries gave answers, and a checker gave each a score. Add up the scores per answer instead of counting heads, and print both winners.</span><span lang="th">ลองเจ็ดครั้งได้คำตอบ และผู้ตรวจให้คะแนนแต่ละอัน รวมคะแนนต่อคำตอบแทนการนับหัว แล้วพิมพ์ผู้ชนะทั้งสองแบบ</span><span lang="zh">七次尝试各有答案，检查器给每个打了分。按答案累加分数而不是数人头，打印两种方式的赢家。</span></summary>
+  <p><span lang="en">A dictionary with a running total per answer is enough.</span><span lang="th">ใช้ dictionary เก็บยอดรวมต่อคำตอบก็พอ</span><span lang="zh">用字典为每个答案累计总分就够了。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">from collections import Counter
+
+tries = [("42", 0.9), ("36", 0.3), ("36", 0.2), ("42", 0.8), ("36", 0.4), ("36", 0.3), ("40", 0.1)]
+
+heads = Counter(answer for answer, _ in tries)
+points = Counter()
+for answer, score in tries:
+    points[answer] += score
+
+print("most votes: ", heads.most_common(1)[0])
+print("most points:", points.most_common(1)[0][0], round(points.most_common(1)[0][1], 1))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">most votes:  ('36', 4)
+most points: 42 1.7</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
