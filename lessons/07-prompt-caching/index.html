@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.</p></noscript>
@@ -55,6 +56,66 @@
   </ul>
   <p><span lang="en">Easier after lesson 2, <a href="../02-kv-cache/index.html">The KV cache</a>.</span><span lang="th">ถ้าผ่านบทที่ 2 <a href="../02-kv-cache/index.html">KV cache</a> มาแล้วจะง่ายขึ้น</span><span lang="zh">先学过第 2 课 <a href="../02-kv-cache/index.html">KV cache</a> 会更容易。</span></p>
 </div>
+
+<section class="bench" data-share id="cacheBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Send the same long prompt again and again</span><span lang="th">ส่งพรอมต์ยาวเดิมซ้ำหลายรอบ</span><span lang="zh">一遍遍发送同一段长提示</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="cacheReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#cRatio:bill:ค่าใช้จ่าย:费用,#cHit:cached:จากแคช:来自缓存">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="change"><span lang="en">one line changes every time. Where is it?</span><span lang="th">มีหนึ่งบรรทัดที่เปลี่ยนทุกครั้ง อยู่ตรงไหน</span><span lang="zh">有一行每次都变，它在哪里？</span></label>
+          <select id="change"></select>
+        </div>
+        <div class="control" data-dock>
+          <label for="gap"><span lang="en">time between requests</span><span lang="th">เว้นระยะระหว่างคำขอ</span><span lang="zh">两次请求的间隔</span> <output id="gapOut"></output></label>
+          <input id="gap" type="range" min="0" max="100" step="1" value="42">
+        </div>
+        <div class="control">
+          <label for="size"><span lang="en">part that never changes</span><span lang="th">ส่วนที่ไม่เคยเปลี่ยน</span><span lang="zh">不变部分的长度</span> <output id="sizeOut"></output></label>
+          <input id="size" type="range" min="0" max="100" step="1" value="70">
+        </div>
+        <div class="control">
+          <label for="times"><span lang="en">requests</span><span lang="th">จำนวนคำขอ</span><span lang="zh">请求次数</span> <output id="timesOut"></output></label>
+          <input id="times" type="range" min="1" max="30" step="1" value="10">
+        </div>
+        <div class="control" data-short="cache lifetime|อายุแคช|缓存寿命">
+          <label><span lang="en">cache lifetime · price to write</span><span lang="th">อายุแคช · ราคาตอนเขียน</span><span lang="zh">缓存寿命 · 写入价格</span></label>
+          <div class="seg" id="life"><button data-v="5" aria-pressed="true"><span lang="en">5 min</span><span lang="th">5 นาที</span><span lang="zh">5 分钟</span> · 1.25×</button><button data-v="60" aria-pressed="false"><span lang="en">1 hour</span><span lang="th">1 ชม.</span><span lang="zh">1 小时</span> · 2×</button></div>
+        </div>
+        <div class="control" data-short="price to read|ราคาตอนอ่าน|读取价格">
+          <label><span lang="en">price to read it back</span><span lang="th">ราคาตอนอ่านกลับ</span><span lang="zh">读取价格</span></label>
+          <div class="seg" id="read"><button data-v="0.1" aria-pressed="true">0.1×</button><button data-v="0.05" aria-pressed="false">0.05×</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="cacheNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="rows" width="100%" role="img" aria-label="Each request as a row of blocks: what was read from cache and what was worked out again"></svg>
+      <div class="legend">
+        <span><i style="background:#5b8fe0"></i><span lang="en">read from cache</span><span lang="th">อ่านจากแคช</span><span lang="zh">从缓存读取</span></span>
+        <span><i style="background:var(--accent)"></i><span lang="en">worked out again</span><span lang="th">คำนวณใหม่</span><span lang="zh">重新计算</span></span>
+        <span><i class="tick"></i><span lang="en">the line that changed</span><span lang="th">บรรทัดที่เปลี่ยน</span><span lang="zh">变动的那一行</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">bill, next to no caching</span><span lang="th">ค่าใช้จ่ายเทียบกับไม่ใช้แคช</span><span lang="zh">与不用缓存相比的费用</span></small><b id="cRatio"></b></div>
+        <div class="stat"><small><span lang="en">prompt tokens read from cache</span><span lang="th">token ของพรอมต์ที่อ่านจากแคช</span><span lang="zh">来自缓存的提示 token</span></small><b id="cHit"></b></div>
+        <div class="stat"><small><span lang="en">tokens to work through before the last answer starts</span><span lang="th">token ที่ต้องคำนวณก่อนคำตอบล่าสุดจะเริ่ม</span><span lang="zh">最后一次回答开始前要计算的 token</span></small><b id="cFresh"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="cacheFormula"></div>
+    <p class="note">
+      <span lang="en">Prices are per input token, where 1× is an ordinary token. The answers are billed apart and caching doesn't change them. The bench puts a cache mark at the end of every block, adds 400 tokens of chat per request, and treats prompts under 1,024 tokens as too short to cache.</span>
+      <span lang="th">ราคาคิดต่อ input token โดย 1× คือราคาปกติ คำตอบคิดเงินแยกและแคชไม่มีผลกับส่วนนั้น เครื่องทดลองนี้วางจุดแคชไว้ท้ายทุกบล็อก เพิ่มบทสนทนา 400 token ต่อคำขอ และถือว่าพรอมต์ที่สั้นกว่า 1,024 token สั้นเกินกว่าจะแคช</span>
+      <span lang="zh">价格按输入 token 计，1× 是普通 token。回答另外计费，缓存不影响那部分。这里在每个块的末尾都放了缓存标记，每次请求增加 400 个对话 token，短于 1,024 个 token 的提示视为太短、不缓存。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="why-order-matters"><span lang="en">Why the order matters</span><span lang="th">ทำไมลำดับถึงสำคัญ</span><span lang="zh">为什么顺序很重要</span></h2>
 
