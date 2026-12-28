@@ -324,24 +324,35 @@ footer.bottom a { color: var(--ink-2); }
 }
 .hero .temp-chip b { color: var(--accent-ink); font-weight: 650; }
 
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 30px 0 16px; }
-@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card {
-  display: flex; flex-direction: column; text-decoration: none; color: var(--ink);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
-  border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
-  transition: border-color .25s, transform .25s var(--ease), box-shadow .25s;
+/* home: the course as an outline */
+.outline { margin-top: 48px; }
+.outline section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 40px; padding: 30px 0 14px; border-top: 1px solid var(--line-strong); }
+.outline h2 { font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; margin: 12px 0 0; max-width: 11em; }
+.outline ol { list-style: none; margin: 0; padding: 0; }
+.outline li { margin: 0; }
+.outline li + li { border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 26px; align-items: center; padding: 16px 0; text-decoration: none; color: var(--ink-2); }
+.row .thumb { display: block; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0b0b11; }
+.row .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.row .about { display: block; }
+.row .name { display: block; font: 650 21px/1.35 var(--display); letter-spacing: -0.015em; color: var(--ink); }
+.row .n { font: 500 13px/1 var(--mono); letter-spacing: 0; color: var(--accent-ink); margin-right: 8px; }
+.row .asks { display: block; margin-top: 6px; max-width: 34em; font-size: 15.5px; line-height: 1.6; }
+.row .card-progress { display: block; float: none; margin-top: 9px; }
+.row .card-progress:empty { display: none; }
+.row:hover { color: var(--ink-2); }
+.row:hover .name { color: var(--accent-ink); }
+html[data-lang="th"] .row .name, html[data-lang="zh"] .row .name { letter-spacing: 0; }
+html[data-lang="th"] .row .asks { line-height: 1.75; }
+@media (max-width: 900px) {
+  .outline section { grid-template-columns: minmax(0, 1fr); padding: 22px 0 8px; }
+  .outline h2 { margin: 0 0 6px; max-width: none; }
 }
-.card:hover { border-color: rgba(255, 255, 255, 0.24); color: var(--ink); }
-.card .thumb { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--line); background: radial-gradient(100% 120% at 50% 0%, #151520, #08080c); }
-.card .thumb svg, .card .thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.card .thumb { overflow: hidden; }
-.card .thumb img { transition: transform .5s var(--ease); }
-.card:hover .thumb img { transform: scale(1.04); }
-.card .body { padding: 18px 20px 22px; }
-.card .n { font: 500 12px/1 var(--mono); color: var(--accent-ink); }
-.card h3 { margin: 10px 0 8px; font-size: 18px; }
-.card p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.55; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 108px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .row .name { font-size: 17.5px; }
+  .row .asks { font-size: 14.5px; line-height: 1.55; margin-top: 4px; }
+}
 
 .section-title { margin-top: 96px; }
 .section-sub { color: var(--muted); max-width: 600px; margin: 0 0 16px; }
@@ -350,7 +361,6 @@ footer.bottom a { color: var(--ink-2); }
 @media (max-width: 900px) {
   .bench-body { grid-template-columns: minmax(0, 1fr); }
   .panel { border-right: 0; border-bottom: 1px solid var(--line); }
-  .cards { grid-template-columns: minmax(0, 1fr); }
   .nav-links { display: none; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
   .hero .scene { max-width: 520px; width: 100%; margin: 0 auto; }
@@ -868,7 +878,7 @@ main.lesson > .predict { max-width: 720px; }
    Chinese is drawn for tight tracking: more leading, no negative letter spacing */
 html[data-lang="th"] body { line-height: 1.82; }
 html[data-lang="th"] .lede, html[data-lang="th"] .note { line-height: 1.78; }
-html[data-lang="th"] :is(h1, h2, h3, .card h3, .stat b), html[data-lang="zh"] :is(h1, h2, h3, .card h3) { letter-spacing: 0; }
+html[data-lang="th"] :is(h1, h2, h3, .stat b), html[data-lang="zh"] :is(h1, h2, h3) { letter-spacing: 0; }
 html[data-lang="th"] h1 { line-height: 1.3; font-size: clamp(32px, 4.7vw, 50px); }
 html[data-lang="th"] .hero h1 { line-height: 1.2; font-size: clamp(40px, 5.8vw, 66px); }
 html[data-lang="th"] h2 { line-height: 1.35; }
