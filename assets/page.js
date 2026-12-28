@@ -161,6 +161,27 @@
   document.addEventListener("DOMContentLoaded", swapImages);
   document.addEventListener("langchange", swapImages);
 
+  // wide screens: the six lesson links fold into a menu that shows their names
+  document.addEventListener("DOMContentLoaded", () => {
+    const links = document.querySelector(".nav-links");
+    if (!links) return;
+    links.id = "lessonMenu";
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "nav-menu";
+    btn.setAttribute("aria-controls", "lessonMenu");
+    const cur = links.querySelector("a[aria-current]");
+    if (cur) btn.append(...Array.from(cur.childNodes).map((n) => n.cloneNode(true)));
+    else btn.innerHTML = '<span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span>';
+    links.before(btn);
+    const box = links.parentNode;
+    const set = (open) => { links.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+    set(false);
+    btn.addEventListener("click", () => set(!links.classList.contains("open")));
+    document.addEventListener("click", (e) => { if (!btn.contains(e.target) && !links.contains(e.target)) set(false); });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("open")) { set(false); btn.focus(); } });
+    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !btn.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) set(false); });
+  });
+
   // on phones the lesson links are a sideways strip: start it at the current lesson
   document.addEventListener("DOMContentLoaded", () => {
     const a = document.querySelector(".nav-links a[aria-current]");
