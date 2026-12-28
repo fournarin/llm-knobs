@@ -164,6 +164,31 @@
   <span lang="zh"><b class="lead">模型的名字只是线索，不是大小。</b>有 470 亿权重的混合专家模型，每个 token 只读其中 130 亿，所以它要大模型的显存，却有小模型的速度（第 5 课）。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">The whole calculation in Python. Change the numbers to your model and your card.</span><span lang="th">การคำนวณทั้งหมดใน Python เปลี่ยนตัวเลขเป็นโมเดลและการ์ดของคุณได้เลย</span><span lang="zh">整个计算都在这段 Python 里，换成你的模型和显卡即可。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">def plan(params, layers, kv_heads, head_dim, bits, tokens, users, card, bandwidth):
+    weights = params * bits / 8
+    chat = 2 * layers * kv_heads * head_dim * 2 * tokens / 1e9      <i># 16-bit cache, in GB</i>
+    need = weights + chat * users
+    room = card * 0.9
+    speed = bandwidth / (weights + chat)
+    return f"needs {need:.1f} of {room:.1f} GB, {'fits' if need &lt;= room else 'too big'}, at best {speed:.0f} tokens/s"
+
+llama = dict(params=8.03, layers=32, kv_heads=8, head_dim=128)       <i># Llama 3.1 8B</i>
+rtx_4090 = dict(card=24, bandwidth=1008)
+
+print(plan(**llama, bits=16, tokens=8192, users=1, **rtx_4090))
+print(plan(**llama, bits=16, tokens=8192, users=8, **rtx_4090))
+print(plan(**llama, bits=4, tokens=8192, users=8, **rtx_4090))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">needs 17.1 of 21.6 GB, fits, at best 59 tokens/s
+needs 24.6 of 21.6 GB, too big, at best 59 tokens/s
+needs 12.6 of 21.6 GB, fits, at best 198 tokens/s</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li><span lang="en">Model shapes: config.json of each model on</span><span lang="th">รูปร่างของโมเดล: config.json ของแต่ละโมเดลบน</span><span lang="zh">模型形状：各模型的 config.json，见</span> <a href="https://huggingface.co/models">Hugging Face</a></li>
