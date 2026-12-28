@@ -78,5 +78,23 @@
         { near: 14.8, say: { en: "Raising the temperature brings tokens closer together, so the answer has to be below 7.4.", th: "เพิ่ม temperature แล้วแต่ละตัวจะเข้าใกล้กัน คำตอบจึงต้องน้อยกว่า 7.4", zh: "temperature 升高会让 token 更接近，所以答案一定小于 7.4。" } },
       ],
     },
+    {
+      q: {
+        en: "Four tokens have chances of 60%, 20%, 10% and 10%. You set top-k to 2. What is the top one's chance now?",
+        th: "token สี่ตัวมีโอกาส 60%, 20%, 10% และ 10% ถ้าตั้ง top-k เป็น 2 ตัวอันดับหนึ่งจะมีโอกาสเท่าไหร่",
+        zh: "四个 token 的概率是 60%、20%、10% 和 10%。把 top-k 设为 2 后，第一名的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 75, tol: 0.5, calc: () => 60 / (60 + 20) * 100,
+      working: {
+        en: "Two tokens stay, worth 60 + 20 = 80%. Scaled back to 100%, the first is 60 / 80 = 75%.",
+        th: "เหลือสองตัว รวมกันได้ 60 + 20 = 80% พอขยายให้เต็ม 100% ตัวแรกได้ 60 / 80 = 75%",
+        zh: "留下两个，共 60 + 20 = 80%。放大回 100% 后，第一个是 60 / 80 = 75%。",
+      },
+      slips: [
+        { near: 60, say: { en: "That is its chance before the cut. The other 20% that was removed has to go somewhere.", th: "นั่นคือโอกาสก่อนตัด ส่วน 20% ที่หายไปต้องถูกแบ่งให้ตัวที่เหลือ", zh: "那是筛选之前的概率。被去掉的 20% 要重新分给留下的。" } },
+        { near: 80, say: { en: "The two of them share 80% before scaling, or the winner took all of the missing 20%. It is split in proportion.", th: "80% คือผลรวมของสองตัวก่อนขยาย ส่วนที่หายไปแบ่งตามสัดส่วน ไม่ได้ยกให้ตัวแรกหมด", zh: "80% 是两个加起来的数。少掉的部分按比例分，不是全给第一个。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
