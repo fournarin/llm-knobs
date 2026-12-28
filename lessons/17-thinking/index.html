@@ -221,6 +221,10 @@ for tries in (1, 5, 25):
   <summary><span lang="en">How would you decide how much thinking to allow in a product?</span><span lang="th">จะตัดสินใจยังไงว่าให้โมเดลคิดได้นานแค่ไหนในผลิตภัณฑ์จริง</span><span lang="zh">在产品里，你怎么决定允许模型思考多少？</span></summary>
   <p><span lang="en">Measure accuracy, cost and waiting time at a few budgets on your own test set, split by type of question. Usually easy requests need none, so route them away and spend the budget on the hard ones. Set a hard limit, because the longest thinking often belongs to questions the model never solves.</span><span lang="th">วัดความแม่นยำ ค่าใช้จ่าย และเวลารอที่งบหลายระดับด้วยชุดทดสอบของคุณเอง แยกตามประเภทคำถาม ปกติคำของ่าย ๆ ไม่ต้องคิดเลย จึงแยกออกไปแล้วใช้งบกับข้อยาก และตั้งเพดานไว้ เพราะการคิดที่ยาวที่สุดมักเป็นข้อที่โมเดลไม่มีวันแก้ได้</span><span lang="zh">在自己的测试集上，用几档预算测准确率、成本和等待时间，并按问题类型拆开看。简单请求通常不需要思考，可以分流，把预算留给难题。再设一个硬上限，因为想得最久的，往往是模型永远解不出的题。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Your checker is another model that is right 80% of the time. Is best-of-10 still a good idea?</span><span lang="th">ผู้ตรวจของคุณเป็นอีกโมเดลที่ถูก 80% การเลือกจาก 10 ครั้งยังเป็นความคิดที่ดีไหม</span><span lang="zh">你的检查器是另一个正确率 80% 的模型，“十选一”还是好主意吗？</span></summary>
+  <p><span lang="en">Be careful. With more tries there are more chances for a wrong answer that fools the checker, so gains flatten and can reverse. Measure it, combine the checker with a vote, or use real tests where they exist.</span><span lang="th">ต้องระวัง ยิ่งลองมาก ยิ่งมีโอกาสได้คำตอบผิดที่หลอกผู้ตรวจได้ ผลดีจึงนิ่งและอาจกลับทาง ให้วัดผลจริง ใช้ผู้ตรวจร่วมกับการโหวต หรือใช้เทสต์จริงถ้ามี</span><span lang="zh">要小心。尝试越多，越可能出现能骗过检查器的错误答案，收益会变平，甚至反转。要实测，可以把检查器和投票结合，有真实测试就用真实测试。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
