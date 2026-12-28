@@ -172,6 +172,39 @@
   <li><span lang="en"><b>Gemini API.</b> Automatic from Gemini 2.5 on, for prompts of at least 2,048 or 4,096 tokens depending on the model. On most models before Gemini 4 you can also store a cache yourself. That one lasts an hour unless you say otherwise, and you pay for the time it is kept.</span><span lang="th"><b>Gemini API</b> เปิดอัตโนมัติตั้งแต่ Gemini 2.5 สำหรับพรอมต์ที่ยาวอย่างน้อย 2,048 หรือ 4,096 token แล้วแต่รุ่น รุ่นก่อน Gemini 4 ส่วนใหญ่ยังสร้างแคชเก็บเองได้ด้วย แบบนั้นอยู่หนึ่งชั่วโมงถ้าไม่ได้ตั้งเป็นอย่างอื่น และจ่ายตามเวลาที่เก็บ</span><span lang="zh"><b>Gemini API。</b>Gemini 2.5 起自动开启，提示至少要 2,048 或 4,096 个 token，因模型而异。Gemini 4 之前的多数模型还可以自己创建缓存，默认保留一小时，并按保留时长收费。</span></li>
 </ol>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Words stand in for tokens here. Moving the date to the end takes the shared start from 2 words to nearly all of them.</span><span lang="th">ในตัวอย่างนี้ใช้คำแทน token แค่ย้ายวันที่ไปไว้ท้าย ส่วนต้นที่ใช้ซ้ำได้ก็เพิ่มจาก 2 คำเป็นเกือบทั้งหมด</span><span lang="zh">这里用单词代替 token。把日期挪到最后，能共用的开头就从 2 个词变成几乎全部。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">def shared_start(a, b):
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n
+
+rules = ("Answer from the manual. " * 300).split()      <i># the long part, always the same</i>
+
+def date_first(day): return ["Today", "is", day] + rules
+def date_last(day):  return rules + ["Today", "is", day]
+
+print(shared_start(date_first("Monday"), date_first("Tuesday")), "of", len(rules) + 3)
+print(shared_start(date_last("Monday"), date_last("Tuesday")), "of", len(rules) + 3)
+
+def bill(requests, write=1.25, read=0.1):               <i># 1.0 = the same without a cache</i>
+    return round((write + read * (requests - 1)) / requests, 3)
+
+print([bill(n) for n in (1, 2, 10)])
+print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i></pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">2 of 1203
+1202 of 1203
+[1.25, 0.675, 0.215]
+[2.0, 1.05, 0.733, 0.29]</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Anthropic. <em>Prompt caching.</em> Claude API docs. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">platform.claude.com</a> <span lang="en">(prices, lifetimes, shortest prompt, order of the blocks; read 28 Dec 2026)</span><span lang="th">(ราคา อายุแคช ความยาวขั้นต่ำ ลำดับบล็อก อ่านเมื่อ 28 ธ.ค. 2026)</span><span lang="zh">（价格、寿命、最短长度、块的顺序；2026 年 12 月 28 日查阅）</span></li>
