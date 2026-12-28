@@ -94,5 +94,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "The first word takes 6 seconds, then text flows at 40 tokens per second. Where do you look?",
+        th: "คำแรกใช้เวลา 6 วินาที จากนั้นข้อความไหลที่ 40 token ต่อวินาที คุณควรดูตรงไหน",
+        zh: "第一个字要等 6 秒，之后以每秒 40 个 token 流出。该看哪里？",
+      },
+      options: [
+        {
+          text: { en: "The queue and the length of the prompt", th: "คิวและความยาวพรอมต์", zh: "排队和提示长度" },
+          why: { en: "Both happen before the first word. Once it flows, the speed is fine.", th: "ทั้งสองอย่างเกิดก่อนคำแรก พอเริ่มไหลแล้วความเร็วปกติดี", zh: "这两样都发生在第一个字之前。流出来之后速度没问题。" },
+          ok: true,
+        },
+        {
+          text: { en: "The GPU is too slow at writing", th: "GPU เขียนช้าเกินไป", zh: "GPU 写得太慢" },
+          why: { en: "40 tokens per second is faster than people read.", th: "40 token ต่อวินาทีเร็วกว่าที่คนอ่านทัน", zh: "每秒 40 个 token 比人读得还快。" },
+        },
+        {
+          text: { en: "The answer is too long", th: "คำตอบยาวเกินไป", zh: "回答太长" },
+          why: { en: "Length changes when it ends, not when it starts.", th: "ความยาวมีผลกับตอนจบ ไม่ใช่ตอนเริ่ม", zh: "长度影响何时结束，不影响何时开始。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
