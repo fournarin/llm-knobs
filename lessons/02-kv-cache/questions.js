@@ -139,5 +139,27 @@
         { near: 32, say: { en: "That would be half. From 32 heads to 8 is a quarter.", th: "นั่นคือครึ่งหนึ่ง แต่จาก 32 เหลือ 8 คือหนึ่งในสี่", zh: "那是一半。从 32 个到 8 个是四分之一。" } },
       ],
     },
+    {
+      q: {
+        en: "You paste a 50-page document. The first word takes five seconds, then the rest flows quickly. What took the five seconds?",
+        th: "คุณแปะเอกสาร 50 หน้า รอห้าวินาทีกว่าคำแรกจะมา แล้วที่เหลือไหลออกมาเร็ว ห้าวินาทีนั้นทำอะไรอยู่",
+        zh: "你贴了一份 50 页的文档。第一个词等了五秒，之后就很快。那五秒在做什么？",
+      },
+      options: [
+        {
+          text: { en: "Loading the model's weights", th: "โหลด weight ของโมเดล", zh: "加载模型权重" },
+          why: { en: "The weights are already on the GPU, shared by everyone. A short prompt would start at once.", th: "weight อยู่บน GPU อยู่แล้วและใช้ร่วมกันทุกคน ถ้าพรอมต์สั้นก็จะเริ่มทันที", zh: "权重早就在 GPU 上，大家共用。提示很短的话会马上开始。" },
+        },
+        {
+          text: { en: "Prefill: reading the document and filling the cache", th: "prefill คืออ่านเอกสารแล้วเติม cache", zh: "prefill：读完文档并填好缓存" },
+          why: { en: "Every token of the document needs its key and value before the first word can be chosen. After that, each step adds one.", th: "ทุก token ในเอกสารต้องมี key กับ value ก่อนจะเลือกคำแรกได้ หลังจากนั้นเพิ่มแค่ขั้นละตัว", zh: "选出第一个词之前，文档的每个 token 都要算好 key 和 value；之后每步只加一个。" },
+          ok: true,
+        },
+        {
+          text: { en: "Writing the first word, which is the hardest", th: "เขียนคำแรก เพราะยากที่สุด", zh: "写第一个词，因为它最难" },
+          why: { en: "Every word costs the same single step. What comes before the first one is the difference.", th: "ทุกคำใช้หนึ่งขั้นเท่ากันหมด ที่ต่างคือสิ่งที่ต้องทำก่อนคำแรก", zh: "每个词都是一步，代价相同；不同的是第一个词之前要做的事。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
