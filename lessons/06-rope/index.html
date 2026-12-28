@@ -203,6 +203,10 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
   <summary><span lang="en">Why not just train on long sequences from the start?</span><span lang="th">ทำไมไม่เทรนด้วยข้อความยาว ๆ ตั้งแต่แรกเลย</span><span lang="zh">为什么不一开始就用长序列训练？</span></summary>
   <p><span lang="en">Attention work grows with the square of the length, and long, useful training documents are rare. Training mostly at a few thousand tokens and extending near the end is far cheaper. Llama 3.1 trained at 8,192 tokens and only added long-context training at the end, in six stages up to 128K.</span><span lang="th">งานของ attention โตตามกำลังสองของความยาว และเอกสารยาว ๆ ที่มีประโยชน์ก็หายาก การเทรนส่วนใหญ่ที่ไม่กี่พัน token แล้วค่อยยืดตอนท้ายถูกกว่ามาก Llama 3.1 เทรนที่ 8,192 token แล้วค่อยเพิ่มการเทรนข้อความยาวตอนท้าย 6 ขั้นจนถึง 128K</span><span lang="zh">注意力的计算量随长度的平方增长，而又长又有用的训练文档很少。大部分时间在几千个 token 上训练，到最后再扩展，要便宜得多。Llama 3.1 在 8,192 个 token 上训练，只在最后分 6 个阶段加入长上下文训练，一直到 128K。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A model accepts 1 million tokens. How do you find out how much of that is usable?</span><span lang="th">โมเดลรับได้ 1 ล้าน token จะรู้ได้ยังไงว่าใช้ได้จริงแค่ไหน</span><span lang="zh">模型支持 100 万 token，怎么知道实际能用多少？</span></summary>
+  <p><span lang="en">Hide facts at different depths in long inputs and ask about them, then repeat with tasks that need several facts at once, which is much harder than finding one. Plot the score against the length and against the depth. Use the length where your own task still works, not the one in the announcement.</span><span lang="th">ซ่อนข้อเท็จจริงไว้ที่ความลึกต่าง ๆ ในข้อความยาวแล้วถาม จากนั้นลองงานที่ต้องใช้หลายข้อเท็จจริงพร้อมกัน ซึ่งยากกว่าการหาอันเดียวมาก วาดกราฟคะแนนเทียบกับความยาวและความลึก แล้วใช้ความยาวที่งานของคุณยังทำได้ ไม่ใช่ตัวเลขในประกาศ</span><span lang="zh">在长输入的不同深度藏入事实再提问，然后换成需要同时用到几条事实的任务，这比找一条难得多。画出分数随长度和深度的变化。以你自己的任务还能做好的长度为准，而不是发布公告里的数字。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
