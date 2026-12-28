@@ -26,18 +26,19 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 04 | [Quantization: the same model in fewer bits](https://fournarin.github.io/llm-knobs/lessons/04-quantization/) | Why does one big weight make most of the others round to zero, and how do 4-bit formats avoid it? |
 | 05 | [Mixture of experts: a huge model that only uses a slice per token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/) | Why does Mixtral hold 46.7B parameters but run only 12.9B per token, and what happens when every token wants the same expert? |
 | 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |
+| 07 | [Prompt caching: pay once for the part that repeats](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/) | Why does putting the date on the first line make ten cached requests cost 11% more than no cache, and how do you get them down to 22%? |
 
 <p align="center">
-  <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the six lessons.">
+  <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">
 </p>
 
-Each lesson has a short clip in [docs/clips](docs/clips) that you can post anywhere, and every bench has a Copy link button that keeps your settings.
+Lessons 01 to 06 each have a short clip in [docs/clips](docs/clips) that you can post anywhere, and every bench has a Copy link button that keeps your settings.
 
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
 </p>
 
-Planned next: prompt caching, then retrieval for RAG.
+Planned next: retrieval for RAG.
 
 ## Run it
 
