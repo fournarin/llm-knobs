@@ -181,6 +181,24 @@ print(route(scores, bias=bias))</pre>
 {'expert 3': 0.52, 'expert 4': 0.48}</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">A model has 60 experts of 0.8 billion weights each, uses 4 per token, and shares 12 billion between all of them. How many weights exist, and how many work on one token?</span><span lang="th">โมเดลมี 60 expert ตัวละ 0.8 พันล้านน้ำหนัก ใช้ 4 ตัวต่อ token และมีส่วนที่ใช้ร่วมกัน 12 พันล้าน มีน้ำหนักทั้งหมดเท่าไหร่ และทำงานต่อหนึ่ง token เท่าไหร่</span><span lang="zh">模型有 60 个专家，每个 8 亿权重，每个 token 用 4 个，另有 120 亿共享权重。总共多少权重？一个 token 用到多少？</span></summary>
+  <p><span lang="en">The shared part always works. Add either all experts or only the chosen ones.</span><span lang="th">ส่วนที่ใช้ร่วมกันทำงานเสมอ บวกด้วย expert ทั้งหมดหรือเฉพาะตัวที่ถูกเลือก</span><span lang="zh">共享部分始终参与，再加上全部专家，或只加被选中的。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">experts, each, chosen, shared = 60, 0.8, 4, 12
+
+total = shared + experts * each
+active = shared + chosen * each
+print(f"{total:.0f} billion exist, {active:.1f} billion work ({active / total:.0%})")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">60 billion exist, 15.2 billion work (25%)</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="moe"></div>
 
