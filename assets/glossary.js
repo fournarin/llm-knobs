@@ -330,4 +330,10 @@ window.GLOSSARY = [
     th: { match: ["key"], def: "เวกเตอร์ที่คำหนึ่งแสดงให้คำอื่นใช้ค้นหา บอกว่าคำนี้มีอะไรให้บ้าง" },
     zh: { match: ["key"], def: "一个词展示给其他词的向量，供它们的 query 查找，说明这个词能提供什么。" },
   },
+  {
+    id: "mask", at: "12-attention", name: { en: "Mask", th: "Mask", zh: "遮罩（mask）" },
+    en: { match: ["mask"], def: "The rule that hides later words during attention, by giving them a score of minus infinity." },
+    th: { match: ["mask"], def: "กฎที่ซ่อนคำที่อยู่ข้างหลังระหว่างทำ attention โดยให้คะแนนเป็นลบอนันต์" },
+    zh: { match: ["遮罩"], def: "在注意力中挡住后面词的规则：把它们的分数设为负无穷。" },
+  },
 ];
