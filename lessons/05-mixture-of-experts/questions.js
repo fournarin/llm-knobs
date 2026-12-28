@@ -83,5 +83,23 @@
         { near: 11.26, tol: 0.02, say: { en: "Add the part every token goes through as well.", th: "อย่าลืมบวกส่วนที่ทุก token ต้องผ่าน", zh: "别忘了加上每个 token 都要经过的共享部分。" } },
       ],
     },
+    {
+      q: {
+        en: "16 tokens each pick 2 of 8 experts, with a capacity factor of 1.0. One expert is asked for 7 times. How many of those are dropped?",
+        th: "token 16 ตัวเลือก expert คนละ 2 จาก 8 ตัว capacity factor เท่ากับ 1.0 มี expert ตัวหนึ่งถูกเรียก 7 ครั้ง จะถูกทิ้งกี่ครั้ง",
+        zh: "16 个 token 各选 8 个专家中的 2 个，容量系数为 1.0。某个专家被请求了 7 次，其中几次被丢弃？",
+      },
+      unit: { en: "dropped", th: "ครั้ง", zh: "次" },
+      answer: 3, tol: 0, calc: () => 7 - (16 * 2 / 8) * 1,
+      working: {
+        en: "There are 32 choices over 8 experts, so 4 slots each. 7 − 4 = 3 are turned away.",
+        th: "มี 32 การเลือกหาร 8 expert ได้ตัวละ 4 ช่อง 7 − 4 = 3 ครั้งที่ถูกทิ้ง",
+        zh: "32 次选择分给 8 个专家，每个 4 个位置，7 − 4 = 3 次被拒。",
+      },
+      slips: [
+        { near: 4, say: { en: "4 is how many fit.", th: "4 คือจำนวนที่รับได้", zh: "4 是能放下的数量。" } },
+        { near: 5, say: { en: "Each token makes 2 choices, so there are 32 to share out, not 16.", th: "แต่ละ token เลือก 2 ครั้ง จึงมี 32 ให้แบ่ง ไม่ใช่ 16", zh: "每个 token 选 2 次，要分的是 32 次，不是 16 次。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
