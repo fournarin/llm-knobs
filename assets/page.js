@@ -255,6 +255,22 @@
     pager.after(p);
   });
 
+  // a copy button on every code block
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".snippet").forEach((fig) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn";
+      const rest = { en: "Copy", th: "คัดลอก", zh: "复制" };
+      const paint = (s) => { b.textContent = t(s); };
+      b.addEventListener("click", () => {
+        const ok = () => { paint({ en: "Copied", th: "คัดลอกแล้ว", zh: "已复制" }); setTimeout(() => paint(rest), 1600); };
+        const pick = () => { const r = document.createRange(); r.selectNodeContents(fig.querySelector("pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        if (navigator.clipboard) navigator.clipboard.writeText(fig.querySelector("pre").textContent + "\n").then(ok, pick); else pick();
+      });
+      document.addEventListener("langchange", () => paint(rest));
+      paint(rest); fig.prepend(b);
+    });
+  });
+
   // svg("rect", {x: 1}) -> SVG element
   window.svg = function (name, attrs, text) {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -276,7 +292,7 @@
   // ------------------------------------------------------------ glossary
   // Underline the first time each hard word appears in the lesson text, per
   // language, and show a short definition on hover, focus or tap.
-  const SKIP = "code, pre, a, button, h1, nav, svg, select, label, .bench, .formula, .where, .pager, .term, footer, .missions";
+  const SKIP = "code, pre, samp, a, button, h1, nav, svg, select, label, .bench, .formula, .where, .pager, .term, footer, .missions";
   function linkTerms() {
     const G = window.GLOSSARY;
     const root = document.querySelector("main");

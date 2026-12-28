@@ -156,6 +156,44 @@
   </li>
 </ol>
 
+<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<p><span lang="en">The sampler at the top of this page fits in a few lines. Change the settings and run it.</span><span lang="th">เครื่องสุ่มด้านบนของหน้านี้เขียนได้ในไม่กี่บรรทัด ลองเปลี่ยนค่าแล้วรันดู</span><span lang="zh">本页顶部的采样器只要几行就能写出来。改改参数跑一下。</span></p>
+<figure class="snippet">
+  <pre class="code" tabindex="0">import math, random
+from collections import Counter
+
+<i># the four best scores from the first prompt on this page</i>
+scores = {"Bangkok": 7.6, "the": 5.6, "a": 4.9, "located": 4.3}
+
+def candidates(scores, temperature=1.0, top_k=0, top_p=1.0):
+    weights = {w: math.exp(s / temperature) for w, s in scores.items()}
+    total = sum(weights.values())
+    ranked = sorted(((v / total, w) for w, v in weights.items()), reverse=True)
+    if top_k:
+        ranked = ranked[:top_k]
+    kept, seen = [], 0.0
+    for p, w in ranked:            <i># top-p: stop once the total is reached</i>
+        kept.append((w, round(p, 3)))
+        seen += p
+        if seen &gt;= top_p:
+            break
+    return kept
+
+def pick(kept):                    <i># choices() scales the survivors back to 100%</i>
+    words, probs = zip(*kept)
+    return random.choices(words, probs)[0]
+
+print(candidates(scores))
+print(candidates(scores, temperature=0.5, top_p=0.9))
+random.seed(0)
+hot = candidates(scores, temperature=1.5, top_k=3)
+print(Counter(pick(hot) for _ in range(1000)))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">[('Bangkok', 0.807), ('the', 0.109), ('a', 0.054), ('located', 0.03)]
+[('Bangkok', 0.976)]
+Counter({'Bangkok': 706, 'the': 178, 'a': 116})</samp>
+</figure>
+
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="sampling"></div>
 
