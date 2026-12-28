@@ -8,7 +8,7 @@
   const ASK = { tired: [2, 0], wide: [0, 2], it: [1.4, 1.4], cross: [1, 1], was: [0.7, 0.7], because: [0.5, 0.5] };
   const DEF = { end: "tired", word: "10", head: "who", scale: 40, mask: "on" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const a3d = window.Arcs3D && $("#arcs3d") ? Arcs3D.create($("#arcs3d")) : null;
   const scaleOf = (v) => Math.round(0.25 * Math.pow(16, v / 50) * 100) / 100 / 2.3;      // middle of the slider is close to 1
   const pct = (x) => (x * 100).toFixed(x > 0 && x < 0.0995 ? 1 : 0) + "%";
@@ -44,6 +44,7 @@
     }));
     drawScores(words, raw.map((x) => x * scale), w);
     if (a3d) a3d.update({ words, at, w });
+    if (missions) missions.check();
   }
 
   function note() {
@@ -79,6 +80,39 @@
     end: {}, head: {}, mask: {}, scale: { out: (v) => scaleOf(v).toFixed(2) },
     word: { options: WORDS.concat("…").map((x, i) => i < 10 ? { v: String(i), en: x, th: x, zh: x } : { v: "10", en: "the last word", th: "คำสุดท้าย", zh: "最后一个词" }) },
   }, draw);
+
+  missions = Missions.create($("#missions"), "attention", [
+    {
+      text: { en: "Change one word so that the last word looks at the street instead of the cat.", th: "เปลี่ยนคำเดียวให้คำสุดท้ายมองไปที่ street แทน cat", zh: "只改一个词，让最后一个词看向 street 而不是 cat。" },
+      hint: { en: "A street can't be tired.", th: "ถนนเหนื่อยไม่ได้", zh: "街道不会累。" },
+      after: { en: "“wide” asks for a place, so it fits the key of “street”.", th: "“wide” มองหาสถานที่ จึงเข้ากับ key ของ “street”", zh: "“wide”要找的是地点，正好对上“street”的 key。" },
+      check: () => now.at === 10 && now.topWord === "street" && now.weight > 0.3,
+    },
+    {
+      text: { en: "Let “it” find out what it refers to.", th: "ทำให้ “it” รู้ว่าตัวเองหมายถึงอะไร", zh: "让“it”弄清自己指的是什么。" },
+      hint: { en: "The clue comes after it. Pick “it”, then show the later words (on phones, under More).", th: "คำใบ้อยู่ข้างหลังมัน เลือก “it” แล้วเปิดให้เห็นคำข้างหลัง (บนมือถือ กดปุ่ม \"ปุ่มอื่น\")", zh: "线索在它后面。选中“it”，再让后面的词可见（手机上在“更多”里）。" },
+      after: { en: "Now it can read the ending. A model that writes text never gets this.", th: "ตอนนี้มันอ่านตอนจบได้แล้ว แต่โมเดลที่เขียนข้อความไม่เคยได้โอกาสนี้", zh: "现在它能读到结尾了。而负责写作的模型永远没有这个机会。" },
+      check: () => now.words[now.at] === "it" && st.mask === "off",
+    },
+    {
+      text: { en: "Push over 99% of the weight onto a single word.", th: "ดันน้ำหนักเกิน 99% ไปไว้ที่คำเดียว", zh: "把 99% 以上的权重压到一个词上。" },
+      hint: { en: "Make the scores bigger, as if nobody had divided them.", th: "ทำให้คะแนนใหญ่ขึ้น เหมือนตอนที่ไม่มีใครหารให้", zh: "把分数放大，就像没人去除它一样。" },
+      after: { en: "This is what √d prevents: one winner, and nothing left to learn from the rest.", th: "นี่คือสิ่งที่ √d ช่วยกันไว้ มีผู้ชนะคนเดียวจนคำอื่นไม่เหลืออะไรให้เรียน", zh: "这正是 √d 要防止的：一家独大，其他词再也教不了什么。" },
+      check: () => now.weight > 0.99 && now.at > 0,
+    },
+    {
+      text: { en: "Find a head and a word where “the” looks back at “The”.", th: "หา head กับคำที่ทำให้ “the” มองย้อนไปที่ “The”", zh: "找到一个头和一个词，让“the”回头看“The”。" },
+      hint: { en: "Try the head that looks for the same word.", th: "ลอง head ที่มองหาคำเดียวกัน", zh: "试试寻找相同词的那个头。" },
+      after: { en: "Heads like this help a model carry on a pattern it has seen before.", th: "head แบบนี้ช่วยให้โมเดลเขียนต่อตามรูปแบบที่เคยเห็น", zh: "这样的头帮助模型延续之前见过的模式。" },
+      check: () => st.head === "same" && now.at === 5 && now.top === 0,
+    },
+  ]);
+
+  Coach.attach($("#end").closest(".control"), {
+    en: "Start here: swap the last word and see who it looks at.",
+    th: "เริ่มตรงนี้ สลับคำสุดท้ายแล้วดูว่ามันมองใคร",
+    zh: "从这里开始：换掉最后一个词，看它在看谁。",
+  }, $("#attBench"));
 
   show();
 })();
