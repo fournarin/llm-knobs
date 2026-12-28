@@ -211,6 +211,29 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
 
 <div class="quiz" data-quiz="prompt-caching"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">These come up when a team already pays a large API bill.</span><span lang="th">มักถูกถามในทีมที่จ่ายค่า API เยอะอยู่แล้ว</span><span lang="zh">已经在付大额 API 账单的团队常问这些。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">What is the difference between the KV cache and prompt caching?</span><span lang="th">KV cache กับ prompt caching ต่างกันยังไง</span><span lang="zh">KV cache 和 prompt caching 有什么区别？</span></summary>
+  <p><span lang="en">The stored data is the same: keys and values per layer. The KV cache lives for one answer, so each new token doesn't repeat the work for earlier ones. Prompt caching keeps the part for the prompt after the answer ends and hands it to the next request with the same start.</span><span lang="th">ข้อมูลที่เก็บเหมือนกัน คือ key กับ value ของแต่ละ layer KV cache อยู่แค่ช่วงเขียนคำตอบเดียว เพื่อให้ token ใหม่ไม่ต้องคำนวณตัวก่อนหน้าซ้ำ ส่วน prompt caching เก็บส่วนของพรอมต์ไว้ต่อหลังตอบเสร็จ แล้วส่งให้คำขอถัดไปที่ขึ้นต้นเหมือนกัน</span><span lang="zh">存的数据相同：每层的 key 和 value。KV cache 只在一次回答期间存在，让新 token 不必重算前面的内容。prompt caching 在回答结束后保留提示那部分，交给下一个开头相同的请求。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Does a cache hit change the answer?</span><span lang="th">ถ้าใช้แคชแล้วคำตอบจะเปลี่ยนไหม</span><span lang="zh">命中缓存会改变回答吗？</span></summary>
+  <p><span lang="en">No. The model gets the keys and values it would have worked out anyway, so the scores for the next token don't change because of it. Two runs can still differ, because sampling is random with or without a cache.</span><span lang="th">ไม่เปลี่ยน โมเดลได้ key กับ value ชุดเดียวกับที่ตัวเองจะคำนวณได้อยู่แล้ว คะแนนของ token ถัดไปจึงไม่เปลี่ยนเพราะแคช แต่รันสองครั้งก็ยังต่างกันได้ เพราะการสุ่มคำเกิดขึ้นไม่ว่าจะใช้แคชหรือไม่</span><span lang="zh">不会。模型拿到的就是它本来会算出的 key 和 value，下一个 token 的分数不会因此改变。两次运行仍可能不同，因为无论有没有缓存，采样都是随机的。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">How would you order the prompt of an agent with many tools?</span><span lang="th">ถ้าเป็น agent ที่มี tool เยอะ จะเรียงพรอมต์ยังไง</span><span lang="zh">一个带很多工具的 agent，提示该怎么排？</span></summary>
+  <p><span lang="en">Slowest to change first. Tool definitions in a fixed order, then instructions, then documents shared by many users, then what belongs to this user, then the chat. Dates, ids and the new question go at the very end. Add to the chat instead of rewriting it.</span><span lang="th">เรียงจากสิ่งที่เปลี่ยนน้อยที่สุดก่อน นิยาม tool ในลำดับคงที่ ตามด้วยคำสั่ง เอกสารที่ผู้ใช้หลายคนใช้ร่วมกัน ข้อมูลเฉพาะของผู้ใช้คนนี้ แล้วค่อยเป็นบทสนทนา ส่วนวันที่ id และคำถามใหม่ไว้ท้ายสุด และให้ต่อบทสนทนาไปเรื่อย ๆ ไม่ย้อนไปแก้ของเก่า</span><span lang="zh">变得最慢的放最前面。工具定义按固定顺序排好，然后是指令、多个用户共用的文档、这个用户自己的内容，最后是对话。日期、id 和新问题放在最末尾。对话只往后加，不要回头改写。</span></p>
+</details>
+<details class="qa">
+  <summary><span lang="en">Your hit rate fell to zero after a release. Where do you look?</span><span lang="th">หลังปล่อยเวอร์ชันใหม่ อัตราใช้แคชตกเหลือศูนย์ จะเริ่มดูตรงไหน</span><span lang="zh">上线后命中率掉到零，先查哪里？</span></summary>
+  <p><span lang="en">Save two full requests in a row and compare them from the top. The first byte that differs is the cause: a timestamp, a random id, JSON keys in a new order, a changed tool. If the two are the same, check the time between requests and the token counts the API reports for cache writes and reads.</span><span lang="th">เก็บคำขอเต็ม ๆ สองอันที่ส่งติดกันแล้วเทียบจากบนลงล่าง จุดแรกที่ต่างกันคือสาเหตุ เช่น เวลา id ที่สุ่มใหม่ key ใน JSON ที่สลับลำดับ หรือ tool ที่ถูกแก้ ถ้าเหมือนกันหมด ให้ดูระยะเวลาระหว่างคำขอ และจำนวน token ที่ API รายงานว่าเขียนและอ่านจากแคช</span><span lang="zh">保存连续两次的完整请求，从头开始对比。第一个不同的字节就是原因：时间戳、随机 id、JSON 键的顺序变了、工具改了。如果完全相同，就查两次请求的间隔，以及 API 报告的缓存写入和读取 token 数。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Anthropic. <em>Prompt caching.</em> Claude API docs. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">platform.claude.com</a> <span lang="en">(prices, lifetimes, shortest prompt, order of the blocks; read 28 Dec 2026)</span><span lang="th">(ราคา อายุแคช ความยาวขั้นต่ำ ลำดับบล็อก อ่านเมื่อ 28 ธ.ค. 2026)</span><span lang="zh">（价格、寿命、最短长度、块的顺序；2026 年 12 月 28 日查阅）</span></li>
