@@ -119,5 +119,27 @@
         { near: 50, say: { en: "They would share equally only if the scores were equal.", th: "จะแบ่งครึ่งก็ต่อเมื่อคะแนนเท่ากัน", zh: "只有分数相同时才会平分。" } },
       ],
     },
+    {
+      q: {
+        en: "You go from 8 experts to 16 of the same size. Each token still uses 2. What changes?",
+        th: "เพิ่ม expert ขนาดเท่าเดิมจาก 8 เป็น 16 ตัว แต่ token ยังใช้ 2 ตัวเหมือนเดิม อะไรเปลี่ยน",
+        zh: "专家从 8 个增加到 16 个，大小相同，每个 token 仍然用 2 个。什么会变？",
+      },
+      options: [
+        {
+          text: { en: "Memory nearly doubles, work per token stays about the same", th: "memory เพิ่มเกือบสองเท่า แต่งานต่อ token แทบเท่าเดิม", zh: "显存几乎翻倍，每个 token 的计算量基本不变" },
+          why: { en: "All 16 must be loaded, but a token still runs through only 2. The router scores 8 more, which is tiny.", th: "ต้องโหลดครบ 16 ตัว แต่ token ผ่านแค่ 2 ตัวเหมือนเดิม router ให้คะแนนเพิ่มอีก 8 ตัวซึ่งน้อยมาก", zh: "16 个都要加载，但一个 token 仍只经过 2 个；路由器多打 8 个分，代价极小。" },
+          ok: true,
+        },
+        {
+          text: { en: "Both memory and work per token double", th: "ทั้ง memory และงานต่อ token เพิ่มเป็นสองเท่า", zh: "显存和每个 token 的计算量都翻倍" },
+          why: { en: "The work depends on how many experts a token uses, not on how many exist.", th: "งานขึ้นกับจำนวน expert ที่ token ใช้ ไม่ใช่จำนวนที่มี", zh: "计算量取决于 token 用了几个专家，而不是一共有几个。" },
+        },
+        {
+          text: { en: "Neither, since a token still uses 2", th: "ไม่เปลี่ยนทั้งคู่ เพราะ token ใช้ 2 ตัวเท่าเดิม", zh: "都不变，因为仍然用 2 个" },
+          why: { en: "The next token may need any of the 16, so all of them have to sit in memory.", th: "token ถัดไปอาจต้องใช้ตัวไหนก็ได้ใน 16 ตัว จึงต้องอยู่ใน memory ทั้งหมด", zh: "下一个 token 可能用到 16 个中的任何一个，所以都得放在显存里。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
