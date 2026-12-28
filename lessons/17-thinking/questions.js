@@ -94,5 +94,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You set the temperature to 0 and take a vote over 10 answers. What do you gain?",
+        th: "ตั้ง temperature เป็น 0 แล้วโหวตจาก 10 คำตอบ ได้อะไรเพิ่ม",
+        zh: "把温度设为 0，对 10 个回答投票，能得到什么？",
+      },
+      options: [
+        {
+          text: { en: "Next to nothing: the ten answers are nearly identical", th: "แทบไม่ได้อะไร เพราะสิบคำตอบเหมือนกันเกือบหมด", zh: "几乎什么也没有：十个回答几乎一样" },
+          why: { en: "Voting needs tries that can differ. Raise the temperature for the attempts.", th: "การโหวตต้องการการลองที่ต่างกันได้ ให้เพิ่ม temperature ตอนลอง", zh: "投票需要尝试之间有差异。尝试时应调高温度。" },
+          ok: true,
+        },
+        {
+          text: { en: "A more careful answer", th: "คำตอบที่รอบคอบขึ้น", zh: "更谨慎的回答" },
+          why: { en: "Each try takes the likeliest path, so all ten walk the same one.", th: "แต่ละครั้งเดินทางที่น่าจะเป็นที่สุด ทั้งสิบจึงเดินทางเดียวกัน", zh: "每次都走最可能的路，十次走的是同一条。" },
+        },
+        {
+          text: { en: "The same as with temperature 1, only cheaper", th: "เหมือน temperature 1 แต่ถูกกว่า", zh: "和温度为 1 一样，只是更便宜" },
+          why: { en: "Ten answers cost the same at any temperature.", th: "สิบคำตอบราคาเท่ากันไม่ว่า temperature เท่าไหร่", zh: "不管温度多少，十个回答的价格都一样。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
