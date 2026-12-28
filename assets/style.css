@@ -1080,3 +1080,5 @@ main > .onward { max-width: 720px; margin: 84px 0 18px; font-size: 18px; line-he
 .scorecard .miss .mark { color: var(--bad); }
 .sent-prompt { margin: 8px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #0b0b10; color: var(--ink-2); font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .handbook { grid-template-columns: 1fr; gap: 10px; } }
+/* Firefox: the slider thumb shows keyboard focus too */
+input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
