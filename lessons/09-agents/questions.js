@@ -122,5 +122,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Every invoice needs the same four steps: read it, look up the supplier, check the total, file it. What do you build?",
+        th: "ใบแจ้งหนี้ทุกใบต้องทำสี่ขั้นเหมือนกัน คืออ่าน หาผู้ขาย ตรวจยอด แล้วจัดเก็บ คุณจะสร้างอะไร",
+        zh: "每张发票都要做同样的四步：读取、查供应商、核对金额、归档。你会怎么做？",
+      },
+      options: [
+        {
+          text: { en: "Code that calls the model where it is needed, in a fixed order", th: "โค้ดที่เรียกโมเดลเฉพาะจุดที่ต้องใช้ ตามลำดับที่กำหนด", zh: "用代码按固定顺序执行，只在需要时调用模型" },
+          why: { en: "The order never changes, so there is nothing for a loop to decide. Each step can be tested alone.", th: "ลำดับไม่เคยเปลี่ยน จึงไม่มีอะไรให้วนตัดสินใจ และทดสอบแต่ละขั้นแยกกันได้", zh: "顺序从不改变，循环没有什么可决定的；每一步都能单独测试。" },
+          ok: true,
+        },
+        {
+          text: { en: "An agent with four tools", th: "agent ที่มี tool สี่ตัว", zh: "带四个工具的智能体" },
+          why: { en: "It would work, but it may skip a step or repeat one, and it costs more to find out.", th: "ทำได้ แต่มันอาจข้ามหรือทำบางขั้นซ้ำ และกว่าจะรู้ก็เสียเงินมากกว่า", zh: "能用，但它可能漏掉或重复某一步，而且要花更多钱才能发现。" },
+        },
+        {
+          text: { en: "One prompt that asks for everything at once", th: "พรอมต์เดียวที่สั่งทุกอย่างรวดเดียว", zh: "一个提示一次做完" },
+          why: { en: "The model can't look up the supplier from inside a prompt, and a wrong total is hard to trace.", th: "โมเดลค้นข้อมูลผู้ขายจากในพรอมต์ไม่ได้ และถ้ายอดผิดก็ตามหาสาเหตุยาก", zh: "模型没法在提示里查供应商，金额错了也很难追查。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
