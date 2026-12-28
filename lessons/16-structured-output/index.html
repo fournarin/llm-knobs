@@ -199,6 +199,10 @@ a number:   {'31': 1.0}</samp>
   <summary><span lang="en">How does constrained decoding guarantee valid JSON?</span><span lang="th">constrained decoding รับประกันว่า JSON ถูกต้องได้ยังไง</span><span lang="zh">约束解码怎样保证 JSON 合法？</span></summary>
   <p><span lang="en">The schema is turned into a state machine. At each step it knows which tokens can continue the text so that a valid ending is still possible, and all others get probability zero. The model can only choose among the rest, so every finished answer matches. An answer cut off by the token limit can still be incomplete.</span><span lang="th">schema ถูกแปลงเป็น state machine ทุกขั้นมันรู้ว่า token ไหนต่อแล้วยังจบแบบถูกต้องได้ ที่เหลือได้ความน่าจะเป็นศูนย์ โมเดลเลือกได้แค่จากที่เหลือ คำตอบที่จบแล้วจึงตรงเสมอ แต่ถ้าถูกตัดเพราะชนเพดาน token ก็ยังไม่ครบได้</span><span lang="zh">schema 被编译成状态机。每一步它都知道哪些 token 接上去之后仍可能合法收尾，其余概率归零。模型只能在剩下的里选，所以写完的回答一定匹配。但被 token 上限截断的回答仍可能不完整。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why is applying a grammar to tokens harder than to characters?</span><span lang="th">ทำไมใช้ไวยากรณ์กับ token ถึงยากกว่ากับตัวอักษร</span><span lang="zh">为什么把语法用在 token 上比用在字符上更难？</span></summary>
+  <p><span lang="en">A token can hold several characters and cross a border in the grammar, such as a quote, a comma and the start of the next key in one piece. The checker has to run every token of the vocabulary, often 100,000 or more, through the grammar for each state. Libraries precompute most of that so that a step costs well under a millisecond.</span><span lang="th">token หนึ่งอาจมีหลายตัวอักษรและคร่อมขอบเขตของไวยากรณ์ เช่น เครื่องหมายคำพูด ลูกน้ำ และต้นของ key ถัดไปรวมอยู่ในชิ้นเดียว ตัวตรวจต้องลองทุก token ในคลังคำ ซึ่งมักมีแสนตัวขึ้นไป กับไวยากรณ์ในแต่ละสถานะ ไลบรารีจึงคำนวณส่วนใหญ่ไว้ล่วงหน้า ให้แต่ละขั้นใช้เวลาน้อยกว่าหนึ่งมิลลิวินาทีมาก</span><span lang="zh">一个 token 可能包含多个字符，跨越语法边界，比如引号、逗号和下一个键的开头连成一块。检查器要在每个状态下，把词表里的每个 token（常有十万以上）都过一遍语法。库会预先算好大部分，让每一步远低于一毫秒。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
