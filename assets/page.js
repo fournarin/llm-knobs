@@ -276,7 +276,7 @@
   // ------------------------------------------------------------ glossary
   // Underline the first time each hard word appears in the lesson text, per
   // language, and show a short definition on hover, focus or tap.
-  const SKIP = "code, pre, a, button, h1, nav, svg, select, label, .bench, .formula, .chip, .pager, .term, footer, .missions";
+  const SKIP = "code, pre, a, button, h1, nav, svg, select, label, .bench, .formula, .where, .pager, .term, footer, .missions";
   function linkTerms() {
     const G = window.GLOSSARY;
     const root = document.querySelector("main");
