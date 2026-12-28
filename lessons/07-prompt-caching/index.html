@@ -22,6 +22,11 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="../../assets/vendor/three.min.js" defer></script>
+<script src="../../assets/vendor/three-bloom.js" defer></script>
+<script src="../../assets/vendor/three-extras.js" defer></script>
+<script src="../../assets/scene3d.js" defer></script>
+<script src="cache3d.js" defer></script>
 <script src="lesson.js" defer></script>
 </head>
 <body>
@@ -105,6 +110,11 @@
         <div class="stat"><small><span lang="en">prompt tokens read from cache</span><span lang="th">token ของพรอมต์ที่อ่านจากแคช</span><span lang="zh">来自缓存的提示 token</span></small><b id="cHit"></b></div>
         <div class="stat"><small><span lang="en">tokens to work through before the last answer starts</span><span lang="th">token ที่ต้องคำนวณก่อนคำตอบล่าสุดจะเริ่ม</span><span lang="zh">最后一次回答开始前要计算的 token</span></small><b id="cFresh"></b></div>
       </div>
+      <div class="fan-head">
+        <b><span lang="en">The same requests in 3D</span><span lang="th">คำขอเดียวกันในแบบ 3D</span><span lang="zh">同样的请求，3D 视图</span></b>
+        <span><span lang="en">Each row is one request, the newest in front. Blocks lie left to right in the order the model reads them. Blue glass was read from the cache. Orange had to be worked out again.</span><span lang="th">แต่ละแถวคือหนึ่งคำขอ อันล่าสุดอยู่หน้าสุด บล็อกเรียงจากซ้ายไปขวาตามลำดับที่โมเดลอ่าน แก้วสีฟ้าคืออ่านจากแคช สีส้มคือต้องคำนวณใหม่</span><span lang="zh">每一排是一次请求，最新的在最前面。方块按模型读取的顺序从左到右排列。蓝色玻璃来自缓存，橙色要重新计算。</span></span>
+      </div>
+      <div class="scene cache" id="cache3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The rows above show the same requests."></div>
     </div>
   </div>
   <div class="bench-foot">
