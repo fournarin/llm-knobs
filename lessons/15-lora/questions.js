@@ -19,5 +19,22 @@
         { near: 8192, say: { en: "That is one strip. There are two.", th: "นั่นแค่แถบเดียว มีสองแถบ", zh: "那只是一条，一共有两条。" } },
       ],
     },
+    {
+      q: {
+        en: "A table is 1,000 by 1,000 and the rank is 5. What share of the table's numbers does the LoRA train?",
+        th: "ตาราง 1,000 คูณ 1,000 ใช้ rank 5 LoRA เทรนตัวเลขกี่เปอร์เซ็นต์ของตาราง",
+        zh: "表是 1,000 × 1,000，秩为 5。LoRA 训练的数占整张表的多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 1, tol: 0.01, calc: () => 5 * (1000 + 1000) / (1000 * 1000) * 100,
+      working: {
+        en: "5 × 2,000 = 10,000 out of 1,000,000, so 1%. The wider the table, the smaller the share at the same rank.",
+        th: "5 × 2,000 = 10,000 จาก 1,000,000 คือ 1% ยิ่งตารางกว้าง สัดส่วนที่ rank เท่าเดิมยิ่งเล็ก",
+        zh: "5 × 2,000 = 10,000，占 1,000,000 的 1%。表越宽，同样的秩占比越小。",
+      },
+      slips: [
+        { near: 0.5, say: { en: "Count both strips.", th: "นับทั้งสองแถบ", zh: "两条都要算。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
