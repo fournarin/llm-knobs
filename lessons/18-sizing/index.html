@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,63 @@
   </ul>
   <p><span lang="en">Lessons 2 (KV cache), 4 (quantization) and 13 (serving) come together here.</span><span lang="th">บทที่ 2 (KV cache), 4 (quantization) และ 13 (serving) มารวมกันที่นี่</span><span lang="zh">第 2 课（KV 缓存）、第 4 课（量化）和第 13 课（推理服务）在这里汇合。</span></p>
 </div>
+
+<section class="bench" data-share id="sizeBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Fill the card</span><span lang="th">เติมการ์ดให้เต็ม</span><span lang="zh">把显卡装满</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tNeed:needs:ใช้:需要,#tFit:fits:พอไหม:装得下,#tSpeed:at best:สูงสุด:上限">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label for="model"><span lang="en">model</span><span lang="th">โมเดล</span><span lang="zh">模型</span></label>
+          <select id="model"></select>
+        </div>
+        <div class="control" data-dock>
+          <label for="gpu"><span lang="en">card</span><span lang="th">การ์ด</span><span lang="zh">显卡</span></label>
+          <select id="gpu"></select>
+        </div>
+        <div class="control">
+          <label><span lang="en">bits per weight</span><span lang="th">bit ต่อน้ำหนัก</span><span lang="zh">每个权重的位数</span></label>
+          <div class="seg" id="bits"><button data-v="16" aria-pressed="true">16</button><button data-v="8" aria-pressed="false">8</button><button data-v="4" aria-pressed="false">4</button></div>
+        </div>
+        <div class="control">
+          <label for="ctx"><span lang="en">length of a chat</span><span lang="th">ความยาวแชต</span><span lang="zh">对话长度</span> <output id="ctxOut"></output></label>
+          <input id="ctx" type="range" min="0" max="7" step="1" value="3">
+        </div>
+        <div class="control">
+          <label for="users"><span lang="en">people at once</span><span lang="th">คนใช้พร้อมกัน</span><span lang="zh">同时使用人数</span> <output id="usersOut"></output></label>
+          <input id="users" type="range" min="1" max="64" step="1" value="1">
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <svg id="cards" width="100%" role="img" aria-label="Which cards have enough memory, and how fast each could go"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">weights</span><span lang="th">น้ำหนักโมเดล</span><span lang="zh">权重</span></span>
+        <span><i style="background:#5b8cff"></i><span lang="en">KV cache of all users</span><span lang="th">KV cache ของทุกคน</span><span lang="zh">所有用户的 KV 缓存</span></span>
+        <span><i style="background:#8a8f9f"></i><span lang="en">kept for the software</span><span lang="th">กันไว้ให้ซอฟต์แวร์</span><span lang="zh">留给软件</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">memory needed</span><span lang="th">memory ที่ต้องใช้</span><span lang="zh">需要的显存</span></small><b id="tNeed"></b></div>
+        <div class="stat"><small><span lang="en">on this card</span><span lang="th">บนการ์ดนี้</span><span lang="zh">在这块卡上</span></small><b id="tFit"></b></div>
+        <div class="stat"><small><span lang="en">tokens per second for one person, at best</span><span lang="th">token ต่อวินาทีต่อคน อย่างมากที่สุด</span><span lang="zh">单人每秒 token，上限</span></small><b id="tSpeed"></b></div>
+        <div class="stat"><small><span lang="en">people who fit at this length</span><span lang="th">จำนวนคนที่ใส่ได้ที่ความยาวนี้</span><span lang="zh">这个长度下最多人数</span></small><b id="tMax"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">Model shapes come from each model's config.json, memory sizes and bandwidths from the makers. One gigabyte here is a billion bytes. 10% of the card is kept for the software. The speed is a ceiling: it counts only the time to read weights and cache once per token. Real setups reach perhaps half to three quarters of it.</span>
+      <span lang="th">รูปร่างของโมเดลมาจาก config.json ของแต่ละตัว ขนาด memory และ bandwidth มาจากผู้ผลิต หนึ่งกิกะไบต์ในที่นี้คือพันล้านไบต์ กัน 10% ของการ์ดไว้ให้ซอฟต์แวร์ ความเร็วเป็นเพดาน นับแค่เวลาอ่านน้ำหนักและ cache หนึ่งรอบต่อ token ของจริงได้ราวครึ่งหนึ่งถึงสามในสี่</span>
+      <span lang="zh">模型形状来自各自的 config.json，显存大小和带宽来自厂商。这里 1 GB 是十亿字节，显卡的 10% 留给软件。速度是上限：只计算每个 token 读一遍权重和缓存的时间，实际大约能达到一半到四分之三。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="one-line"><span lang="en">The one-line answer</span><span lang="th">คำตอบในบรรทัดเดียว</span><span lang="zh">一行就能回答</span></h2>
 

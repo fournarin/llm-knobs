@@ -1126,3 +1126,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 /* lesson 17 */
 .scene.paths { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 30%, #0f101b, #06060b 72%); }
 @media (max-width: 560px) { .scene.paths { aspect-ratio: 1 / 1; } }
+/* lesson 18 */
+.scene.card3d { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 35%, #0f111c, #06060b 72%); }
+@media (max-width: 560px) { .scene.card3d { aspect-ratio: 1 / 1; } }
