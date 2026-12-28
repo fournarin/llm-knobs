@@ -348,4 +348,10 @@ window.GLOSSARY = [
     th: { match: ["continuous batching"], def: "การให้คำขอใหม่เข้า batch ทันทีที่มีอันหนึ่งเสร็จ ไม่ต้องรอให้เสร็จครบทุกอัน" },
     zh: { match: ["连续批处理"], def: "只要有一个请求完成，就立刻让新请求进入批次，而不是等全部完成。" },
   },
+  {
+    id: "ttft", at: "13-serving", name: { en: "Time to first token", th: "เวลาจนถึง token แรก", zh: "首个 token 时间（TTFT）" },
+    en: { match: ["time to first token"], def: "How long you wait before the first word appears. Mostly queueing and reading the prompt." },
+    th: { match: ["เวลาจนถึง token แรก"], def: "เวลาที่รอก่อนคำแรกจะโผล่มา ส่วนใหญ่คือรอคิวและอ่านพรอมต์" },
+    zh: { match: ["首个 token 的时间"], def: "第一个字出现前的等待时间，主要是排队和读取提示。" },
+  },
 ];
