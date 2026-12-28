@@ -28,6 +28,7 @@
 | 06 | [RoPE：模型怎么知道每个 token 在哪里](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=zh) | 为什么注意力只关心两个 token 相隔多远？为什么在 4,096 个 token 上训练的模型到了 16,000 会迷路？ |
 | 07 | [提示缓存：重复部分只付一次全价](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/?lang=zh) | 为什么把日期放在第一行，十次用缓存的请求会比不用还贵 11%？怎样降到 22%？ |
 | 08 | [RAG 检索：先找到那一页，再写回答](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/?lang=zh) | 为什么按词搜找不到退款，按意思搜又会弄混 E-42 和 E-24？怎么分清是搜索的错还是模型的错？ |
+| 09 | [智能体：小错误和长提示会累积](https://fournarin.github.io/llm-knobs/lessons/09-agents/?lang=zh) | 为什么每步 95% 正确的智能体，三次里只有一次能做完？ |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="前前六节课各自的 3D 场景。">
