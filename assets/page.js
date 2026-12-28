@@ -144,6 +144,34 @@
     lastY = y;
   }, { passive: true });
 
+  // home: how far you are in the whole course, and a way to start over
+  document.addEventListener("DOMContentLoaded", () => {
+    const at = document.getElementById("lessons");
+    if (!at) return;
+    const row = document.createElement("div"), text = document.createElement("p"), btn = document.createElement("button");
+    row.className = "so-far"; btn.type = "button"; btn.className = "quiz-show";
+    row.append(text, btn); at.before(row);
+    let sure = false;
+    const mine = () => { try { return Object.keys(localStorage).filter((k) => /^llm-knobs-(missions|quiz|guess|last)/.test(k)); } catch (e) { return []; } };
+    const paint = () => {
+      const all = COURSE.map(goalsDone), done = all.reduce((a, x) => a + x.done, 0), total = all.reduce((a, x) => a + x.total, 0), full = all.filter((x) => x.all).length;
+      row.hidden = !done;
+      text.textContent = t({
+        en: done + " of " + total + " goals done, " + full + " of 6 lessons finished.",
+        th: "ทำเป้าหมายได้ " + done + " จาก " + total + " ข้อ จบแล้ว " + full + " จาก 6 บท",
+        zh: "完成了 " + total + " 个目标中的 " + done + " 个，学完 " + full + " / 6 课。",
+      });
+      btn.textContent = sure ? t({ en: "Yes, clear my progress", th: "ยืนยัน ล้างความคืบหน้า", zh: "确定，清除进度" }) : t({ en: "Start over", th: "เริ่มใหม่ทั้งหมด", zh: "重新开始" });
+    };
+    btn.addEventListener("click", () => {
+      if (!sure) { sure = true; paint(); return; }
+      mine().forEach((k) => localStorage.removeItem(k));
+      sure = false; paint(); paintTicks(); paintProgress();
+    });
+    btn.addEventListener("blur", () => { sure = false; paint(); });
+    document.addEventListener("langchange", paint); paint();
+  });
+
   // home cards: how many "Try it" goals you've finished in each lesson
   function paintProgress() {
     document.querySelectorAll("[data-mission]").forEach((el) => {
