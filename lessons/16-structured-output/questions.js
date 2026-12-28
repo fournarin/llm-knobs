@@ -20,5 +20,22 @@
         { near: 80, say: { en: "The struck-out share is spread over all that is left, not given to one token.", th: "ส่วนที่ตัดถูกกระจายให้ทุกตัวที่เหลือ ไม่ได้ยกให้ token เดียว", zh: "划掉的份额分给所有剩下的，不是给某一个。" } },
       ],
     },
+    {
+      q: {
+        en: "Asking politely gives valid JSON 99% of the time. Your job runs 20,000 times a day. How many failures is that per day?",
+        th: "ขอดี ๆ ได้ JSON ที่ถูกต้อง 99% งานของคุณรันวันละ 20,000 ครั้ง จะพังวันละกี่ครั้ง",
+        zh: "客气地要求，99% 的时候能得到合法 JSON。任务每天跑 20,000 次，每天失败多少次？",
+      },
+      unit: { en: "times", th: "ครั้ง", zh: "次" },
+      answer: 200, tol: 0.5, calc: () => 20000 * 0.01,
+      working: {
+        en: "1% of 20,000 is 200. Each one needs a retry or someone's attention.",
+        th: "1% ของ 20,000 คือ 200 แต่ละครั้งต้องลองใหม่หรือมีคนมาดู",
+        zh: "20,000 的 1% 是 200，每一次都要重试或有人处理。",
+      },
+      slips: [
+        { near: 20, say: { en: "That would be 0.1%.", th: "นั่นคือ 0.1%", zh: "那是 0.1%。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
