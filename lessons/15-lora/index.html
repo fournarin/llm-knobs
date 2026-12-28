@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 · LoRA fine-tuning · llm-knobs</title>
+<meta name="description" content="Teach a frozen model something new with two thin strips of numbers. Change the rank, watch the strips multiply into a full change, and see what a style needs compared with a new language.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="15 · LoRA fine-tuning · llm-knobs">
+<meta property="og:description" content="Teach a frozen model something new with two thin strips of numbers. Change the rank, watch the strips multiply into a full change, and see what a style needs compared with a new language.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/15-lora/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/15.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/15-lora/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 15</span><span lang="th">บทที่ 15</span><span lang="zh">第 15 课</span></p>
+<h1><span lang="en">LoRA: a small add-on for a big model</span><span lang="th">LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่</span><span lang="zh">LoRA：大模型的小附件</span></h1>
+<p class="lede">
+  <span lang="en">Training every weight of a model again takes the memory of several big cards. LoRA leaves the model alone and trains two thin strips of numbers next to each big table. Multiplied together, the strips make a change as large as the table itself, as long as the change is simple enough.</span>
+  <span lang="th">การเทรนน้ำหนักทุกตัวของโมเดลใหม่ต้องใช้ memory ของการ์ดใหญ่หลายใบ LoRA ปล่อยโมเดลไว้เหมือนเดิม แล้วเทรนแถบตัวเลขบาง ๆ สองแถบข้างตารางใหญ่แต่ละตาราง เมื่อคูณกันจะได้การเปลี่ยนแปลงที่ใหญ่เท่าทั้งตาราง ตราบใดที่การเปลี่ยนแปลงนั้นไม่ซับซ้อนเกินไป</span>
+  <span lang="zh">重新训练模型的每一个权重，需要好几块大显卡的显存。LoRA 不动模型，只在每张大表旁边训练两条细长的数字。两条相乘，就能得到和整张表一样大的改动，前提是这个改动足够简单。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Explain what rank means with two strips of numbers</span><span lang="th">อธิบายได้ว่า rank คืออะไร ด้วยแถบตัวเลขสองแถบ</span><span lang="zh">用两条数字解释秩是什么</span></li>
+    <li><span lang="en">Work out how many numbers a LoRA trains</span><span lang="th">คำนวณได้ว่า LoRA เทรนตัวเลขกี่ตัว</span><span lang="zh">算出 LoRA 要训练多少个数</span></li>
+    <li><span lang="en">Decide when to fine-tune and when to write a better prompt</span><span lang="th">ตัดสินใจได้ว่าเมื่อไหร่ควร fine-tune เมื่อไหร่ควรแก้พรอมต์</span><span lang="zh">判断何时该微调，何时该改提示</span></li>
+  </ul>
+  <p><span lang="en">You can start here. Lesson 4 (quantization) helps with the part on QLoRA.</span><span lang="th">เริ่มที่บทนี้ได้เลย บทที่ 4 (quantization) ช่วยให้เข้าใจส่วน QLoRA ง่ายขึ้น</span><span lang="zh">可以从这里开始。第 4 课（量化）有助于理解 QLoRA 那部分。</span></p>
+</div>
+
+<h2 id="two-strips"><span lang="en">Two strips instead of a table</span><span lang="th">แถบสองแถบแทนตารางทั้งใบ</span><span lang="zh">用两条细带代替一张表</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Striped wallpaper.</b> A photo of a street needs millions of dots. A striped wallpaper needs one row that says which stripes and one column that says how dark. Big, but simple: you can rebuild it from two thin lists. LoRA bets that teaching a trained model something new is closer to the wallpaper.</span>
+  <span lang="th"><b>เหมือนวอลเปเปอร์ลายทาง</b> ภาพถ่ายถนนต้องใช้จุดเป็นล้าน แต่วอลเปเปอร์ลายทางใช้แค่แถวหนึ่งที่บอกว่าลายอยู่ตรงไหน กับคอลัมน์หนึ่งที่บอกว่าเข้มแค่ไหน ใหญ่แต่ง่าย สร้างกลับมาได้จากรายการบาง ๆ สองอัน LoRA เดิมพันว่าการสอนสิ่งใหม่ให้โมเดลที่เทรนแล้วคล้ายวอลเปเปอร์มากกว่า</span>
+  <span lang="zh"><b>就像条纹墙纸。</b>一张街景照片需要上百万个点，而条纹墙纸只需要一行说明条纹在哪，一列说明颜色多深。很大，但很简单：用两份细长的清单就能重建。LoRA 赌的是，教一个训练好的模型新东西，更像墙纸。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">The layer now does W + A × B.</b> W is the original table, say 4,096 by 4,096 numbers, and it never changes. A is 4,096 tall and only a few numbers wide, B the other way round. That narrow side is the <i>rank</i>. At rank 8 there are 2 × 4,096 × 8 = 65,536 numbers to train instead of 16.8 million, which is 0.4%.</span>
+  <span lang="th"><b class="lead">layer นี้จะคำนวณ W + A × B</b> W คือตารางเดิม เช่น 4,096 คูณ 4,096 ตัวเลข และไม่เปลี่ยนเลย A สูง 4,096 แต่กว้างแค่ไม่กี่ตัว ส่วน B กลับกัน ด้านแคบนั้นคือ <i>rank</i> ที่ rank 8 มีตัวเลขให้เทรน 2 × 4,096 × 8 = 65,536 ตัว แทนที่จะเป็น 16.8 ล้าน หรือแค่ 0.4%</span>
+  <span lang="zh"><b class="lead">这一层现在算的是 W + A × B。</b>W 是原来的表，比如 4,096 × 4,096 个数，永远不变。A 高 4,096，宽只有几个数，B 正好相反。窄的那一边就是<i>秩</i>。秩为 8 时，要训练的数是 2 × 4,096 × 8 = 65,536 个，而不是 1,680 万，只占 0.4%。</span>
+</p>
+
+<h2 id="what-rank-buys"><span lang="en">What a higher rank buys</span><span lang="th">rank สูงขึ้นได้อะไร</span><span lang="zh">秩更高能换来什么</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Each step of rank adds one more pattern.</b> Any change can be split into patterns, from strongest to weakest, and rank says how many you may keep. If two patterns make up nearly all of it, rank 2 is enough and rank 64 only costs memory and invites the model to learn your examples by heart. If the strength is spread over many, a low rank leaves a lot behind.</span>
+  <span lang="th"><b class="lead">rank เพิ่มหนึ่งขั้นเท่ากับเพิ่มหนึ่งลวดลาย</b> การเปลี่ยนแปลงใด ๆ แยกเป็นลวดลายจากแรงสุดไปอ่อนสุดได้ และ rank บอกว่าเก็บได้กี่ลาย ถ้าสองลายก็แทบครบแล้ว rank 2 ก็พอ ส่วน rank 64 แค่เปลือง memory และชวนให้โมเดลท่องจำตัวอย่างของคุณ แต่ถ้าความแรงกระจายอยู่ในหลายลาย rank ต่ำก็จะทิ้งไปเยอะ</span>
+  <span lang="zh"><b class="lead">秩每加一，就多一种图案。</b>任何改动都能拆成从强到弱的图案，秩决定你能保留几种。如果两种图案就几乎是全部，秩 2 就够了，秩 64 只会多占显存，还容易让模型死记你的例子。如果强度分散在许多图案里，低秩就会漏掉很多。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Common starting points are 8 to 32.</b> Then judge by a test the model has not seen (lesson 10), not by the training loss. If the score is still climbing with rank, go up. If it is flat, more and better examples will help more than more numbers.</span>
+  <span lang="th"><b class="lead">จุดเริ่มต้นที่ใช้กันบ่อยคือ 8 ถึง 32</b> แล้วตัดสินด้วยชุดทดสอบที่โมเดลไม่เคยเห็น (บทที่ 10) ไม่ใช่ด้วย training loss ถ้าเพิ่ม rank แล้วคะแนนยังขึ้นก็เพิ่มต่อ ถ้านิ่งแล้ว ตัวอย่างที่มากขึ้นและดีขึ้นช่วยได้มากกว่าตัวเลขที่เพิ่มขึ้น</span>
+  <span lang="zh"><b class="lead">常见的起点是 8 到 32。</b>然后用模型没见过的测试来判断（第 10 课），不要看训练损失。如果分数还随秩上升，就继续加；如果已经平了，更多更好的例子比更多的数更有用。</span>
+</p>
+
+<h2 id="small-files"><span lang="en">Why people love the small file</span><span lang="th">ทำไมคนชอบไฟล์เล็ก ๆ นี้</span><span lang="zh">为什么大家喜欢这个小文件</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>One model, many add-ons.</b> A server keeps a single copy of the big model in memory and swaps in a different few megabytes for each customer.</span><span lang="th"><b>โมเดลเดียว หลายส่วนเสริม</b> เซิร์ฟเวอร์เก็บโมเดลใหญ่ไว้ใน memory ชุดเดียว แล้วสลับส่วนเสริมไม่กี่เมกะไบต์ตามลูกค้าแต่ละราย</span><span lang="zh"><b>一个模型，许多附件。</b>服务器在显存里只放一份大模型，为每个客户换上几兆字节的附件。</span></li>
+  <li><span lang="en"><b>It can be folded in.</b> Add A × B to W once and the result is an ordinary model with no extra work per token.</span><span lang="th"><b>รวมเข้าไปเลยก็ได้</b> บวก A × B เข้ากับ W ครั้งเดียวก็ได้โมเดลธรรมดาที่ไม่ต้องคำนวณเพิ่มต่อ token</span><span lang="zh"><b>可以合并进去。</b>把 A × B 加到 W 上一次，得到的就是普通模型，每个 token 没有额外计算。</span></li>
+  <li><span lang="en"><b>QLoRA trains on one card.</b> The frozen model is squeezed to 4 bits (lesson 4), and only the strips are kept precise. Its authors tuned a 65B model on a single 48 GB GPU.</span><span lang="th"><b>QLoRA เทรนได้บนการ์ดใบเดียว</b> โมเดลที่แช่แข็งไว้ถูกบีบเหลือ 4 bit (บทที่ 4) มีแค่แถบสองแถบที่เก็บละเอียด ผู้เขียนงานนี้ปรับโมเดล 65B บน GPU 48 GB ตัวเดียว</span><span lang="zh"><b>QLoRA 一块卡就能训练。</b>冻结的模型压到 4 位（第 4 课），只有细带保持高精度。论文作者在一块 48 GB 的 GPU 上微调了 65B 的模型。</span></li>
+</ol>
+
+<h2 id="should-you"><span lang="en">Should you fine-tune at all?</span><span lang="th">แล้วควร fine-tune ไหม</span><span lang="zh">到底该不该微调？</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Try the cheap things first.</b> A clearer prompt with a few examples fixes most problems in an afternoon. Facts that change belong in a search (lesson 8), because a fine-tuned model repeats them from memory and gets them wrong when they change. Fine-tuning earns its place for form: a tone, a format, a narrow task done the same way thousands of times.</span>
+  <span lang="th"><b class="lead">ลองของถูกก่อน</b> พรอมต์ที่ชัดขึ้นพร้อมตัวอย่างสองสามอันแก้ปัญหาส่วนใหญ่ได้ในบ่ายเดียว ข้อเท็จจริงที่เปลี่ยนได้ควรอยู่ในการค้นหา (บทที่ 8) เพราะโมเดลที่ fine-tune แล้วจะพูดจากความจำ และผิดทันทีที่ข้อมูลเปลี่ยน fine-tune คุ้มกับเรื่องของรูปแบบ เช่น น้ำเสียง ฟอร์แมต หรืองานแคบ ๆ ที่ทำเหมือนเดิมเป็นพันครั้ง</span>
+  <span lang="zh"><b class="lead">先试便宜的办法。</b>更清楚的提示加几个例子，一个下午就能解决大多数问题。会变的事实应该放在搜索里（第 8 课），因为微调后的模型靠记忆复述，事实一变就错。微调适合处理形式：一种语气、一种格式，或成千上万次以同样方式完成的窄任务。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Hu et al. <i>LoRA: Low-Rank Adaptation of Large Language Models.</i> 2021. <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
+  <li>Dettmers et al. <i>QLoRA: Efficient Finetuning of Quantized LLMs.</i> 2023. <a href="https://arxiv.org/abs/2305.14314">arXiv:2305.14314</a> <span lang="en">(65B on one 48 GB card)</span><span lang="th">(โมเดล 65B บนการ์ด 48 GB ใบเดียว)</span><span lang="zh">（一块 48 GB 显卡微调 65B）</span></li>
+  <li>Aghajanyan, Zettlemoyer, Gupta. <i>Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning.</i> 2020. <a href="https://arxiv.org/abs/2012.13255">arXiv:2012.13255</a></li>
+  <li>Biderman et al. <i>LoRA Learns Less and Forgets Less.</i> 2024. <a href="https://arxiv.org/abs/2405.09673">arXiv:2405.09673</a> <span lang="en">(where a low rank falls behind)</span><span lang="th">(กรณีที่ rank ต่ำสู้ไม่ได้)</span><span lang="zh">（低秩不够用的情形）</span></li>
+</ol>
+
+</main>
+</body>
+</html>
