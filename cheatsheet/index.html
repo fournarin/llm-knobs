@@ -110,6 +110,12 @@
     <code>softmax(Q Kᵀ / √d) V</code>
     <p class="rule"><span lang="en">Twice the length, four times the comparisons.</span><span lang="th">ยาวสองเท่า เทียบสี่เท่า</span><span lang="zh">长度翻倍，比较次数四倍。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/13-serving/index.html"><span class="n">13</span><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></a></h2>
+    <p><span lang="en">Reading the weights is shared, so several answers cost little more than one.</span><span lang="th">การอ่านน้ำหนักใช้ร่วมกันได้ หลายคำตอบจึงแพงกว่าคำตอบเดียวนิดเดียว</span><span lang="zh">读权重可以共享，所以几个回答只比一个贵一点。</span></p>
+    <code><span lang="en">total tokens/s = seats / step time</span><span lang="th">token/วิ รวม = ที่นั่ง / เวลาต่อรอบ</span><span lang="zh">总 token/秒 = 座位数 / 每步时间</span></code>
+    <p class="rule"><span lang="en">Refill seats one by one. Watch the wait for the first token and the time per token.</span><span lang="th">เติมทีละที่นั่ง ดูเวลารอ token แรกกับเวลาต่อ token</span><span lang="zh">逐个补座位。盯住首个 token 的等待和每个 token 的时间。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
