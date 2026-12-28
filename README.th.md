@@ -35,6 +35,7 @@
 | 13 | [ให้บริการหลายคนพร้อมกัน](https://fournarin.github.io/llm-knobs/lessons/13-serving/?lang=th) | ทำไมแอปแชตถึงช้าตอนคนเยอะ แล้ว GPU ตัวเดียวช่วยอะไรได้บ้าง |
 | 14 | [ค้นหาเวกเตอร์เป็นล้าน](https://fournarin.github.io/llm-knobs/lessons/14-vector-search/?lang=th) | ทำไมค้นแค่ 1% ของเอกสารแล้วยังเจออันที่ใช่ |
 | 15 | [LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่](https://fournarin.github.io/llm-knobs/lessons/15-lora/?lang=th) | ไฟล์ 10 MB เปลี่ยนวิธีเขียนของโมเดล 14 GB ได้ยังไง |
+| 16 | [คำตอบที่โปรแกรมอ่านได้](https://fournarin.github.io/llm-knobs/lessons/16-structured-output/?lang=th) | ทำยังไงให้โมเดลตอบเป็น JSON ที่ถูกเป๊ะทุกครั้ง |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
