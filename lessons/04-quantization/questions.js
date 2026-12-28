@@ -1,0 +1,66 @@
+// Lesson 04 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS.quantization = [
+    {
+      q: {
+        en: "A model has 7 billion weights. Stored in 4 bits each, and ignoring the scales, how big are they?",
+        th: "โมเดลมี weight 7 พันล้านตัว ถ้าเก็บตัวละ 4 bit โดยยังไม่นับ scale จะใหญ่กี่ GB",
+        zh: "一个模型有 70 亿个权重，每个用 4 位存，先不算缩放系数，一共多大？",
+      },
+      unit: { en: "GB", th: "GB", zh: "GB" },
+      answer: 3.5, tol: 0.06,
+      working: {
+        en: "7 billion × 4 bits = 28 billion bits. A byte is 8 bits, so 3.5 billion bytes, or 3.5 GB.",
+        th: "7 พันล้าน × 4 bit = 28 พันล้าน bit หนึ่ง byte มี 8 bit จึงได้ 3.5 พันล้าน byte หรือ 3.5 GB",
+        zh: "70 亿 × 4 位 = 280 亿位。1 字节是 8 位，所以是 35 亿字节，也就是 3.5 GB。",
+      },
+      slips: [
+        { near: 28, tol: 0.5, say: { en: "That is 28 billion bits. Divide by 8 to get bytes.", th: "นั่นคือ 28 พันล้าน bit หารด้วย 8 ให้เป็น byte", zh: "这是 280 亿位，除以 8 才是字节。" } },
+        { near: 14, tol: 0.3, say: { en: "That is the 16-bit size. 4 bits is a quarter of it.", th: "นั่นคือขนาดแบบ 16 bit ส่วน 4 bit เป็นหนึ่งในสี่ของมัน", zh: "这是 16 位时的大小，4 位是它的四分之一。" } },
+        { near: 7, tol: 0.2, say: { en: "That would be one byte per weight. 4 bits is half a byte.", th: "นั่นคือใช้ตัวละ 1 byte แต่ 4 bit คือครึ่ง byte", zh: "那是每个权重占 1 字节，4 位只有半个字节。" } },
+      ],
+    },
+    {
+      q: {
+        en: "In a group of 32 weights, one is 20 times bigger than a typical one. You store the group in 4 bits with one shared scale. What happens to the other 31?",
+        th: "ใน weight กลุ่มละ 32 ตัว มีตัวหนึ่งใหญ่กว่าตัวทั่วไป 20 เท่า ถ้าเก็บทั้งกลุ่มแบบ 4 bit โดยใช้ scale ร่วมกัน อีก 31 ตัวจะเป็นยังไง",
+        zh: "一组 32 个权重里，有一个是普通权重的 20 倍。整组用 4 位存，共用一个缩放系数。另外 31 个会怎样？",
+      },
+      options: [
+        {
+          text: { en: "Nothing. Only the big one gets rounded badly", th: "ไม่เป็นไร มีแค่ตัวใหญ่ที่ปัดเพี้ยน", zh: "没事，只有那个大的舍入得很差" },
+          why: { en: "It's the other way round. The scale is fitted to the biggest weight, so that one is stored exactly.", th: "กลับกันเลย scale ถูกตั้งตามตัวที่ใหญ่ที่สุด ตัวนั้นจึงเก็บได้ตรงเป๊ะ", zh: "正好相反。缩放系数是按最大的权重定的，所以它反而存得最准。" },
+        },
+        {
+          text: { en: "Most of them turn into 0", th: "ส่วนใหญ่กลายเป็น 0", zh: "大部分变成 0" },
+          why: { en: "To reach the big one with 7 steps, each step has to be almost 3 typical weights wide. Anything under half a step rounds to 0.", th: "ต้องไปให้ถึงตัวใหญ่ด้วย 7 ขั้น แต่ละขั้นจึงกว้างเกือบ 3 เท่าของ weight ทั่วไป ตัวที่เล็กกว่าครึ่งขั้นถูกปัดเป็น 0", zh: "只有 7 档要够到那个大的，每一档差不多有 3 个普通权重那么宽，不到半档的都被舍成 0。" },
+          ok: true,
+        },
+        {
+          text: { en: "The damage spreads to the next groups", th: "ความเสียหายลามไปกลุ่มถัดไป", zh: "误差会传到后面的组" },
+          why: { en: "Every group has its own scale, so the damage stays inside this one. That is the reason for small groups.", th: "แต่ละกลุ่มมี scale ของตัวเอง ความเสียหายจึงอยู่แค่ในกลุ่มนี้ และนี่คือเหตุผลที่ต้องแบ่งกลุ่มเล็ก", zh: "每组都有自己的缩放系数，影响只在这一组里。这正是要分小组的原因。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "Weights are stored in 4 bits, and every group of 32 also keeps one 16-bit scale. How many bits does each weight really cost?",
+        th: "เก็บ weight แบบ 4 bit และทุกกลุ่มละ 32 ตัวมี scale ขนาด 16 bit อีกหนึ่งค่า จริง ๆ แล้ว weight หนึ่งตัวใช้กี่ bit",
+        zh: "权重用 4 位存，每 32 个一组再存一个 16 位的缩放系数。每个权重实际占多少位？",
+      },
+      unit: { en: "bits", th: "bit", zh: "位" },
+      answer: 4.5, tol: 0.01,
+      working: {
+        en: "The 16 bits are shared by 32 weights, which adds 16 / 32 = 0.5. So 4 + 0.5 = 4.5 bits.",
+        th: "16 bit หารกันใช้ 32 ตัว เพิ่มตัวละ 16 / 32 = 0.5 รวมเป็น 4 + 0.5 = 4.5 bit",
+        zh: "16 位由 32 个权重分摊，每个多 16 / 32 = 0.5 位，所以是 4 + 0.5 = 4.5 位。",
+      },
+      slips: [
+        { near: 4, tol: 0.01, say: { en: "The scale has to be stored somewhere too. Share its 16 bits between the 32 weights.", th: "scale ก็ต้องใช้ที่เก็บเหมือนกัน เอา 16 bit ของมันหารให้ 32 ตัว", zh: "缩放系数也要占地方，把它的 16 位分摊给 32 个权重。" } },
+        { near: 20, tol: 0.1, say: { en: "That gives every weight its own scale. Here 32 weights share one.", th: "นั่นคือให้ weight ทุกตัวมี scale ของตัวเอง แต่ที่นี่ 32 ตัวใช้ร่วมกันหนึ่งค่า", zh: "那是每个权重各有一个缩放系数，这里是 32 个共用一个。" } },
+        { near: 6, tol: 0.1, say: { en: "32 / 16 is upside down. Each weight pays 16 / 32 of a bit extra.", th: "32 / 16 กลับหัวกัน แต่ละตัวจ่ายเพิ่ม 16 / 32 bit", zh: "32 / 16 除反了，每个权重多付的是 16 / 32 位。" } },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);

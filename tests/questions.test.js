@@ -54,3 +54,15 @@ test("speculative decoding answers", () => {
   close(keep * 100, Q.speculative[1].answer, 1e-9);
   close(LK.expectedTokensPerRound(0.5, 3), Q.speculative[2].answer, 1e-9);
 });
+
+test("quantization answers", () => {
+  close((7e9 * 4) / 8 / 1e9, Q.quantization[0].answer, 1e-9);
+  close(LK.bitsPerWeight(4, 32, 16), Q.quantization[2].answer, 1e-9);
+  // "most of them turn into 0": 31 ordinary weights and one 20 times the typical size
+  for (let seed = 1; seed <= 20; seed++) {
+    const w = LK.normals(31, 1, seed);
+    const typical = w.reduce((a, x) => a + Math.abs(x), 0) / w.length;
+    const zeros = LK.quantize([...w, 20 * typical], 4, 0).deq.slice(0, 31).filter((x) => x === 0).length;
+    assert.ok(zeros > 15, `seed ${seed}: only ${zeros} of 31`);
+  }
+});
