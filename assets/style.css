@@ -881,3 +881,9 @@ ol.facts li::before { background: none; border: 0; color: var(--muted); font: 50
 .skip { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 11px 16px; border-radius: 10px; background: var(--ink); color: #0b0b11; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; color: #0b0b11; }
 main:focus { outline: none; }
+/* phones: the small header and dock buttons get a full-size touch target */
+@media (max-width: 900px), (pointer: coarse) {
+  .bench-head { padding-top: 7px; padding-bottom: 7px; min-height: 54px; }
+  .bench-head .btn.ghost, .dock-more { min-height: 40px; }
+  .btn.primary { min-height: 40px; }
+}
