@@ -237,6 +237,10 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
   <summary><span lang="en">Your speedup disappears at batch size 64. Why?</span><span lang="th">พอ batch 64 แล้วความเร็วที่ได้หายไป เพราะอะไร</span><span lang="zh">batch size 到 64 时加速消失了，为什么？</span></summary>
   <p><span lang="en">At small batch the GPU is waiting on memory, so verifying γ extra positions is nearly free. At large batch it is busy computing for many requests, the extra positions cost real time, and rejected drafts are wasted compute.</span><span lang="th">ตอน batch เล็ก GPU รอ memory อยู่ การตรวจเพิ่ม γ ตำแหน่งแทบไม่เสียอะไร ตอน batch ใหญ่ GPU คำนวณให้หลายคำขออยู่แล้ว ตำแหน่งที่เพิ่มมาจึงกินเวลาจริง และร่างที่ถูกปฏิเสธก็เป็นการคำนวณทิ้งเปล่า</span><span lang="zh">batch 小时 GPU 大部分时间在等显存把数据读进来，多验证 γ 个位置几乎不花钱。batch 大时 GPU 已经在为很多请求做计算，多出来的位置要花真实的时间，被拒绝的草稿就是白算。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A blog post reports 3× from speculative decoding. Will you get that too?</span><span lang="th">บล็อกหนึ่งบอกว่า speculative decoding เร็วขึ้น 3 เท่า คุณจะได้เท่านั้นด้วยไหม</span><span lang="zh">有篇博客说投机解码快了 3 倍，你也能做到吗？</span></summary>
+  <p><span lang="en">Not necessarily. The gain depends on the acceptance rate, which changes with the text: code and forms repeat themselves and are easy to guess, creative writing at high temperature isn't. It also depends on the draft model, your GPU and the batch size. Log accepted tokens per round on your own traffic.</span><span lang="th">ไม่แน่ ผลที่ได้ขึ้นกับอัตราที่ร่างผ่าน ซึ่งเปลี่ยนไปตามข้อความ โค้ดกับแบบฟอร์มมีรูปแบบซ้ำจึงทายง่าย งานเขียนสร้างสรรค์ที่ temperature สูงทายยาก แล้วยังขึ้นกับโมเดลร่าง GPU และขนาด batch ให้เก็บสถิติจำนวน token ที่ผ่านต่อรอบจากงานจริงของคุณ</span><span lang="zh">不一定。收益取决于接受率，而接受率随文本变化：代码和表格重复多，好猜；高 temperature 的创意写作就难。还取决于草稿模型、GPU 和批量大小。在自己的流量上记录每轮接受了几个 token。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
