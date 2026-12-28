@@ -157,9 +157,9 @@
       const all = COURSE.map(goalsDone), done = all.reduce((a, x) => a + x.done, 0), total = all.reduce((a, x) => a + x.total, 0), full = all.filter((x) => x.all).length;
       row.hidden = !done;
       text.textContent = t({
-        en: done + " of " + total + " goals done, " + full + " of 6 lessons finished.",
-        th: "ทำเป้าหมายได้ " + done + " จาก " + total + " ข้อ จบแล้ว " + full + " จาก 6 บท",
-        zh: "完成了 " + total + " 个目标中的 " + done + " 个，学完 " + full + " / 6 课。",
+        en: done + " of " + total + " goals done, " + full + " of " + COURSE.length + " lessons finished.",
+        th: "ทำเป้าหมายได้ " + done + " จาก " + total + " ข้อ จบแล้ว " + full + " จาก " + COURSE.length + " บท",
+        zh: "完成了 " + total + " 个目标中的 " + done + " 个，学完 " + full + " / " + COURSE.length + " 课。",
       });
       btn.textContent = sure ? t({ en: "Yes, clear my progress", th: "ยืนยัน ล้างความคืบหน้า", zh: "确定，清除进度" }) : t({ en: "Start over", th: "เริ่มใหม่ทั้งหมด", zh: "重新开始" });
     };
@@ -246,7 +246,7 @@
   document.addEventListener("langchange", paintTicks);
   document.addEventListener("goalschange", paintTicks);
 
-  // wide screens: the six lesson links fold into a menu that shows their names
+  // wide screens: the lesson links fold into a menu that shows their names
   document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelector(".nav-links");
     if (!links) return;
