@@ -20,7 +20,7 @@
   };
   const DEF = { model: "l8", gpu: "g4090", bits: "16", ctx: 3, users: 1 };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const g3d = window.Gpu3D && $("#gpu3d") ? Gpu3D.create($("#gpu3d")) : null;
   const tokens = (v) => 1024 * Math.pow(2, v);
   const gb = (x) => (x < 10 ? x.toFixed(1) : Math.round(x)) + " GB";
@@ -37,6 +37,7 @@
     $("#benchFormula").innerHTML = (MODELS[st.model].params / 1e9).toFixed(1) + " × " + st.bits + "/8 + " + st.users + " × " + (p.chat < 0.95 ? p.chat.toFixed(2) : p.chat.toFixed(1)) + " = " + p.need.toFixed(1) + " GB";
     bars();
     if (g3d) g3d.update({ weights: p.weights, need: p.need, room: p.room, fits: p.fits, gb: CARDS[st.gpu].gb, name: CARDS[st.gpu].name });
+    if (missions) missions.check();
   }
 
   function note(p) {
@@ -76,6 +77,39 @@
     model: { options: opt(MODELS, (m) => m.name) }, gpu: { options: opt(CARDS, (c) => c.name + ", " + c.gb + " GB") }, bits: {}, users: {},
     ctx: { out: (v) => tokens(v).toLocaleString("en") + " token" + t({ en: "s", th: "", zh: "" }) },
   }, draw);
+
+  missions = Missions.create($("#missions"), "sizing", [
+    {
+      text: { en: "Run Llama 3.1 8B on an RTX 3060.", th: "รัน Llama 3.1 8B บน RTX 3060", zh: "在 RTX 3060 上运行 Llama 3.1 8B。" },
+      hint: { en: "16 bits is too much for 12 GB.", th: "16 bit มากไปสำหรับ 12 GB", zh: "16 位对 12 GB 来说太多了。" },
+      after: { en: "Halve the bits and the weights halve too. It also got faster.", th: "ลด bit ครึ่งหนึ่ง น้ำหนักก็ลดครึ่งหนึ่ง แถมเร็วขึ้นด้วย", zh: "位数减半，权重也减半，而且还更快了。" },
+      check: () => st.model === "l8" && st.gpu === "g3060" && now.fits,
+    },
+    {
+      text: { en: "Break a setup that fits by changing only the people or the length of their chats.", th: "ทำให้ชุดที่ใส่ได้กลายเป็นใส่ไม่ได้ โดยเปลี่ยนแค่จำนวนคนหรือความยาวแชต", zh: "只改人数或对话长度，让本来装得下的变成装不下。" },
+      hint: { en: "Take an RTX 4090 and invite more people.", th: "ใช้ RTX 4090 แล้วชวนคนเพิ่ม", zh: "用 RTX 4090，再多请几个人来。" },
+      after: { en: "The model didn't grow. The blue part did.", th: "โมเดลไม่ได้โตขึ้น ส่วนสีน้ำเงินต่างหากที่โต", zh: "模型没变大，变大的是蓝色部分。" },
+      check: () => !now.fits && now.weights < now.room,
+    },
+    {
+      text: { en: "Give 20 people 8,192 tokens each on one card.", th: "ให้ 20 คนใช้ได้คนละ 8,192 token บนการ์ดเดียว", zh: "一块卡上让 20 个人各有 8,192 个 token。" },
+      hint: { en: "Llama 3.1 8B in 4 bits on 32 GB, or a much bigger card.", th: "Llama 3.1 8B แบบ 4 bit บนการ์ด 32 GB หรือการ์ดที่ใหญ่กว่านั้นเยอะ", zh: "4 位的 Llama 3.1 8B 配 32 GB，或换一块大得多的卡。" },
+      after: { en: "With this many people the chats outweigh the model itself.", th: "พอมีคนเยอะขนาดนี้ แชตก็หนักกว่าตัวโมเดลเอง", zh: "人这么多时，对话比模型本身还重。" },
+      check: () => now.fits && st.users >= 20 && st.ctx >= 3 && st.model !== "q3",
+    },
+    {
+      text: { en: "Find a big model that fits but crawls, under 20 tokens per second.", th: "หาโมเดลใหญ่ที่ใส่ได้แต่คลาน ต่ำกว่า 20 token ต่อวินาที", zh: "找一个装得下却慢如爬行的大模型，每秒不到 20 个 token。" },
+      hint: { en: "Lots of memory, modest bandwidth: a Mac and 70B.", th: "memory เยอะแต่ bandwidth ธรรมดา คือ Mac กับ 70B", zh: "内存很大、带宽一般：Mac 配 70B。" },
+      after: { en: "Fitting and being fast are two different questions.", th: "ใส่ได้กับเร็วเป็นคนละคำถามกัน", zh: "装得下和跑得快是两个不同的问题。" },
+      check: () => now.fits && now.speed < 20 && MODELS[st.model].params > 3e10 && st.users <= 4,
+    },
+  ]);
+
+  Coach.attach($("#model").closest(".control"), {
+    en: "Start here: pick the model you want, then your card.",
+    th: "เริ่มตรงนี้ เลือกโมเดลที่อยากใช้ แล้วเลือกการ์ดของคุณ",
+    zh: "从这里开始：选想用的模型，再选你的显卡。",
+  }, $("#sizeBench"));
 
   show();
 })();
