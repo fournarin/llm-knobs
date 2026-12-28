@@ -354,4 +354,10 @@ window.GLOSSARY = [
     th: { match: ["เวลาจนถึง token แรก"], def: "เวลาที่รอก่อนคำแรกจะโผล่มา ส่วนใหญ่คือรอคิวและอ่านพรอมต์" },
     zh: { match: ["首个 token 的时间"], def: "第一个字出现前的等待时间，主要是排队和读取提示。" },
   },
+  {
+    id: "vecindex", at: "14-vector-search", name: { en: "Index", th: "Index", zh: "索引（index）" },
+    en: { match: ["an index"], def: "Extra structure built ahead of time so that a search can skip most of the data." },
+    th: { match: ["index"], def: "โครงสร้างที่สร้างไว้ล่วงหน้าเพื่อให้การค้นหาข้ามข้อมูลส่วนใหญ่ได้" },
+    zh: { match: ["索引"], def: "提前建好的附加结构，让搜索能跳过大部分数据。" },
+  },
 ];
