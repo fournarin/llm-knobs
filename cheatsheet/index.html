@@ -44,6 +44,12 @@
     <code>p = softmax(scores / T)</code>
     <p class="rule"><span lang="en">Facts and code: low temperature. Ideas: around 1. Change one knob at a time.</span><span lang="th">ข้อเท็จจริงและโค้ดใช้ temperature ต่ำ ไอเดียใช้ราว 1 ปรับทีละปุ่ม</span><span lang="zh">事实和代码用低温，想点子用 1 左右。一次只动一个旋钮。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a></h2>
+    <p><span lang="en">Every token leaves a key and a value behind so that nothing is worked out twice.</span><span lang="th">ทุก token ทิ้ง key กับ value ไว้ จะได้ไม่ต้องคำนวณซ้ำ</span><span lang="zh">每个 token 留下一份 key 和 value，免得重复计算。</span></p>
+    <code><span lang="en">2 × layers × KV heads × head size × bytes × tokens</span><span lang="th">2 × layer × KV head × ขนาด head × ไบต์ × token</span><span lang="zh">2 × 层数 × KV 头数 × 头大小 × 字节 × token</span></code>
+    <p class="rule"><span lang="en">A long chat can weigh as much as the model. Count it per person.</span><span lang="th">แชตยาว ๆ หนักได้เท่าตัวโมเดล ให้นับต่อคน</span><span lang="zh">一个长对话可以和模型一样重，要按人计算。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
