@@ -198,6 +198,10 @@ open 3:  146 distances, found 10 of 10</samp>
   <summary><span lang="en">How does HNSW find neighbours without looking at everything?</span><span lang="th">HNSW หาเพื่อนบ้านโดยไม่ดูทุกจุดได้ยังไง</span><span lang="zh">HNSW 怎么做到不看全部就找到邻居？</span></summary>
   <p><span lang="en">Points are linked to nearby points. The search moves to the closest link again and again until it can't improve. Upper layers hold few points with long links, so the first steps cover a lot of ground, and the bottom layer holds everything for the last careful steps. The size of the candidate list trades speed for recall.</span><span lang="th">แต่ละจุดเชื่อมกับจุดใกล้เคียง การค้นขยับไปยังจุดเชื่อมที่ใกล้ที่สุดซ้ำ ๆ จนดีกว่านี้ไม่ได้ ชั้นบนมีจุดน้อยและเส้นเชื่อมยาว ก้าวแรก ๆ จึงไปได้ไกล ส่วนชั้นล่างสุดมีทุกจุดสำหรับก้าวสุดท้ายที่ต้องละเอียด ขนาดรายชื่อผู้สมัครคือค่าที่แลกความเร็วกับ recall</span><span lang="zh">点与附近的点相连，搜索不断走向最近的连接，直到无法更近。上层点少、连接长，开头几步就能走很远；最底层包含所有点，用来走最后细致的几步。候选名单的大小决定速度与召回率的取舍。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">How would you measure the recall of a vector index in production?</span><span lang="th">จะวัด recall ของ index เวกเตอร์บนระบบจริงยังไง</span><span lang="zh">在生产环境里怎么衡量向量索引的召回率？</span></summary>
+  <p><span lang="en">Take a sample of real questions, find the true nearest ones by comparing with everything, and count how many of those the index returns. Repeat after large updates, because recall can drift as data is added or deleted. Keep this apart from whether the results are useful, which needs labelled answers.</span><span lang="th">สุ่มคำถามจริงมาชุดหนึ่ง หาอันที่ใกล้จริงด้วยการเทียบกับทุกตัว แล้วนับว่า index คืนมาได้กี่อัน ทำซ้ำหลังอัปเดตข้อมูลก้อนใหญ่ เพราะ recall เปลี่ยนได้เมื่อเพิ่มหรือลบข้อมูล และแยกเรื่องนี้ออกจากคำถามว่าผลลัพธ์มีประโยชน์ไหม ซึ่งต้องมีคำตอบที่คนตรวจแล้ว</span><span lang="zh">抽取一批真实问题，用全量比较找出真正最近的，再数索引返回了其中几个。大规模更新后要重测，因为增删数据会让召回率变化。这和结果是否有用是两回事，后者需要人工标注的答案。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
