@@ -215,6 +215,10 @@ for steps in (10, 20, 40):
   <summary><span lang="en">After 40 steps the agent repeats work it already did. What do you change?</span><span lang="th">ผ่านไป 40 ขั้น agent เริ่มทำงานที่ทำไปแล้วซ้ำ จะแก้อะไร</span><span lang="zh">40 步之后，智能体开始重复做过的事，你会改什么？</span></summary>
   <p><span lang="en">Its history is too long to use well, or the part that says what was done has been trimmed away. Keep a short written list of finished steps and decisions near the end of the prompt, drop raw tool output early, and start a fresh context with that list when the old one gets too long.</span><span lang="th">ประวัติยาวเกินกว่าจะใช้ได้ดี หรือส่วนที่บอกว่าทำอะไรไปแล้วถูกตัดทิ้ง ให้เก็บรายการสั้น ๆ ของขั้นที่เสร็จและสิ่งที่ตัดสินใจไว้ใกล้ท้ายพรอมต์ ทิ้งผลลัพธ์ดิบของ tool ให้เร็ว และเริ่ม context ใหม่พร้อมรายการนั้นเมื่อของเดิมยาวเกินไป</span><span lang="zh">历史太长，用不好了；或者记录“做过什么”的部分被删掉了。在提示靠后的位置保留一份简短清单，写明已完成的步骤和决定；尽早丢掉原始工具输出；旧上下文太长时，带着清单开一个新的。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">What makes a tool easy for a model to use?</span><span lang="th">tool แบบไหนที่โมเดลใช้ได้ง่าย</span><span lang="zh">什么样的工具对模型来说好用？</span></summary>
+  <p><span lang="en">A clear name, a description that says when not to use it, few arguments, and errors that say how to fix the call. Return only what the next decision needs. Ten overlapping tools are worse than three distinct ones, because choosing between them is one more place to go wrong.</span><span lang="th">ชื่อชัดเจน คำอธิบายที่บอกด้วยว่าเมื่อไรไม่ควรใช้ มีอาร์กิวเมนต์น้อย และ error ที่บอกวิธีแก้ คืนเฉพาะสิ่งที่ต้องใช้ตัดสินใจขั้นต่อไป tool สิบตัวที่ทำงานทับกันแย่กว่าสามตัวที่ต่างกันชัด เพราะการเลือกก็เป็นอีกจุดที่พลาดได้</span><span lang="zh">名字清楚，说明里写明什么时候不该用，参数少，报错时告诉它怎么改。只返回下一步决定需要的内容。十个功能重叠的工具不如三个分工明确的，因为选择本身也会出错。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
