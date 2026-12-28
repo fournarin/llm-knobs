@@ -20,5 +20,22 @@
         { near: 64, say: { en: "That is 16 bits.", th: "นั่นคือ 16 bit", zh: "那是 16 位。" } },
       ],
     },
+    {
+      q: {
+        en: "A 4-bit model is 5 GB, and the card reads 360 GB per second. What is the highest speed for one person, leaving the cache aside?",
+        th: "โมเดล 4-bit ขนาด 5 GB การ์ดอ่านได้ 360 GB ต่อวินาที ความเร็วสูงสุดของหนึ่งคนเป็นเท่าไหร่ถ้าไม่นับ cache",
+        zh: "4 位模型大小 5 GB，显卡每秒读 360 GB。不计缓存，单人最高速度是多少？",
+      },
+      unit: { en: "tokens/s", th: "token/วิ", zh: "token/秒" },
+      answer: 72, tol: 0.5, calc: () => 360 / 5,
+      working: {
+        en: "Every token reads the 5 GB once: 360 / 5 = 72 times a second.",
+        th: "ทุก token อ่าน 5 GB หนึ่งรอบ 360 / 5 = 72 รอบต่อวินาที",
+        zh: "每个 token 读一遍 5 GB：360 / 5 = 每秒 72 遍。",
+      },
+      slips: [
+        { near: 1800, say: { en: "Divide: a bigger model is slower.", th: "ต้องหาร โมเดลใหญ่ขึ้นก็ช้าลง", zh: "应该除：模型越大越慢。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
