@@ -60,5 +60,23 @@
         { near: 55, say: { en: "The missing 5% isn't handed to the winner. It is shared out in proportion.", th: "5% ที่หายไปไม่ได้ยกให้ตัวอันดับหนึ่งคนเดียว แต่แบ่งตามสัดส่วน", zh: "少掉的 5% 不是全给第一名，而是按比例分给大家。" } },
       ],
     },
+    {
+      q: {
+        en: "One token scores 2 points higher than another. At temperature 1 that makes it about 7.4 times as likely. How many times as likely is it at temperature 2?",
+        th: "token หนึ่งได้คะแนนมากกว่าอีกตัวอยู่ 2 ที่ temperature 1 จึงมีโอกาสมากกว่าราว 7.4 เท่า ถ้าเปลี่ยนเป็น temperature 2 จะมากกว่ากี่เท่า",
+        zh: "一个 token 的分数比另一个高 2。temperature 为 1 时，它的概率约是对方的 7.4 倍。temperature 为 2 时是几倍？",
+      },
+      unit: { en: "times", th: "เท่า", zh: "倍" },
+      answer: 2.72, tol: 0.08, calc: () => Math.exp(2 / 2),
+      working: {
+        en: "The gap is divided by the temperature: 2 / 2 = 1. Then e¹ = 2.72.",
+        th: "ช่องว่างถูกหารด้วย temperature 2 / 2 = 1 แล้ว e¹ = 2.72",
+        zh: "差距先除以 temperature：2 / 2 = 1，再算 e¹ = 2.72。",
+      },
+      slips: [
+        { near: 3.7, say: { en: "The ratio isn't halved. The gap is, and only then goes into the exponent.", th: "ตัวที่หารสองคือช่องว่างของคะแนน ไม่ใช่จำนวนเท่า แล้วค่อยเอาไปยกกำลัง", zh: "减半的是分数差，不是倍数；减半之后才放进指数里。" } },
+        { near: 14.8, say: { en: "Raising the temperature brings tokens closer together, so the answer has to be below 7.4.", th: "เพิ่ม temperature แล้วแต่ละตัวจะเข้าใกล้กัน คำตอบจึงต้องน้อยกว่า 7.4", zh: "temperature 升高会让 token 更接近，所以答案一定小于 7.4。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
