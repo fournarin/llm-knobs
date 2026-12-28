@@ -154,6 +154,32 @@
   <span lang="zh"><b class="lead">模型评委也有自己的习惯。</b>Zheng 等人发现，它们偏爱先出现的答案、更长的答案，以及自己写的答案。每一对都要交换顺序各问一次，把标准说清楚，并先抽一部分判定和你自己的对比，再相信其余的。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Run the same comparison a few thousand times and count how often the better prompt loses.</span><span lang="th">จำลองการเทียบแบบเดียวกันหลายพันรอบ แล้วนับว่าพรอมต์ที่ดีกว่าแพ้บ่อยแค่ไหน</span><span lang="zh">把同一场比较重复几千次，数一数更好的提示输了多少次。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import random
+random.seed(1)
+
+def score(true_rate, tests):
+    return sum(random.random() &lt; true_rate for _ in range(tests)) / tests
+
+def better_one_wins(old, new, tests, rounds=4000):
+    wins = 0
+    for _ in range(rounds):
+        a, b = score(old, tests), score(new, tests)
+        wins += 1 if b &gt; a else 0.5 if b == a else 0
+    return wins / rounds
+
+for tests in (20, 100, 500):
+    print(f"{tests:&gt;3} tests: the better prompt wins {better_one_wins(0.70, 0.75, tests):.0%} of the time")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">20 tests: the better prompt wins 65% of the time
+100 tests: the better prompt wins 78% of the time
+500 tests: the better prompt wins 96% of the time</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Zheng et al. <i>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.</i> NeurIPS 2023. <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a> <span lang="en">(position, length and self-preference of model judges)</span><span lang="th">(ความเอนเอียงของโมเดลที่ให้คะแนน เรื่องลำดับ ความยาว และชอบคำตอบตัวเอง)</span><span lang="zh">（模型评委对位置、长度和自己答案的偏好）</span></li>
