@@ -186,5 +186,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "The fastest pair turns 1 radian per token. After about how many tokens is it back where it started?",
+        th: "คู่ที่เร็วที่สุดหมุน 1 เรเดียนต่อ token ผ่านไปราวกี่ token จึงกลับมาที่เดิม",
+        zh: "最快的数对每个 token 转 1 弧度，大约过多少个 token 会回到原处？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 6.28, tol: 0.3, calc: () => 2 * Math.PI,
+      working: {
+        en: "A full turn is 2π = 6.28 radians, so a little over 6 tokens. On its own it can't tell 1 token away from about 7.",
+        th: "หนึ่งรอบคือ 2π = 6.28 เรเดียน จึงใช้ 6 token กว่า ๆ ถ้ามีแค่คู่นี้จะแยกระยะ 1 กับราว 7 ไม่ออก",
+        zh: "一圈是 2π = 6.28 弧度，所以是 6 个多 token。单靠它分不清相隔 1 个还是约 7 个。",
+      },
+      slips: [
+        { near: 360, tol: 1, say: { en: "360 is a full turn in degrees. The speed here is in radians.", th: "360 คือหนึ่งรอบในหน่วยองศา แต่ความเร็วในโจทย์เป็นเรเดียน", zh: "360 是角度制的一圈，这里的速度用的是弧度。" } },
+        { near: 3.14, tol: 0.1, say: { en: "That is half a turn.", th: "นั่นคือครึ่งรอบ", zh: "那是半圈。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
