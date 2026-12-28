@@ -54,5 +54,22 @@
         { near: 2.5, say: { en: "The second try fails in 5% of the cases, not in half.", th: "ครั้งที่สองพัง 5% ไม่ใช่ครึ่งหนึ่ง", zh: "第二次失败的概率是 5%，不是一半。" } },
       ],
     },
+    {
+      q: {
+        en: "Each record needs 12 tokens of values and 18 tokens of names, quotes and brackets. You produce 1,000 records. How many tokens is that?",
+        th: "แต่ละรายการใช้ค่าจริง 12 token และชื่อฟิลด์ เครื่องหมายคำพูด วงเล็บอีก 18 token ถ้าสร้าง 1,000 รายการ ใช้กี่ token",
+        zh: "每条记录有 12 个 token 的数值，和 18 个 token 的字段名、引号、括号。生成 1,000 条，共多少 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 30000, tol: 1, calc: () => 1000 * (12 + 18),
+      working: {
+        en: "30 per record, so 30,000, and more than half of it is packaging. Short names, or a table format, cut the bill.",
+        th: "รายการละ 30 รวม 30,000 และเกินครึ่งเป็นแค่บรรจุภัณฑ์ ใช้ชื่อสั้นลงหรือรูปแบบตารางช่วยลดค่าใช้จ่ายได้",
+        zh: "每条 30，共 30,000，一半以上是包装。字段名短一点，或用表格格式，可以省钱。",
+      },
+      slips: [
+        { near: 12000, say: { en: "The names and brackets are written, and paid for, as well.", th: "ชื่อและวงเล็บก็ต้องเขียน และต้องจ่ายด้วย", zh: "字段名和括号同样要写、要付费。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
