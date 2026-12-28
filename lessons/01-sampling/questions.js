@@ -158,5 +158,27 @@
         { near: 100, tol: 1, say: { en: "2% × 100 counts how many you expect on average. Some texts get lucky and have none.", th: "2% × 100 คือจำนวนเฉลี่ยที่คาดว่าจะเจอ แต่บางข้อความก็โชคดีไม่เจอเลย", zh: "2% × 100 是平均会出现几次；有些文本运气好，一次也没有。" } },
       ],
     },
+    {
+      q: {
+        en: "You send the same prompt twice at temperature 0.8 and get two different answers. What is the most likely reason?",
+        th: "คุณส่งพรอมต์เดิมสองครั้งที่ temperature 0.8 แล้วได้คำตอบไม่เหมือนกัน น่าจะเป็นเพราะอะไรที่สุด",
+        zh: "temperature 为 0.8 时，同一个提示发了两次，得到两个不同的回答。最可能的原因是什么？",
+      },
+      options: [
+        {
+          text: { en: "The model changed between the two calls", th: "โมเดลถูกเปลี่ยนระหว่างสองครั้งนั้น", zh: "两次之间模型换了" },
+          why: { en: "Possible, but you don't need it to explain this. Two runs of the very same model differ too.", th: "เป็นไปได้ แต่ไม่จำเป็นต้องมีเรื่องนี้ก็ต่างกันได้ โมเดลเดิมเป๊ะรันสองครั้งก็ไม่เหมือนกัน", zh: "有可能，但不需要这个解释。同一个模型跑两次也会不同。" },
+        },
+        {
+          text: { en: "Each token is drawn by chance", th: "แต่ละ token ถูกสุ่มเลือก", zh: "每个 token 都是按概率抽出来的" },
+          why: { en: "The chances are the same both times, but the draw isn't. One different token early on changes all that follows.", th: "โอกาสเท่ากันทั้งสองครั้ง แต่ผลการสุ่มไม่เท่ากัน แค่ต่างกันตัวเดียวช่วงต้น ที่เหลือก็เปลี่ยนตามหมด", zh: "两次的概率一样，抽出来的却不同。前面差一个 token，后面就全变了。" },
+          ok: true,
+        },
+        {
+          text: { en: "0.8 is too high for a language model", th: "0.8 สูงเกินไปสำหรับโมเดลภาษา", zh: "0.8 对语言模型来说太高了" },
+          why: { en: "0.8 is an ordinary setting. Any temperature above 0 leaves room for a different draw.", th: "0.8 เป็นค่าที่ใช้กันทั่วไป ขอแค่มากกว่า 0 ก็สุ่มได้ไม่เหมือนเดิมแล้ว", zh: "0.8 很常见。只要大于 0，就可能抽到不同的结果。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
