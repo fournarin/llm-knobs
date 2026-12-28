@@ -1023,3 +1023,16 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
 .lost a { display: block; padding: 14px 0; font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .lost a:hover { color: var(--accent-ink); }
 .lost .n { font: 500 13px/1 var(--mono); color: var(--accent-ink); margin-right: 12px; }
+/* on paper: black on white, answers open, no knobs or 3D */
+@media print {
+  :root { color-scheme: light; --bg: #fff; --ink: #000; --ink-2: #222; --muted: #555; --faint: #666; --line: #ccc; --line-strong: #999; --accent-ink: #a33c00; --surface-2: #f3f3f3; }
+  body, .bench-foot, .snippet, .analogy, .callout, ol.facts li, .qa-list { background: #fff !important; }
+  .nav, .skip, .toc, .panel, .scene, .fan-head, .missions, .predict, .quiz, .pager, .helpline, .snippet .btn, .anchor, .bench-head .btn, .drag-hint, .bench:not([id]), details.qa summary::after { display: none !important; }
+  .page-head { padding-top: 0; }
+  .bench { border-color: #ccc; box-shadow: none; background: #fff; break-inside: avoid; }
+  .bench-body { grid-template-columns: minmax(0, 1fr); }
+  .bench-body > .stage { border: 0; }
+  .term { text-decoration: none; }
+  h2, h3, details.qa summary { break-after: avoid; }
+  .snippet, ol.facts li, details.qa { break-inside: avoid; }
+}
