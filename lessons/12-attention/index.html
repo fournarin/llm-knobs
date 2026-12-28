@@ -22,6 +22,7 @@
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
+<script src="lesson.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -55,6 +56,61 @@
   </ul>
   <p><span lang="en">You can start here. It makes lessons 2, 5 and 6 easier.</span><span lang="th">เริ่มที่บทนี้ได้เลย และจะทำให้บทที่ 2, 5 และ 6 ง่ายขึ้น</span><span lang="zh">可以从这里开始，之后学第 2、5、6 课会更轻松。</span></p>
 </div>
+
+<section class="bench" data-share id="attBench">
+  <div class="bench-head">
+    <div class="bench-title"><span lang="en">Let a word look back</span><span lang="th">ให้คำหนึ่งมองย้อนกลับ</span><span lang="zh">让一个词往回看</span></div>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="benchReset"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
+  </div>
+  <div class="bench-body">
+    <div class="panel" data-read="#tTop:looks at:มองที่:看向,#tWeight:weight:น้ำหนัก:权重">
+      <div class="controls">
+        <div class="control" data-dock>
+          <label><span lang="en">the sentence ends in</span><span lang="th">ประโยคจบด้วย</span><span lang="zh">句子的结尾</span></label>
+          <div class="seg" id="end"><button data-v="tired" aria-pressed="true"><span lang="en">tired</span><span lang="th">tired (เหนื่อย)</span><span lang="zh">tired（累）</span></button><button data-v="wide" aria-pressed="false"><span lang="en">wide</span><span lang="th">wide (กว้าง)</span><span lang="zh">wide（宽）</span></button></div>
+        </div>
+        <div class="control" data-dock>
+          <label for="word"><span lang="en">the word that looks</span><span lang="th">คำที่กำลังมอง</span><span lang="zh">正在看的词</span></label>
+          <select id="word"></select>
+        </div>
+        <div class="control" data-short="head|head|注意力头">
+          <label><span lang="en">what this head looks for</span><span lang="th">head นี้มองหาอะไร</span><span lang="zh">这个头在找什么</span></label>
+          <div class="seg" id="head"><button data-v="who" aria-pressed="true"><span lang="en">who or what</span><span lang="th">ใครหรืออะไร</span><span lang="zh">谁或什么</span></button><button data-v="prev" aria-pressed="false"><span lang="en">the word before</span><span lang="th">คำก่อนหน้า</span><span lang="zh">前一个词</span></button><button data-v="same" aria-pressed="false"><span lang="en">the same word</span><span lang="th">คำเดียวกัน</span><span lang="zh">相同的词</span></button></div>
+        </div>
+        <div class="control">
+          <label for="scale"><span lang="en">scores multiplied by</span><span lang="th">คูณคะแนนด้วย</span><span lang="zh">分数乘以</span> <output id="scaleOut"></output></label>
+          <input id="scale" type="range" min="0" max="100" step="5" value="40">
+        </div>
+        <div class="control" data-short="later words|คำข้างหลัง|后面的词">
+          <label><span lang="en">later words</span><span lang="th">คำที่อยู่ข้างหลัง</span><span lang="zh">后面的词</span></label>
+          <div class="seg" id="mask"><button data-v="on" aria-pressed="true"><span lang="en">hidden</span><span lang="th">ซ่อนไว้</span><span lang="zh">遮住</span></button><button data-v="off" aria-pressed="false"><span lang="en">visible</span><span lang="th">มองเห็น</span><span lang="zh">可见</span></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <p class="note" id="benchNote" style="margin-top:0" aria-live="polite"></p>
+      <p class="att-line" id="line" lang="en"></p>
+      <svg id="scores" width="100%" role="img" aria-label="The score and the weight of every word"></svg>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i><span lang="en">weight: how much is taken from this word</span><span lang="th">น้ำหนัก: หยิบจากคำนี้มาเท่าไหร่</span><span lang="zh">权重：从这个词拿多少</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><small><span lang="en">looks most at</span><span lang="th">มองคำไหนมากที่สุด</span><span lang="zh">最关注的词</span></small><b id="tTop"></b></div>
+        <div class="stat"><small><span lang="en">with a weight of</span><span lang="th">ด้วยน้ำหนัก</span><span lang="zh">权重</span></small><b id="tWeight"></b></div>
+        <div class="stat"><small><span lang="en">words it may not see</span><span lang="th">คำที่ห้ามมอง</span><span lang="zh">不能看的词</span></small><b id="tHidden"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="bench-foot">
+    <div class="formula" id="benchFormula"></div>
+    <p class="note">
+      <span lang="en">The scores are set by hand so that one head has one clear job. Trained heads are messier, and most of them do things nobody has a name for. The rest is real: scores, softmax and mask work exactly like this in every layer, on vectors of dozens of numbers instead of two.</span>
+      <span lang="th">คะแนนในหน้านี้กำหนดเองเพื่อให้ head หนึ่งมีหน้าที่ชัดเจนอย่างเดียว head ที่ผ่านการเทรนจริงยุ่งกว่านี้ และส่วนใหญ่ทำสิ่งที่ยังไม่มีใครตั้งชื่อให้ ที่เหลือเป็นของจริง คะแนน softmax และ mask ทำงานแบบนี้เป๊ะในทุก layer แค่ใช้เวกเตอร์ยาวหลายสิบตัวเลขแทนที่จะเป็นสอง</span>
+      <span lang="zh">这里的分数是手工设定的，好让每个头只做一件清楚的事。训练出来的头要杂乱得多，大多数在做没人能命名的事。其余都是真的：每一层里分数、softmax 和遮罩就是这样工作的，只是向量有几十个数，而不是两个。</span>
+    </p>
+  </div>
+</section>
 
 <h2 id="ask-match-take"><span lang="en">Ask, match, take</span><span lang="th">ถาม จับคู่ หยิบ</span><span lang="zh">提问、匹配、取用</span></h2>
 
