@@ -224,6 +224,7 @@
     { dir: "12-attention", goals: { attention: 4 } },
     { dir: "13-serving", goals: { serving: 4 } },
     { dir: "14-vector-search", goals: { vectors: 4 } },
+    { dir: "15-lora", goals: { lora: 4 } },
   ];
   function goalsDone(lesson) {
     let done = 0, total = 0;
