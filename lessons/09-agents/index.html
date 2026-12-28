@@ -219,6 +219,29 @@ print(f"{tries} tries: {finishes(0.90, 15, tries):.0%}, enough")</pre>
 3 tries: 99%, enough</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Write a loop that runs actions from a list, but stops after 6 steps or when the same action comes three times in a row.</span><span lang="th">เขียนลูปที่ทำ action จากรายการ แต่หยุดเมื่อครบ 6 ขั้น หรือเมื่อ action เดิมมาติดกันสามครั้ง</span><span lang="zh">写一个循环依次执行动作，但在满 6 步，或同一动作连续出现三次时停止。</span></summary>
+  <p><span lang="en">Keep the history in a list and look at its last three entries.</span><span lang="th">เก็บประวัติไว้ใน list แล้วดูสามรายการสุดท้าย</span><span lang="zh">把历史存进列表，查看最后三项。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def run(actions, limit=6):
+    done = []
+    for action in actions:
+        if len(done) == limit:
+            return done, "out of steps"
+        done.append(action)
+        if done[-3:] == [action] * 3:
+            return done, "stuck, repeating itself"
+    return done, "finished"
+
+print(run(["search", "read", "answer"]))
+print(run(["search", "open", "open", "open", "open"]))
+print(run(["a", "b"] * 10)[1])</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">(['search', 'read', 'answer'], 'finished')
+(['search', 'open', 'open', 'open'], 'stuck, repeating itself')
+out of steps</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
