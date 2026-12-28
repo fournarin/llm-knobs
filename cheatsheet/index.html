@@ -80,6 +80,12 @@
     <code><span lang="en">cost = write + reads × 0.1</span><span lang="th">ค่าใช้จ่าย = เขียน + จำนวนครั้งที่อ่าน × 0.1</span><span lang="zh">费用 = 写入 + 读取次数 × 0.1</span></code>
     <p class="rule"><span lang="en">Fixed text first, changing text last. One changed character at the top spoils it all.</span><span lang="th">ข้อความตายตัวไว้ก่อน ส่วนที่เปลี่ยนไว้ท้าย ตัวอักษรเดียวที่เปลี่ยนตรงต้นทำให้พังทั้งหมด</span><span lang="zh">固定内容放前面，变化内容放最后。开头改一个字符就全废了。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/08-retrieval/index.html"><span class="n">08</span><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></a></h2>
+    <p><span lang="en">Find the right page first, then let the model answer from it.</span><span lang="th">หาหน้าที่ถูกให้เจอก่อน แล้วให้โมเดลตอบจากหน้านั้น</span><span lang="zh">先找到对的页面，再让模型据此回答。</span></p>
+    <code><span lang="en">score = Σ 1 / (60 + rank)</span><span lang="th">คะแนน = Σ 1 / (60 + อันดับ)</span><span lang="zh">得分 = Σ 1 / (60 + 名次)</span></code>
+    <p class="rule"><span lang="en">Search by words and by meaning, then combine. Check the search before you blame the model.</span><span lang="th">ค้นทั้งด้วยคำและความหมายแล้วรวมกัน เช็กการค้นก่อนโทษโมเดล</span><span lang="zh">按词和按意思都搜，再合并。先检查搜索，再怪模型。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
