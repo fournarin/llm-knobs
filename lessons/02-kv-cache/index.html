@@ -253,6 +253,10 @@ print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</p
   <summary><span lang="en">Users say the bot is slow. Which two numbers do you look at?</span><span lang="th">ผู้ใช้บอกว่าบอตช้า คุณจะดูตัวเลขสองตัวไหน</span><span lang="zh">用户说机器人很慢，你会看哪两个数？</span></summary>
   <p><span lang="en">Time to first token, and tokens per second after that. The first is prefill plus time in the queue, so it grows with prompt length: shorten or cache the prompt. The second is decoding, limited by memory bandwidth: smaller weights, speculative decoding or a smaller batch help there.</span><span lang="th">เวลากว่าจะได้ token แรก กับจำนวน token ต่อวินาทีหลังจากนั้น ตัวแรกคือ prefill บวกเวลารอคิว จึงนานขึ้นตามความยาวพรอมต์ แก้ด้วยการทำพรอมต์ให้สั้นหรือแคชไว้ ตัวที่สองคือ decode ซึ่งติดที่ memory bandwidth แก้ด้วย weight ที่เล็กลง speculative decoding หรือ batch ที่เล็กลง</span><span lang="zh">首个 token 的等待时间，以及之后每秒的 token 数。前者是 prefill 加排队，提示越长越久：缩短提示或缓存它。后者是解码，受显存带宽限制：更小的权重、投机解码或更小的批量会有帮助。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A customer wants to go from 8k to 80k tokens per request. What gets more expensive?</span><span lang="th">ลูกค้าอยากเพิ่มจาก 8k เป็น 80k token ต่อคำขอ อะไรแพงขึ้นบ้าง</span><span lang="zh">客户想把每个请求从 8k 增加到 80k 个 token，什么会变贵？</span></summary>
+  <p><span lang="en">Cache memory grows ten times per request, so far fewer fit side by side. The wait for the first token grows at least as much, since every token has to be read. And each new token gets slower, because it looks back over a longer cache. The weights cost the same as before.</span><span lang="th">memory ของ cache ต่อคำขอเพิ่มสิบเท่า จึงรันพร้อมกันได้น้อยลงมาก เวลารอคำแรกเพิ่มขึ้นอย่างน้อยเท่ากันเพราะต้องอ่านทุก token และ token ใหม่แต่ละตัวช้าลงเพราะต้องมองย้อน cache ที่ยาวขึ้น ส่วน weight เท่าเดิม</span><span lang="zh">每个请求的缓存显存变成十倍，能并行的请求少很多。首个 token 的等待至少同比增加，因为每个 token 都要读一遍。之后每个新 token 也更慢，因为要回看更长的缓存。权重的开销不变。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
