@@ -126,5 +126,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You send the best 5 chunks of 400 tokens each, instructions of 150 and a question of 50. How many input tokens per question?",
+        th: "ส่ง 5 ชิ้นที่ดีที่สุด ชิ้นละ 400 token คำสั่ง 150 และคำถาม 50 แต่ละคำถามใช้ input กี่ token",
+        zh: "发送最好的 5 块，每块 400 个 token，加上 150 的指令和 50 的问题。每个问题要多少输入 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 2200, tol: 5, calc: () => 5 * 400 + 150 + 50,
+      working: {
+        en: "5 × 400 = 2,000 for the chunks, plus 150 + 50, makes 2,200. The chunks are almost all of it, so k is the knob that sets the cost.",
+        th: "ชิ้นเอกสาร 5 × 400 = 2,000 บวก 150 + 50 ได้ 2,200 เกือบทั้งหมดคือชิ้นเอกสาร k จึงเป็นตัวกำหนดราคา",
+        zh: "块是 5 × 400 = 2,000，加上 150 + 50，共 2,200。几乎全是块，所以 k 决定了成本。",
+      },
+      slips: [
+        { near: 2000, say: { en: "Add the instructions and the question.", th: "อย่าลืมบวกคำสั่งกับคำถาม", zh: "再加上指令和问题。" } },
+        { near: 600, say: { en: "That counts one chunk. Five are sent.", th: "นี่นับชิ้นเดียว แต่ส่งห้าชิ้น", zh: "这只算了一块，实际发送五块。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
