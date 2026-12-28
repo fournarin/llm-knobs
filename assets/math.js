@@ -586,6 +586,29 @@
     return { found: best.slice(0, k).map((x) => x[1]), seen, steps, compared: seen.length };
   }
 
+  // --------------------------------------------------------------- low-rank changes
+  // Splits a table into patterns, strongest first (one-sided Jacobi). m is a list of rows.
+  function patterns(m) {
+    const rows = m.length, cols = m[0].length;
+    const u = Array.from({ length: cols }, (_, j) => m.map((r) => r[j])), v = Array.from({ length: cols }, (_, j) => Array.from({ length: cols }, (_, i) => +(i === j)));
+    for (let turn = 0, off = 1; turn < 40 && off > 1e-10; turn++) {
+      off = 0;
+      for (let p = 0; p < cols; p++) for (let q = p + 1; q < cols; q++) {
+        const a = dot(u[p], u[p]), b = dot(u[q], u[q]), c = dot(u[p], u[q]);
+        if (Math.abs(c) < 1e-14 || a * b === 0) continue;
+        off = Math.max(off, Math.abs(c) / Math.sqrt(a * b));
+        const z = (b - a) / (2 * c), tn = (z < 0 ? -1 : 1) / (Math.abs(z) + Math.sqrt(1 + z * z)), cs = 1 / Math.sqrt(1 + tn * tn), sn = cs * tn;
+        for (const w of [u, v]) for (let i = 0; i < w[p].length; i++) { const x = w[p][i], y = w[q][i]; w[p][i] = cs * x - sn * y; w[q][i] = sn * x + cs * y; }
+      }
+    }
+    return u.map((c, j) => { const s = Math.sqrt(dot(c, c)); return { s, left: c.map((x) => (s ? x / s : 0)), right: v[j] }; }).sort((a, b) => b.s - a.s).slice(0, Math.min(rows, cols));
+  }
+  // The best table that r patterns can make.
+  function lowRank(ps, r) {
+    return ps[0].left.map((_, i) => ps[0].right.map((_, j) => { let x = 0; for (let k = 0; k < r; k++) x += ps[k].s * ps[k].left[i] * ps[k].right[j]; return x; }));
+  }
+  function loraNumbers(rows, cols, rank) { return rank * (rows + cols); }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -595,7 +618,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

@@ -465,3 +465,14 @@ test("both indexes skip most points and still find nearly all neighbours", () =>
   }
   assert.ok(g / 200 > 0.9 && w / 200 > 0.95); assert.ok(seen / 20 < n / 2);
 });
+
+// ------------------------------------------------------------ LoRA
+test("a table splits into patterns that add back up to it", () => {
+  const m = Array.from({ length: 6 }, (_, i) => LK.normals(6, 1, 40 + i)), ps = LK.patterns(m), full = LK.lowRank(ps, 6);
+  m.forEach((r, i) => r.forEach((x, j) => close(full[i][j], x, 1e-9)));
+  for (let k = 1; k < 6; k++) assert.ok(ps[k - 1].s >= ps[k].s);
+  // a table made from two lists needs one pattern only
+  const one = LK.patterns([[1, -1, 0], [2, -2, 0], [3, -3, 0]]);
+  assert.ok(one[0].s > 1 && one[1].s < 1e-9);
+  assert.equal(LK.loraNumbers(4096, 4096, 8), 65536);
+});
