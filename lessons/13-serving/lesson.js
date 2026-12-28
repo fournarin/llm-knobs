@@ -5,7 +5,7 @@
   const N = 24, BASE = 20, PER = 1.2;
   const DEF = { mode: "static", seats: 4, rate: 4, len: "mix" };
   const st = Object.assign({}, DEF);
-  let now = null;
+  let now = null, missions = null;
   const sec = (ms) => (ms / 1000).toFixed(ms < 9950 ? 1 : 0) + t({ en: " s", th: " วิ", zh: " 秒" });
 
   // the same people every time: only their spacing follows the rate
@@ -28,6 +28,7 @@
     $("#benchNote").textContent = note();
     $("#benchFormula").innerHTML = r.tokens.toLocaleString("en") + " tokens / " + sec(r.span) + " = " + Math.round(r.rate) + t({ en: " tokens per second", th: " token ต่อวินาที", zh: " token/秒" });
     chart(r);
+    if (missions) missions.check();
   }
 
   function note() {
@@ -58,6 +59,39 @@
   }
 
   const show = Knobs.bind(st, DEF, { mode: {}, len: {}, seats: {}, rate: {} }, draw);
+
+  missions = Missions.create($("#missions"), "serving", [
+    {
+      text: { en: "Bring the average wait under 3 seconds without adding a seat.", th: "ลดเวลารอเฉลี่ยให้ต่ำกว่า 3 วินาทีโดยไม่เพิ่มที่นั่ง", zh: "不增加座位，把平均等待降到 3 秒以下。" },
+      hint: { en: "Stop waiting for the slowest answer.", th: "เลิกรอคำตอบที่ช้าที่สุด", zh: "别再等最慢的那个回答。" },
+      after: { en: "Same GPU, same four seats. Only the moment of refilling changed.", th: "GPU ตัวเดิม สี่ที่นั่งเท่าเดิม เปลี่ยนแค่จังหวะเติม", zh: "同一块 GPU，同样四个座位，只改了补位的时机。" },
+      check: () => st.mode === "cont" && st.seats <= 4 && st.rate >= 4 && st.len === "mix" && now.wait < 3000,
+    },
+    {
+      text: { en: "Find the case where waiting for the whole batch wastes under 15% of the seat time.", th: "หากรณีที่การรอทั้ง batch เสียเวลาที่นั่งไปไม่ถึง 15%", zh: "找出等整批完成也只浪费不到 15% 座位时间的情况。" },
+      hint: { en: "What if every answer ended at the same moment, with plenty of people waiting?", th: "ถ้าทุกคำตอบจบพร้อมกัน และมีคนรออยู่เยอะล่ะ", zh: "如果每个回答同时结束，而且一直有很多人在等呢？" },
+      after: { en: "With equal lengths there is nothing to refill. Real chats are never like that.", th: "ถ้ายาวเท่ากันก็ไม่มีอะไรให้เติม แต่แชตจริงไม่เคยเป็นแบบนั้น", zh: "长度相同就没什么可补的。真实的聊天从来不是这样。" },
+      check: () => st.mode === "static" && now.idle < 0.15 && st.seats > 1,
+    },
+    {
+      text: { en: "Get past 200 tokens per second.", th: "ทำให้เกิน 200 token ต่อวินาที", zh: "超过每秒 200 个 token。" },
+      hint: { en: "It takes enough people and enough seats, refilled right away.", th: "ต้องมีคนมากพอ ที่นั่งมากพอ และเติมทันที", zh: "要有足够多的人、足够多的座位，并且立刻补位。" },
+      after: { en: "Now look at the speed one person sees. That is what you paid with.", th: "ทีนี้ดูความเร็วที่แต่ละคนเห็น นั่นคือสิ่งที่คุณจ่ายไป", zh: "再看看单个用户的速度，那就是你付出的代价。" },
+      check: () => now.rate > 200,
+    },
+    {
+      text: { en: "Nobody shares the GPU: see what one seat does to the queue.", th: "ไม่ให้ใครแบ่ง GPU ลองดูว่าที่นั่งเดียวทำให้คิวเป็นยังไง", zh: "谁也不共享 GPU：看看只有一个座位时队伍会怎样。" },
+      hint: { en: "Move the seats to 1.", th: "ลดที่นั่งเหลือ 1", zh: "把座位调到 1。" },
+      after: { en: "Each person gets the fastest stream possible, after the longest wait possible.", th: "แต่ละคนได้ความเร็วสูงสุด หลังจากรอนานที่สุด", zh: "每个人都得到最快的输出，但要先经历最长的等待。" },
+      check: () => st.seats === 1,
+    },
+  ]);
+
+  Coach.attach($("#mode").closest(".control"), {
+    en: "Start here: refill seats right away and watch the grey gaps.",
+    th: "เริ่มตรงนี้ ลองเติมที่นั่งทันที แล้วดูช่องว่างสีเทา",
+    zh: "从这里开始：改成立刻补位，看看灰色空档。",
+  }, $("#serveBench"));
 
   show();
 })();
