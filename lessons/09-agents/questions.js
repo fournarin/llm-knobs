@@ -38,5 +38,23 @@
         { near: 20, say: { en: "Trying again can't make it fail more often.", th: "ลองใหม่ไม่มีทางทำให้พลาดบ่อยขึ้น", zh: "重试不会让失败变多。" } },
       ],
     },
+    {
+      q: {
+        en: "Instructions take 1,000 tokens. Each step adds a decision of 100 and a tool result of 900. How long is the prompt at step 4?",
+        th: "คำสั่งยาว 1,000 token แต่ละขั้นเพิ่มการตัดสินใจ 100 กับผลลัพธ์จาก tool 900 พรอมต์ในขั้นที่ 4 ยาวเท่าไหร่",
+        zh: "指令占 1,000 个 token，每一步增加 100 的决定和 900 的工具结果。第 4 步的提示有多长？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 4000, tol: 5, calc: () => 1000 + 3 * (100 + 900),
+      working: {
+        en: "Three steps are already in it: 1,000 + 3 × 1,000 = 4,000.",
+        th: "มีสามขั้นก่อนหน้าอยู่ในนั้นแล้ว 1,000 + 3 × 1,000 = 4,000",
+        zh: "里面已经有前三步：1,000 + 3 × 1,000 = 4,000。",
+      },
+      slips: [
+        { near: 5000, say: { en: "The result of step 4 comes after this prompt, not in it.", th: "ผลลัพธ์ของขั้นที่ 4 มาทีหลังพรอมต์นี้ ยังไม่อยู่ในนั้น", zh: "第 4 步的结果在这个提示之后才有。" } },
+        { near: 1000, say: { en: "The model remembers nothing, so the earlier steps have to be sent again.", th: "โมเดลไม่จำอะไรเลย จึงต้องส่งขั้นก่อนหน้าไปใหม่", zh: "模型什么都不记得，前面的步骤要重新发送。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
