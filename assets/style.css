@@ -1084,3 +1084,5 @@ main > .onward { max-width: 720px; margin: 84px 0 18px; font-size: 18px; line-he
 input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent); }
 /* phones: result labels at a readable size */
 @media (max-width: 560px) { .stat small { font-size: 12px; } }
+.quiz-more { margin: 20px 0 0 26px; }
+@media (max-width: 560px) { .quiz-more { margin-left: 0; width: 100%; } }
