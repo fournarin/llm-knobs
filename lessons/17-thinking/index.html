@@ -172,6 +172,32 @@
   <span lang="zh"><b class="lead">对你能读到的步骤，要留个心眼。</b>它们帮助模型得到答案，却不是它为何这样选择的可靠记录。研究发现，有的模型被提示暗示带偏，写出的解释却只字不提。要评判答案，而不是故事。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Ten thousand votes in Python, once with scattered mistakes and once with a shared one.</span><span lang="th">โหวตหนึ่งหมื่นครั้งด้วย Python รอบหนึ่งผิดกระจาย อีกรอบผิดเรื่องเดียวกัน</span><span lang="zh">用 Python 投一万次票：一次错误分散，一次犯同样的错。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import random
+from collections import Counter
+
+random.seed(7)
+
+def vote(tries, right, wrong):
+    """right: chance of the correct answer; wrong: how the rest is split up"""
+    answers = random.choices(["right"] + list("abcd"), [right] + [(1 - right) * w for w in wrong], k=tries)
+    return Counter(answers).most_common(1)[0][0] == "right"
+
+def share(tries, wrong, rounds=10_000):
+    return sum(vote(tries, 0.45, wrong) for _ in range(rounds)) / rounds
+
+for tries in (1, 5, 25):
+    print(f"{tries} tries: scattered {share(tries, [0.25] * 4):.0%}, one shared mistake {share(tries, [0.94, 0.02, 0.02, 0.02]):.0%}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">1 tries: scattered 46%, one shared mistake 46%
+5 tries: scattered 63%, one shared mistake 44%
+25 tries: scattered 96%, one shared mistake 37%</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Wei et al. <i>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.</i> 2022. <a href="https://arxiv.org/abs/2201.11903">arXiv:2201.11903</a></li>
