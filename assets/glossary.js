@@ -228,4 +228,34 @@ window.GLOSSARY = [
     th: { match: ["นิยาม tool"], def: "คำอธิบายสิ่งที่โมเดลขอให้โปรแกรมของคุณทำได้ เช่น ค้นข้อมูล คำอธิบายนี้ถูกส่งไปเป็นส่วนหนึ่งของพรอมต์" },
     zh: { match: ["工具定义"], def: "说明模型可以请你的程序做什么，比如搜索。这些说明会作为提示的一部分发送。" },
   },
+  {
+    id: "rag", at: "08-retrieval", name: { en: "RAG", th: "RAG", zh: "RAG（检索增强生成）" },
+    en: { match: ["RAG"], def: "Retrieval-augmented generation: search your own documents first, then let the model answer from what was found." },
+    th: { match: ["RAG"], def: "retrieval-augmented generation คือค้นเอกสารของคุณก่อน แล้วให้โมเดลตอบจากสิ่งที่ค้นเจอ" },
+    zh: { match: ["RAG"], def: "检索增强生成：先搜索你自己的文档，再让模型根据搜到的内容回答。" },
+  },
+  {
+    id: "chunk", at: "08-retrieval", name: { en: "Chunk", th: "ชิ้น (chunk)", zh: "块（chunk）" },
+    en: { match: ["chunking", "chunk"], def: "A piece a document is cut into for searching, from one sentence to a page. Search finds and sends whole chunks." },
+    th: { match: ["หนึ่งชิ้น", "แต่ละชิ้น"], def: "ส่วนย่อยของเอกสารที่หั่นไว้สำหรับค้น ตั้งแต่หนึ่งประโยคไปจนถึงหนึ่งหน้า การค้นจะหาและส่งมาทั้งชิ้น" },
+    zh: { match: ["分块", "每块", "一块"], def: "为了搜索而切开的一段文档，短到一句，长到一页。搜索时以整块为单位查找和发送。" },
+  },
+  {
+    id: "embedding", at: "08-retrieval", name: { en: "Embedding model", th: "Embedding model", zh: "Embedding 模型" },
+    en: { match: ["embedding model"], def: "A model that turns a text into a list of numbers. Texts with similar meaning get similar numbers." },
+    th: { match: ["embedding model"], def: "โมเดลที่แปลงข้อความเป็นตัวเลขชุดหนึ่ง ข้อความที่ความหมายใกล้กันจะได้ตัวเลขใกล้กัน" },
+    zh: { match: ["embedding 模型"], def: "把一段文字变成一串数字的模型。意思相近的文字，得到的数字也相近。" },
+  },
+  {
+    id: "bm25", at: "08-retrieval", name: { en: "BM25", th: "BM25", zh: "BM25" },
+    en: { match: ["BM25"], def: "The standard formula for keyword search. It rewards rare words and marks down long texts." },
+    th: { match: ["BM25"], def: "สูตรมาตรฐานของการค้นด้วยคำ ให้น้ำหนักกับคำที่หายาก และหักคะแนนข้อความที่ยาว" },
+    zh: { match: ["BM25"], def: "关键词搜索的标准公式。少见的词加分更多，太长的文本会被扣分。" },
+  },
+  {
+    id: "recall", at: "08-retrieval", name: { en: "Recall at k", th: "Recall at k", zh: "Recall at k" },
+    en: { match: ["recall at k"], def: "How often the passage with the answer is among the k pieces that were sent." },
+    th: { match: ["recall at k"], def: "ข้อความที่มีคำตอบติดอยู่ใน k ชิ้นที่ส่งไปบ่อยแค่ไหน" },
+    zh: { match: ["recall at k"], def: "含有答案的段落有多大比例出现在送出的 k 块里。" },
+  },
 ];
