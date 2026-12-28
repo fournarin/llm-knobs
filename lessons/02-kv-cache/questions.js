@@ -121,5 +121,23 @@
         { near: 100, say: { en: "The text is short at first. Step 1 has one token, step 2 has two, and so on.", th: "ตอนแรกข้อความยังสั้น ขั้นที่ 1 มีหนึ่งตัว ขั้นที่ 2 มีสองตัว ไล่ไปเรื่อย ๆ", zh: "一开始文本很短：第 1 步 1 个 token，第 2 步 2 个，依此类推。" } },
       ],
     },
+    {
+      q: {
+        en: "With 32 KV heads a model's cache would take 64 GiB. It is built with 8 KV heads instead. How big is the cache?",
+        th: "ถ้าโมเดลมี KV head 32 ตัว cache จะใหญ่ 64 GiB แต่โมเดลนี้ทำมาให้มีแค่ 8 ตัว cache จะใหญ่เท่าไหร่",
+        zh: "如果有 32 个 KV 头，某模型的缓存要 64 GiB。它实际只有 8 个 KV 头，缓存有多大？",
+      },
+      unit: { en: "GiB", th: "GiB", zh: "GiB" },
+      answer: 16, tol: 0.1, calc: () => 64 * 8 / 32,
+      working: {
+        en: "Each KV head stores its own keys and values, so 8 instead of 32 is a quarter: 64 / 4 = 16 GiB.",
+        th: "KV head แต่ละตัวเก็บ key กับ value ของตัวเอง จาก 32 เหลือ 8 คือหนึ่งในสี่ 64 / 4 = 16 GiB",
+        zh: "每个 KV 头各存一份 key 和 value，从 32 个变成 8 个就是四分之一：64 / 4 = 16 GiB。",
+      },
+      slips: [
+        { near: 8, say: { en: "8 is the number of heads left. Work out what share of 32 that is.", th: "8 คือจำนวน head ที่เหลือ ลองคิดว่าเป็นกี่ส่วนของ 32", zh: "8 是剩下的头数，想想它占 32 的几分之几。" } },
+        { near: 32, say: { en: "That would be half. From 32 heads to 8 is a quarter.", th: "นั่นคือครึ่งหนึ่ง แต่จาก 32 เหลือ 8 คือหนึ่งในสี่", zh: "那是一半。从 32 个到 8 个是四分之一。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
