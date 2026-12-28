@@ -1112,3 +1112,13 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 /* lesson 15 */
 .scene.strips { aspect-ratio: 16 / 9; background: radial-gradient(100% 90% at 50% 20%, #10111d, #06060b 72%); }
 @media (max-width: 560px) { .scene.strips { aspect-ratio: 1 / 1; } }
+/* lesson 16 */
+.json-ask { margin: 10px 0 8px; font-size: 14px; color: var(--muted); }
+.json-ask b { color: var(--ink); font-weight: 500; }
+.json-out { min-height: 84px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--line, var(--ghost)); border-radius: 12px; background: rgba(255, 255, 255, 0.02); font: 500 14px/1.9 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.json-out span { padding: 3px 0; border-radius: 4px; cursor: pointer; }
+.json-out span:nth-child(odd) { background: rgba(255, 255, 255, 0.045); }
+.json-out span.at { background: var(--accent); color: #1a0a02; }
+.json-out span.after { opacity: 0.5; }
+.json-out span.end { padding: 3px 6px; color: var(--faint); font-size: 12px; }
+.json-out span.end.at { color: #1a0a02; }
