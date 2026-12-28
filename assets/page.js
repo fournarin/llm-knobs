@@ -472,6 +472,35 @@
   window.addEventListener("scroll", hideTip, { passive: true });
   document.addEventListener("DOMContentLoaded", linkTerms);
 
+  // ------------------------------------------------------------ knobs
+  // Wires the controls of a bench to its state, once for sliders, dropdowns and button groups.
+  //   const show = Knobs.bind(st, DEF, { size: { get: sizeOf, out: (v) => fmt(sizeOf(v)) }, mode: {}, ... }, draw)
+  // Each name is both the element's id and the key in st. "out" writes the value next to a slider's
+  // label, "options" fills a dropdown. The bench's reset button, language and window size are handled too.
+  window.Knobs = {
+    bind(st, def, map, draw) {
+      const parts = Object.keys(map).map((key) => {
+        const el = $("#" + key), m = map[key], out = $("#" + key + "Out"), num = typeof def[key] === "number";
+        const set = (v) => { st[key] = num ? +v : v; tell(); draw(); };
+        const tell = () => { if (out) out.textContent = m.out ? m.out(st[key]) : st[key]; };
+        const names = () => { if (m.options) m.options.forEach((o, i) => { el.options[i].textContent = t(o); }); };
+        if (m.options) m.options.forEach((o) => { const op = document.createElement("option"); op.value = o.v; el.appendChild(op); });
+        const isSeg = el.classList.contains("seg");
+        if (isSeg) seg(el, set); else el.addEventListener(m.options ? "change" : "input", () => set(el.value));
+        return () => {
+          names(); tell();
+          if (isSeg) el.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(st[key]))));
+          else el.value = st[key];
+        };
+      });
+      const show = () => { parts.forEach((p) => p()); syncSliders(); draw(); };
+      $("#benchReset").addEventListener("click", () => { Object.assign(st, def); show(); });
+      document.addEventListener("langchange", show);
+      window.addEventListener("resize", draw);
+      return show;
+    },
+  };
+
   // ------------------------------------------------------------ missions
   // A short list of "try this" goals under a bench. Each one ticks itself
   // the moment its check() passes. Progress is kept per page in localStorage.
