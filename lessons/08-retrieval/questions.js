@@ -82,5 +82,27 @@
         { near: 40, say: { en: "4 of 10 is precision: how much of what came back was useful.", th: "4 จาก 10 คือ precision หรือสัดส่วนของผลลัพธ์ที่มีประโยชน์", zh: "10 条中的 4 条是精确率：返回的结果里有多少有用。" } },
       ],
     },
+    {
+      q: {
+        en: "Customers paste part numbers like KX-4471-B, and the search by meaning keeps returning KX-4417-B. What do you do first?",
+        th: "ลูกค้าวางรหัสชิ้นส่วนอย่าง KX-4471-B แต่การค้นด้วยความหมายคืน KX-4417-B มาตลอด คุณจะทำอะไรก่อน",
+        zh: "客户会粘贴 KX-4471-B 这样的零件号，但按含义搜索总是返回 KX-4417-B。你先做什么？",
+      },
+      options: [
+        {
+          text: { en: "Send more chunks to the model", th: "ส่งชิ้นให้โมเดลมากขึ้น", zh: "给模型发送更多块" },
+          why: { en: "The right page may slip in, along with more wrong part numbers for the model to mix up.", th: "หน้าที่ถูกอาจติดมาด้วย แต่ก็พ่วงรหัสผิดมาให้โมเดลสับสนมากขึ้น", zh: "正确的那页也许会混进来，但错误的零件号也更多，更容易弄混。" },
+        },
+        {
+          text: { en: "Add word search next to it", th: "เพิ่มการค้นด้วยคำควบคู่กัน", zh: "在旁边加上关键词搜索" },
+          why: { en: "To a meaning search the two codes look nearly alike. A word search only matches the exact one.", th: "สำหรับการค้นด้วยความหมาย สองรหัสนี้แทบเหมือนกัน แต่การค้นด้วยคำจะตรงแค่ตัวที่พิมพ์มา", zh: "在按含义的搜索看来，两个编号几乎一样；关键词搜索只匹配一模一样的。" },
+          ok: true,
+        },
+        {
+          text: { en: "Make the chunks bigger", th: "ทำชิ้นให้ใหญ่ขึ้น", zh: "把块切大" },
+          why: { en: "A bigger chunk hides the code among even more other text.", th: "ชิ้นใหญ่ขึ้นยิ่งทำให้รหัสจมหายไปในข้อความอื่น", zh: "块越大，编号越容易淹没在其他文字里。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
