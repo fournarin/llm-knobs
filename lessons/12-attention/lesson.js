@@ -9,7 +9,7 @@
   const DEF = { end: "tired", word: "10", head: "who", scale: 40, mask: "on" };
   const st = Object.assign({}, DEF);
   let now = null;
-
+  const a3d = window.Arcs3D && $("#arcs3d") ? Arcs3D.create($("#arcs3d")) : null;
   const scaleOf = (v) => Math.round(0.25 * Math.pow(16, v / 50) * 100) / 100 / 2.3;      // middle of the slider is close to 1
   const pct = (x) => (x * 100).toFixed(x > 0 && x < 0.0995 ? 1 : 0) + "%";
   const sentence = () => WORDS.concat(st.end);
@@ -43,7 +43,7 @@
       return b;
     }));
     drawScores(words, raw.map((x) => x * scale), w);
-
+    if (a3d) a3d.update({ words, at, w });
   }
 
   function note() {
