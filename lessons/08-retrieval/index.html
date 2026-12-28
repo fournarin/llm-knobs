@@ -164,6 +164,44 @@
   <span lang="zh"><b class="lead">搜索总会返回点什么。</b>问普吉有没有门店，排第一的块得分超过 0.9，可页面里根本没提过。要告诉模型只根据资料回答，资料没有就直说。测试集里也要留几个没有答案的问题。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">A whole hybrid search in one screen. Words fail on the first question, meaning fails on the second, and the two together get both.</span><span lang="th">การค้นแบบผสมทั้งระบบในหน้าจอเดียว ค้นด้วยคำพลาดข้อแรก ค้นด้วยความหมายพลาดข้อสอง พอใช้ด้วยกันก็ถูกทั้งสองข้อ</span><span lang="zh">一屏代码写完整个混合搜索。按词搜错了第一题，按意思搜错了第二题，合起来两题都对。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+notes = {                      <i># text: how much it is about (paying, faults, time)</i>
+    "The money goes to the card you paid with.": (0.98, 0.05, 0.20),
+    "Error E-24 means the left side lost its connection.": (0.03, 0.96, 0.05),
+    "Error E-42 means the battery is too hot.": (0.03, 0.96, 0.05),
+    "Bangkok takes 1 day, other provinces 3.": (0.05, 0.02, 0.98),
+}
+
+def words(text): return {w.strip(".,?").lower() for w in text.split()}
+def cosine(a, b): return sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))
+
+def places(scores):            <i># best first, leaving out zeros</i>
+    return [n for n in sorted(scores, key=scores.get, reverse=True) if scores[n] &gt; 0]
+
+def search(question, meaning):
+    by_words = places({n: len(words(question) &amp; words(n)) for n in notes})
+    by_meaning = places({n: cosine(meaning, v) for n, v in notes.items()})
+    both = {n: sum(1 / (61 + r.index(n)) for r in (by_words, by_meaning) if n in r) for n in notes}
+    return (by_words or ["nothing"])[0], by_meaning[0], places(both)[0]
+
+for question, meaning in [("How do I get a refund?", (0.98, 0.08, 0.22)), ("What does E-42 mean?", (0.03, 0.96, 0.05))]:
+    for how, best in zip(("words  ", "meaning", "both   "), search(question, meaning)):
+        print(how, best)</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">words   nothing
+meaning The money goes to the card you paid with.
+both    The money goes to the card you paid with.
+words   Error E-42 means the battery is too hot.
+meaning Error E-24 means the left side lost its connection.
+both    Error E-42 means the battery is too hot.</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Lewis et al. <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.</em> 2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a> <span lang="en">(where the name RAG comes from)</span><span lang="th">(ที่มาของชื่อ RAG)</span><span lang="zh">（RAG 这个名字的出处）</span></li>
