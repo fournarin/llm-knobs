@@ -70,3 +70,8 @@ test("quantization answers", () => {
 test("mixture of experts answers", () => {
   assert.equal(LK.capacityFor(64, 2, 16, 1.25), Q.moe[1].answer);
 });
+
+test("RoPE answers", () => {
+  close((2 * Math.PI) / 0.01, Q.rope[1].answer, 1);
+  close(LK.ropeScore(20, 10000, 128), LK.dot(LK.ropeRotate(Array(128).fill(1), 5120, 10000), LK.ropeRotate(Array(128).fill(1), 5100, 10000)) / 128, 1e-9);
+});
