@@ -80,5 +80,23 @@
         { near: 8, say: { en: "That counts one side only.", th: "นี่นับแค่ฝั่งเดียว", zh: "这只数了一边。" } },
       ],
     },
+    {
+      q: {
+        en: "A group is stored in 4 bits and its biggest weight is 0.7. How far apart are the values it can store?",
+        th: "กลุ่มหนึ่งเก็บด้วย 4 bit weight ที่ใหญ่ที่สุดคือ 0.7 ค่าที่เก็บได้ห่างกันเท่าไหร่",
+        zh: "一组权重用 4 位存储，最大的是 0.7。它能存的数值之间相差多少？",
+      },
+      unit: { en: "per step", th: "ต่อขั้น", zh: "每步" },
+      answer: 0.1, tol: 0.002, calc: () => 0.7 / (2 ** 3 - 1),
+      working: {
+        en: "There are 7 steps from zero to the biggest weight, so 0.7 / 7 = 0.1.",
+        th: "จากศูนย์ไปถึงตัวใหญ่สุดมี 7 ขั้น 0.7 / 7 = 0.1",
+        zh: "从零到最大的权重有 7 步，所以是 0.7 / 7 = 0.1。",
+      },
+      slips: [
+        { near: 0.045, tol: 0.004, say: { en: "Only 7 of the values lie between zero and 0.7. The rest are on the negative side.", th: "ระหว่างศูนย์ถึง 0.7 มีแค่ 7 ขั้น ที่เหลืออยู่ฝั่งลบ", zh: "零到 0.7 之间只有 7 步，其余的在负数那边。" } },
+        { near: 0.0875, tol: 0.002, say: { en: "4 bits give 7 steps above zero, not 8.", th: "4 bit มีฝั่งบวก 7 ขั้น ไม่ใช่ 8", zh: "4 位在零以上是 7 步，不是 8 步。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
