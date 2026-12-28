@@ -142,6 +142,43 @@
   <span lang="zh"><b class="lead">数字母。</b>问“strawberry”里有几个 r，模型得靠记忆知道“straw”和“berry”这些块怎么拼。它看不到字母，字母在它开始之前就没了。<b class="lead">数字。</b>“12345”可能被切成“123”和“45”，相加时数位对不齐。<b class="lead">多余的空格。</b>“ Paris”和“Paris”是不同的块，所以以空格结尾的提示，可能让下一个词变差。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">The whole method fits in twenty lines. It learns from one sentence and prints the pieces it made.</span><span lang="th">ทั้งวิธีอยู่ใน 20 บรรทัด เรียนจากประโยคเดียวแล้วพิมพ์ชิ้นที่ได้ออกมา</span><span lang="zh">整个方法二十行就够：从一句话里学习，再打印出得到的碎片。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">from collections import Counter
+
+def join(pieces, pair):
+    out, i = [], 0
+    while i &lt; len(pieces):
+        if tuple(pieces[i:i + 2]) == pair:
+            out.append(pieces[i] + pieces[i + 1]); i += 2
+        else:
+            out.append(pieces[i]); i += 1
+    return out
+
+text = "the cat and the hat and the other cat"
+pieces = list(text)
+print(len(pieces), "pieces")
+for _ in range(8):
+    pair, seen = Counter(zip(pieces, pieces[1:])).most_common(1)[0]
+    pieces = join(pieces, pair)
+    print(f"join {pair[0]!r} + {pair[1]!r} (seen {seen} times), now {len(pieces)} pieces")
+print(pieces)</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">37 pieces
+join 't' + 'h' (seen 4 times), now 33 pieces
+join 'th' + 'e' (seen 4 times), now 29 pieces
+join 'the' + ' ' (seen 3 times), now 26 pieces
+join 'a' + 't' (seen 3 times), now 23 pieces
+join 'c' + 'at' (seen 2 times), now 21 pieces
+join ' ' + 'a' (seen 2 times), now 19 pieces
+join ' a' + 'n' (seen 2 times), now 17 pieces
+join ' an' + 'd' (seen 2 times), now 15 pieces
+['the ', 'cat', ' and', ' ', 'the ', 'h', 'at', ' and', ' ', 'the ', 'o', 'the', 'r', ' ', 'cat']</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Sennrich, Haddow, Birch. <i>Neural Machine Translation of Rare Words with Subword Units.</i> ACL 2016. <a href="https://arxiv.org/abs/1508.07909">arXiv:1508.07909</a> <span lang="en">(byte-pair encoding for text)</span><span lang="th">(การใช้ byte-pair encoding กับข้อความ)</span><span lang="zh">（把字节对编码用于文本）</span></li>
