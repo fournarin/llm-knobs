@@ -164,5 +164,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model trained on 4,096 tokens gets a prompt of 8,000, and there is plenty of memory. Why does it lose the thread?",
+        th: "โมเดลที่เทรนมาด้วย 4,096 token ได้พรอมต์ยาว 8,000 และ memory ก็เหลือเฟือ ทำไมมันยังหลุดประเด็น",
+        zh: "模型用 4,096 个 token 训练，现在收到 8,000 个 token 的提示，显存也够。为什么它会乱？",
+      },
+      options: [
+        {
+          text: { en: "The position numbers get too big to store", th: "เลขตำแหน่งใหญ่เกินกว่าจะเก็บได้", zh: "位置数字太大，存不下" },
+          why: { en: "8,000 is a small number for a computer, and a turn always lands somewhere on the circle.", th: "8,000 เป็นเลขเล็กมากสำหรับคอมพิวเตอร์ และหมุนยังไงก็อยู่บนวงกลม", zh: "8,000 对计算机来说很小，而且怎么转都在圆上。" },
+        },
+        {
+          text: { en: "The slow pairs reach angles it never saw in training", th: "คู่ที่หมุนช้าไปถึงมุมที่ไม่เคยเห็นตอนเทรน", zh: "慢的数对转到了训练时没见过的角度" },
+          why: { en: "They hadn't finished a turn by 4,096. Past that, the model reads angles it has no experience with.", th: "ตอน 4,096 คู่พวกนี้ยังหมุนไม่ครบรอบ เลยไปกว่านั้นโมเดลต้องอ่านมุมที่ไม่เคยเจอ", zh: "到 4,096 时它们还没转完一圈，再往后就是模型从没读过的角度。" },
+          ok: true,
+        },
+        {
+          text: { en: "It starts forgetting the first tokens to make room", th: "มันเริ่มลืม token แรก ๆ เพื่อให้มีที่ว่าง", zh: "它开始忘掉最前面的 token 来腾地方" },
+          why: { en: "Nothing is dropped. Every token is still there. It is the distances that can't be read well.", th: "ไม่มีอะไรถูกทิ้ง ทุก token ยังอยู่ครบ แค่อ่านระยะห่างได้ไม่ดี", zh: "什么都没丢，token 都还在，只是距离读不准了。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
