@@ -84,5 +84,23 @@
         { near: 225, say: { en: "That is the query's new position. The key moves as well.", th: "นั่นคือตำแหน่งใหม่ของ query แต่ key ก็ขยับด้วย", zh: "那是 query 的新位置，key 也跟着变了。" } },
       ],
     },
+    {
+      q: {
+        en: "Each head works with vectors of 128 numbers. RoPE turns the numbers two at a time. How many dials does a head have?",
+        th: "แต่ละ head ใช้เวกเตอร์ยาว 128 ตัวเลข RoPE หมุนทีละสองตัวเลข head หนึ่งมีหน้าปัดกี่อัน",
+        zh: "每个头使用 128 个数的向量，RoPE 每次转两个数。一个头有多少个表盘？",
+      },
+      unit: { en: "dials", th: "อัน", zh: "个" },
+      answer: 64, tol: 0, calc: () => 128 / 2,
+      working: {
+        en: "Two numbers make one point on a dial, so 128 / 2 = 64. Each turns at its own speed.",
+        th: "สองตัวเลขคือหนึ่งจุดบนหน้าปัด 128 / 2 = 64 แต่ละอันหมุนเร็วไม่เท่ากัน",
+        zh: "两个数构成表盘上的一个点，所以 128 / 2 = 64，每个转速不同。",
+      },
+      slips: [
+        { near: 128, say: { en: "One number alone can't be turned. It takes two to make a direction.", th: "ตัวเลขเดียวหมุนไม่ได้ ต้องมีสองตัวถึงจะมีทิศ", zh: "一个数没法旋转，两个数才有方向。" } },
+        { near: 32, say: { en: "32 is a usual number of heads in a layer. Here you split one head's 128 numbers into twos.", th: "32 คือจำนวน head ที่พบบ่อยใน layer แต่โจทย์ให้แบ่ง 128 ตัวเลขของ head เดียวเป็นคู่", zh: "32 是一层里常见的头数。这里要把一个头的 128 个数两两分组。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
