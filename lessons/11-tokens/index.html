@@ -202,6 +202,10 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
   <summary><span lang="en">Can you give a finished model a better tokenizer?</span><span lang="th">เปลี่ยน tokenizer ให้โมเดลที่เทรนเสร็จแล้วได้ไหม</span><span lang="zh">能给训练好的模型换一个更好的 tokenizer 吗？</span></summary>
   <p><span lang="en">Not by swapping the file: every number would suddenly mean another piece. You can add pieces, give them starting weights such as the average of their old parts, and train further on text that uses them. People do this for languages the original handled badly.</span><span lang="th">เปลี่ยนแค่ไฟล์ไม่ได้ เพราะตัวเลขทุกตัวจะหมายถึงชิ้นอื่นทันที แต่เพิ่มชิ้นใหม่ได้ โดยตั้ง weight เริ่มต้นเช่นค่าเฉลี่ยของชิ้นย่อยเดิม แล้วเทรนต่อด้วยข้อความที่ใช้ชิ้นเหล่านั้น มีคนทำแบบนี้กับภาษาที่ของเดิมจัดการได้ไม่ดี</span><span lang="zh">不能只换文件：所有数字会突然对应别的块。可以增加新块，用旧碎片权重的平均值等作为初始值，再用包含它们的文本继续训练。对原模型处理不好的语言，有人就是这么做的。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Two providers charge the same price per token. Do they cost the same?</span><span lang="th">ผู้ให้บริการสองเจ้าคิดราคาต่อ token เท่ากัน แปลว่าค่าใช้จ่ายเท่ากันไหม</span><span lang="zh">两家服务商每 token 价格相同，费用就一样吗？</span></summary>
+  <p><span lang="en">Only if they cut your text into the same number of tokens, and they usually don't. The gap can be large for Thai, for code or for long numbers. Compare the price of the same hundred real requests, output included, not the price on the list.</span><span lang="th">เท่ากันก็ต่อเมื่อตัดข้อความของคุณได้จำนวน token เท่ากัน ซึ่งปกติไม่เท่า ถ้าเป็นภาษาไทย โค้ด หรือตัวเลขยาว ๆ อาจต่างกันมาก ให้เทียบราคาจากคำขอจริงชุดเดียวกันสักร้อยรายการ รวมส่วนที่ตอบด้วย ไม่ใช่เทียบจากป้ายราคา</span><span lang="zh">只有把你的文本切成同样多的 token 时才一样，而通常并不是。泰语、代码或长数字的差距可能很大。用同样一百条真实请求比较总价，包括输出，而不是看价目表。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
