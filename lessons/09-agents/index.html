@@ -198,6 +198,29 @@ for steps in (10, 20, 40):
 40 steps: 1,797,000 tokens</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Each step works 90% of the time and a job has 15 steps. How many tries per step do you need so that 95% of the jobs finish?</span><span lang="th">แต่ละขั้นสำเร็จ 90% และงานมี 15 ขั้น ต้องให้ลองกี่ครั้งต่อขั้นงานถึงจะเสร็จ 95%</span><span lang="zh">每一步成功率 90%，任务有 15 步。每步允许试几次，才能让 95% 的任务完成？</span></summary>
+  <p><span lang="en">A step fails only when every try fails. Raise the number of tries until the whole chain passes 95%.</span><span lang="th">ขั้นหนึ่งล้มเหลวก็ต่อเมื่อลองแล้วพลาดทุกครั้ง เพิ่มจำนวนครั้งจนทั้งงานเกิน 95%</span><span lang="zh">只有每次都失败，这一步才算失败。不断增加次数，直到整条链超过 95%。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def finishes(per_step, steps, tries):
+    return (1 - (1 - per_step) ** tries) ** steps
+
+tries = 1
+while finishes(0.90, 15, tries) &lt; 0.95:
+    print(f"{tries} tries: {finishes(0.90, 15, tries):.0%}")
+    tries += 1
+print(f"{tries} tries: {finishes(0.90, 15, tries):.0%}, enough")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">1 tries: 21%
+2 tries: 86%
+3 tries: 99%, enough</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="agents"></div>
