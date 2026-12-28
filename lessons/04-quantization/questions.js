@@ -62,5 +62,23 @@
         { near: 6, tol: 0.1, say: { en: "32 / 16 is upside down. Each weight pays 16 / 32 of a bit extra.", th: "32 / 16 กลับหัวกัน แต่ละตัวจ่ายเพิ่ม 16 / 32 bit", zh: "32 / 16 除反了，每个权重多付的是 16 / 32 位。" } },
       ],
     },
+    {
+      q: {
+        en: "Weights are stored in 4 bits, with the same values on both sides of zero. How many different values can one weight take?",
+        th: "เก็บ weight ด้วย 4 bit โดยให้ฝั่งบวกกับฝั่งลบมีค่าเท่ากัน weight หนึ่งตัวเป็นได้กี่ค่า",
+        zh: "用 4 位存权重，零的两边取值对称。一个权重能取多少种值？",
+      },
+      unit: { en: "values", th: "ค่า", zh: "种" },
+      answer: 15, tol: 0, calc: () => 2 * (2 ** 3 - 1) + 1,
+      working: {
+        en: "4 bits make 16 patterns. Seven below zero, seven above and zero itself use 15 of them, and one is left out to keep both sides equal.",
+        th: "4 bit สร้างได้ 16 แบบ ฝั่งลบ 7 ฝั่งบวก 7 และศูนย์ รวมใช้ 15 อีกแบบถูกเว้นไว้เพื่อให้สองฝั่งเท่ากัน",
+        zh: "4 位有 16 种组合。零以下 7 个、零以上 7 个，加上零本身用掉 15 种，剩一种不用，好让两边对称。",
+      },
+      slips: [
+        { near: 16, say: { en: "Almost. With 16 values the two sides of zero can't be equal, so this scheme leaves one unused.", th: "เกือบแล้ว ถ้าใช้ครบ 16 ค่า สองฝั่งของศูนย์จะไม่เท่ากัน วิธีนี้จึงเว้นไว้หนึ่งค่า", zh: "差一点。用满 16 种，零的两边就没法对称，所以这种做法空出一种。" } },
+        { near: 8, say: { en: "That counts one side only.", th: "นี่นับแค่ฝั่งเดียว", zh: "这只数了一边。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
