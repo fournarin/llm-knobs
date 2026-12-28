@@ -366,4 +366,10 @@ window.GLOSSARY = [
     th: { match: ["HNSW"], def: "index แบบกราฟที่ใช้กันแพร่หลาย จุดเชื่อมกับเพื่อนบ้าน และมีชั้นบนที่เส้นเชื่อมยาวสำหรับก้าวแรก ๆ" },
     zh: { match: ["HNSW"], def: "一种常用的图索引。点与邻居相连，上面几层是长连接，用于开头的大步。" },
   },
+  {
+    id: "rank", at: "15-lora", name: { en: "Rank", th: "Rank", zh: "秩（rank）" },
+    en: { match: ["rank"], def: "How many separate patterns a table of numbers is built from. In LoRA it is the width of the two strips." },
+    th: { match: ["rank"], def: "จำนวนลวดลายที่ประกอบกันเป็นตารางตัวเลข ใน LoRA คือความกว้างของแถบสองแถบ" },
+    zh: { match: ["秩"], def: "一张数表由多少个独立图案组成。在 LoRA 里就是两条细带的宽度。" },
+  },
 ];
