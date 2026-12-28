@@ -75,3 +75,8 @@ test("RoPE answers", () => {
   close((2 * Math.PI) / 0.01, Q.rope[1].answer, 1);
   close(LK.ropeScore(20, 10000, 128), LK.dot(LK.ropeRotate(Array(128).fill(1), 5120, 10000), LK.ropeRotate(Array(128).fill(1), 5100, 10000)) / 128, 1e-9);
 });
+
+test("prompt caching answers", () => {
+  const r = LK.cacheRun({ tools: 0, sys: 0, doc: 10000, turn: 0, n: 5, change: "end", gap: 1, life: 5, write: 1.25, read: 0.1, min: 1024 });
+  close(r.cost, Q["prompt-caching"][0].answer, 1e-6);
+});
