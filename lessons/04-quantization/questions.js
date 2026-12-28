@@ -138,5 +138,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model has 13 billion weights. You go from 16 bits each to 4, ignoring the scales. How many GB do you save?",
+        th: "โมเดลมี weight 13 พันล้านตัว เปลี่ยนจากตัวละ 16 bit เป็น 4 bit โดยไม่นับ scale ประหยัดไปกี่ GB",
+        zh: "一个模型有 130 亿个权重，从每个 16 位改成 4 位，不算缩放系数，能省多少 GB？",
+      },
+      unit: { en: "GB", th: "GB", zh: "GB" },
+      answer: 19.5, tol: 0.1, calc: () => 13 * 16 / 8 - 13 * 4 / 8,
+      working: {
+        en: "16 bits is 2 bytes: 26 GB. 4 bits is half a byte: 6.5 GB. The difference is 19.5 GB.",
+        th: "16 bit คือ 2 ไบต์ ได้ 26 GB ส่วน 4 bit คือครึ่งไบต์ ได้ 6.5 GB ต่างกัน 19.5 GB",
+        zh: "16 位是 2 字节，共 26 GB；4 位是半个字节，共 6.5 GB。相差 19.5 GB。",
+      },
+      slips: [
+        { near: 6.5, say: { en: "That is the size afterwards. The question asks for the difference.", th: "นั่นคือขนาดหลังเปลี่ยน แต่โจทย์ถามส่วนต่าง", zh: "那是改完之后的大小，题目问的是差额。" } },
+        { near: 26, say: { en: "That is the size before.", th: "นั่นคือขนาดก่อนเปลี่ยน", zh: "那是改之前的大小。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
