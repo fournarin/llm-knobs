@@ -64,5 +64,22 @@
         { near: 2, tol: 0.02, say: { en: "Close. 2 is what you would get with endless drafts. Three drafts give slightly less.", th: "ใกล้แล้ว 2 คือค่าที่ได้ถ้าร่างไม่จำกัด ร่างแค่สามตัวได้น้อยกว่านิดหน่อย", zh: "很接近。2 是无限起草时的结果，只起草三个会略少一点。" } },
       ],
     },
+    {
+      q: {
+        en: "The small model drafts 4 tokens and the big model accepts all of them. How many tokens does that round give?",
+        th: "โมเดลเล็กร่าง 4 token แล้วโมเดลใหญ่รับหมด รอบนั้นได้กี่ token",
+        zh: "小模型起草 4 个 token，大模型全部接受。这一轮得到几个 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 5, tol: 0, calc: () => 4 + 1,
+      working: {
+        en: "The check of the 4th draft also predicts what comes after it, so one more token is free: 4 + 1 = 5.",
+        th: "ตอนตรวจตัวที่ 4 โมเดลใหญ่ทายตัวถัดไปให้ด้วยแล้ว จึงได้แถมอีกหนึ่ง 4 + 1 = 5",
+        zh: "检查第 4 个草稿时，大模型顺便预测了后面那个，所以白得一个：4 + 1 = 5。",
+      },
+      slips: [
+        { near: 4, say: { en: "You also get the token the big model predicted right after the last draft.", th: "ยังมีตัวที่โมเดลใหญ่ทายต่อจากตัวร่างสุดท้ายให้อีกหนึ่ง", zh: "还有大模型在最后一个草稿之后预测的那一个。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
