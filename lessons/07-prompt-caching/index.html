@@ -244,6 +244,10 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
   <summary><span lang="en">When would you not bother with prompt caching?</span><span lang="th">เมื่อไรที่ไม่ต้องใช้ prompt caching</span><span lang="zh">什么时候不值得用提示缓存？</span></summary>
   <p><span lang="en">When prompts are short, when each one is different from the first line, or when requests with the same start are hours apart. Where writing costs extra, you would even pay more. Batch jobs that run each document once are the typical case: nothing comes back to read what was written.</span><span lang="th">เมื่อพรอมต์สั้น เมื่อแต่ละอันต่างกันตั้งแต่บรรทัดแรก หรือเมื่อคำขอที่ขึ้นต้นเหมือนกันห่างกันเป็นชั่วโมง ถ้าเจ้าที่ใช้คิดค่าเขียนเพิ่มก็จะจ่ายแพงขึ้นด้วยซ้ำ ตัวอย่างชัด ๆ คืองานที่ประมวลผลเอกสารแต่ละฉบับครั้งเดียว เพราะไม่มีใครกลับมาอ่านสิ่งที่เขียนไว้</span><span lang="zh">提示很短、每个提示从第一行就不同，或开头相同的请求相隔几个小时的时候。写入要加价的话，反而更贵。典型例子是每份文档只处理一次的批量任务：写进去的内容没人再来读。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Your prompt is long and expensive. Do you shorten it or cache it?</span><span lang="th">พรอมต์ยาวและแพง จะทำให้สั้นลงหรือแคชไว้</span><span lang="zh">提示又长又贵，是缩短它还是缓存它？</span></summary>
+  <p><span lang="en">Cut what the model doesn't need first: that also helps speed, room in the window and often quality. Then cache what is left and repeats. Trimming a different bit for every user is the trap, because the prompts stop sharing a start. A slightly longer prompt that is the same for everyone can be the cheaper one.</span><span lang="th">ตัดสิ่งที่โมเดลไม่ต้องใช้ก่อน เพราะช่วยทั้งความเร็ว ที่ว่างในหน้าต่าง และหลายครั้งช่วยเรื่องคุณภาพ แล้วค่อยแคชส่วนที่เหลือที่ใช้ซ้ำ กับดักคือการตัดไม่เหมือนกันสำหรับผู้ใช้แต่ละคน เพราะพรอมต์จะไม่ขึ้นต้นเหมือนกันอีก พรอมต์ที่ยาวกว่านิดแต่เหมือนกันทุกคนอาจถูกกว่า</span><span lang="zh">先删掉模型用不到的内容：这对速度、窗口空间都有好处，往往也提升质量。再缓存剩下的、会重复的部分。陷阱是给每个用户删不同的内容，提示的开头就不再相同。稍长一点但人人一样的提示，可能反而更便宜。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
