@@ -960,3 +960,8 @@ main > .quiz { max-width: 720px; margin: 18px auto 44px 0; }
 .snippet samp { padding-top: 6px; color: var(--ink-2); }
 .snippet .btn { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 0 12px; background: #1b1b24; }
 @media (max-width: 560px) { .snippet pre, .snippet samp { font-size: 12px; padding-left: 14px; padding-right: 14px; } .snippet pre { padding-top: 54px; } .snippet figcaption { padding-left: 14px; } }
+/* a link to each section, shown when you point at its heading */
+.anchor { margin-left: 10px; text-decoration: none; color: var(--muted); font-weight: 400; opacity: 0; transition: opacity .15s; }
+.anchor::before { content: "#"; }
+:is(h2, h3):hover > .anchor, .anchor:focus-visible { opacity: 1; }
+@media (hover: none) { .anchor { display: none; } }

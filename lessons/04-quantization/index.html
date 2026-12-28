@@ -112,31 +112,31 @@
   </div>
 </section>
 
-<h2><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
+<h2 id="what-each-knob-does"><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
 <div class="analogy">
   <span lang="en"><b>Same as a photo saved with fewer colours.</b> With 65,000 shades the sky looks smooth. With 16 shades you get visible bands, and if one pixel is blinding white, all 16 shades get spread out to reach it and the rest of the sky turns flat. Weights behave the same way.</span>
   <span lang="th"><b>เหมือนเซฟรูปด้วยสีที่น้อยลง</b> ถ้ามี 65,000 เฉด ท้องฟ้าจะดูเนียน ถ้ามีแค่ 16 เฉด จะเห็นเป็นแถบ ๆ และถ้ามีจุดหนึ่งที่ขาวจ้ามาก เฉดทั้ง 16 ต้องกางออกไปให้ถึงจุดนั้น ส่วนที่เหลือของท้องฟ้าเลยกลายเป็นสีเรียบ ๆ weight ก็เป็นแบบเดียวกัน</span><span lang="zh"><b>就像用更少的颜色保存一张照片。</b>有 65,000 种色阶时天空很平滑；只有 16 种时会出现色带。如果有一个像素亮得刺眼，这 16 种色阶都得拉开去够到它，天空其余部分就变成一片平的。权重也是一样。</span>
 </div>
 
-<h3><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span></h3>
+<h3 id="bits-per-weight"><span lang="en">bits per weight</span><span lang="th">จำนวน bit ต่อ weight</span><span lang="zh">每个权重的位数</span></h3>
 <p>
   <span lang="en"><b class="lead">Fewer bits, fewer values to choose from.</b> With <code>b</code> bits a weight can only be one of about <code>2^b</code> values, evenly spaced. Every weight is rounded to the nearest one. 8 bits gives 255 values and the error is under 1%. 4 bits gives 15 values and the error is about 12% in this sample. Each bit you remove roughly halves the number of values, so the error roughly doubles.</span>
   <span lang="th"><b class="lead">bit น้อยลง ค่าที่เลือกได้ก็น้อยลง</b> ถ้าใช้ <code>b</code> bit weight จะเป็นได้แค่ประมาณ <code>2^b</code> ค่าที่ห่างเท่า ๆ กัน แต่ละตัวถูกปัดไปหาค่าที่ใกล้ที่สุด 8 bit มี 255 ค่า คลาดเคลื่อนไม่ถึง 1% 4 bit มี 15 ค่า คลาดเคลื่อนประมาณ 12% ในตัวอย่างนี้ ทุก bit ที่ตัดออก จำนวนค่าที่เลือกได้จะลดลงราวครึ่งหนึ่ง ความคลาดเคลื่อนจึงเพิ่มประมาณเท่าตัว</span><span lang="zh"><b class="lead">位数越少，能选的值越少。</b>用 <code>b</code> 位时，一个权重只能是大约 <code>2^b</code> 个等间距的值之一，每个权重都被舍入到最近的那个。8 位有 255 个值，误差不到 1%；4 位只有 15 个值，在这个样本里误差约 12%。每少一位，可选的值大约减半，误差大约翻倍。</span>
 </p>
 
-<h3><span lang="en">one scale per group</span><span lang="th">scale หนึ่งตัวต่อหนึ่งกลุ่ม</span><span lang="zh">每组一个缩放系数</span></h3>
+<h3 id="one-scale-per-group"><span lang="en">one scale per group</span><span lang="th">scale หนึ่งตัวต่อหนึ่งกลุ่ม</span><span lang="zh">每组一个缩放系数</span></h3>
 <p>
   <span lang="en"><b class="lead">Let each small group pick its own ruler.</b> The steps are spread so the biggest weight in the group just fits: <code>scale = max|w| / (2^(b−1) − 1)</code>. One big weight therefore makes the steps wide for everyone who shares its scale. Giving each group of 16, 32 or 64 weights its own scale keeps that damage inside one group. It costs a little memory: one 16-bit scale per group, so groups of 32 add half a bit to every weight, and even "all 128" adds 16/128 of a bit.</span>
   <span lang="th"><b class="lead">ให้แต่ละกลุ่มเล็ก ๆ มีไม้บรรทัดของตัวเอง</b> ช่วงห่างของขั้นจะถูกขยายให้ weight ที่ใหญ่ที่สุดในกลุ่มพอดี คือ <code>scale = max|w| / (2^(b−1) − 1)</code> weight ใหญ่ตัวเดียวจึงทำให้ขั้นกว้างขึ้นสำหรับทุกตัวที่ใช้ scale ร่วมกับมัน ถ้าให้กลุ่มละ 16, 32 หรือ 64 ตัวมี scale ของตัวเอง ความเสียหายก็อยู่แค่ในกลุ่มนั้น แลกกับ memory นิดหน่อย คือ scale 16 bit หนึ่งตัวต่อกลุ่ม ถ้ากลุ่มละ 32 ตัว ทุก weight จะเพิ่มอีกครึ่ง bit</span><span lang="zh"><b class="lead">让每个小组用自己的尺子。</b>档位会拉开到刚好装下组里最大的权重：<code>scale = max|w| / (2^(b−1) − 1)</code>。所以一个大权重会让共用这个缩放系数的所有权重档位都变宽。给每 16、32 或 64 个权重各自一个缩放系数，就能把损害限制在一组之内。代价是一点显存：每组一个 16 位的缩放系数，32 个一组时每个权重多出半位。</span>
 </p>
 
-<h3><span lang="en">the outlier</span><span lang="th">ตัวที่ใหญ่ผิดปกติ (outlier)</span><span lang="zh">离群值</span></h3>
+<h3 id="the-outlier"><span lang="en">the outlier</span><span lang="th">ตัวที่ใหญ่ผิดปกติ (outlier)</span><span lang="zh">离群值</span></h3>
 <p>
   <span lang="en"><b class="lead">One huge weight can wipe out the small ones.</b> Turn it on at 4 bits with one scale for all 128 and the step size grows so much that 93 of the 128 weights round to exactly 0. Real models have this problem too. A few weights are much larger than the rest, and it is worse in the activations: Dettmers et al. found that in models above about 6.7B parameters, a handful of hidden dimensions carry huge values for most tokens (about three quarters of positions at 6.7B). Their LLM.int8() method keeps those few dimensions in 16-bit and rounds the rest to 8-bit.</span>
   <span lang="th"><b class="lead">weight ใหญ่ตัวเดียวทำให้ตัวเล็ก ๆ หายหมดได้</b> ลองเปิดที่ 4 bit แบบใช้ scale เดียวทั้ง 128 ตัว ขั้นจะกว้างจน weight 93 จาก 128 ตัวกลายเป็น 0 โมเดลจริงก็เจอปัญหานี้ มี weight ไม่กี่ตัวที่ใหญ่กว่าตัวอื่นมาก และที่เจอบ่อยกว่าคือใน activation Dettmers และคณะพบว่าในโมเดลที่ใหญ่กว่าประมาณ 6.7B พารามิเตอร์ จะมีมิติภายในไม่กี่มิติที่มีค่าใหญ่มากใน token ส่วนใหญ่ (ราวสามในสี่ของตำแหน่งที่ขนาด 6.7B) วิธี LLM.int8() ของพวกเขาจึงเก็บมิติพวกนั้นไว้แบบ 16 bit แล้วปัดที่เหลือเป็น 8 bit</span><span lang="zh"><b class="lead">一个巨大的权重能把小权重全部抹掉。</b>在 4 位、全部 128 个共用一个缩放系数时打开它，档距变得很大，128 个权重里有 93 个被舍入成正好 0。真实模型也有这个问题。少数权重比其他的大得多，而激活里更严重：Dettmers 等人发现，参数量超过约 6.7B 的模型里，有少数几个隐藏维度在大多数 token 上都取很大的值（6.7B 时约四分之三的位置）。他们的 LLM.int8() 方法把这几个维度保留为 16 位，其余舍入到 8 位。</span>
 </p>
 
-<h2><span lang="en">How real formats deal with it</span><span lang="th">ฟอร์แมตจริงแก้ปัญหานี้ยังไง</span><span lang="zh">真实的格式怎么处理</span></h2>
+<h2 id="how-real-formats-deal-with-it"><span lang="en">How real formats deal with it</span><span lang="th">ฟอร์แมตจริงแก้ปัญหานี้ยังไง</span><span lang="zh">真实的格式怎么处理</span></h2>
 <ol class="facts">
   <li><span lang="en"><b>Small groups with their own scale.</b> The idea on this page. llama.cpp's k-quants, GPTQ and AWQ all store a scale per small block of weights.</span><span lang="th"><b>กลุ่มเล็ก ๆ ที่มี scale ของตัวเอง</b> คือไอเดียในหน้านี้ k-quants ของ llama.cpp, GPTQ และ AWQ ล้วนเก็บ scale แยกต่อบล็อก weight เล็ก ๆ</span><span lang="zh"><b>小分组，各有缩放系数。</b>就是本页的思路。llama.cpp 的 k-quants、GPTQ 和 AWQ 都为每一小块权重存一个缩放系数。</span></li>
   <li><span lang="en"><b>Round smarter, not just to the nearest value.</b> GPTQ quantizes one column at a time and nudges the weights it hasn't rounded yet to cancel out the error it just made.</span><span lang="th"><b>ปัดอย่างฉลาด ไม่ใช่แค่ปัดไปค่าที่ใกล้ที่สุด</b> GPTQ ทำทีละคอลัมน์ แล้วขยับ weight ที่ยังไม่ได้ปัดเล็กน้อย เพื่อหักล้างความคลาดเคลื่อนที่เพิ่งเกิดขึ้น</span><span lang="zh"><b>聪明地舍入，而不只是取最近值。</b>GPTQ 一次处理一列，并微调还没舍入的权重，抵消刚刚产生的误差。</span></li>
@@ -148,7 +148,7 @@
   <span lang="th">quantize แค่ weight ก็ช่วยประหยัด memory และถ้า batch เล็กก็ทำให้ decode เร็วขึ้นด้วย เพราะตอนนั้น GPU ใช้เวลาส่วนใหญ่รออ่าน weight จาก memory ถ้า quantize activation ด้วย เช่นแบบ W8A8 GPU จะใช้การคำนวณ int8 ที่เร็วกว่าได้ แต่ activation ที่มีค่าผิดปกติทำให้ยากขึ้น</span><span lang="zh">只量化权重就能省显存；batch 小的时候还能加快解码，因为这时 GPU 大部分时间在等从显存读权重。连激活也一起量化（比如 W8A8）能让 GPU 用更快的 int8 运算，但激活里的离群值让这件事更难。</span>
 </p>
 
-<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
 <p><span lang="en">Six weights, 4 bits, one shared scale. The second print shows what one outlier does to its neighbours.</span><span lang="th">weight หกตัว 4 bit ใช้ scale ร่วมกัน บรรทัดที่สองที่พิมพ์ออกมาคือผลที่ตัวใหญ่ผิดปกติหนึ่งตัวทำกับเพื่อนในกลุ่ม</span><span lang="zh">六个权重，4 位，共用一个缩放系数。第二行输出就是一个离群值对同组其他权重的影响。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">def quantize(weights, bits=4):
@@ -167,10 +167,10 @@ print(quantize(group))</pre>
 ([7, 0, 0, -1, 0, 0], [6.0, 0.0, 0.0, -0.86, 0.0, 0.0])</samp>
 </figure>
 
-<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="quantization"></div>
 
-<h3><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
 <p class="section-sub"><span lang="en">Interviewers like these because the numbers are easy to check. Work each one out first.</span><span lang="th">ผู้สัมภาษณ์ชอบถามข้อพวกนี้เพราะตัวเลขตรวจง่าย ลองคิดเองก่อนทุกข้อ</span><span lang="zh">面试官喜欢问这些，因为数字很好核对。每题先自己算一遍。</span></p>
 <div class="qa-list">
 <details class="qa">
@@ -191,7 +191,7 @@ print(quantize(group))</pre>
 </details>
 </div>
 
-<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Dettmers et al. <em>LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale.</em> NeurIPS 2022. <a href="https://arxiv.org/abs/2208.07339">arXiv:2208.07339</a></li>
   <li>Frantar et al. <em>GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers.</em> ICLR 2023. <a href="https://arxiv.org/abs/2210.17323">arXiv:2210.17323</a></li>

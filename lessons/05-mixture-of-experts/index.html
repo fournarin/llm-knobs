@@ -116,7 +116,7 @@
   </div>
 </section>
 
-<h2><span lang="en">How a token picks its experts</span><span lang="th">token เลือก expert ยังไง</span><span lang="zh">token 怎样选专家</span></h2>
+<h2 id="how-a-token-picks-its-experts"><span lang="en">How a token picks its experts</span><span lang="th">token เลือก expert ยังไง</span><span lang="zh">token 怎样选专家</span></h2>
 <div class="analogy">
   <span lang="en"><b>Think of a hospital front desk.</b> Every patient gets sent to two specialists out of eight, and only those two see them. The hospital can employ many specialists, but each visit only costs two appointments. If the desk sends everyone to the same doctor, a queue forms and some patients get turned away.</span>
   <span lang="th"><b>ลองนึกถึงเคาน์เตอร์ของโรงพยาบาล</b> ผู้ป่วยแต่ละคนถูกส่งไปหาหมอเฉพาะทาง 2 คนจาก 8 คน และมีแค่ 2 คนนั้นที่ตรวจ โรงพยาบาลจ้างหมอได้หลายคน แต่การมาแต่ละครั้งใช้แค่ 2 คิว ถ้าเคาน์เตอร์ส่งทุกคนไปหาหมอคนเดียวกัน คิวจะยาว และผู้ป่วยบางคนจะถูกปฏิเสธ</span><span lang="zh"><b>可以想象医院的分诊台。</b>每位病人被分到 8 位专科医生中的 2 位，只有这 2 位给他看病。医院可以雇很多专科医生，但每次就诊只占 2 个号。如果分诊台把所有人都送到同一位医生那里，就会排起长队，有些病人会被拒之门外。</span>
@@ -128,7 +128,7 @@
   <li><span lang="en"><b>Experts aren't topic experts.</b> The Mixtral team found no clear pattern by subject. What they did see was syntax: indentation in code, or words like <code>self</code>, tend to go to the same expert.</span><span lang="th"><b>expert ไม่ได้เชี่ยวชาญตามหัวข้อ</b> ทีม Mixtral ไม่พบรูปแบบที่ชัดเจนตามเนื้อหา สิ่งที่เห็นคือเรื่องไวยากรณ์ เช่นการย่อหน้าในโค้ด หรือคำอย่าง <code>self</code> มักไปหา expert ตัวเดิม</span><span lang="zh"><b>专家并不按主题分工。</b>Mixtral 团队没有发现按主题的明显规律，倒是看到了语法上的规律：代码里的缩进、<code>self</code> 这样的词，往往会被送到同一个专家。</span></li>
 </ol>
 
-<h2><span lang="en">Keeping the experts evenly busy</span><span lang="th">ทำให้ expert มีงานพอ ๆ กัน</span><span lang="zh">让专家的工作量保持均匀</span></h2>
+<h2 id="keeping-the-experts-evenly-busy"><span lang="en">Keeping the experts evenly busy</span><span lang="th">ทำให้ expert มีงานพอ ๆ กัน</span><span lang="zh">让专家的工作量保持均匀</span></h2>
 <p>
   <span lang="en"><b class="lead">Popular experts overflow, and overflow costs you.</b> Each expert gets a fixed number of slots per batch, its capacity: the average share times a capacity factor. A router left alone drifts toward a few favourites. Tokens that arrive after an expert is full are dropped for that expert and skip it through the residual connection, which is what the Switch Transformer does. Raising the capacity stops the drops but leaves slots empty on the quiet experts, so memory and compute go to waste. Dropping is mainly a training trade-off. Serving engines such as vLLM don't drop tokens: a busy expert just does more work, and that step gets slower.</span>
   <span lang="th"><b class="lead">expert ยอดนิยมงานล้น และงานล้นก็มีผลเสีย</b> expert แต่ละตัวมีจำนวนช่องต่อ batch ที่ตายตัว เรียกว่า capacity คือส่วนแบ่งเฉลี่ยคูณ capacity factor ถ้าปล่อย router ไว้เฉย ๆ มันจะเอนไปหา expert ตัวโปรดไม่กี่ตัว token ที่มาถึงตอน expert เต็มแล้วจะถูกทิ้งสำหรับ expert ตัวนั้น และข้ามไปทาง residual connection แบบที่ Switch Transformer ทำ ถ้าเพิ่ม capacity ก็ไม่มีอะไรถูกทิ้ง แต่ expert ที่งานน้อยจะมีช่องว่างเปล่า memory และการคำนวณก็เสียเปล่า การทิ้ง token เป็นเรื่องของตอนเทรนเป็นหลัก ตอนใช้งานจริง ระบบอย่าง vLLM ไม่ทิ้ง token แต่ให้ expert ที่งานเยอะทำงานเพิ่ม ขั้นนั้นจึงช้าลง</span><span lang="zh"><b class="lead">热门专家会溢出，溢出是有代价的。</b>每个专家每个 batch 有固定数量的位置，叫容量：平均份额乘以容量系数。放任不管的路由器会偏向少数几个“红人”。专家满了之后才到的 token 会被这个专家丢弃，通过残差连接直接跳过它，Switch Transformer 就是这么做的。提高容量可以不丢 token，但冷门专家的位置会空着，显存和算力都被浪费。丢 token 主要是训练时的取舍。vLLM 这类推理引擎不会丢 token：忙的专家多干一些活，那一步就慢一点。</span>
@@ -138,13 +138,13 @@
   <span lang="th">โมเดลจึงต้องดัน router ให้กระจายงาน Switch Transformer และอีกหลายโมเดลหลังจากนั้นเพิ่ม loss เล็ก ๆ ที่ให้รางวัลเมื่อกระจายงานเท่า ๆ กัน DeepSeek-V3 เลิกใช้ loss เพิ่มแบบเดิม เหลือไว้แค่ loss ต่อ sequence ที่เล็กมาก แล้วเพิ่มค่า bias ให้คะแนนของแต่ละ expert โดยใช้แค่ตอนเลือก expert หลังแต่ละขั้นจะลด bias ลงนิดหน่อยให้ expert ที่ได้งานมากเกินไป และเพิ่มให้ตัวที่ได้น้อยเกินไป ปุ่มการกระจายงานในเครื่องทดลองนี้ทำแบบนั้น และด้วยวิธีนี้ DeepSeek-V3 ไม่ทิ้ง token เลยทั้งตอนเทรนและตอนใช้งาน</span><span lang="zh">所以模型要推动路由器趋向均衡。Switch Transformer 以及之后的很多模型会加一个小的额外损失，奖励均匀分配。DeepSeek-V3 去掉了常见的额外损失，只留下一个很小的按序列计算的损失，改为给每个专家的分数加一个只用于选择专家的偏置，每一步之后把分到太多的专家的偏置调低一点，分到太少的调高一点。本实验台的负载均衡开关就是这么做的，DeepSeek-V3 靠这个在训练和推理时都不丢 token。</span>
 </p>
 
-<h2><span lang="en">Memory vs compute</span><span lang="th">memory กับการคำนวณ</span><span lang="zh">显存与计算</span></h2>
+<h2 id="memory-vs-compute"><span lang="en">Memory vs compute</span><span lang="th">memory กับการคำนวณ</span><span lang="zh">显存与计算</span></h2>
 <p>
   <span lang="en"><b class="lead">MoE saves compute, not memory.</b> Every expert has to sit in GPU memory, because the next token might need any of them. Mixtral 8x7B holds 46.7B parameters, about 87 GiB in bf16, but each token only runs through 12.9B of them. DeepSeek-V3 takes this further: 671B parameters in total, 37B used per token, with 256 routed experts in each MoE layer plus one shared expert that every token uses, and 8 routed experts chosen per token.</span>
   <span lang="th"><b class="lead">MoE ประหยัดการคำนวณ ไม่ได้ประหยัด memory</b> expert ทุกตัวต้องอยู่ใน memory ของ GPU เพราะ token ถัดไปอาจต้องใช้ตัวไหนก็ได้ Mixtral 8x7B มีพารามิเตอร์ 46.7B ประมาณ 87 GiB แบบ bf16 แต่แต่ละ token ใช้จริงแค่ 12.9B DeepSeek-V3 ไปไกลกว่านั้น มีพารามิเตอร์ทั้งหมด 671B ใช้ต่อ token 37B มี expert ที่ router เลือก 256 ตัวในแต่ละ layer แบบ MoE กับ expert ที่ใช้ร่วมกันอีก 1 ตัวที่ทุก token ใช้ และแต่ละ token เลือก 8 ตัว</span><span lang="zh"><b class="lead">MoE 省的是计算，不是显存。</b>所有专家都得放在显存里，因为下一个 token 可能用到其中任何一个。Mixtral 8x7B 有 46.7B 参数，bf16 下约 87 GiB，但每个 token 只经过其中 12.9B。DeepSeek-V3 走得更远：总共 671B 参数，每个 token 用 37B，每层有 每个 MoE 层有 256 个路由专家，外加 1 个所有 token 都用的共享专家，每个 token 选 8 个路由专家。</span>
 </p>
 
-<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
 <p><span lang="en">A router is a sort and a softmax. The bias changes who gets picked but never the mixing weights.</span><span lang="th">router คือการเรียงลำดับกับ softmax bias เปลี่ยนได้แค่ว่าใครถูกเลือก แต่ไม่ยุ่งกับสัดส่วนตอนผสม</span><span lang="zh">路由器就是一次排序加一个 softmax。偏置只改变选谁，不改变混合比例。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">import math
@@ -168,10 +168,10 @@ print(route(scores, bias=bias))</pre>
 {'expert 3': 0.52, 'expert 4': 0.48}</samp>
 </figure>
 
-<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="moe"></div>
 
-<h3><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
 <p class="section-sub"><span lang="en">The first one is a favourite, because the answer is not 8 × 7.</span><span lang="th">ข้อแรกถูกถามบ่อย เพราะคำตอบไม่ใช่ 8 × 7</span><span lang="zh">第一题很常见，因为答案不是 8 × 7。</span></p>
 <div class="qa-list">
 <details class="qa">
@@ -192,7 +192,7 @@ print(route(scores, bias=bias))</pre>
 </details>
 </div>
 
-<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Jiang et al. <em>Mixtral of Experts.</em> 2024. <a href="https://arxiv.org/abs/2401.04088">arXiv:2401.04088</a> <span lang="en">(top-2 of 8, softmax over the top-k logits, routing analysis)</span><span lang="th">(เลือก 2 จาก 8, softmax ของ top-k, การวิเคราะห์การเลือก expert)</span><span lang="zh">（8 选 2、top-k logits 上的 softmax、路由分析）</span></li>
   <li>Mistral AI. <em>Mixtral of experts.</em> 2023. <a href="https://mistral.ai/news/mixtral-of-experts/">mistral.ai/news/mixtral-of-experts</a> <span lang="en">(46.7B total, 12.9B per token)</span><span lang="th">(ทั้งหมด 46.7B, ต่อ token 12.9B)</span><span lang="zh">（总量 46.7B，每个 token 12.9B）</span></li>
