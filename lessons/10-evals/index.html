@@ -203,6 +203,24 @@ print(math.ceil(needed), "tests for a margin of 5 points")</pre>
 323 tests for a margin of 5 points</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Two prompts answered the same 12 questions. Count where only one of them was right, and print which prompt won more of those.</span><span lang="th">สองพรอมต์ตอบคำถามชุดเดียวกัน 12 ข้อ นับข้อที่มีตัวเดียวที่ถูก แล้วพิมพ์ว่าพรอมต์ไหนชนะมากกว่า</span><span lang="zh">两个提示回答了同样的 12 道题。数出只有其中一个答对的题，打印谁赢得更多。</span></summary>
+  <p><span lang="en">Questions that both get right or both get wrong tell you nothing about the difference.</span><span lang="th">ข้อที่ถูกทั้งคู่หรือผิดทั้งคู่ไม่ได้บอกอะไรเรื่องความต่าง</span><span lang="zh">两者都对或都错的题，对比较没有任何帮助。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">old = [1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1]
+new = [1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1]
+
+only_new = sum(b &gt; a for a, b in zip(old, new))
+only_old = sum(a &gt; b for a, b in zip(old, new))
+print(f"score: {sum(old)} against {sum(new)} of {len(old)}")
+print(f"only the new one was right: {only_new}, only the old one: {only_old}")
+print("questions that say something:", only_new + only_old)</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">score: 8 against 10 of 12
+only the new one was right: 3, only the old one: 1
+questions that say something: 4</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
