@@ -114,6 +114,7 @@
       th: "หลังโมเดลใหญ่รัน " + shown.toFixed(0) + " รอบ: แบบปกติได้ " + plainDone + " token, speculative ได้ " + spec + " (α = " + alpha + ")",
       zh: "大模型运行 " + shown.toFixed(0) + " 次后：普通解码 " + plainDone + " 个 token，投机解码 " + spec + " 个（α = " + alpha + "）",
     }) : "";
+    if (now > 0) el.setAttribute("aria-label", $("#raceNote").textContent);
   }
 
   function runRace() {
@@ -150,6 +151,11 @@
 
     // speedup for gamma = 1..12
     const el = $("#curve");
+    el.setAttribute("aria-label", t({
+      en: "Speedup by draft length. Now γ = " + gamma + " gives " + speed.toFixed(2) + "×. The best is γ = " + best.gamma + " with " + best.speedup.toFixed(2) + "×.",
+      th: "ความเร็วตามจำนวนคำที่ร่าง ตอนนี้ γ = " + gamma + " ได้ " + speed.toFixed(2) + " เท่า ดีที่สุดคือ γ = " + best.gamma + " ได้ " + best.speedup.toFixed(2) + " เท่า",
+      zh: "不同草稿长度的加速比。现在 γ = " + gamma + "，加速 " + speed.toFixed(2) + " 倍。最好的是 γ = " + best.gamma + "，加速 " + best.speedup.toFixed(2) + " 倍。",
+    }));
     const W = el.clientWidth || 700, H = 150, padL = 36, padB = 22, padT = 30;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
@@ -194,6 +200,12 @@
     const q = Q[preset];
     $("#rAccTheory").textContent = (LK.acceptanceRate(P, q) * 100).toFixed(1) + "%";
     const el = $("#exact");
+    const list = (d) => TOKENS.map((w, i) => w + " " + Math.round(d[i] * 100) + "%").join(", ");
+    el.setAttribute("aria-label", t({
+      en: "Big model: " + list(P) + ". Draft: " + list(q) + "." + (result ? " Speculative output: " + list(result.freq) + "." : ""),
+      th: "โมเดลใหญ่: " + list(P) + " โมเดลร่าง: " + list(q) + (result ? " ผลจาก speculative: " + list(result.freq) : ""),
+      zh: "大模型：" + list(P) + "。草稿：" + list(q) + "。" + (result ? "投机解码的输出：" + list(result.freq) + "。" : ""),
+    }));
     const W = el.clientWidth || 700, H = 190, padB = 26, padT = W < 520 ? 36 : 18;
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
     el.setAttribute("height", H);
