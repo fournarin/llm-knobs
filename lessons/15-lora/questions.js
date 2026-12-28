@@ -53,5 +53,23 @@
         { near: 6, say: { en: "Multiply by the bytes, don't divide.", th: "ต้องคูณจำนวนไบต์ ไม่ใช่หาร", zh: "应该乘以字节数，不是除。" } },
       ],
     },
+    {
+      q: {
+        en: "A server keeps a 14 GB base model and 50 customer LoRAs of 40 MB each in memory. How much is that together?",
+        th: "เซิร์ฟเวอร์เก็บโมเดลฐาน 14 GB และ LoRA ของลูกค้า 50 ราย รายละ 40 MB ไว้ใน memory รวมเท่าไหร่",
+        zh: "服务器在显存里放一个 14 GB 的基础模型和 50 个客户的 LoRA，每个 40 MB。一共多大？",
+      },
+      unit: { en: "GB", th: "GB", zh: "GB" },
+      answer: 16, tol: 0.05, calc: () => 14 + 50 * 40 / 1000,
+      working: {
+        en: "50 × 40 MB is 2 GB, so 16 GB. Fifty full copies would need 700.",
+        th: "50 × 40 MB คือ 2 GB รวมเป็น 16 GB ถ้าเก็บเต็ม ๆ ห้าสิบชุดต้องใช้ 700",
+        zh: "50 × 40 MB 是 2 GB，共 16 GB。如果放五十份完整模型，需要 700 GB。",
+      },
+      slips: [
+        { near: 2014, say: { en: "40 MB is 0.04 GB.", th: "40 MB คือ 0.04 GB", zh: "40 MB 是 0.04 GB。" } },
+        { near: 700, say: { en: "The base model is kept only once.", th: "โมเดลฐานเก็บแค่ชุดเดียว", zh: "基础模型只存一份。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
