@@ -107,7 +107,7 @@
   <h2><span lang="en">Picking the next word</span><span lang="th">เลือกคำถัดไป</span><span lang="zh">挑选下一个词</span></h2>
   <ol start="1">
     <li><a class="row" href="lessons/01-sampling/index.html">
-      <span class="thumb"><img src="assets/thumbs/01-en.jpg" data-src-en="assets/thumbs/01-en.jpg" data-src-th="assets/thumbs/01-th.jpg" data-src-zh="assets/thumbs/01-zh.jpg" alt="Light threads fanning out from a temperature ring to the next-token candidates" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/01-en.jpg" data-src-en="assets/thumbs/01-en.jpg" data-src-th="assets/thumbs/01-th.jpg" data-src-zh="assets/thumbs/01-zh.jpg" alt="Light threads fanning out from a temperature ring to the next-token candidates" data-alt="Light threads fanning out from a temperature ring to the next-token candidates|แสงหลายเส้นพุ่งผ่านวงแหวน temperature แล้วแยกไปหา token ที่อาจเป็นคำถัดไป|光线穿过 temperature 圆环，散向下一个 token 的候选" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">01</span> <span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></span>
         <span class="asks"><span lang="en">Why does the same <code>top-p = 0.9</code> keep 3 tokens on one prompt and 8 on another?</span><span lang="th">ทำไม <code>top-p = 0.9</code> เท่ากัน แต่พรอมต์หนึ่งเหลือ 3 token อีกพรอมต์เหลือ 8</span><span lang="zh">同样是 <code>top-p = 0.9</code>，为什么一个提示留下 3 个 token，另一个留下 8 个？</span></span>
@@ -120,7 +120,7 @@
   <h2><span lang="en">Fitting on a GPU, and running fast</span><span lang="th">ใส่ GPU ให้พอ แล้วทำให้เร็ว</span><span lang="zh">放进显卡，并且跑得快</span></h2>
   <ol start="2">
     <li><a class="row" href="lessons/02-kv-cache/index.html">
-      <span class="thumb"><img src="assets/thumbs/02.jpg" alt="The KV cache as glowing layer plates next to the model weights inside GPU memory" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/02.jpg" alt="The KV cache as glowing layer plates next to the model weights inside GPU memory" data-alt="The KV cache as glowing layer plates next to the model weights inside GPU memory|KV cache เป็นแผ่นเรืองแสงซ้อนกันอยู่ข้าง weight ของโมเดลใน memory ของ GPU|显存里，KV cache 像一层层发光的板子，挨着模型权重" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">02</span> <span lang="en">The KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></span>
         <span class="asks"><span lang="en">Why can one long chat take more GPU memory than the model itself?</span><span lang="th">ทำไมแชตยาว ๆ แค่แชตเดียวถึงกิน memory ของ GPU มากกว่าตัวโมเดล</span><span lang="zh">为什么一段长对话占的显存会比模型本身还多？</span></span>
@@ -128,7 +128,7 @@
       </span>
     </a></li>
     <li><a class="row" href="lessons/03-speculative-decoding/index.html">
-      <span class="thumb"><img src="assets/thumbs/03-en.jpg" data-src-en="assets/thumbs/03-en.jpg" data-src-th="assets/thumbs/03-th.jpg" data-src-zh="assets/thumbs/03-zh.jpg" alt="A small model drafting tokens that a big model checks in one pass" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/03-en.jpg" data-src-en="assets/thumbs/03-en.jpg" data-src-th="assets/thumbs/03-th.jpg" data-src-zh="assets/thumbs/03-zh.jpg" alt="A small model drafting tokens that a big model checks in one pass" data-alt="A small model drafting tokens that a big model checks in one pass|โมเดลเล็กร่าง token ให้โมเดลใหญ่ตรวจในรอบเดียว|小模型起草 token，大模型一次检查完" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">03</span> <span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span>
         <span class="asks"><span lang="en">How can a small model make a big one faster without changing what it says?</span><span lang="th">โมเดลเล็กช่วยให้โมเดลใหญ่เร็วขึ้นได้ยังไง โดยที่คำตอบไม่เพี้ยนไปจากเดิม</span><span lang="zh">小模型怎样让大模型变快，又不改变它说的内容？</span></span>
@@ -136,7 +136,7 @@
       </span>
     </a></li>
     <li><a class="row" href="lessons/04-quantization/index.html">
-      <span class="thumb"><img src="assets/thumbs/04.jpg" alt="128 weights as light filaments snapping to the values a 4-bit group can store" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/04.jpg" alt="128 weights as light filaments snapping to the values a 4-bit group can store" data-alt="128 weights as light filaments snapping to the values a 4-bit group can store|weight 128 ตัวเป็นเส้นแสงที่ขยับไปหาค่าที่ 4 bit เก็บได้|128 个权重像光丝，吸附到 4 位能存的数值上" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">04</span> <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span>
         <span class="asks"><span lang="en">What do you lose when 16 bits per weight become 4?</span><span lang="th">ลดจาก 16 bit เหลือ 4 bit ต่อ weight แล้วเสียอะไรไปบ้าง</span><span lang="zh">每个权重从 16 位变成 4 位，损失了什么？</span></span>
@@ -149,7 +149,7 @@
   <h2><span lang="en">What changes inside newer models</span><span lang="th">ข้างในโมเดลรุ่นใหม่ต่างไปยังไง</span><span lang="zh">新一代模型内部的变化</span></h2>
   <ol start="5">
     <li><a class="row" href="lessons/05-mixture-of-experts/index.html">
-      <span class="thumb"><img src="assets/thumbs/05.jpg" alt="Sixteen tokens sending threads through a router ring to towers of expert slots, one tower overflowing in red" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/05.jpg" alt="Sixteen tokens sending threads through a router ring to towers of expert slots, one tower overflowing in red" data-alt="Sixteen tokens sending threads through a router ring to towers of expert slots, one tower overflowing in red|token 16 ตัวส่งเส้นผ่านวงแหวน router ไปหาหอของ expert มีหอหนึ่งล้นเป็นสีแดง|16 个 token 穿过路由圆环连到各个专家塔，其中一座满溢变红" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">05</span> <span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span>
         <span class="asks"><span lang="en">Why does a 47B model only do the work of a 13B one for each token?</span><span lang="th">ทำไมโมเดล 47B ถึงใช้แรงแค่ราว 13B ต่อหนึ่ง token</span><span lang="zh">为什么 47B 的模型处理每个 token 只花 13B 的计算量？</span></span>
@@ -157,7 +157,7 @@
       </span>
     </a></li>
     <li><a class="row" href="lessons/06-rope/index.html">
-      <span class="thumb"><img src="assets/thumbs/06.jpg" alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/06.jpg" alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length" data-alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length|คู่ที่หมุนวาดเป็นขดตามแกนตำแหน่ง ขดที่หมุนช้ากลายเป็นสีแดงเมื่อเลยความยาวที่เทรน|沿位置轴的旋转对画成螺旋，慢的在超过训练长度后变红" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">06</span> <span lang="en">RoPE and long context</span><span lang="th">RoPE กับ context ยาว</span><span lang="zh">RoPE 与长上下文</span></span>
         <span class="asks"><span lang="en">How does a model know which word came first, and why does it get lost in long prompts?</span><span lang="th">โมเดลรู้ได้ยังไงว่าคำไหนมาก่อน และทำไมพรอมต์ยาวเกินไปแล้วมันหลง</span><span lang="zh">模型怎么知道哪个词在前，提示太长时又为什么会乱？</span></span>
@@ -170,7 +170,7 @@
   <h2><span lang="en">Building something with a model</span><span lang="th">เอาโมเดลไปสร้างงานจริง</span><span lang="zh">用模型做东西</span></h2>
   <ol start="7">
     <li><a class="row" href="lessons/07-prompt-caching/index.html">
-      <span class="thumb"><img src="assets/thumbs/07.jpg" alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/07.jpg" alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed" data-alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed|แถวของบล็อก แถวละหนึ่งคำขอ สีฟ้าอ่านจากแคช สีส้มคำนวณใหม่หลังบรรทัดที่เปลี่ยน|一行行方块代表请求：蓝色来自缓存，变动那行之后的橙色要重新计算" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">07</span> <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span>
         <span class="asks"><span lang="en">How can one line at the top of a prompt make caching cost more than not caching?</span><span lang="th">ทำไมบรรทัดเดียวที่ต้นพรอมต์ถึงทำให้ใช้แคชแล้วแพงกว่าไม่ใช้</span><span lang="zh">提示开头的一行字，怎么会让用缓存比不用还贵？</span></span>
@@ -178,7 +178,7 @@
       </span>
     </a></li>
     <li><a class="row" href="lessons/08-retrieval/index.html">
-      <span class="thumb"><img src="assets/thumbs/08.jpg" alt="A question as an orange arrow on a dome of points, with threads to the closest pieces of text" loading="lazy" width="800" height="450"></span>
+      <span class="thumb"><img src="assets/thumbs/08.jpg" alt="A question as an orange arrow on a dome of points, with threads to the closest pieces of text" data-alt="A question as an orange arrow on a dome of points, with threads to the closest pieces of text|คำถามเป็นลูกศรสีส้มบนโดมของจุด มีเส้นลากไปหาข้อความที่ใกล้ที่สุด|问题是穹顶上的橙色箭头，连线指向最接近的文字" loading="lazy" width="800" height="450"></span>
       <span class="about">
         <span class="name"><span class="n">08</span> <span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span>
         <span class="asks"><span lang="en">Why does one search miss a refund, and the other mix up two error codes?</span><span lang="th">ทำไมการค้นแบบหนึ่งหาเรื่องคืนเงินไม่เจอ ส่วนอีกแบบสับสนรหัส error สองตัว</span><span lang="zh">为什么一种搜索找不到退款，另一种又会弄混两个错误代码？</span></span>
