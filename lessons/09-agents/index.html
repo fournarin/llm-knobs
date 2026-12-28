@@ -171,6 +171,31 @@
   <span lang="zh"><b class="lead">步骤已知，就把它写死。</b>固定的调用顺序更便宜、更快，也更好测试。只有事先不知道要几步时，循环才值得：找 bug、研究一个问题。即便如此，也要限制步数和 token，并在做无法撤销的事之前先问人。</span>
 </p>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Two short sums decide most of it: how often the job finishes, and how many tokens you send.</span><span lang="th">ผลบวกสั้น ๆ สองอย่างตัดสินเกือบทั้งหมด คืองานจบบ่อยแค่ไหน และส่งไปกี่ token</span><span lang="zh">两个简单的计算就决定了大半：任务多久能做完，以及一共发送多少 token。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">def finishes(per_step, steps, tries=1):
+    return (1 - (1 - per_step) ** tries) ** steps
+
+def tokens_sent(steps, start=3000, decision=150, result=2000):
+    total, prompt = 0, start
+    for _ in range(steps):
+        total += prompt                 <i># the whole prompt goes out again</i>
+        prompt += decision + result     <i># and then it gets longer</i>
+    return total
+
+print(f"{finishes(0.95, 20):.0%} finish, {finishes(0.95, 20, tries=2):.0%} with a check")
+for steps in (10, 20, 40):
+    print(steps, "steps:", f"{tokens_sent(steps):,}", "tokens")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">36% finish, 95% with a check
+10 steps: 126,750 tokens
+20 steps: 468,500 tokens
+40 steps: 1,797,000 tokens</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Yao et al. <i>ReAct: Synergizing Reasoning and Acting in Language Models.</i> ICLR 2023. <a href="https://arxiv.org/abs/2210.03629">arXiv:2210.03629</a></li>
