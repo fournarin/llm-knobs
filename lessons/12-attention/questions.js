@@ -116,5 +116,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Someone forgets the mask when training a model to predict the next word. What do they notice?",
+        th: "มีคนลืมใส่ mask ตอนเทรนโมเดลให้ทายคำถัดไป เขาจะสังเกตเห็นอะไร",
+        zh: "有人训练模型预测下一个词时忘了加遮罩，会看到什么？",
+      },
+      options: [
+        {
+          text: { en: "Training fails right away", th: "เทรนไม่สำเร็จทันที", zh: "训练立刻失败" },
+          why: { en: "The opposite: it looks wonderful.", th: "ตรงข้ามเลย มันดูดีเหลือเชื่อ", zh: "恰恰相反，看起来好极了。" },
+        },
+        {
+          text: { en: "Almost perfect scores in training, and nonsense when it writes", th: "คะแนนตอนเทรนแทบเต็ม แต่พอให้เขียนจริงกลับไม่รู้เรื่อง", zh: "训练分数近乎完美，真正写作时却语无伦次" },
+          why: { en: "It learned to copy the next word from the input. When writing, the next word isn't there.", th: "มันเรียนแค่ลอกคำถัดไปจากข้อความที่เห็น แต่ตอนเขียนจริงคำถัดไปยังไม่มี", zh: "它学会了直接抄输入里的下一个词，而写作时下一个词还不存在。" },
+          ok: true,
+        },
+        {
+          text: { en: "The model gets slower but better", th: "โมเดลช้าลงแต่เก่งขึ้น", zh: "模型变慢但更好" },
+          why: { en: "Models that read both ways exist and are good at understanding text, but they can't write it word by word.", th: "โมเดลที่มองได้สองทางมีอยู่จริงและเข้าใจข้อความเก่ง แต่เขียนทีละคำไม่ได้", zh: "双向阅读的模型确实存在，也擅长理解文本，但不能逐词写作。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
