@@ -415,3 +415,14 @@ test("a small test often picks the worse prompt", () => {
   close(LK.betterWins(0.7, 0.7, 50), 0.5, 1e-9);
   close(LK.judged(0.75, 0.25) - LK.judged(0.7, 0.25), 0.025, 1e-12);
 });
+
+// --------------------------------------------------------------- tokens
+test("byte-pair encoding joins the most common pair first and loses nothing", () => {
+  const m = LK.bpeTrain([{ text: "the cat and the hat and the other cat", times: 1 }], 4);
+  assert.deepEqual(m[0].slice(0, 2), [116, 104]);               // t + h
+  const text = "the cat แมว 猫", ids = LK.bpeEncode(text, m);
+  const back = new TextDecoder().decode(new Uint8Array(ids.flatMap((id) => LK.bpeBytes(id, m))));
+  assert.equal(back, text);
+  assert.equal(LK.bpeEncode("แมว", []).length, 9);               // three bytes a character
+  assert.equal(LK.bpeEncode("cat", []).length, 3);
+});

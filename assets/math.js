@@ -458,6 +458,50 @@
   // what a judge who is wrong some of the time reports
   const judged = (p, wrong) => p * (1 - wrong) + (1 - p) * wrong;
 
+  // ------------------------------------------------------------------ tokens
+  // Byte-pair encoding. Words keep the space in front of them and are never joined to each other.
+  const words = (text) => text.match(/\s*\S+|\s+$/g) || [];
+  const bytes = (s) => Array.from(new TextEncoder().encode(s));
+  function mergePair(seq, a, b, id) {
+    const out = [];
+    for (let i = 0; i < seq.length; i++) if (seq[i] === a && seq[i + 1] === b) { out.push(id); i++; } else out.push(seq[i]);
+    return out;
+  }
+
+  // texts: [{ text, times }]. Returns the pairs in the order they were joined: [a, b, new id, how often seen].
+  function bpeTrain(texts, merges) {
+    const seen = new Map();
+    texts.forEach(({ text, times }) => words(text).forEach((w) => seen.set(w, (seen.get(w) || 0) + times)));
+    const list = Array.from(seen, ([w, n]) => ({ seq: bytes(w), n })), out = [];
+    for (let m = 0; m < merges; m++) {
+      const count = new Map();
+      let best = null, top = 0;
+      list.forEach(({ seq, n }) => {
+        for (let i = 0; i + 1 < seq.length; i++) {
+          const k = seq[i] * 100000 + seq[i + 1], c = (count.get(k) || 0) + n;
+          count.set(k, c);
+        }
+      });
+      count.forEach((c, k) => { if (c > top) { top = c; best = k; } });
+      if (top < 2) break;
+      const a = Math.floor(best / 100000), b = best % 100000, id = 256 + m;
+      out.push([a, b, id, top]);
+      list.forEach((x) => { x.seq = mergePair(x.seq, a, b, id); });
+    }
+    return out;
+  }
+
+  function bpeEncode(text, merges) {
+    return words(text).flatMap((w) => merges.reduce((seq, [a, b, id]) => mergePair(seq, a, b, id), bytes(w)));
+  }
+
+  // the bytes behind a piece
+  function bpeBytes(id, merges) {
+    if (id < 256) return [id];
+    const [a, b] = merges[id - 256];
+    return bpeBytes(a, merges).concat(bpeBytes(b, merges));
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -467,7 +511,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;
