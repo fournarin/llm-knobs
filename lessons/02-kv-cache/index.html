@@ -242,6 +242,24 @@ print(free // one_chat, "chats")</pre>
 7 chats</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Count how many times a token is processed when writing 200 tokens after a prompt of 50, with and without a cache.</span><span lang="th">นับว่ามีการประมวลผล token กี่ครั้งเมื่อเขียน 200 token ต่อจากพรอมต์ 50 token แบบมีและไม่มี cache</span><span lang="zh">数一数：在 50 个 token 的提示后写 200 个 token，有缓存和没缓存时各处理多少次 token。</span></summary>
+  <p><span lang="en">Without a cache, step n goes through the prompt and all n tokens written so far. With one, each step handles a single new token.</span><span lang="th">ถ้าไม่มี cache ขั้นที่ n ต้องผ่านพรอมต์และทุก token ที่เขียนมาแล้ว ถ้ามี cache แต่ละขั้นทำแค่ token ใหม่ตัวเดียว</span><span lang="zh">没有缓存时，第 n 步要重新过一遍提示和已写的 n 个 token；有缓存时每步只处理一个新 token。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">prompt, answer = 50, 200
+
+without = sum(prompt + n for n in range(answer))
+with_cache = prompt + (answer - 1)
+
+print(f"without: {without:,}")
+print(f"with:    {with_cache:,}")
+print(f"{without / with_cache:.0f} times less work")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">without: 29,900
+with:    249
+120 times less work</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
