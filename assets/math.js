@@ -609,6 +609,69 @@
   }
   function loraNumbers(rows, cols, rank) { return rank * (rows + cols); }
 
+  // --------------------------------------------------------------- structured output
+  // Both checkers answer the same question about a piece of text: "done" (complete), "part"
+  // (could still become valid) or "bad" (nothing that follows can repair it).
+  function jsonState(text) {
+    let i = 0;
+    const cut = {}, bad = {};
+    const gap = () => { while (/[ \n\t\r]/.test(text[i] || "")) i++; };
+    const need = (s) => { for (const c of s) { if (i >= text.length) throw cut; if (text[i] !== c) throw bad; i++; } };
+    const str = () => {
+      need('"');
+      for (;;) {
+        if (i >= text.length) throw cut;
+        const c = text[i++];
+        if (c === '"') return;
+        if (c < " ") throw bad;
+        if (c === "\\") { if (i >= text.length) throw cut; const e = text[i++]; if (e === "u") { for (let k = 0; k < 4; k++) { if (i >= text.length) throw cut; if (!/[0-9a-fA-F]/.test(text[i++])) throw bad; } } else if (!'"\\/bfnrt'.includes(e)) throw bad; }
+      }
+    };
+    const list = (end, item) => {
+      i++; gap();
+      if (text[i] === end) { i++; return; }
+      for (;;) { gap(); if (i >= text.length) throw cut; item(); gap(); if (i >= text.length) throw cut; if (text[i] === end) { i++; return; } need(","); }
+    };
+    const value = () => {
+      gap();
+      if (i >= text.length) throw cut;
+      const c = text[i];
+      if (c === '"') str();
+      else if (c === "{") list("}", () => { str(); gap(); need(":"); value(); });
+      else if (c === "[") list("]", value);
+      else if (c === "t") need("true"); else if (c === "f") need("false"); else if (c === "n") need("null");
+      else {
+        const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+        if (!m) { if (text.slice(i) === "-") throw cut; throw bad; }
+        i += m[0].length;
+        if (/^(?:\.|[eE][+-]?)$/.test(text.slice(i))) throw cut;
+      }
+    };
+    try { value(); gap(); return i === text.length ? "done" : "bad"; } catch (e) { if (e === cut) return "part"; if (e === bad) return "bad"; throw e; }
+  }
+  // fields: [name, kind] in order; kind is "text", "number" or a list of allowed words. A third item of true lets it be null.
+  function shapeState(text, fields) {
+    let rest = text;
+    const fixed = (s) => { if (rest.startsWith(s)) { rest = rest.slice(s.length); return ""; } return s.startsWith(rest) ? "part" : "bad"; };
+    for (let n = 0; n < fields.length; n++) {
+      const [name, kind, empty] = fields[n], a = fixed((n ? ", " : "{") + JSON.stringify(name) + ": ");
+      if (a) return a;
+      if (empty && rest && "null".startsWith(rest.slice(0, 4))) { const b = fixed("null"); if (b) return b; continue; }
+      if (!rest) return "part";
+      if (Array.isArray(kind)) {
+        const w = kind.map((k) => JSON.stringify(k)), hit = w.find((k) => rest.startsWith(k));
+        if (!hit) return w.some((k) => k.startsWith(rest)) ? "part" : "bad";
+        rest = rest.slice(hit.length);
+      } else {
+        const m = (kind === "text" ? /^"(?:[^"\\\u0000-\u001f]|\\["\\/bfnrt])*"/ : /^-?(?:0|[1-9]\d*)(?:\.\d+)?/).exec(rest);
+        if (!m) return (kind === "text" ? /^"(?:[^"\\\u0000-\u001f]|\\["\\/bfnrt])*\\?$/ : /^-$/).test(rest) ? "part" : "bad";
+        rest = rest.slice(m[0].length);
+        if (kind === "number" && rest === ".") return "part";
+      }
+    }
+    return fixed("}") || (rest ? "bad" : "done");
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -618,7 +681,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve, gap2, nearestFew, groupPoints, searchGroups, linkPoints, searchGraph, patterns, lowRank, loraNumbers, jsonState, shapeState
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;
