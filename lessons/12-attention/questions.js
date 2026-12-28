@@ -55,5 +55,22 @@
         { near: 6, say: { en: "It can look at itself as well.", th: "มันมองตัวเองได้ด้วย", zh: "它也能看自己。" } },
       ],
     },
+    {
+      q: {
+        en: "Queries and keys have 64 numbers. By how much does the formula divide each score?",
+        th: "query กับ key ยาว 64 ตัวเลข สูตรหารคะแนนแต่ละตัวด้วยเท่าไหร่",
+        zh: "query 和 key 各有 64 个数。公式把每个分数除以多少？",
+      },
+      unit: { en: "(divide by)", th: "(ตัวหาร)", zh: "（除数）" },
+      answer: 8, tol: 0.01, calc: () => Math.sqrt(64),
+      working: {
+        en: "√64 = 8. Random scores grow with the square root of the length, so this brings them back to the same size.",
+        th: "√64 = 8 คะแนนจากเวกเตอร์สุ่มโตตามรากที่สองของความยาว การหารแบบนี้จึงทำให้กลับมาขนาดเท่าเดิม",
+        zh: "√64 = 8。随机分数随长度的平方根增大，这样一除就回到同样大小。",
+      },
+      slips: [
+        { near: 64, say: { en: "That would shrink long vectors too much. The scores grow with √64, not with 64.", th: "แบบนั้นลดมากไป เพราะคะแนนโตตาม √64 ไม่ใช่ 64", zh: "那样缩得太多。分数随 √64 增长，不是随 64。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
