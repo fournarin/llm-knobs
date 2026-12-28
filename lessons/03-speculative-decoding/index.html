@@ -245,6 +245,10 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
   <summary><span lang="en">What does speculative decoding cost besides compute?</span><span lang="th">นอกจากแรงคำนวณแล้ว speculative decoding เสียอะไรอีก</span><span lang="zh">除了算力，投机解码还要付出什么？</span></summary>
   <p><span lang="en">Memory. The draft model's weights and its own KV cache have to sit on the GPU, and that room could have held more chats. There is also one more model to deploy, keep in step with the big one and test. Heads added to the big model, as in Medusa, avoid the second model but need training.</span><span lang="th">memory เพราะทั้ง weight และ KV cache ของโมเดลร่างต้องอยู่บน GPU ซึ่งที่ตรงนั้นเอาไปรับแชตเพิ่มได้ แล้วยังมีโมเดลอีกตัวให้ติดตั้ง ดูแลให้เข้าคู่กับตัวใหญ่ และทดสอบ ถ้าเพิ่มหัวเข้าไปในโมเดลใหญ่แบบ Medusa ก็ไม่ต้องมีโมเดลที่สอง แต่ต้องเทรนเพิ่ม</span><span lang="zh">显存。草稿模型的权重和它自己的 KV 缓存都要放在 GPU 上，这些空间本可以多放几段对话。另外还多一个模型要部署、测试，并和大模型保持配套。像 Medusa 那样在大模型上加预测头，可以省掉第二个模型，但需要训练。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Can you speculate without a second model?</span><span lang="th">ทำ speculative decoding โดยไม่มีโมเดลที่สองได้ไหม</span><span lang="zh">没有第二个模型也能投机解码吗？</span></summary>
+  <p><span lang="en">Yes. When the answer copies from the prompt, as in editing code or summarising a contract, you can guess that the last few words will continue the way they did earlier in the text. Those guesses are nearly free, and the check stays the same, so a bad guess costs little and never changes the output odds.</span><span lang="th">ได้ ถ้าคำตอบลอกจากพรอมต์ เช่น แก้โค้ดหรือสรุปสัญญา เราทายได้ว่าคำสองสามคำล่าสุดจะต่อเหมือนที่เคยปรากฏก่อนหน้านี้ การทายแบบนี้แทบไม่เสียอะไร และการตรวจยังเหมือนเดิม ทายผิดจึงเสียน้อยและไม่เปลี่ยนโอกาสของผลลัพธ์</span><span lang="zh">可以。当回答会照抄提示里的内容时，比如改代码或总结合同，可以猜最近几个词会像前文那样接下去。这种猜测几乎不花钱，检查方式不变，猜错代价很小，也不会改变输出的概率。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
