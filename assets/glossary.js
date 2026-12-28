@@ -396,4 +396,10 @@ window.GLOSSARY = [
     th: { match: ["เขียนขั้นตอนออกมา"], def: "การให้โมเดลเขียนวิธีคิดก่อนตอบ เพื่อให้ขั้นหลังต่อยอดจากขั้นก่อนได้" },
     zh: { match: ["把步骤写出来"], def: "让模型在回答前先写出过程，后面的步骤就能建立在前面之上。" },
   },
+  {
+    id: "reasoningmodel", at: "17-thinking", name: { en: "Reasoning model", th: "Reasoning model", zh: "推理模型" },
+    en: { match: ["“reasoning” models"], def: "A model trained to write a long stretch of working, often hidden, before it answers." },
+    th: { match: ["โมเดลที่เรียกว่า “reasoning”"], def: "โมเดลที่ถูกเทรนให้เขียนวิธีคิดยาว ๆ ก่อนตอบ ซึ่งมักถูกซ่อนไว้" },
+    zh: { match: ["“推理”模型"], def: "经过训练、在回答前先写一长段过程（常被隐藏）的模型。" },
+  },
 ];
