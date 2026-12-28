@@ -93,5 +93,12 @@
     zh: "从这里开始：改成立刻补位，看看灰色空档。",
   }, $("#serveBench"));
 
+  Predict.create($("#guess"), "serving", {
+    q: { en: "One GPU writes 47 tokens per second for one person. You let 8 people share it. About how fast does each of them see text?", th: "GPU ตัวหนึ่งเขียนได้ 47 token ต่อวินาทีให้คนเดียว ถ้าให้ 8 คนใช้พร้อมกัน แต่ละคนจะเห็นข้อความเร็วประมาณเท่าไหร่", zh: "一块 GPU 给一个人写，每秒 47 个 token。让 8 个人共用，每个人看到的速度大约是多少？" },
+    options: [{ en: "6 tokens per second", th: "6 token ต่อวินาที", zh: "每秒 6 个 token" }, { en: "20 tokens per second", th: "20 token ต่อวินาที", zh: "每秒 20 个 token" }, { en: "34 tokens per second", th: "34 token ต่อวินาที", zh: "每秒 34 个 token" }],
+    answer: 2,
+    why: { en: "Most of a step is reading the weights, and that is shared. In this simulation a step grows from 21 to 30 ms, not eight times. Eight people at 34 is about 270 tokens per second together.", th: "เวลาส่วนใหญ่ของหนึ่งรอบคือการอ่านน้ำหนัก ซึ่งใช้ร่วมกันได้ ในการจำลองนี้หนึ่งรอบยาวจาก 21 เป็น 30 ms ไม่ใช่แปดเท่า แปดคนที่ 34 รวมกันได้ราว 270 token ต่อวินาที", zh: "一步的大部分时间在读权重，而这是共享的。在这个模拟里，一步从 21 毫秒变成 30 毫秒，而不是八倍。八个人各 34，合计约每秒 270 个 token。" },
+  });
+
   show();
 })();
