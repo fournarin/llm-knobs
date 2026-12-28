@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 · Retrieval for RAG · llm-knobs</title>
+<meta name="description" content="Search a small help page by words, by meaning, or by both. See why one of them misses a refund and the other mixes up two error codes, how chunk size changes the result, and how to test the search before the answer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="08 · Retrieval for RAG · llm-knobs">
+<meta property="og:description" content="Search a small help page by words, by meaning, or by both. See why one of them misses a refund and the other mixes up two error codes, how chunk size changes the result, and how to test the search before the answer.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/08-retrieval/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/08.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/08-retrieval/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 8</span><span lang="th">บทที่ 8</span><span lang="zh">第 8 课</span></p>
+<h1><span lang="en">Retrieval for RAG: finding the page before writing the answer</span><span lang="th">ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ</span><span lang="zh">RAG 检索：先找到那一页，再写回答</span></h1>
+<p class="lede">
+  <span lang="en">A model knows nothing about your company's documents. RAG (retrieval-augmented generation) searches them first and puts the best pieces in the prompt, so the model can answer from what it reads there. If the search brings the wrong piece, even the best model answers wrong. Below is a small help page to search. Watch what reaches the prompt.</span>
+  <span lang="th">โมเดลไม่รู้อะไรเลยเกี่ยวกับเอกสารในบริษัทคุณ RAG (retrieval-augmented generation) จึงค้นเอกสารก่อน แล้วใส่ชิ้นที่ตรงที่สุดลงในพรอมต์ ให้โมเดลตอบจากสิ่งที่อ่านตรงนั้น ถ้าค้นได้ชิ้นผิดมา โมเดลเก่งแค่ไหนก็ตอบผิด ด้านล่างมีหน้าช่วยเหลือเล็ก ๆ ให้ลองค้น ดูว่าอะไรได้เข้าไปอยู่ในพรอมต์บ้าง</span>
+  <span lang="zh">模型对你公司的文档一无所知。RAG（检索增强生成）先去搜索这些文档，把最合适的片段放进提示，让模型根据读到的内容回答。如果搜来的片段不对，再好的模型也会答错。下面有一个小小的帮助页可以搜，看看哪些内容进了提示。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Say when to search by words, by meaning, or by both</span><span lang="th">บอกได้ว่าเมื่อไรควรค้นด้วยคำ ด้วยความหมาย หรือใช้ทั้งคู่</span><span lang="zh">说出什么时候按词搜、按意思搜，什么时候两种都用</span></li>
+    <li><span lang="en">Choose a chunk size and know what it costs you</span><span lang="th">เลือกขนาดชิ้นได้ และรู้ว่าต้องแลกกับอะไร</span><span lang="zh">选定分块大小，并知道代价是什么</span></li>
+    <li><span lang="en">Test the search on its own before blaming the model</span><span lang="th">ทดสอบการค้นแยกต่างหากก่อนจะโทษโมเดล</span><span lang="zh">在怪模型之前，先单独测试搜索</span></li>
+  </ul>
+  <p><span lang="en">You can start here without the other lessons. <a href="../01-sampling/index.html">Lesson 1</a> explains what a token is.</span><span lang="th">เริ่มที่บทนี้ได้เลยโดยไม่ต้องผ่านบทอื่น ถ้าอยากรู้ว่า token คืออะไรดู<a href="../01-sampling/index.html">บทที่ 1</a></span><span lang="zh">不用先学其他课，可以直接从这里开始。想知道 token 是什么，见<a href="../01-sampling/index.html">第 1 课</a>。</span></p>
+</div>
+
+<h2 id="two-ways-to-search"><span lang="en">Two ways to search, two ways to fail</span><span lang="th">ค้นได้สองแบบ พลาดได้สองแบบ</span><span lang="zh">两种搜法，两种错法</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Picture two librarians.</b> One matches the exact words on your slip against every page and never misses a code or a name. The other has read the books and knows what you mean, but mixes up two part numbers that look alike. You want both at the desk.</span>
+  <span lang="th"><b>นึกถึงบรรณารักษ์สองคน</b> คนแรกเอาคำที่คุณเขียนมาไปเทียบกับทุกหน้าแบบตรงตัว รหัสหรือชื่อไม่เคยหลุด อีกคนอ่านหนังสือมาหมดแล้วและเข้าใจว่าคุณหมายถึงอะไร แต่สับสนรหัสอะไหล่สองอันที่คล้ายกัน ถ้าได้ทั้งคู่มานั่งโต๊ะเดียวกันจะดีที่สุด</span>
+  <span lang="zh"><b>想象两位图书管理员。</b>一位拿着你写的词去逐页核对，代码和名字从不漏掉。另一位读过所有书，明白你的意思，但会把两个相似的零件号弄混。最好两位都在。</span>
+</div>
+
+<ol class="facts">
+  <li><span lang="en"><b>By words.</b> BM25 scores a chunk by the question's words it contains. Rare words count for more, repeats count for less each time, and long chunks are marked down. Someone who writes “refund” when the page says “money” gets nothing.</span><span lang="th"><b>ด้วยคำ</b> BM25 ให้คะแนนแต่ละชิ้นตามคำในคำถามที่ปรากฏอยู่ คำที่หายากได้คะแนนมากกว่า คำที่ซ้ำได้เพิ่มน้อยลงเรื่อย ๆ และชิ้นที่ยาวถูกหักคะแนน ถ้าคนถามใช้คำว่า “รีฟันด์” แต่หน้าเว็บเขียนว่า “เงิน” ก็จะไม่เจออะไรเลย</span><span lang="zh"><b>按词。</b>BM25 看一块里包含问题中的哪些词来打分。少见的词分量更重，重复的词加分越来越少，长的块会被扣分。用户写“退款”，页面写“钱”，就什么都搜不到。</span></li>
+  <li><span lang="en"><b>By meaning.</b> An embedding model turns text into a list of numbers, a direction. Texts about the same thing point the same way, whatever words they use. It is weak on exact things, such as codes, names and numbers it has rarely seen.</span><span lang="th"><b>ด้วยความหมาย</b> embedding model แปลงข้อความเป็นตัวเลขชุดหนึ่งซึ่งก็คือทิศทาง ข้อความที่พูดเรื่องเดียวกันจะชี้ไปทางเดียวกันไม่ว่าจะใช้คำไหน จุดอ่อนคือของที่ต้องตรงเป๊ะ เช่น รหัส ชื่อ และตัวเลขที่มันแทบไม่เคยเห็น</span><span lang="zh"><b>按意思。</b>embedding 模型把文字变成一串数字，也就是一个方向。讲同一件事的文字方向相近，用什么词都行。它的弱点是需要精确的东西，比如代码、名字和很少见过的数字。</span></li>
+  <li><span lang="en"><b>By both.</b> The two scores are on different scales, so adding them makes no sense. Reciprocal rank fusion adds up places instead: 1/(60 + rank) from each list. A chunk that does well in either list floats up.</span><span lang="th"><b>ใช้ทั้งคู่</b> คะแนนสองแบบอยู่คนละสเกล เอามาบวกกันตรง ๆ ไม่ได้ reciprocal rank fusion จึงบวกจากอันดับแทน คือ 1/(60 + อันดับ) จากแต่ละรายการ ชิ้นที่ทำได้ดีในรายการใดรายการหนึ่งก็จะลอยขึ้นมา</span><span lang="zh"><b>两者结合。</b>两种分数的尺度不同，直接相加没有意义。倒数排名融合改为按名次相加：每个列表贡献 1/(60 + 名次)。在任一列表里表现好的块都会浮上来。</span></li>
+</ol>
+
+<h2 id="cutting-the-page-up"><span lang="en">Cutting the page up</span><span lang="th">หั่นเอกสารเป็นชิ้น</span><span lang="zh">把文档切块</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Small chunks aim well and lose their neighbours.</b> “It covers faults, not drops or water” doesn't say what “it” is once the sentence before it is gone. The question about opened earbuds needs two sentences, and one small chunk can only bring one.</span>
+  <span lang="th"><b class="lead">ชิ้นเล็กแม่นแต่ขาดบริบทรอบข้าง</b> “ครอบคลุมของเสียจากโรงงาน ไม่รวมตกหรือโดนน้ำ” อ่านเดี่ยว ๆ แล้วไม่รู้ว่าอะไรครอบคลุม ถ้าประโยคก่อนหน้าหายไป ส่วนคำถามเรื่องหูฟังที่แกะแล้วต้องใช้สองประโยค ชิ้นเล็กหนึ่งชิ้นพามาได้แค่ประโยคเดียว</span>
+  <span lang="zh"><b class="lead">小块瞄得准，却丢了上下文。</b>“它包括产品故障，不包括摔落或进水”，少了前一句就不知道“它”是什么。拆开的耳机那个问题需要两句话，而一个小块只能带来一句。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Big chunks bring everything and blur the aim.</b> The direction of a chunk is a blend of all it says. Set 4 sentences per chunk and ask about the damaged parcel: the crushed-box sentence is now averaged with three about delivery times, and a different section wins. You also pay for every extra sentence in the prompt. Many teams start with a few hundred tokens per chunk, a little overlap, and a test set.</span>
+  <span lang="th"><b class="lead">ชิ้นใหญ่พามาครบแต่เล็งไม่ชัด</b> ทิศทางของชิ้นคือส่วนผสมของทุกอย่างที่อยู่ในนั้น ลองตั้งชิ้นละ 4 ประโยคแล้วถามเรื่องพัสดุเสียหาย ประโยคเรื่องกล่องบุบจะถูกเฉลี่ยรวมกับอีกสามประโยคเรื่องเวลาจัดส่ง แล้วหมวดอื่นก็ชนะไปแทน แถมยังต้องจ่ายค่าทุกประโยคที่เกินมาในพรอมต์ หลายทีมเริ่มที่ชิ้นละไม่กี่ร้อย token ให้ซ้อนกันเล็กน้อย แล้ววัดด้วยชุดคำถามทดสอบ</span>
+  <span lang="zh"><b class="lead">大块内容全，瞄准却变模糊。</b>一块的方向是其中所有内容的混合。设成每块 4 句，再问包裹损坏的问题：讲箱子压坏的那句和另外三句讲配送时间的被平均在一起，结果别的章节胜出。提示里多出来的每一句也都要付钱。很多团队从每块几百个 token、少量重叠开始，再配一套测试问题。</span>
+</p>
+
+<h2 id="test-the-search-first"><span lang="en">Test the search before the answer</span><span lang="th">ทดสอบการค้นก่อนดูคำตอบ</span><span lang="zh">先测搜索，再看回答</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Most wrong answers start here.</b> If the right chunk never reaches the prompt, no model can use it. So collect real questions, note which passage answers each one, and count how often that passage is in the top k. That number is called recall at k, and the list of questions on the bench is a tiny version of it. Only then look at what the model writes.</span>
+  <span lang="th"><b class="lead">คำตอบที่ผิดจำนวนมากเริ่มจากตรงนี้</b> ถ้าชิ้นที่ถูกไม่เคยเข้าไปอยู่ในพรอมต์ โมเดลไหนก็ใช้มันไม่ได้ ให้รวบรวมคำถามจริง จดไว้ว่าข้อความส่วนไหนตอบข้อไหน แล้วนับว่าส่วนนั้นติดอันดับ k แรกบ่อยแค่ไหน ตัวเลขนี้เรียกว่า recall at k รายการคำถามในเครื่องทดลองคือแบบย่อของมัน จากนั้นค่อยดูว่าโมเดลเขียนอะไรออกมา</span>
+  <span lang="zh"><b class="lead">很多错误回答的根源在这里。</b>如果正确的块没进提示，什么模型都用不上它。所以先收集真实问题，记下每个问题由哪段文字回答，再数一数那段文字有多少次排进前 k。这个数叫 recall at k，实验台上的问题列表就是它的迷你版。做完这一步再看模型写了什么。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">A search always returns something.</b> Ask about a shop in Phuket and the best chunk scores above 0.9, although the page never mentions one. Tell the model to answer only from the notes and to say when they don't cover it, and keep questions without an answer in your test set.</span>
+  <span lang="th"><b class="lead">การค้นคืนอะไรบางอย่างมาเสมอ</b> ลองถามเรื่องหน้าร้านที่ภูเก็ต ชิ้นอันดับหนึ่งได้คะแนนเกิน 0.9 ทั้งที่หน้านี้ไม่เคยพูดถึงเลย จึงต้องสั่งโมเดลให้ตอบจากข้อมูลที่ให้เท่านั้น และบอกตรง ๆ เมื่อข้อมูลไม่มี และควรมีคำถามที่ไม่มีคำตอบอยู่ในชุดทดสอบด้วย</span>
+  <span lang="zh"><b class="lead">搜索总会返回点什么。</b>问普吉有没有门店，排第一的块得分超过 0.9，可页面里根本没提过。要告诉模型只根据资料回答，资料没有就直说。测试集里也要留几个没有答案的问题。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Lewis et al. <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.</em> 2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a> <span lang="en">(where the name RAG comes from)</span><span lang="th">(ที่มาของชื่อ RAG)</span><span lang="zh">（RAG 这个名字的出处）</span></li>
+  <li>Robertson and Zaragoza. <em>The Probabilistic Relevance Framework: BM25 and Beyond.</em> 2009. <a href="https://nowpublishers.com/article/Details/INR-019">doi:10.1561/1500000019</a> <span lang="en">(the formula, and k1 from 1.2 to 2 with b from 0.5 to 0.8 as reasonable values)</span><span lang="th">(สูตร และค่าที่ใช้ได้ดีคือ k1 ราว 1.2 ถึง 2 กับ b ราว 0.5 ถึง 0.8)</span><span lang="zh">（公式，以及合理取值：k1 为 1.2 到 2，b 为 0.5 到 0.8）</span></li>
+  <li>Cormack, Clarke and Büttcher. <em>Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.</em> SIGIR 2009. <a href="https://research.google/pubs/pub36196/">research.google</a> <span lang="en">(1/(60 + rank))</span><span lang="th">(1/(60 + อันดับ))</span><span lang="zh">（1/(60 + 名次)）</span></li>
+  <li>Thakur et al. <em>BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models.</em> 2021. <a href="https://arxiv.org/abs/2104.08663">arXiv:2104.08663</a> <span lang="en">(BM25 as a robust baseline across 18 datasets)</span><span lang="th">(BM25 เป็นตัวเทียบที่แข็งแรงบนข้อมูล 18 ชุด)</span><span lang="zh">（BM25 在 18 个数据集上是稳健的基线）</span></li>
+  <li>Liu et al. <em>Lost in the Middle: How Language Models Use Long Contexts.</em> 2023. <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a></li>
+</ol>
+
+</main>
+</body>
+</html>
