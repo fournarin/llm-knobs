@@ -207,6 +207,25 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
 [2.0, 1.05, 0.733, 0.29]</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Writing to the cache costs 1.25 times the normal price and reading 0.1 times. After how many requests is caching cheaper? And if writing costs 2 times?</span><span lang="th">เขียนแคชแพง 1.25 เท่าของราคาปกติ อ่านแคช 0.1 เท่า ต้องเรียกกี่ครั้งแคชถึงจะถูกกว่า แล้วถ้าค่าเขียนเป็น 2 เท่าล่ะ</span><span lang="zh">写缓存是正常价的 1.25 倍，读是 0.1 倍。请求几次后缓存更便宜？如果写是 2 倍呢？</span></summary>
+  <p><span lang="en">Without a cache n requests cost n. With one they cost the write plus 0.1 for each request after the first.</span><span lang="th">ไม่ใช้แคช n ครั้งจ่าย n ใช้แคชจ่ายค่าเขียนบวก 0.1 ต่อครั้งหลังจากครั้งแรก</span><span lang="zh">不用缓存，n 次花费 n；用缓存，是写入价加上之后每次 0.1。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">from itertools import count
+
+for write in (1.25, 2):
+    n = next(n for n in count(1) if write + 0.1 * (n - 1) &lt; n)
+    print(f"write price {write}: cheaper from request {n} on")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">write price 1.25: cheaper from request 2 on
+write price 2: cheaper from request 3 on</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="prompt-caching"></div>
