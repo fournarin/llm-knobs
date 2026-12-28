@@ -94,5 +94,12 @@
     zh: "从这里开始：加大秩，看改动逐渐成形。",
   }, $("#loraBench"));
 
+  Predict.create($("#guess"), "lora", {
+    q: { en: "A table has 4,096 × 4,096 numbers, almost 17 million. How many does a rank-8 LoRA train for it?", th: "ตารางหนึ่งมี 4,096 × 4,096 ตัวเลข เกือบ 17 ล้าน LoRA ที่ rank 8 ต้องเทรนกี่ตัวสำหรับตารางนี้", zh: "一张表有 4,096 × 4,096 个数，近 1,700 万。秩为 8 的 LoRA 要为它训练多少个数？" },
+    options: [{ en: "About 65,000", th: "ราว 65,000", zh: "约 65,000" }, { en: "About 2 million", th: "ราว 2 ล้าน", zh: "约 200 万" }, { en: "All 17 million, but only once", th: "ทั้ง 17 ล้าน แต่แค่ครั้งเดียว", zh: "全部 1,700 万，但只训练一次" }],
+    answer: 0,
+    why: { en: "Two strips, each 4,096 long and 8 wide: 2 × 4,096 × 8 = 65,536. That is 0.4% of the table.", th: "แถบสองแถบ ยาว 4,096 กว้าง 8 ได้ 2 × 4,096 × 8 = 65,536 หรือ 0.4% ของตาราง", zh: "两条细带，各长 4,096、宽 8：2 × 4,096 × 8 = 65,536，占整张表的 0.4%。" },
+  });
+
   show();
 })();
