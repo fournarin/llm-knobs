@@ -232,6 +232,10 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
   <summary><span lang="en">Your hit rate fell to zero after a release. Where do you look?</span><span lang="th">หลังปล่อยเวอร์ชันใหม่ อัตราใช้แคชตกเหลือศูนย์ จะเริ่มดูตรงไหน</span><span lang="zh">上线后命中率掉到零，先查哪里？</span></summary>
   <p><span lang="en">Save two full requests in a row and compare them from the top. The first byte that differs is the cause: a timestamp, a random id, JSON keys in a new order, a changed tool. If the two are the same, check the time between requests and the token counts the API reports for cache writes and reads.</span><span lang="th">เก็บคำขอเต็ม ๆ สองอันที่ส่งติดกันแล้วเทียบจากบนลงล่าง จุดแรกที่ต่างกันคือสาเหตุ เช่น เวลา id ที่สุ่มใหม่ key ใน JSON ที่สลับลำดับ หรือ tool ที่ถูกแก้ ถ้าเหมือนกันหมด ให้ดูระยะเวลาระหว่างคำขอ และจำนวน token ที่ API รายงานว่าเขียนและอ่านจากแคช</span><span lang="zh">保存连续两次的完整请求，从头开始对比。第一个不同的字节就是原因：时间戳、随机 id、JSON 键的顺序变了、工具改了。如果完全相同，就查两次请求的间隔，以及 API 报告的缓存写入和读取 token 数。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Caching is live. What do you keep an eye on?</span><span lang="th">เปิดใช้แคชแล้ว คุณจะคอยดูอะไร</span><span lang="zh">缓存上线之后，你会盯着什么？</span></summary>
+  <p><span lang="en">The share of input tokens read from the cache, the tokens written to it, and the time to the first token. The first should be high and steady. If writes climb while reads don't, something in the prompt changes on every request. Split the numbers by feature, because one broken prompt disappears in an average.</span><span lang="th">สัดส่วน input token ที่อ่านจากแคช จำนวน token ที่เขียนลงแคช และเวลากว่าจะได้ token แรก ตัวแรกควรสูงและนิ่ง ถ้าการเขียนเพิ่มแต่การอ่านไม่เพิ่ม แปลว่ามีอะไรในพรอมต์เปลี่ยนทุกคำขอ ให้แยกดูตามฟีเจอร์ เพราะพรอมต์ที่พังอันเดียวจะหายไปในค่าเฉลี่ย</span><span lang="zh">从缓存读取的输入 token 占比、写入缓存的 token 数，以及首个 token 的等待时间。第一个应该又高又稳。写入上升而读取不变，说明提示里有东西每次都在变。按功能拆开看，否则一个坏掉的提示会淹没在平均值里。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
