@@ -44,9 +44,9 @@
     },
     {
       q: {
-        en: "Same four tokens, and the 5% one is gone. What is the top token's chance now?",
-        th: "token ชุดเดิม ตัว 5% ถูกตัดไปแล้ว ตอนนี้ตัวอันดับหนึ่งมีโอกาสเท่าไหร่",
-        zh: "还是这四个 token，5% 的那个被去掉了。现在第一名的概率是多少？",
+        en: "Three tokens survive the cut, with 50%, 30% and 15%. What is the top one's chance after that?",
+        th: "หลังตัดแล้วเหลือ token สามตัว ที่ 50%, 30% และ 15% ตอนนี้ตัวอันดับหนึ่งมีโอกาสเท่าไหร่",
+        zh: "筛选后剩下三个 token，分别是 50%、30% 和 15%。这时第一名的概率是多少？",
       },
       unit: { en: "%", th: "%", zh: "%" },
       answer: 52.6, tol: 0.7,
@@ -56,7 +56,7 @@
         zh: "留下的会按比例放大，重新加起来等于 100%：50 / 95 = 52.6%。",
       },
       slips: [
-        { near: 50, say: { en: "That was its chance before the cut. The three survivors only add up to 95% now, and they have to make 100%.", th: "นั่นคือโอกาสก่อนตัด ตอนนี้สามตัวที่เหลือรวมกันได้แค่ 95% ต้องขยายให้เต็ม 100%", zh: "那是去掉之前的概率。留下的三个现在只有 95%，要重新凑成 100%。" } },
+        { near: 50, say: { en: "That was its chance before the cut. The three of them only add up to 95%, and they have to make 100%.", th: "นั่นคือโอกาสก่อนตัด ตอนนี้สามตัวที่เหลือรวมกันได้แค่ 95% ต้องขยายให้เต็ม 100%", zh: "那是去掉之前的概率。留下的三个现在只有 95%，要重新凑成 100%。" } },
         { near: 55, say: { en: "The missing 5% isn't handed to the winner. It is shared out in proportion.", th: "5% ที่หายไปไม่ได้ยกให้ตัวอันดับหนึ่งคนเดียว แต่แบ่งตามสัดส่วน", zh: "少掉的 5% 不是全给第一名，而是按比例分给大家。" } },
       ],
     },
