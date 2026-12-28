@@ -510,6 +510,37 @@
     return e.map((x) => x / sum);
   }
 
+  // --------------------------------------------------------------- serving
+  // Requests { at: ms, out: tokens } share a batch of seats. One step gives every seat a token.
+  function serve(reqs, o) {
+    const q = reqs.map((r, id) => ({ id, at: r.at, left: r.out, out: r.out })), done = [];
+    let seats = Array(o.seats).fill(null), t = 0, batch = 0;
+    while (q.length || seats.some(Boolean)) {
+      if (o.refill || !seats.some(Boolean)) {
+        for (let i = 0; i < seats.length; i++) if (!seats[i] && q.length && q[0].at <= t) seats[i] = Object.assign(q.shift(), { seat: i, start: t });
+        batch = seats.filter(Boolean).length;
+      }
+      if (!batch) { t = q[0].at; continue; }
+      t += o.base + o.per * (o.refill ? seats.filter(Boolean).length : batch);
+      seats = seats.map((r) => {
+        if (!r) return null;
+        if (r.left === r.out) r.first = t;
+        if (--r.left) return r;
+        r.end = t; done.push(r); return null;
+      });
+      if (o.refill) batch = seats.filter(Boolean).length;
+    }
+    done.sort((a, b) => a.id - b.id);
+    const tokens = done.reduce((s, r) => s + r.out, 0), used = done.reduce((s, r) => s + r.end - r.start, 0), from = reqs[0].at;
+    return {
+      rows: done, span: t, tokens,
+      rate: tokens / ((t - from) / 1000),
+      wait: done.reduce((s, r) => s + r.first - r.at, 0) / done.length,
+      idle: 1 - used / (o.seats * (t - from)),
+      each: tokens / (used / 1000),
+    };
+  }
+
   const LK = {
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
@@ -519,7 +550,7 @@
     toyRouterLogits, routeTopK, applyCapacity, capacityFor, balanceBias, moeParams,
     ropeThetas, ropeWavelength, ropeRotate, ropeScore, ropeUnseen, dot,
     cacheRun, cacheBreakEven, bm25, cosine, ranks, fuse,
-    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend
+    fmtBytes, fmtInt, agentRun, allStepsRight, binomial, betterWins, marginOfError, judged, bpeTrain, bpeEncode, bpeBytes, attend, serve
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = LK;

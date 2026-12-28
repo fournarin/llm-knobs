@@ -437,3 +437,16 @@ test("attention shares add up, hide later words and sharpen with the scale", () 
   const size = (d) => { let s = 0; for (let i = 0; i < 400; i++) s += LK.dot(LK.normals(d, 1, i * 2 + 1), LK.normals(d, 1, i * 2 + 2)) ** 2; return Math.sqrt(s / 400); };
   close(size(64) / size(4), 4, 0.6);
 });
+
+// ------------------------------------------------------------ serving
+test("refilling seats never loses a token and beats waiting for the batch", () => {
+  const reqs = [10, 80, 15, 70, 5, 20].map((out) => ({ at: 0, out })), o = { seats: 2, base: 20, per: 1 };
+  const a = LK.serve(reqs, { ...o, refill: false }), b = LK.serve(reqs, { ...o, refill: true });
+  assert.equal(a.tokens, 200); assert.equal(b.tokens, 200);
+  assert.ok(b.rate > a.rate && b.wait < a.wait && b.idle < a.idle);
+  // equal lengths and nobody late: both ways are the same
+  const same = [40, 40, 40, 40].map((out) => ({ at: 0, out }));
+  close(LK.serve(same, { ...o, refill: false }).rate, LK.serve(same, { ...o, refill: true }).rate, 1e-9);
+  // one seat: every token takes one step of 21 ms
+  close(LK.serve([{ at: 0, out: 10 }], { seats: 1, base: 20, per: 1, refill: true }).span, 210, 1e-9);
+});
