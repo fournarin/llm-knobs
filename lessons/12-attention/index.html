@@ -211,6 +211,10 @@ tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it':
   <summary><span lang="en">Why does attention get expensive for long inputs?</span><span lang="th">ทำไม attention ถึงแพงเมื่อข้อความยาว</span><span lang="zh">为什么输入一长，注意力就变贵？</span></summary>
   <p><span lang="en">Every word is compared with every earlier word, so twice the length means about four times the comparisons while reading the prompt. When writing, each new token looks back over the whole cache, so the cost per token grows with the length. Kernels like FlashAttention avoid storing the whole table but still do the comparisons.</span><span lang="th">ทุกคำถูกเทียบกับทุกคำก่อนหน้า ความยาวสองเท่าจึงเทียบราวสี่เท่าตอนอ่านพรอมต์ ส่วนตอนเขียน token ใหม่แต่ละตัวต้องมองย้อน cache ทั้งหมด ต้นทุนต่อ token จึงโตตามความยาว วิธีอย่าง FlashAttention ช่วยให้ไม่ต้องเก็บตารางทั้งหมด แต่ยังต้องเทียบครบอยู่ดี</span><span lang="zh">每个词都要和前面所有词比较，长度翻倍，读提示时的比较次数约为四倍。生成时，每个新 token 要回看整个缓存，单个 token 的代价随长度增长。FlashAttention 这类实现避免了存下整张表，但比较仍然要做。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">An attention map shows high weight on a word. Is that why the model answered as it did?</span><span lang="th">แผนที่ attention แสดงว่าน้ำหนักไปที่คำหนึ่งสูงมาก แปลว่าคำนั้นคือเหตุผลของคำตอบไหม</span><span lang="zh">注意力图显示某个词权重很高，这就是模型这样回答的原因吗？</span></summary>
+  <p><span lang="en">Not by itself. It is one head in one layer, and high weight on a word whose value is small changes little. Many heads also put weight on the first token when they have nothing to do. To test a cause, change the input or switch the head off and see whether the answer moves.</span><span lang="th">ยังสรุปไม่ได้ เพราะเป็นแค่ head เดียวใน layer เดียว และน้ำหนักสูงบนคำที่มี value น้อยแทบไม่เปลี่ยนอะไร หลาย head ยังเทน้ำหนักไปที่ token แรกเวลาไม่มีอะไรทำ ถ้าอยากพิสูจน์สาเหตุ ให้เปลี่ยนข้อความหรือปิด head นั้นแล้วดูว่าคำตอบขยับไหม</span><span lang="zh">单凭这个不能。它只是一层里的一个头，而且权重高但 value 很小的词影响不大。许多头无事可做时，还会把权重放在第一个 token 上。要验证因果，就改输入或关掉那个头，看答案是否变化。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
