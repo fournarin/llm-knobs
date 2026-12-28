@@ -207,6 +207,30 @@ print(Counter(pick(hot) for _ in range(1000)))</pre>
 Counter({'Bangkok': 706, 'the': 178, 'a': 116})</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Print how the chance of the top word changes for temperatures 0.2, 0.5, 1, 1.5 and 2.</span><span lang="th">พิมพ์ดูว่าโอกาสของคำอันดับหนึ่งเปลี่ยนไปยังไงเมื่อ temperature เป็น 0.2, 0.5, 1, 1.5 และ 2</span><span lang="zh">打印温度为 0.2、0.5、1、1.5、2 时，第一名的概率怎样变化。</span></summary>
+  <p><span lang="en">Divide every score by the temperature before the exponential. The top word's share is its weight over the sum.</span><span lang="th">หารคะแนนทุกตัวด้วย temperature ก่อนยกกำลัง สัดส่วนของคำอันดับหนึ่งคือน้ำหนักของมันหารด้วยผลรวม</span><span lang="zh">先把每个分数除以温度，再取指数。第一名的份额是它的权重除以总和。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+scores = [7.6, 5.6, 4.9, 4.3]
+
+for temperature in (0.2, 0.5, 1, 1.5, 2):
+    weights = [math.exp(s / temperature) for s in scores]
+    print(f"{temperature}: {weights[0] / sum(weights):.1%}")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">0.2: 100.0%
+0.5: 97.6%
+1: 80.7%
+1.5: 64.9%
+2: 55.0%</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="sampling"></div>
 
