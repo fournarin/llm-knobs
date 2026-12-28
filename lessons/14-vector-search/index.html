@@ -202,6 +202,10 @@ open 3:  146 distances, found 10 of 10</samp>
   <summary><span lang="en">How would you measure the recall of a vector index in production?</span><span lang="th">จะวัด recall ของ index เวกเตอร์บนระบบจริงยังไง</span><span lang="zh">在生产环境里怎么衡量向量索引的召回率？</span></summary>
   <p><span lang="en">Take a sample of real questions, find the true nearest ones by comparing with everything, and count how many of those the index returns. Repeat after large updates, because recall can drift as data is added or deleted. Keep this apart from whether the results are useful, which needs labelled answers.</span><span lang="th">สุ่มคำถามจริงมาชุดหนึ่ง หาอันที่ใกล้จริงด้วยการเทียบกับทุกตัว แล้วนับว่า index คืนมาได้กี่อัน ทำซ้ำหลังอัปเดตข้อมูลก้อนใหญ่ เพราะ recall เปลี่ยนได้เมื่อเพิ่มหรือลบข้อมูล และแยกเรื่องนี้ออกจากคำถามว่าผลลัพธ์มีประโยชน์ไหม ซึ่งต้องมีคำตอบที่คนตรวจแล้ว</span><span lang="zh">抽取一批真实问题，用全量比较找出真正最近的，再数索引返回了其中几个。大规模更新后要重测，因为增删数据会让召回率变化。这和结果是否有用是两回事，后者需要人工标注的答案。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Your users search only their own documents. Why can a filter ruin a vector index?</span><span lang="th">ผู้ใช้ค้นได้เฉพาะเอกสารของตัวเอง ทำไมตัวกรองถึงทำให้ index เวกเตอร์พังได้</span><span lang="zh">用户只能搜自己的文档。为什么过滤条件会让向量索引失灵？</span></summary>
+  <p><span lang="en">If the index returns the nearest 10 of everyone's documents and you filter afterwards, there may be none left. If you filter while walking a graph, the links may lead only through documents you may not use. Options are a separate index per customer, an index that supports filters, or a plain search when the filtered set is small.</span><span lang="th">ถ้า index คืน 10 อันที่ใกล้สุดจากเอกสารของทุกคนแล้วค่อยกรอง อาจไม่เหลือเลย ถ้ากรองระหว่างเดินในกราฟ เส้นเชื่อมอาจพาผ่านแต่เอกสารที่ใช้ไม่ได้ ทางเลือกคือแยก index ต่อลูกค้า ใช้ index ที่รองรับตัวกรอง หรือค้นแบบดูทุกตัวถ้าชุดที่กรองแล้วเล็ก</span><span lang="zh">如果先从所有人的文档里取最近 10 个再过滤，可能一个不剩；如果在图中边走边过滤，连接可能只通向你不能用的文档。办法有：每个客户单独建索引、用支持过滤的索引，或过滤后数量不多时直接全量搜索。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
