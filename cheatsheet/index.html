@@ -86,6 +86,18 @@
     <code><span lang="en">score = Σ 1 / (60 + rank)</span><span lang="th">คะแนน = Σ 1 / (60 + อันดับ)</span><span lang="zh">得分 = Σ 1 / (60 + 名次)</span></code>
     <p class="rule"><span lang="en">Search by words and by meaning, then combine. Check the search before you blame the model.</span><span lang="th">ค้นทั้งด้วยคำและความหมายแล้วรวมกัน เช็กการค้นก่อนโทษโมเดล</span><span lang="zh">按词和按意思都搜，再合并。先检查搜索，再怪模型。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/09-agents/index.html"><span class="n">09</span><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></a></h2>
+    <p><span lang="en">Small errors multiply over the steps, and the prompt grows with every one.</span><span lang="th">ความผิดพลาดเล็ก ๆ คูณกันไปทุกขั้น และพรอมต์ยาวขึ้นทุกขั้น</span><span lang="zh">小错误逐步相乘，提示也一步步变长。</span></p>
+    <code><span lang="en">finished = (right per step) ^ steps</span><span lang="th">งานเสร็จ = (โอกาสถูกต่อขั้น) ^ จำนวนขั้น</span><span lang="zh">完成率 = (每步正确率) ^ 步数</span></code>
+    <p class="rule"><span lang="en">Fewer steps, a check after the risky ones, and a hard limit.</span><span lang="th">ลดจำนวนขั้น ตรวจหลังขั้นที่เสี่ยง และตั้งเพดานไว้</span><span lang="zh">步骤少一点，危险步骤后加检查，再设硬上限。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/10-evals/index.html"><span class="n">10</span><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></a></h2>
+    <p><span lang="en">A better score on a few tests is often luck.</span><span lang="th">คะแนนที่ดีขึ้นบนข้อสอบไม่กี่ข้อมักเป็นโชค</span><span lang="zh">少量测试上的高分往往是运气。</span></p>
+    <code><span lang="en">margin ≈ 1.96 × √(p (1 − p) / n)</span><span lang="th">ช่วงคลาดเคลื่อน ≈ 1.96 × √(p (1 − p) / n)</span><span lang="zh">误差 ≈ 1.96 × √(p (1 − p) / n)</span></code>
+    <p class="rule"><span lang="en">100 tests can't show a 5-point difference. Use the same questions for both prompts.</span><span lang="th">100 ข้อแยกความต่าง 5 จุดไม่ได้ ใช้คำถามชุดเดียวกันกับทั้งสองพรอมต์</span><span lang="zh">100 题看不出 5 个百分点的差别。两个提示要用同一批题。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
