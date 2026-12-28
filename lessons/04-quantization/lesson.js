@@ -33,6 +33,11 @@
     $("#qErr").textContent = pct(err);
     $("#qErr").style.color = err > 0.3 ? "var(--bad)" : "";
     $("#qZero").textContent = zeros + " / " + N;
+    $("#qChart").setAttribute("aria-label", t({
+      en: N + " weights at " + bits + " bits: average error " + pct(err) + ", and " + zeros + " of them became 0.",
+      th: "weight " + N + " ตัวที่ " + bits + " bit คลาดเคลื่อนเฉลี่ย " + pct(err) + " และกลายเป็น 0 ไป " + zeros + " ตัว",
+      zh: N + " 个权重用 " + bits + " 位存储：平均误差 " + pct(err) + "，其中 " + zeros + " 个变成了 0。",
+    }));
     $("#qSize").textContent = gib.toFixed(2) + " GiB";
     $("#qNote").textContent = t({
       en: (2 * q.qmax + 1) + " values per group" + (st.group ? ", " + (N / st.group) + " groups of " + st.group : ", one group of 128") + ".",
