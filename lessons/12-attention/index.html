@@ -194,6 +194,32 @@ wide:  {'cat': 0.02, 'cross': 0.02, 'street': 0.89, 'it': 0.08}
 tired, scores four times as big: {'cat': 1.0, 'cross': 0.0, 'street': 0.0, 'it': 0.0}</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Give 4 words equal scores and print the table of weights with the mask on.</span><span lang="th">ให้ 4 คำมีคะแนนเท่ากัน แล้วพิมพ์ตารางน้ำหนักแบบเปิด mask</span><span lang="zh">给 4 个词相同的分数，打印加了遮罩的权重表。</span></summary>
+  <p><span lang="en">Row n may only use the first n scores. Softmax over them and fill the rest with zeros.</span><span lang="th">แถวที่ n ใช้ได้แค่ n คะแนนแรก ทำ softmax กับส่วนนั้นแล้วเติมศูนย์ในที่เหลือ</span><span lang="zh">第 n 行只能用前 n 个分数，对它们做 softmax，其余填零。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+def softmax(xs):
+    e = [math.exp(x) for x in xs]
+    return [x / sum(e) for x in e]
+
+size = 4
+for row in range(size):
+    seen = softmax([1.0] * (row + 1))
+    print([round(w, 2) for w in seen + [0.0] * (size - row - 1)])</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">[1.0, 0.0, 0.0, 0.0]
+[0.5, 0.5, 0.0, 0.0]
+[0.33, 0.33, 0.33, 0.0]
+[0.25, 0.25, 0.25, 0.25]</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="attention"></div>
