@@ -27,6 +27,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 | 05 | [Mixture of experts: a huge model that only uses a slice per token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/) | Why does Mixtral hold 46.7B parameters but run only 12.9B per token, and what happens when every token wants the same expert? |
 | 06 | [RoPE: how a model knows where each token is](https://fournarin.github.io/llm-knobs/lessons/06-rope/) | Why does attention only care how far apart two tokens are, and why does a model trained on 4,096 tokens get lost at 16,000? |
 | 07 | [Prompt caching: pay once for the part that repeats](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/) | Why does putting the date on the first line make ten cached requests cost 11% more than no cache, and how do you get them down to 22%? |
+| 08 | [Retrieval for RAG: finding the page before writing the answer](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/) | Why does keyword search miss a refund while meaning search mixes up errors E-42 and E-24, and how do you tell a bad search from a bad model? |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="The 3D scene from each of the first six lessons.">
@@ -37,8 +38,6 @@ Lessons 01 to 06 each have a short clip in [docs/clips](docs/clips) that you can
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
 </p>
-
-Planned next: retrieval for RAG.
 
 ## Run it
 
