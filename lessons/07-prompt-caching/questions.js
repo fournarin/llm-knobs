@@ -147,5 +147,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Many people ask about the same long manual, and you want to greet each by name. Where does the name go?",
+        th: "คนจำนวนมากถามเรื่องคู่มือยาวเล่มเดียวกัน และคุณอยากทักด้วยชื่อ ควรใส่ชื่อไว้ตรงไหน",
+        zh: "很多人问同一本长手册，你想称呼每个人的名字。名字应该放在哪里？",
+      },
+      options: [
+        {
+          text: { en: "In the first line of the instructions, so the model sees it first", th: "บรรทัดแรกของคำสั่ง โมเดลจะได้เห็นก่อน", zh: "放在指令第一行，让模型先看到" },
+          why: { en: "Then the prompts differ from the first line on, and each person needs a separate copy of the manual.", th: "แบบนั้นพรอมต์จะต่างกันตั้งแต่บรรทัดแรก แต่ละคนต้องมีแคชคู่มือของตัวเอง", zh: "这样提示从第一行就不同，每个人都要单独缓存一份手册。" },
+        },
+        {
+          text: { en: "After the manual, next to the question", th: "หลังคู่มือ ใกล้กับคำถาม", zh: "放在手册之后，挨着问题" },
+          why: { en: "Everything before it is the same for everybody, so one cached copy of the manual serves them all.", th: "ทุกอย่างก่อนหน้านั้นเหมือนกันทุกคน แคชคู่มือชุดเดียวจึงใช้ได้กับทุกคน", zh: "前面的内容对所有人都一样，一份缓存的手册就够大家用。" },
+          ok: true,
+        },
+        {
+          text: { en: "Between the instructions and the manual", th: "ระหว่างคำสั่งกับคู่มือ", zh: "放在指令和手册之间" },
+          why: { en: "The instructions would be reused, but the manual comes after the name. That is the long part.", th: "คำสั่งใช้ซ้ำได้ แต่คู่มืออยู่หลังชื่อ และนั่นคือส่วนที่ยาว", zh: "指令能复用，但手册排在名字后面，而那才是长的部分。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
