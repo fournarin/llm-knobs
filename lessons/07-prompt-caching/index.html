@@ -240,6 +240,10 @@ print([bill(n, write=2) for n in (1, 2, 3, 10)])        <i># the 1-hour price</i
   <summary><span lang="en">Could one customer notice what another one sent through a shared cache?</span><span lang="th">ลูกค้าคนหนึ่งจะรู้ได้ไหมว่าอีกคนส่งอะไร ผ่านแคชที่ใช้ร่วมกัน</span><span lang="zh">一个客户能不能通过共用的缓存，察觉另一个客户发过什么？</span></summary>
   <p><span lang="en">In principle, through timing: if a guessed prompt start comes back faster than usual, somebody sent it recently. That is why caches are normally kept separate per organisation. If you run your own server for several customers, keep them apart too, or share only the parts you wrote yourself.</span><span lang="th">ในทางทฤษฎีรู้ได้จากเวลา ถ้าลองเดาต้นพรอมต์แล้วได้คำตอบเร็วผิดปกติ แปลว่ามีคนเพิ่งส่งข้อความนั้น แคชจึงมักแยกตามองค์กร ถ้าคุณรันเซิร์ฟเวอร์เองให้ลูกค้าหลายราย ก็ควรแยกเหมือนกัน หรือใช้ร่วมกันแค่ส่วนที่คุณเขียนเอง</span><span lang="zh">原则上可以，通过时间：如果猜的提示开头返回得比平常快，说明最近有人发过它。所以缓存通常按组织分开。自己给多个客户跑服务器时也要隔离，或者只共用你自己写的部分。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">When would you not bother with prompt caching?</span><span lang="th">เมื่อไรที่ไม่ต้องใช้ prompt caching</span><span lang="zh">什么时候不值得用提示缓存？</span></summary>
+  <p><span lang="en">When prompts are short, when each one is different from the first line, or when requests with the same start are hours apart. Where writing costs extra, you would even pay more. Batch jobs that run each document once are the typical case: nothing comes back to read what was written.</span><span lang="th">เมื่อพรอมต์สั้น เมื่อแต่ละอันต่างกันตั้งแต่บรรทัดแรก หรือเมื่อคำขอที่ขึ้นต้นเหมือนกันห่างกันเป็นชั่วโมง ถ้าเจ้าที่ใช้คิดค่าเขียนเพิ่มก็จะจ่ายแพงขึ้นด้วยซ้ำ ตัวอย่างชัด ๆ คืองานที่ประมวลผลเอกสารแต่ละฉบับครั้งเดียว เพราะไม่มีใครกลับมาอ่านสิ่งที่เขียนไว้</span><span lang="zh">提示很短、每个提示从第一行就不同，或开头相同的请求相隔几个小时的时候。写入要加价的话，反而更贵。典型例子是每份文档只处理一次的批量任务：写进去的内容没人再来读。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
