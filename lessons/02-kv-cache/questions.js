@@ -183,5 +183,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A 24 GiB GPU holds 15 GiB of weights. The cache takes 128 KiB per token. How many tokens fit in what's left?",
+        th: "GPU 24 GiB ใส่ weight ไปแล้ว 15 GiB และ cache ใช้ 128 KiB ต่อ token ที่เหลือใส่ได้กี่ token",
+        zh: "24 GiB 的 GPU 放了 15 GiB 权重，缓存每个 token 占 128 KiB。剩下的空间能放多少个 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 73728, tol: 800, calc: () => (24 - 15) * 1024 ** 2 / 128,
+      working: {
+        en: "9 GiB is 9,437,184 KiB. Divide by 128 and you get 73,728 tokens, shared by everyone you serve at once.",
+        th: "เหลือ 9 GiB คือ 9,437,184 KiB หาร 128 ได้ 73,728 token ซึ่งทุกคนที่ใช้พร้อมกันต้องแบ่งกัน",
+        zh: "剩 9 GiB，也就是 9,437,184 KiB，除以 128 得 73,728 个 token，由同时服务的所有人分用。",
+      },
+      slips: [
+        { near: 196608, tol: 2000, say: { en: "That uses all 24 GiB. The weights need their 15 first.", th: "นั่นคือใช้ครบ 24 GiB แต่ต้องหักให้ weight ก่อน 15", zh: "那是把 24 GiB 全用上了，要先扣掉权重的 15。" } },
+        { near: 72000, tol: 900, say: { en: "Close. A GiB is 1,024 × 1,024 KiB, not a million.", th: "ใกล้แล้ว 1 GiB คือ 1,024 × 1,024 KiB ไม่ใช่หนึ่งล้าน", zh: "很接近了。1 GiB 是 1,024 × 1,024 KiB，不是一百万。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
