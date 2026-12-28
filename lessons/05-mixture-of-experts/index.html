@@ -215,6 +215,10 @@ print(route(scores, bias=bias))</pre>
   <summary><span lang="en">Why does DeepSeek-V3 have a shared expert that every token uses?</span><span lang="th">ทำไม DeepSeek-V3 ถึงมี expert ร่วมที่ทุก token ต้องใช้</span><span lang="zh">DeepSeek-V3 为什么有一个每个 token 都用的共享专家？</span></summary>
   <p><span lang="en">Some knowledge is needed by nearly every token, such as basic grammar. Without a shared expert, each routed expert would have to learn its own copy. Putting the common part in one place leaves the others free to differ. It costs a little compute on every token, because this expert is never skipped.</span><span lang="th">ความรู้บางอย่างแทบทุก token ต้องใช้ เช่น ไวยากรณ์พื้นฐาน ถ้าไม่มี expert ร่วม แต่ละตัวก็ต้องเรียนซ้ำของตัวเอง พอรวมส่วนที่ใช้ร่วมกันไว้ที่เดียว ตัวอื่นก็แตกต่างกันได้มากขึ้น แลกกับแรงคำนวณเพิ่มเล็กน้อยทุก token เพราะ expert ตัวนี้ไม่เคยถูกข้าม</span><span lang="zh">有些知识几乎每个 token 都需要，比如基本语法。没有共享专家，每个路由专家都得各学一份。把公共部分放在一处，其他专家就能更有差别。代价是每个 token 都多一点计算，因为它从不被跳过。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A model card says “671B total, 37B active”. Which number answers which question?</span><span lang="th">model card เขียนว่า “รวม 671B, ใช้จริง 37B” ตัวเลขไหนตอบคำถามอะไร</span><span lang="zh">模型卡写着“总共 671B，激活 37B”。哪个数回答哪个问题？</span></summary>
+  <p><span lang="en">671B tells you how much memory to buy: in 8 bits about 671 GB, before the cache. 37B tells you roughly how much work a token takes, and so how fast it can go. Neither says how good the model is. Compare quality with a test, not with parameter counts.</span><span lang="th">671B บอกว่าต้องมี memory เท่าไหร่ ถ้าเก็บ 8 bit ก็ราว 671 GB ยังไม่รวม cache ส่วน 37B บอกคร่าว ๆ ว่าแต่ละ token ใช้แรงคำนวณแค่ไหน จึงเร็วได้แค่ไหน ไม่มีตัวไหนบอกว่าโมเดลเก่งแค่ไหน เรื่องนั้นต้องทดสอบ ไม่ใช่เทียบจำนวนพารามิเตอร์</span><span lang="zh">671B 告诉你要准备多少显存：8 位存储约 671 GB，还没算缓存。37B 大致说明每个 token 要多少计算，也就是能跑多快。两个数都不说明模型有多好，质量要靠测试比较，不是比参数量。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
