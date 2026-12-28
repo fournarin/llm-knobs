@@ -227,6 +227,7 @@
     { dir: "15-lora", goals: { lora: 4 } },
     { dir: "16-structured-output", goals: { structured: 4 } },
     { dir: "17-thinking", goals: { thinking: 4 } },
+    { dir: "18-sizing", goals: { sizing: 4 } },
   ];
   function goalsDone(lesson) {
     let done = 0, total = 0;
