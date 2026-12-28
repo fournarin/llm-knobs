@@ -184,6 +184,25 @@ for refill in (False, True):
 refill right away -&gt; 105 steps, 95% of the seats used</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">A step takes 20 ms plus 1.2 ms per seat. Print tokens per second for the whole GPU and for one person at 1, 8, 32 and 128 seats.</span><span lang="th">หนึ่งรอบใช้ 20 ms บวก 1.2 ms ต่อที่นั่ง พิมพ์ token ต่อวินาทีของทั้ง GPU และของแต่ละคนที่ 1, 8, 32 และ 128 ที่นั่ง</span><span lang="zh">一步耗时 20 毫秒加每个座位 1.2 毫秒。打印 1、8、32、128 个座位时，整块 GPU 和单个用户的每秒 token 数。</span></summary>
+  <p><span lang="en">One person gets one token per step. The GPU gets one per seat.</span><span lang="th">แต่ละคนได้หนึ่ง token ต่อรอบ ส่วน GPU ได้หนึ่งต่อที่นั่ง</span><span lang="zh">每人每步得到一个 token，GPU 每个座位一个。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">for seats in (1, 8, 32, 128):
+    step = 0.020 + 0.0012 * seats
+    print(f"{seats} seats: {seats / step:.0f} in total, {1 / step:.0f} per person")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">1 seats: 47 in total, 47 per person
+8 seats: 270 in total, 34 per person
+32 seats: 548 in total, 17 per person
+128 seats: 737 in total, 6 per person</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="serving"></div>
