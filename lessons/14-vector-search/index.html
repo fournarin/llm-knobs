@@ -154,6 +154,35 @@
   <li><span lang="en"><b>Groups are lighter</b> and quick to build. They are often combined with compressed vectors when everything has to fit in memory.</span><span lang="th"><b>แบบกลุ่มเบากว่า</b> และสร้างเร็ว มักใช้คู่กับเวกเตอร์ที่บีบอัดแล้วเมื่อต้องใส่ทุกอย่างลง memory</span><span lang="zh"><b>分组更轻，</b>构建也快。需要把所有数据塞进内存时，常与压缩过的向量一起用。</span></li>
 </ol>
 
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+
+<p><span lang="en">Groups in plain Python: 2,000 random points, 20 groups, and what happens as you open more of them.</span><span lang="th">แบบกลุ่มด้วย Python ธรรมดา มี 2,000 จุดสุ่ม 20 กลุ่ม ลองดูผลเมื่อเปิดกลุ่มมากขึ้น</span><span lang="zh">用纯 Python 做分组：2,000 个随机点、20 组，看看多打开几组会怎样。</span></p>
+
+<figure class="snippet">
+  <pre class="code" tabindex="0">import random
+
+random.seed(1)
+points = [(random.random(), random.random()) for _ in range(2000)]
+dist = lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+
+centres = random.sample(points, 20)
+groups = [[] for _ in centres]
+for p in points:                                    <i># done once, before any search</i>
+    groups[min(range(20), key=lambda c: dist(p, centres[c]))].append(p)
+
+question = (0.85, 0.2)
+truth = set(sorted(points, key=lambda p: dist(p, question))[:10])
+nearest = sorted(range(20), key=lambda c: dist(question, centres[c]))
+for n in (1, 2, 3):
+    seen = [p for c in nearest[:n] for p in groups[c]]
+    found = truth &amp; set(sorted(seen, key=lambda p: dist(p, question))[:10])
+    print(f"open {n}: {20 + len(seen):4} distances, found {len(found)} of 10")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">open 1:   87 distances, found 7 of 10
+open 2:  126 distances, found 10 of 10
+open 3:  146 distances, found 10 of 10</samp>
+</figure>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Malkov, Yashunin. <i>Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.</i> 2016. <a href="https://arxiv.org/abs/1603.09320">arXiv:1603.09320</a></li>
