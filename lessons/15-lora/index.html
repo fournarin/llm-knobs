@@ -191,6 +191,31 @@ rank  8:  65,536 numbers, 0.39% of the table
 rank 64: 524,288 numbers, 3.12% of the table</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Run an input through W and through A × B separately and add the results. Then merge the two tables and check that the answer is the same.</span><span lang="th">ส่ง input ผ่าน W และผ่าน A × B แยกกันแล้วบวกผลลัพธ์ จากนั้นรวมสองตารางแล้วเช็กว่าได้คำตอบเดียวกัน</span><span lang="zh">让输入分别经过 W 和 A × B，把结果相加；再把两张表合并，检查答案是否相同。</span></summary>
+  <p><span lang="en">A × B for rank 1 is every row number times every column number.</span><span lang="th">A × B ที่ rank 1 คือเลขของแถวคูณเลขของคอลัมน์ทุกคู่</span><span lang="zh">秩为 1 时，A × B 就是每个行数乘每个列数。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">W = [[1, 0, 2], [0, 3, 1]]
+A, B = [2, -1], [1, 0, 1]             <i># rank 1</i>
+x = [1, 2, 3]
+
+times = lambda M, v: [sum(m * n for m, n in zip(row, v)) for row in M]
+
+inside = sum(b * n for b, n in zip(B, x))
+apart = [w + a * inside for w, a in zip(times(W, x), A)]
+merged = [[w + a * b for w, b in zip(row, B)] for row, a in zip(W, A)]
+print("apart: ", apart)
+print("merged:", times(merged, x))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">apart:  [15, 5]
+merged: [15, 5]</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="lora"></div>
