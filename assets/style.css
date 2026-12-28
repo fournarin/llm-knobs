@@ -820,9 +820,29 @@ ol.facts li::before { background: none; border: 0; color: var(--muted); font: 50
 .coming { color: var(--muted); font-size: 14.5px; margin: 4px 0 0; }
 /* six lessons don't fit as names on a laptop-width bar: show numbers, name the current one */
 .nav .brand { white-space: nowrap; flex-shrink: 0; }
-@media (min-width: 901px) and (max-width: 1500px) {
-  .nav-links a:not([aria-current]) .nm { display: none; }
-  .nav-links a:not([aria-current]) { padding-left: 9px; padding-right: 9px; }
+/* wide screens: one button with the current lesson, and all six by name under it */
+.nav-menu { display: none; }
+@media (min-width: 901px) {
+  .nav-menu {
+    display: inline-flex; align-items: center; margin-left: 12px; padding: 9px 12px; border: 0; border-radius: 9px;
+    font: 500 14px/1.2 var(--sans); color: var(--ink); background: none; cursor: pointer;
+  }
+  .nav-menu:hover, .nav-menu[aria-expanded="true"] { background: var(--surface-2); }
+  .nav-menu .n { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); margin-right: 8px; }
+  .nav-menu::after {
+    content: ""; width: 6px; height: 6px; margin: -3px 2px 0 11px; transform: rotate(45deg);
+    border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  }
+  .nav-menu[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+  .nav .wrap { position: relative; }
+  .nav-menu + .nav-links {
+    display: none; position: absolute; top: 54px; left: 164px; width: 290px; margin: 0; padding: 6px;
+    flex-direction: column; background: #15151c; border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  }
+  .nav-menu + .nav-links.open { display: flex; }
+  .nav-menu + .nav-links a { display: flex; align-items: baseline; padding: 11px 12px; color: var(--ink-2); }
+  .nav-menu + .nav-links a:hover { color: var(--ink); }
+  .nav-menu + .nav-links a .n { width: 20px; margin-right: 10px; }
 }
 
 /* no WebGL: show a still of the home scene instead of an empty panel */
