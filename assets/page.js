@@ -161,6 +161,38 @@
   document.addEventListener("DOMContentLoaded", swapImages);
   document.addEventListener("langchange", swapImages);
 
+  // Which goal lists belong to which lesson, so any page can tell how far you got.
+  const COURSE = [
+    { dir: "01-sampling", goals: { sampling: 4 } },
+    { dir: "02-kv-cache", goals: { "kv-cache": 4 } },
+    { dir: "03-speculative-decoding", goals: { "spec-race": 3, "spec-exact": 2 } },
+    { dir: "04-quantization", goals: { quantization: 4 } },
+    { dir: "05-mixture-of-experts", goals: { moe: 4 } },
+    { dir: "06-rope", goals: { rope: 4 } },
+  ];
+  function goalsDone(lesson) {
+    let done = 0, total = 0;
+    for (const key in lesson.goals) {
+      total += lesson.goals[key];
+      try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
+    }
+    return { done, total, all: done >= total };
+  }
+
+  // a tick next to every lesson whose goals are all done
+  function paintTicks() {
+    document.querySelectorAll(".nav-links a").forEach((a, i) => {
+      const lesson = COURSE[i];
+      let tick = a.querySelector(".tick");
+      if (!lesson || !goalsDone(lesson).all) { if (tick) tick.remove(); return; }
+      if (!tick) { tick = document.createElement("span"); tick.className = "tick"; tick.setAttribute("role", "img"); a.appendChild(tick); }
+      tick.setAttribute("aria-label", t({ en: "done", th: "เรียนจบแล้ว", zh: "已完成" }));
+    });
+  }
+  document.addEventListener("DOMContentLoaded", paintTicks);
+  document.addEventListener("langchange", paintTicks);
+  document.addEventListener("goalschange", paintTicks);
+
   // wide screens: the six lesson links fold into a menu that shows their names
   document.addEventListener("DOMContentLoaded", () => {
     const links = document.querySelector(".nav-links");
@@ -369,6 +401,7 @@
         });
         if (changed) {
           try { localStorage.setItem(store, JSON.stringify(items.map((x, i) => (x.done ? i : -1)).filter((i) => i >= 0))); } catch (e) {}
+          document.dispatchEvent(new CustomEvent("goalschange"));
         }
         paint();
       }
