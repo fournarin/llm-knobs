@@ -290,6 +290,11 @@
     window.addEventListener("scroll", mark, { passive: true }); mark();
   });
 
+  // printing: open the interview answers, and close them again afterwards
+  let opened = [];
+  window.addEventListener("beforeprint", () => { opened = Array.from(document.querySelectorAll("details.qa:not([open])")); opened.forEach((d) => { d.open = true; }); });
+  window.addEventListener("afterprint", () => { opened.forEach((d) => { d.open = false; }); opened = []; });
+
   // every heading in a lesson has a link to itself, for sending someone to one section
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("main.lesson > :is(h2, h3)[id]").forEach((h) => {
