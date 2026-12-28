@@ -71,5 +71,27 @@
         { near: 12000, say: { en: "The names and brackets are written, and paid for, as well.", th: "ชื่อและวงเล็บก็ต้องเขียน และต้องจ่ายด้วย", zh: "字段名和括号同样要写、要付费。" } },
       ],
     },
+    {
+      q: {
+        en: "A schema has “approved” first and “reason” second. What is the problem?",
+        th: "schema วาง “approved” ก่อน แล้วตามด้วย “reason” มีปัญหาอะไร",
+        zh: "schema 里“approved”在前、“reason”在后，有什么问题？",
+      },
+      options: [
+        {
+          text: { en: "The model decides before it has thought", th: "โมเดลตัดสินก่อนที่จะคิด", zh: "模型还没思考就下了结论" },
+          why: { en: "The reason is then written to fit a decision already on the page.", th: "เหตุผลจึงถูกเขียนให้เข้ากับคำตัดสินที่อยู่บนหน้าแล้ว", zh: "之后写的理由只是在迎合已经写下的决定。" },
+          ok: true,
+        },
+        {
+          text: { en: "JSON needs the fields in alphabetical order", th: "JSON ต้องเรียงฟิลด์ตามตัวอักษร", zh: "JSON 要求字段按字母排序" },
+          why: { en: "JSON doesn't care about order at all. The model does.", th: "JSON ไม่สนลำดับเลย แต่โมเดลสน", zh: "JSON 完全不在乎顺序，但模型在乎。" },
+        },
+        {
+          text: { en: "Nothing, a program reads both anyway", th: "ไม่มี เพราะโปรแกรมอ่านทั้งคู่อยู่ดี", zh: "没问题，反正程序两个都会读" },
+          why: { en: "The program is fine. The decision is worse.", th: "โปรแกรมไม่เป็นไร แต่คำตัดสินแย่ลง", zh: "程序没事，决定却变差了。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
