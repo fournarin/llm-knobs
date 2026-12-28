@@ -41,5 +41,22 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model reads 8,000 tokens. In English a page takes 600 tokens. In your language the same page takes 1,600. How many pages fit?",
+        th: "โมเดลอ่านได้ 8,000 token ภาษาอังกฤษหน้าหนึ่งใช้ 600 token แต่ภาษาของคุณใช้ 1,600 จะใส่ได้กี่หน้า",
+        zh: "模型能读 8,000 个 token。英语一页要 600 个，你的语言同样一页要 1,600 个。能放下几页？",
+      },
+      unit: { en: "pages", th: "หน้า", zh: "页" },
+      answer: 5, tol: 0, calc: () => 8000 / 1600,
+      working: {
+        en: "8,000 / 1,600 = 5 pages, against 13 in English. The price goes the same way.",
+        th: "8,000 / 1,600 = 5 หน้า ส่วนอังกฤษได้ 13 หน้า ราคาก็ไปทางเดียวกัน",
+        zh: "8,000 / 1,600 = 5 页，英语能放 13 页。价格也是同样的比例。",
+      },
+      slips: [
+        { near: 13, tol: 0.5, say: { en: "That is English.", th: "นั่นคือภาษาอังกฤษ", zh: "那是英语的页数。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
