@@ -20,5 +20,23 @@
         { near: 0, say: { en: "Ten times 10% isn't 100% failure. Some jobs are lucky all the way.", th: "10% สิบครั้งไม่ได้แปลว่าพลาดแน่ 100% บางงานก็โชคดีตลอดทาง", zh: "十个 10% 不等于必定失败，有些任务一路都运气好。" } },
       ],
     },
+    {
+      q: {
+        en: "A step fails 10% of the time. A test catches every failure and the step is tried once more. How often does the step still fail?",
+        th: "ขั้นหนึ่งพลาด 10% ของครั้ง มีเทสต์จับได้ทุกครั้งแล้วลองใหม่อีกหนึ่งครั้ง ขั้นนี้ยังพลาดบ่อยแค่ไหน",
+        zh: "某一步有 10% 的概率失败。测试能发现每次失败，并重试一次。这一步最终仍失败的概率是多少？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 1, tol: 0.02, calc: () => 0.1 * 0.1 * 100,
+      working: {
+        en: "Both tries have to fail: 0.1 × 0.1 = 1%.",
+        th: "ต้องพลาดทั้งสองครั้ง 0.1 × 0.1 = 1%",
+        zh: "要两次都失败：0.1 × 0.1 = 1%。",
+      },
+      slips: [
+        { near: 5, say: { en: "A second try doesn't halve the failures. Only one in ten of them fails again.", th: "ลองครั้งที่สองไม่ได้ลดความผิดพลาดแค่ครึ่ง มีแค่หนึ่งในสิบที่พลาดซ้ำ", zh: "重试不是把失败减半，其中只有十分之一会再次失败。" } },
+        { near: 20, say: { en: "Trying again can't make it fail more often.", th: "ลองใหม่ไม่มีทางทำให้พลาดบ่อยขึ้น", zh: "重试不会让失败变多。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
