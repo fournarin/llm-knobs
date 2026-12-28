@@ -390,4 +390,10 @@ window.GLOSSARY = [
     th: { match: ["schema"], def: "คำอธิบายว่าข้อมูลต้องมีรูปแบบยังไง มีฟิลด์อะไร ชนิดไหน และอันไหนว่างได้" },
     zh: { match: ["schema"], def: "对数据形状的描述：有哪些字段、什么类型、哪些可以为空。" },
   },
+  {
+    id: "cot", at: "17-thinking", name: { en: "Chain of thought", th: "Chain of thought", zh: "思维链" },
+    en: { match: ["written steps", "write out its steps"], def: "Letting a model write its working before the answer, so that later steps can build on earlier ones." },
+    th: { match: ["เขียนขั้นตอนออกมา"], def: "การให้โมเดลเขียนวิธีคิดก่อนตอบ เพื่อให้ขั้นหลังต่อยอดจากขั้นก่อนได้" },
+    zh: { match: ["把步骤写出来"], def: "让模型在回答前先写出过程，后面的步骤就能建立在前面之上。" },
+  },
 ];
