@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · Prompt caching · llm-knobs</title>
+<meta name="description" content="Send the same long prompt again and again. See why one changing line at the top makes caching cost more than not caching, how long a cache stays warm, and how to order a prompt so most of it costs a tenth.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="07 · Prompt caching · llm-knobs">
+<meta property="og:description" content="Send the same long prompt again and again. See why one changing line at the top makes caching cost more than not caching, how long a cache stays warm, and how to order a prompt so most of it costs a tenth.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/07.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 7</span><span lang="th">บทที่ 7</span><span lang="zh">第 7 课</span></p>
+<h1><span lang="en">Prompt caching: pay once for the part that repeats</span><span lang="th">Prompt caching: ส่วนที่ซ้ำ จ่ายเต็มแค่ครั้งเดียว</span><span lang="zh">提示缓存：重复部分只付一次全价</span></h1>
+<p class="lede">
+  <span lang="en">Apps built on an LLM send the same instructions, tools and documents with every message, and the model reads all of it from the top each time. A provider can keep that work and charge a fraction for it next time. It only works if the start of the prompt is exactly the same. Move one line below and see the bill turn around.</span>
+  <span lang="th">แอปที่ใช้ LLM ส่งคำสั่ง tool และเอกสารชุดเดิมไปกับทุกข้อความ และโมเดลต้องอ่านทั้งหมดใหม่ตั้งแต่ต้นทุกครั้ง ผู้ให้บริการเก็บงานส่วนนี้ไว้แล้วคิดเงินครั้งถัดไปแค่เศษเสี้ยวได้ แต่ต้องมีข้อแม้ว่าส่วนต้นของพรอมต์ต้องเหมือนเดิมเป๊ะ ลองย้ายแค่บรรทัดเดียวด้านล่างแล้วดูว่าค่าใช้จ่ายพลิกไปแค่ไหน</span>
+  <span lang="zh">用 LLM 做的应用，每条消息都会带上同样的指令、工具和文档，而模型每次都要从头读一遍。服务商可以把这部分计算留下来，下次只收一小部分钱。前提是提示的开头完全相同。在下面移动一行，看看账单怎么翻转。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Lay out a prompt so most of it is read from cache</span><span lang="th">วางลำดับพรอมต์ให้ส่วนใหญ่อ่านจากแคชได้</span><span lang="zh">安排提示的顺序，让大部分内容能从缓存读取</span></li>
+    <li><span lang="en">Work out whether caching saves money before you turn it on</span><span lang="th">คำนวณได้ก่อนเปิดใช้ว่าแคชจะช่วยประหยัดจริงไหม</span><span lang="zh">在开启缓存之前算出它到底省不省钱</span></li>
+    <li><span lang="en">Find out why a cache that should hit keeps missing</span><span lang="th">หาสาเหตุได้เวลาแคชที่ควรเจอกลับไม่เจอ</span><span lang="zh">查出本该命中的缓存为什么总是落空</span></li>
+  </ul>
+  <p><span lang="en">Easier after lesson 2, <a href="../02-kv-cache/index.html">The KV cache</a>.</span><span lang="th">ถ้าผ่านบทที่ 2 <a href="../02-kv-cache/index.html">KV cache</a> มาแล้วจะง่ายขึ้น</span><span lang="zh">先学过第 2 课 <a href="../02-kv-cache/index.html">KV cache</a> 会更容易。</span></p>
+</div>
+
+<h2 id="why-order-matters"><span lang="en">Why the order matters</span><span lang="th">ทำไมลำดับถึงสำคัญ</span><span lang="zh">为什么顺序很重要</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Picture a long sum on paper.</b> If you change the last number, you only redo the last step. If you change the first one, every running total under it is wrong and you start over. A model reads a prompt the same way, from the first token down.</span>
+  <span lang="th"><b>นึกถึงการบวกเลขยาว ๆ บนกระดาษ</b> ถ้าแก้ตัวสุดท้าย ก็ทำใหม่แค่ขั้นสุดท้าย แต่ถ้าแก้ตัวแรก ผลรวมทุกบรรทัดข้างล่างจะผิดหมดและต้องเริ่มใหม่ โมเดลอ่านพรอมต์แบบเดียวกัน คือไล่จาก token แรกลงมา</span>
+  <span lang="zh"><b>想象在纸上做一长串加法。</b>改最后一个数，只要重算最后一步。改第一个数，下面每一行的累计都错了，得从头再来。模型读提示也是这样，从第一个 token 往下算。</span>
+</div>
+
+<ol class="facts">
+  <li><span lang="en"><b>What is stored is the KV cache.</b> Lesson 2 kept keys and values while one answer was being written. Prompt caching keeps them after the answer is done, so the next request can start from there.</span><span lang="th"><b>สิ่งที่เก็บไว้คือ KV cache</b> ในบทที่ 2 เราเก็บ key กับ value ไว้ระหว่างเขียนคำตอบเดียว prompt caching เก็บมันไว้ต่อหลังเขียนเสร็จ คำขอถัดไปจึงเริ่มต่อจากตรงนั้นได้</span><span lang="zh"><b>存下来的就是 KV cache。</b>第 2 课里，key 和 value 只在写一个回答期间保留。prompt caching 在回答结束后继续留着它们，下一次请求就能从那里接着算。</span></li>
+  <li><span lang="en"><b>Only the start can match.</b> The keys and values of a token depend on every token before it. Change one word near the top and everything below it has to be worked out again, even text that is letter for letter the same.</span><span lang="th"><b>ใช้ซ้ำได้เฉพาะส่วนต้น</b> key กับ value ของ token หนึ่งขึ้นกับทุก token ที่อยู่ก่อนหน้า ถ้าแก้คำเดียวใกล้ด้านบน ทุกอย่างข้างล่างต้องคำนวณใหม่ แม้ข้อความจะเหมือนเดิมทุกตัวอักษร</span><span lang="zh"><b>只有开头能匹配。</b>一个 token 的 key 和 value 取决于它前面的所有 token。靠上的地方改一个词，下面的内容都要重算，哪怕文字一模一样。</span></li>
+  <li><span lang="en"><b>The match has to be exact.</b> A clock in the instructions, a user name, or a list of tools that comes out in a different order each time is enough to break it.</span><span lang="th"><b>ต้องตรงกันเป๊ะ</b> แค่ใส่เวลาไว้ในคำสั่ง ใส่ชื่อผู้ใช้ หรือส่งรายการ tool ที่เรียงไม่เหมือนเดิมทุกครั้ง ก็ทำให้แคชใช้ไม่ได้แล้ว</span><span lang="zh"><b>必须完全一致。</b>指令里写了当前时间、用户名，或者工具列表每次顺序不同，都足以让缓存失效。</span></li>
+</ol>
+
+<h2 id="when-it-costs-more"><span lang="en">When caching costs more</span><span lang="th">ตอนที่แคชทำให้แพงขึ้น</span><span lang="zh">什么时候缓存反而更贵</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Writing has a price too.</b> With the rates on the bench, storing a token costs 1.25 times an ordinary one, and reading it back costs a tenth. One read already pays for the write, so two requests inside the lifetime are cheaper than two without a cache. If the start changes every time, you pay to store text that nobody reads back: ten requests with the date on the first line of the instructions come out about 11% dearer than no caching at all.</span>
+  <span lang="th"><b class="lead">การเขียนแคชก็มีราคา</b> ตามอัตราในเครื่องทดลอง การเก็บหนึ่ง token แพงเป็น 1.25 เท่าของปกติ ส่วนการอ่านกลับจ่ายแค่หนึ่งในสิบ อ่านกลับแค่ครั้งเดียวก็คุ้มค่าเขียนแล้ว ดังนั้นสองคำขอที่อยู่ในช่วงอายุแคชจะถูกกว่าไม่ใช้แคช แต่ถ้าส่วนต้นเปลี่ยนทุกครั้ง คุณจะจ่ายเพื่อเก็บข้อความที่ไม่มีใครอ่านกลับ สิบคำขอที่มีวันที่อยู่บรรทัดแรกของคำสั่งจะแพงกว่าไม่ใช้แคชเลยราว 11%</span>
+  <span lang="zh"><b class="lead">写入也要钱。</b>按实验台上的价格，存一个 token 是普通 token 的 1.25 倍，读回来只要十分之一。读一次就能抵掉写入的钱，所以在寿命之内的两次请求比不用缓存便宜。但如果开头每次都变，你就是在付钱存没人会读的内容：日期写在指令第一行，十次请求下来比完全不用缓存还贵约 11%。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">The clock matters as much as the order.</b> A stored prompt is thrown away when nobody has used it for a while. Every hit starts the clock again, so a busy chat stays warm on the 5-minute setting. A user who comes back after a coffee doesn't. The 1-hour setting costs 2 times to write and needs three requests to pay for itself.</span>
+  <span lang="th"><b class="lead">เวลาสำคัญพอ ๆ กับลำดับ</b> พรอมต์ที่เก็บไว้จะถูกลบเมื่อไม่มีใครใช้สักพัก ทุกครั้งที่ใช้ซ้ำจะเริ่มนับเวลาใหม่ แชตที่คุยกันต่อเนื่องจึงอยู่ได้ด้วยแบบ 5 นาที แต่ผู้ใช้ที่ลุกไปกินกาแฟแล้วกลับมาจะไม่ทัน แบบ 1 ชั่วโมงแพงเป็น 2 เท่าตอนเขียน และต้องมีสามคำขอถึงจะคุ้ม</span>
+  <span lang="zh"><b class="lead">时间和顺序一样重要。</b>存下的提示一段时间没人用就会被丢掉。每次命中都会重新计时，所以聊得勤的对话用 5 分钟的设置就能一直保持。去喝杯咖啡再回来的用户就赶不上了。1 小时的设置写入要 2 倍价格，三次请求才能回本。</span>
+</p>
+
+<h2 id="what-providers-do"><span lang="en">What the providers do</span><span lang="th">แต่ละเจ้าทำยังไง</span><span lang="zh">各家的规则</span></h2>
+
+<p>
+  <span lang="en">These rules move, so check the linked docs before you budget. This is what they said in our copies, dated in the sources below.</span>
+  <span lang="th">กติกาพวกนี้เปลี่ยนได้ ดูเอกสารที่ลิงก์ไว้ก่อนคิดงบ ด้านล่างคือสิ่งที่เอกสารเขียนไว้ตามวันที่ในแหล่งอ้างอิงท้ายหน้า</span>
+  <span lang="zh">这些规则会变，做预算前请看链接里的文档。以下内容以文末资料中标注日期的版本为准。</span>
+</p>
+
+<ol class="facts">
+  <li><span lang="en"><b>Claude API.</b> You ask for it, with a setting for the whole request or up to 4 marks of your own. Writing costs 1.25× for 5 minutes or 2× for an hour. Reading costs 0.1×, and less on several newer models. The shortest prompt it will cache runs from 512 to 4,096 tokens, depending on the model.</span><span lang="th"><b>Claude API</b> ต้องสั่งเปิดเอง จะตั้งทั้งคำขอหรือวางจุดเองได้ไม่เกิน 4 จุด เขียนราคา 1.25× สำหรับ 5 นาที หรือ 2× สำหรับหนึ่งชั่วโมง อ่านราคา 0.1× และถูกกว่านั้นในรุ่นใหม่หลายรุ่น พรอมต์สั้นที่สุดที่แคชได้อยู่ระหว่าง 512 ถึง 4,096 token แล้วแต่รุ่น</span><span lang="zh"><b>Claude API。</b>需要主动开启，可以对整个请求设置，也可以自己放最多 4 个标记。写入 5 分钟档为 1.25×，1 小时档为 2×。读取为 0.1×，几款较新的模型更低。能缓存的最短提示因模型而异，从 512 到 4,096 个 token。</span></li>
+  <li><span lang="en"><b>OpenAI API.</b> It is on by itself. From GPT-5.6 on, prompts need 1,024 tokens, writing costs 1.25× and lasts 30 minutes after the last use, and reading costs 0.1× or 0.05×. Earlier models charge nothing extra to write.</span><span lang="th"><b>OpenAI API</b> เปิดให้เองอัตโนมัติ ตั้งแต่ GPT-5.6 เป็นต้นมา พรอมต์ต้องยาวอย่างน้อย 1,024 token เขียนราคา 1.25× อยู่ได้ 30 นาทีหลังใช้ครั้งล่าสุด อ่านราคา 0.1× หรือ 0.05× รุ่นก่อนหน้านั้นไม่คิดค่าเขียนเพิ่ม</span><span lang="zh"><b>OpenAI API。</b>自动开启。从 GPT-5.6 起，提示至少要 1,024 个 token，写入为 1.25×，最后一次使用后保留 30 分钟，读取为 0.1× 或 0.05×。更早的模型写入不额外收费。</span></li>
+  <li><span lang="en"><b>Gemini API.</b> Automatic from Gemini 2.5 on, for prompts of at least 2,048 or 4,096 tokens depending on the model. On most models before Gemini 4 you can also store a cache yourself. That one lasts an hour unless you say otherwise, and you pay for the time it is kept.</span><span lang="th"><b>Gemini API</b> เปิดอัตโนมัติตั้งแต่ Gemini 2.5 สำหรับพรอมต์ที่ยาวอย่างน้อย 2,048 หรือ 4,096 token แล้วแต่รุ่น รุ่นก่อน Gemini 4 ส่วนใหญ่ยังสร้างแคชเก็บเองได้ด้วย แบบนั้นอยู่หนึ่งชั่วโมงถ้าไม่ได้ตั้งเป็นอย่างอื่น และจ่ายตามเวลาที่เก็บ</span><span lang="zh"><b>Gemini API。</b>Gemini 2.5 起自动开启，提示至少要 2,048 或 4,096 个 token，因模型而异。Gemini 4 之前的多数模型还可以自己创建缓存，默认保留一小时，并按保留时长收费。</span></li>
+</ol>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Anthropic. <em>Prompt caching.</em> Claude API docs. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">platform.claude.com</a> <span lang="en">(prices, lifetimes, shortest prompt, order of the blocks; read 28 Dec 2026)</span><span lang="th">(ราคา อายุแคช ความยาวขั้นต่ำ ลำดับบล็อก อ่านเมื่อ 28 ธ.ค. 2026)</span><span lang="zh">（价格、寿命、最短长度、块的顺序；2026 年 12 月 28 日查阅）</span></li>
+  <li>OpenAI. <em>Prompt caching.</em> API docs. <a href="https://developers.openai.com/api/docs/guides/prompt-caching">developers.openai.com</a> <span lang="en">(read 28 Dec 2026)</span><span lang="th">(อ่านเมื่อ 28 ธ.ค. 2026)</span><span lang="zh">（2026 年 12 月 28 日查阅）</span></li>
+  <li>Google. <em>Context caching.</em> Gemini API docs. <a href="https://ai.google.dev/gemini-api/docs/caching">ai.google.dev</a> <span lang="en">(copy of 1 Nov 2026)</span><span lang="th">(ฉบับวันที่ 1 พ.ย. 2026)</span><span lang="zh">（2026 年 11 月 1 日的版本）</span></li>
+  <li>Zheng et al. <em>SGLang: Efficient Execution of Structured Language Model Programs.</em> 2023. <a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a> <span lang="en">(keeping the KV cache of finished requests and matching the longest shared start)</span><span lang="th">(เก็บ KV cache ของคำขอที่จบแล้ว และหาส่วนต้นที่ตรงกันยาวที่สุด)</span><span lang="zh">（保留已完成请求的 KV cache，并匹配最长的公共开头）</span></li>
+</ol>
+
+</main>
+</body>
+</html>
