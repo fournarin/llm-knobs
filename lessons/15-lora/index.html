@@ -212,6 +212,10 @@ rank 64: 524,288 numbers, 3.12% of the table</samp>
   <summary><span lang="en">A client wants the model to know their product catalogue. LoRA or RAG?</span><span lang="th">ลูกค้าอยากให้โมเดลรู้จักแคตตาล็อกสินค้า ใช้ LoRA หรือ RAG</span><span lang="zh">客户想让模型了解他们的产品目录，用 LoRA 还是 RAG？</span></summary>
   <p><span lang="en">RAG. The catalogue changes, answers should point to a source, and a tuned model may invent products that sound right. LoRA may still help on top, to answer in the brand's voice or always in the same format.</span><span lang="th">RAG เพราะแคตตาล็อกเปลี่ยนได้ คำตอบควรอ้างแหล่งที่มาได้ และโมเดลที่ปรับแล้วอาจแต่งสินค้าที่ฟังดูจริงขึ้นมา ส่วน LoRA อาจช่วยเสริมให้ตอบด้วยน้ำเสียงของแบรนด์หรือฟอร์แมตเดิมเสมอ</span><span lang="zh">RAG。目录会变，回答要能指明来源，而微调过的模型可能编出听起来像真的产品。LoRA 可以作为补充，让回答保持品牌语气或固定格式。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Your LoRA got better at the task and worse at everything else. What do you do?</span><span lang="th">LoRA ของคุณทำงานที่สอนได้ดีขึ้น แต่อย่างอื่นแย่ลงหมด ทำยังไง</span><span lang="zh">你的 LoRA 在目标任务上变好，其他方面却变差了，怎么办？</span></summary>
+  <p><span lang="en">Check general skills with a separate test before and after. Then lower the learning rate, train for fewer steps, or lower the rank, and mix in some ordinary examples. Since the base model is untouched, you can also load the add-on only for requests that need it.</span><span lang="th">ใช้ชุดทดสอบแยกวัดความสามารถทั่วไปก่อนและหลัง จากนั้นลด learning rate เทรนน้อยรอบลง หรือลด rank และผสมตัวอย่างทั่วไปเข้าไป และเพราะโมเดลเดิมไม่ถูกแตะ จะโหลดส่วนเสริมเฉพาะคำขอที่ต้องใช้ก็ได้</span><span lang="zh">用一套单独的测试，对比前后的通用能力。然后降低学习率、减少步数或降低秩，并混入一些普通样本。因为基础模型没动，也可以只在需要的请求上加载这个附件。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
