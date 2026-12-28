@@ -116,5 +116,27 @@
         { near: 0.4, say: { en: "0.3 is nearer: 0.04 away instead of 0.06.", th: "0.3 ใกล้กว่า ห่าง 0.04 แทนที่จะเป็น 0.06", zh: "0.3 更近：差 0.04，而不是 0.06。" } },
       ],
     },
+    {
+      q: {
+        en: "With one user, your 4-bit model writes faster than the 16-bit one. With 64 users at once it is slower. Why?",
+        th: "ตอนมีผู้ใช้คนเดียว โมเดล 4 bit เขียนเร็วกว่า 16 bit แต่พอมี 64 คนพร้อมกันกลับช้ากว่า เพราะอะไร",
+        zh: "只有一个用户时，4 位模型比 16 位写得快；64 人同时用时反而更慢。为什么？",
+      },
+      options: [
+        {
+          text: { en: "4-bit weights have to be copied for every user", th: "ต้องทำสำเนา weight 4 bit ให้ผู้ใช้ทุกคน", zh: "4 位权重要为每个用户复制一份" },
+          why: { en: "All users share one copy of the weights, whatever the number of bits.", th: "ไม่ว่าจะกี่ bit ผู้ใช้ทุกคนใช้ weight ชุดเดียวกัน", zh: "不管几位，所有用户共用一份权重。" },
+        },
+        {
+          text: { en: "The GPU is now busy calculating, and turning 4 bits back into 16 is extra work", th: "ตอนนี้ GPU ยุ่งกับการคำนวณ และการแปลง 4 bit กลับเป็น 16 คืองานเพิ่ม", zh: "这时 GPU 忙着计算，把 4 位还原成 16 位成了额外的活" },
+          why: { en: "Fewer bytes to read helps when the GPU is waiting on memory. With a big batch it isn't waiting any more.", th: "อ่านข้อมูลน้อยลงช่วยได้ตอนที่ GPU รอ memory แต่พอ batch ใหญ่มันไม่ได้รอแล้ว", zh: "少读字节在 GPU 等显存时有用；批量大时它已经不在等了。" },
+          ok: true,
+        },
+        {
+          text: { en: "Rounding errors add up as more users join", th: "ความคลาดเคลื่อนสะสมมากขึ้นตามจำนวนผู้ใช้", zh: "用户越多，舍入误差累积越多" },
+          why: { en: "Rounding changes the numbers, not the time. And one user's error doesn't reach another.", th: "การปัดเศษเปลี่ยนตัวเลข ไม่ได้เปลี่ยนเวลา และไม่ได้ข้ามไปหาผู้ใช้คนอื่น", zh: "舍入改变的是数值，不是时间，也不会传给别的用户。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
