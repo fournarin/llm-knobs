@@ -104,5 +104,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A model compares two answers and picks A 70% of the time. How do you find out whether it just likes whatever comes first?",
+        th: "โมเดลเทียบสองคำตอบแล้วเลือก A 70% ของครั้ง จะรู้ได้ยังไงว่ามันแค่ชอบอันที่มาก่อน",
+        zh: "模型比较两个回答，70% 选 A。怎么判断它是不是只是偏爱先出现的？",
+      },
+      options: [
+        {
+          text: { en: "Swap the two and ask again", th: "สลับสองคำตอบแล้วถามใหม่", zh: "交换顺序再问一次" },
+          why: { en: "A fair judge then picks B's place 70% of the time. Count only the verdicts that survive the swap.", th: "ถ้ามันยุติธรรม พอสลับแล้วจะเลือกตำแหน่งของ B 70% ให้นับเฉพาะผลที่สลับแล้วยังเหมือนเดิม", zh: "公平的评委换序后会有 70% 选 B 的位置。只统计换序后仍一致的判定。" },
+          ok: true,
+        },
+        {
+          text: { en: "Ask it to explain its choice", th: "ให้มันอธิบายเหตุผล", zh: "让它解释理由" },
+          why: { en: "It will give a good reason either way, and the reason won't mention the order.", th: "มันจะมีเหตุผลดี ๆ ให้เสมอ แต่จะไม่พูดถึงลำดับ", zh: "无论选哪个它都能给出好理由，却不会提到顺序。" },
+        },
+        {
+          text: { en: "Raise the number of tests", th: "เพิ่มจำนวนเทสต์", zh: "增加测试数量" },
+          why: { en: "More tests measure the habit more exactly. They don't remove it.", th: "เทสต์มากขึ้นแค่วัดนิสัยนี้ได้แม่นขึ้น ไม่ได้ทำให้หายไป", zh: "题多只会把这个习惯测得更准，并不能去掉它。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
