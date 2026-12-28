@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17 · Thinking longer, trying again · llm-knobs</title>
+<meta name="description" content="Let a model answer the same question several times, then take a vote or let a checker choose. See when more tries help, when they make things worse, and what they cost.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="17 · Thinking longer, trying again · llm-knobs">
+<meta property="og:description" content="Let a model answer the same question several times, then take a vote or let a checker choose. See when more tries help, when they make things worse, and what they cost.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/17-thinking/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/17.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/17-thinking/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 17</span><span lang="th">บทที่ 17</span><span lang="zh">第 17 课</span></p>
+<h1><span lang="en">Thinking longer, trying again</span><span lang="th">คิดให้นานขึ้น ลองอีกครั้ง</span><span lang="zh">想久一点，再试一次</span></h1>
+<p class="lede">
+  <span lang="en">A model that has to answer in one word is guessing. Let it write out its steps, or solve the problem ten times and compare, and the same model gets noticeably better. You pay in tokens and waiting time. This lesson shows what you get for them, and the case where more tries only make a wrong answer more certain.</span>
+  <span lang="th">โมเดลที่ต้องตอบคำเดียวก็เหมือนเดา ถ้าให้มันเขียนขั้นตอนออกมา หรือแก้โจทย์สิบรอบแล้วเทียบกัน โมเดลตัวเดิมจะเก่งขึ้นอย่างเห็นได้ชัด สิ่งที่จ่ายคือ token กับเวลารอ บทนี้ให้ดูว่าได้อะไรกลับมา และกรณีที่ลองมากขึ้นกลับทำให้คำตอบผิดดูมั่นใจขึ้น</span>
+  <span lang="zh">必须用一个词回答的模型是在猜。让它把步骤写出来，或把题做十遍再比较，同一个模型就明显更准。代价是 token 和等待时间。这一课展示你能换来什么，以及在什么情况下，多试只会让错误答案显得更确定。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Say why written steps help a model</span><span lang="th">บอกได้ว่าทำไมการเขียนขั้นตอนช่วยโมเดล</span><span lang="zh">说清为什么写出步骤能帮到模型</span></li>
+    <li><span lang="en">Predict when a vote helps and when it hurts</span><span lang="th">คาดได้ว่าการโหวตช่วยตอนไหน และทำให้แย่ลงตอนไหน</span><span lang="zh">预测投票何时有用、何时有害</span></li>
+    <li><span lang="en">Weigh accuracy against tokens</span><span lang="th">ชั่งน้ำหนักระหว่างความแม่นยำกับ token</span><span lang="zh">在准确率与 token 之间权衡</span></li>
+  </ul>
+  <p><span lang="en">Lessons 1 (sampling) and 10 (measuring a prompt) help.</span><span lang="th">บทที่ 1 (การสุ่ม token) กับบทที่ 10 (วัดผลพรอมต์) ช่วยให้ง่ายขึ้น</span><span lang="zh">学过第 1 课（采样）和第 10 课（衡量提示）会更轻松。</span></p>
+</div>
+
+<h2 id="room-to-think"><span lang="en">Room to think</span><span lang="th">ที่ว่างให้คิด</span><span lang="zh">给思考留空间</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>Doing sums on paper.</b> Try 37 × 48 in your head and you will probably slip. With a sheet of paper you write 37 × 50, take away 74, and get there. Your brain didn't get smarter. You could look at your own steps.</span>
+  <span lang="th"><b>เหมือนทดเลขบนกระดาษ</b> ลองคิด 37 × 48 ในใจแล้วคงพลาด แต่ถ้ามีกระดาษ คุณเขียน 37 × 50 แล้วลบ 74 ก็ได้คำตอบ สมองไม่ได้ฉลาดขึ้น แค่มองเห็นขั้นตอนของตัวเองได้</span>
+  <span lang="zh"><b>就像在纸上算数。</b>心算 37 × 48 多半会出错。有张纸，你写下 37 × 50，再减去 74，就算出来了。脑子没有变聪明，只是能看见自己的步骤。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">For a model, the page is its memory.</b> Every token gets the same amount of computing, however hard the question. Writing steps means more tokens, so more computing, and each step can look back at the ones before it. Models sold as “reasoning” models are trained to do this at length before they answer, and you pay for those tokens too, even when they are hidden.</span>
+  <span lang="th"><b class="lead">สำหรับโมเดล หน้ากระดาษคือความจำ</b> ทุก token ได้การคำนวณเท่ากันไม่ว่าคำถามจะยากแค่ไหน การเขียนขั้นตอนคือใช้ token มากขึ้น จึงได้คำนวณมากขึ้น และแต่ละขั้นมองย้อนไปที่ขั้นก่อนได้ โมเดลที่เรียกว่า “reasoning” ถูกเทรนให้ทำแบบนี้ยาว ๆ ก่อนตอบ และคุณจ่ายค่า token เหล่านั้นด้วย แม้จะถูกซ่อนไว้</span>
+  <span lang="zh"><b class="lead">对模型来说，纸面就是记忆。</b>不管题目多难，每个 token 得到的计算量都一样。写步骤意味着更多 token，也就是更多计算，而且每一步都能回看前面。所谓“推理”模型，就是训练成在回答前先这样写很长一段；那些 token 即使被隐藏，你也要付费。</span>
+</p>
+
+<h2 id="vote"><span lang="en">Ask again and take a vote</span><span lang="th">ถามซ้ำแล้วโหวต</span><span lang="zh">多问几次，然后投票</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">There is one way to be right and many ways to be wrong.</b> If the slips are random, they scatter over different answers while the correct one keeps coming back. A model that is right 45% of the time can win nearly every vote, even though it is wrong more often than not.</span>
+  <span lang="th"><b class="lead">ทางที่ถูกมีทางเดียว แต่ทางที่ผิดมีหลายทาง</b> ถ้าพลาดแบบสุ่ม คำตอบผิดจะกระจายไปคนละทิศ ส่วนคำตอบที่ถูกจะวนกลับมาเรื่อย ๆ โมเดลที่ถูกแค่ 45% จึงชนะโหวตได้แทบทุกครั้ง ทั้งที่ผิดบ่อยกว่าถูก</span>
+  <span lang="zh"><b class="lead">对的路只有一条，错的路有很多。</b>如果失误是随机的，它们会散落在不同的答案上，而正确答案反复出现。单次只有 45% 正确率的模型，也能赢下几乎每一次投票，尽管它错的时候比对的多。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">A shared mistake wins the vote instead.</b> If a trick question fools the model the same way every time, more tries make the wrong answer look unanimous. Switch the wrong tries on the bench to “share one mistake” and watch the curve turn down. Agreement tells you that a model is consistent. It doesn't tell you that it is right.</span>
+  <span lang="th"><b class="lead">แต่ถ้าผิดเรื่องเดียวกัน ความผิดจะชนะโหวตแทน</b> ถ้าคำถามหลอกทำให้โมเดลพลาดแบบเดิมทุกครั้ง ยิ่งลองมากคำตอบผิดก็ยิ่งดูเป็นเอกฉันท์ ลองเปลี่ยนครั้งที่ผิดในเครื่องทดลองเป็น “ผิดเรื่องเดียวกัน” แล้วดูเส้นโค้งหัวลง ความเห็นตรงกันบอกว่าโมเดลสม่ำเสมอ ไม่ได้บอกว่าถูก</span>
+  <span lang="zh"><b class="lead">而共同的错误会反过来赢得投票。</b>如果一道陷阱题每次都以同样的方式骗过模型，多试只会让错误答案看起来全票通过。把实验台上的错误改成“犯同一个错”，看曲线往下走。意见一致说明模型稳定，不说明它正确。</span>
+</p>
+
+<h2 id="checker"><span lang="en">Better: something that can check</span><span lang="th">ดีกว่านั้น คือมีอะไรมาตรวจ</span><span lang="zh">更好的办法：有东西能检查</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Checking is often easier than solving.</b> A test suite, a calculator, a database that accepts or rejects the query. With a checker one good try among ten is enough, even if the other nine agree with each other. This is why coding is where long thinking has paid off most: the tests are already there.</span>
+  <span lang="th"><b class="lead">การตรวจมักง่ายกว่าการแก้โจทย์</b> เช่น ชุดเทสต์ เครื่องคิดเลข หรือฐานข้อมูลที่รับหรือไม่รับคำสั่ง ถ้ามีผู้ตรวจ แค่ครั้งเดียวในสิบที่ดีก็พอ แม้อีกเก้าครั้งจะเห็นตรงกัน นี่คือเหตุผลที่การคิดนาน ๆ คุ้มที่สุดกับงานเขียนโค้ด เพราะมีเทสต์อยู่แล้ว</span>
+  <span lang="zh"><b class="lead">检查往往比解题容易。</b>测试集、计算器、会接受或拒绝查询的数据库都行。有了检查器，十次里有一次好的就够了，哪怕另外九次意见一致。长思考在写代码上回报最大，原因就在这里：测试本来就有。</span>
+</p>
+
+<h2 id="when"><span lang="en">When is it worth it?</span><span lang="th">คุ้มเมื่อไหร่</span><span lang="zh">什么时候值得？</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Hard, and the answer can be checked:</b> let it think, and try more than once.</span><span lang="th"><b>ยาก และตรวจคำตอบได้:</b> ให้คิดเต็มที่ และลองมากกว่าหนึ่งครั้ง</span><span lang="zh"><b>难，而且答案能检查：</b>让它思考，并多试几次。</span></li>
+  <li><span lang="en"><b>Easy or already near 100%:</b> skip it. You would pay ten times as much for the same answer, later.</span><span lang="th"><b>ง่าย หรือถูกเกือบ 100% อยู่แล้ว:</b> ไม่ต้อง จะจ่ายสิบเท่าเพื่อได้คำตอบเดิมที่ช้าลง</span><span lang="zh"><b>简单，或本来就接近 100%：</b>不必了。花十倍的钱，得到同样的答案，还更慢。</span></li>
+  <li><span lang="en"><b>The model lacks a fact:</b> thinking can't find it. Give it a search instead (lesson 8).</span><span lang="th"><b>โมเดลไม่รู้ข้อมูล:</b> คิดเท่าไหร่ก็ไม่เจอ ให้เครื่องมือค้นหาแทน (บทที่ 8)</span><span lang="zh"><b>模型缺的是事实：</b>怎么想也想不出来。给它搜索工具（第 8 课）。</span></li>
+</ol>
+
+<p>
+  <span lang="en"><b class="lead">One caution about the steps you can read.</b> They help the model reach an answer, but they are not a reliable record of why it chose it. Studies have found models that were swayed by a hint and wrote an explanation that never mentioned it. Judge the answer, not the story.</span>
+  <span lang="th"><b class="lead">ข้อควรระวังเรื่องขั้นตอนที่อ่านได้</b> มันช่วยให้โมเดลไปถึงคำตอบ แต่ไม่ใช่บันทึกที่เชื่อได้ว่าทำไมถึงเลือกคำตอบนั้น มีงานวิจัยพบโมเดลที่ถูกคำใบ้ชักนำ แล้วเขียนคำอธิบายโดยไม่พูดถึงคำใบ้เลย ให้ตัดสินที่คำตอบ ไม่ใช่เรื่องเล่า</span>
+  <span lang="zh"><b class="lead">对你能读到的步骤，要留个心眼。</b>它们帮助模型得到答案，却不是它为何这样选择的可靠记录。研究发现，有的模型被提示暗示带偏，写出的解释却只字不提。要评判答案，而不是故事。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Wei et al. <i>Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.</i> 2022. <a href="https://arxiv.org/abs/2201.11903">arXiv:2201.11903</a></li>
+  <li>Wang et al. <i>Self-Consistency Improves Chain of Thought Reasoning in Language Models.</i> 2022. <a href="https://arxiv.org/abs/2203.11171">arXiv:2203.11171</a> <span lang="en">(voting)</span><span lang="th">(การโหวต)</span><span lang="zh">（投票）</span></li>
+  <li>Cobbe et al. <i>Training Verifiers to Solve Math Word Problems.</i> 2021. <a href="https://arxiv.org/abs/2110.14168">arXiv:2110.14168</a> <span lang="en">(choosing with a checker)</span><span lang="th">(เลือกด้วยผู้ตรวจ)</span><span lang="zh">（用检查器挑选）</span></li>
+  <li>Turpin et al. <i>Language Models Don't Always Say What They Think.</i> 2023. <a href="https://arxiv.org/abs/2305.04388">arXiv:2305.04388</a></li>
+</ol>
+
+</main>
+</body>
+</html>
