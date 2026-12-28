@@ -101,5 +101,23 @@
         { near: 5, say: { en: "Each token makes 2 choices, so there are 32 to share out, not 16.", th: "แต่ละ token เลือก 2 ครั้ง จึงมี 32 ให้แบ่ง ไม่ใช่ 16", zh: "每个 token 选 2 次，要分的是 32 次，不是 16 次。" } },
       ],
     },
+    {
+      q: {
+        en: "The router's two best scores for a token are 2 and 1. The outputs are mixed with a softmax over those two. What share does the first expert get?",
+        th: "คะแนนสูงสุดสองอันดับที่ router ให้ token นี้คือ 2 กับ 1 ผลลัพธ์ถูกผสมด้วย softmax ของสองค่านี้ expert ตัวแรกได้สัดส่วนเท่าไหร่",
+        zh: "路由器给某个 token 的前两名打分为 2 和 1，输出按这两个分数的 softmax 混合。第一个专家占多大比例？",
+      },
+      unit: { en: "%", th: "%", zh: "%" },
+      answer: 73.1, tol: 0.5, calc: () => Math.exp(2) / (Math.exp(2) + Math.exp(1)) * 100,
+      working: {
+        en: "e² / (e² + e¹) = 7.39 / (7.39 + 2.72) = 73.1%.",
+        th: "e² / (e² + e¹) = 7.39 / (7.39 + 2.72) = 73.1%",
+        zh: "e² / (e² + e¹) = 7.39 / (7.39 + 2.72) = 73.1%。",
+      },
+      slips: [
+        { near: 66.7, tol: 0.5, say: { en: "That divides the scores directly. Softmax raises e to each score first.", th: "นั่นคือเอาคะแนนมาหารกันตรง ๆ softmax ต้องยกกำลัง e ก่อน", zh: "那是直接用分数相除；softmax 要先算 e 的幂。" } },
+        { near: 50, say: { en: "They would share equally only if the scores were equal.", th: "จะแบ่งครึ่งก็ต่อเมื่อคะแนนเท่ากัน", zh: "只有分数相同时才会平分。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
