@@ -196,6 +196,28 @@ join ' an' + 'd' (seen 2 times), now 15 pieces
 你好 2 characters, 6 bytes</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Keep the newest messages of a chat that fit into 40 tokens. Estimate one token per four characters.</span><span lang="th">เก็บข้อความล่าสุดของแชตเท่าที่ใส่ใน 40 token ได้ โดยประมาณหนึ่ง token ต่อสี่ตัวอักษร</span><span lang="zh">保留聊天里能放进 40 个 token 的最新消息，按每四个字符一个 token 估算。</span></summary>
+  <p><span lang="en">Walk through the messages backwards and stop when the next one would not fit. The estimate suits English. Thai needs far more tokens.</span><span lang="th">ไล่จากข้อความท้ายสุดขึ้นไป แล้วหยุดเมื่อข้อความถัดไปใส่ไม่ได้ ค่าประมาณนี้เหมาะกับภาษาอังกฤษ ภาษาไทยใช้มากกว่านี้เยอะ</span><span lang="zh">从后往前走，下一条放不下时就停。这个估算适合英文，泰文需要多得多。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">def tokens(text): return len(text) // 4 + 1
+
+chat = ["Hi, I ordered a lamp last week.", "Which order is it?", "Number 4471, a black desk lamp.",
+        "It left our store on Monday and should reach you tomorrow.", "Can I still change the address?"]
+
+kept, room = [], 40
+for message in reversed(chat):
+    if tokens(message) &gt; room:
+        break
+    kept.insert(0, message)
+    room -= tokens(message)
+print(len(kept), "of", len(chat), "messages kept,", room, "tokens left")
+print("oldest one kept:", kept[0])</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">4 of 5 messages kept, 4 tokens left
+oldest one kept: Which order is it?</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
