@@ -5,7 +5,7 @@
   const DEF = { steps: 20, good: 95, tool: 50, check: "off", keep: "all", cache: "off" };
   const st = Object.assign({}, DEF);
   let now = null;
-
+  const r3d = window.Runs3D && $("#runs3d") ? Runs3D.create($("#runs3d")) : null;
   const fmt = (n) => LK.fmtInt(Math.round(n));
   const sizeOf = (v) => { const x = 200 * Math.pow(100, v / 100), p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };   // 200 to 20,000
   const pct = (x) => (x * 100).toFixed(x < 0.0995 || (x > 0.9905 && x < 1) ? 1 : 0) + "%";
@@ -26,7 +26,7 @@
     const p = (st.good / 100).toFixed(3).replace(/0$/, "");
     $("#benchFormula").innerHTML = (tries === 2 ? "(1 − (1 − " + p + ")²)" : p) + "<sup>" + st.steps + "</sup> = <span class=hl>" + pct(end) + "</span>";
     drawBars(r);
-
+    if (r3d) r3d.update({ steps: st.steps, chance: 1 - Math.pow(1 - st.good / 100, tries) });
   }
 
   function note(r, end) {
