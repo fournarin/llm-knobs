@@ -1086,3 +1086,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 @media (max-width: 560px) { .stat small { font-size: 12px; } }
 .quiz-more { margin: 20px 0 0 26px; }
 @media (max-width: 560px) { .quiz-more { margin-left: 0; width: 100%; } }
+/* lesson 09 */
+.scene.runs { aspect-ratio: 16 / 8; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+@media (max-width: 560px) { .scene.runs { aspect-ratio: 4 / 3; } }
