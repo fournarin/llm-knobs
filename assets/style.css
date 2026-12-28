@@ -1098,3 +1098,11 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(
 .chips .c0 { background: #234a86; } .chips .c1 { background: #8a3b17; } .chips .c2 { background: #2b5f56; } .chips .c3 { background: #5a3d86; }
 .chips .part { font-size: 12px; color: var(--ink-2); background: #2a2a34; padding: 12px 6px; }
 .chips.small { font-size: 14px; margin: 8px 0 0; } .chips.small span { padding: 7px 8px; background: #1c1c26; color: var(--ink-2); }
+/* lesson 12 */
+.att-line { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 14px 0 18px; }
+.att-line button { padding: 7px 9px; border: 1px solid transparent; border-radius: 8px; background: rgba(255, 107, 44, calc(var(--w) * 0.85)); color: var(--ink); font: 500 16px/1.1 var(--sans); cursor: pointer; }
+.att-line button.at { border-color: #7fb0ff; }
+.att-line button.off { color: var(--faint); text-decoration: line-through; }
+.att-line button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scene.arcs { aspect-ratio: 16 / 8; background: radial-gradient(120% 90% at 50% 0%, #0d0e19, #06060b 70%); }
+@media (max-width: 560px) { .scene.arcs { aspect-ratio: 4 / 3; } }
