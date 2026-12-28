@@ -68,6 +68,12 @@
     <code><span lang="en">work per token = shared + chosen × expert</span><span lang="th">งานต่อ token = ส่วนร่วม + จำนวนที่เลือก × expert</span><span lang="zh">每个 token 的计算 = 共享 + 选中数 × 专家</span></code>
     <p class="rule"><span lang="en">Memory of a big model, speed of a small one.</span><span lang="th">ใช้ memory แบบโมเดลใหญ่ เร็วแบบโมเดลเล็ก</span><span lang="zh">大模型的显存，小模型的速度。</span></p>
   </li>
+  <li>
+    <h2><a href="../lessons/06-rope/index.html"><span class="n">06</span>RoPE</a></h2>
+    <p><span lang="en">Position is a rotation, and only the distance between two words matters.</span><span lang="th">ตำแหน่งคือการหมุน และมีแค่ระยะห่างระหว่างสองคำที่สำคัญ</span><span lang="zh">位置就是旋转，只有两个词之间的距离才重要。</span></p>
+    <code><span lang="en">angle = position × base^(−2i / d)</span><span lang="th">มุม = ตำแหน่ง × base^(−2i / d)</span><span lang="zh">角度 = 位置 × base^(−2i / d)</span></code>
+    <p class="rule"><span lang="en">A longer window on paper is not the same as finding things in it. Test with your own long texts.</span><span lang="th">หน้าต่างยาวในกระดาษไม่เท่ากับหาของเจอในนั้น ทดสอบด้วยข้อความยาวของคุณเอง</span><span lang="zh">标称窗口长不等于能在里面找到东西，用自己的长文本测试。</span></p>
+  </li>
 </ol>
 
 <footer class="bottom">
