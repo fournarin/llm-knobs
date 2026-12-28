@@ -201,6 +201,24 @@ refill right away -&gt; 105 steps, 95% of the seats used</samp>
 128 seats: 737 in total, 6 per person</samp>
 </figure>
 </details>
+<details class="qa">
+  <summary><span lang="en">Given 20 waiting times, print the average, the median, and the time that 95% of people stay under.</span><span lang="th">จากเวลารอ 20 ค่า พิมพ์ค่าเฉลี่ย ค่ากลาง และเวลาที่คน 95% รอไม่เกินนั้น</span><span lang="zh">给出 20 个等待时间，打印平均值、中位数，以及 95% 的人都不超过的时间。</span></summary>
+  <p><span lang="en">Sort the times. The 95% mark is the 19th of 20.</span><span lang="th">เรียงเวลาก่อน จุด 95% คืออันดับที่ 19 จาก 20</span><span lang="zh">先排序，95% 的位置是 20 个里的第 19 个。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+waits = [0.4, 0.5, 0.3, 0.6, 0.4, 0.5, 0.7, 0.4, 0.3, 0.5,
+         0.6, 0.4, 0.5, 0.3, 0.8, 0.5, 0.4, 6.0, 9.5, 0.6]
+waits.sort()
+print(f"average {sum(waits) / len(waits):.2f} s")
+print(f"median  {(waits[9] + waits[10]) / 2:.2f} s")
+print(f"95%     {waits[math.ceil(0.95 * len(waits)) - 1]:.2f} s")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">average 1.21 s
+median  0.50 s
+95%     6.00 s</samp>
+</figure>
+</details>
 </div>
 
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
