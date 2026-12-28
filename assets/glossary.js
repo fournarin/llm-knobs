@@ -360,4 +360,10 @@ window.GLOSSARY = [
     th: { match: ["index"], def: "โครงสร้างที่สร้างไว้ล่วงหน้าเพื่อให้การค้นหาข้ามข้อมูลส่วนใหญ่ได้" },
     zh: { match: ["索引"], def: "提前建好的附加结构，让搜索能跳过大部分数据。" },
   },
+  {
+    id: "hnsw", at: "14-vector-search", name: { en: "HNSW", th: "HNSW", zh: "HNSW" },
+    en: { match: ["HNSW"], def: "A widely used graph index. Points are linked to neighbours, with a few upper layers of long links for the first big steps." },
+    th: { match: ["HNSW"], def: "index แบบกราฟที่ใช้กันแพร่หลาย จุดเชื่อมกับเพื่อนบ้าน และมีชั้นบนที่เส้นเชื่อมยาวสำหรับก้าวแรก ๆ" },
+    zh: { match: ["HNSW"], def: "一种常用的图索引。点与邻居相连，上面几层是长连接，用于开头的大步。" },
+  },
 ];
