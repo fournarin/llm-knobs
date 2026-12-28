@@ -56,5 +56,27 @@
         { near: 1000, say: { en: "The model remembers nothing, so the earlier steps have to be sent again.", th: "โมเดลไม่จำอะไรเลย จึงต้องส่งขั้นก่อนหน้าไปใหม่", zh: "模型什么都不记得，前面的步骤要重新发送。" } },
       ],
     },
+    {
+      q: {
+        en: "An agent keeps every tool result. You let it take 40 steps instead of 20. What happens to the prompt tokens you pay for?",
+        th: "agent เก็บผลลัพธ์ของ tool ไว้ทุกอัน คุณให้มันทำ 40 ขั้นแทน 20 พรอมต์ token ที่ต้องจ่ายจะเป็นยังไง",
+        zh: "智能体保留所有工具结果。你让它走 40 步而不是 20 步，付费的提示 token 会怎样？",
+      },
+      options: [
+        {
+          text: { en: "They double", th: "เพิ่มเป็นสองเท่า", zh: "翻倍" },
+          why: { en: "They would if every prompt were the same length. The later ones are much longer.", th: "จะเป็นแบบนั้นถ้าพรอมต์ทุกขั้นยาวเท่ากัน แต่ขั้นหลัง ๆ ยาวกว่ามาก", zh: "如果每步提示一样长就会翻倍，但后面的要长得多。" },
+        },
+        {
+          text: { en: "They grow almost four times", th: "เพิ่มเกือบสี่เท่า", zh: "变成将近四倍" },
+          why: { en: "Twice as many prompts, and on average nearly twice as long.", th: "จำนวนพรอมต์เป็นสองเท่า และยาวเฉลี่ยเกือบสองเท่า", zh: "提示数量翻倍，平均长度也几乎翻倍。" },
+          ok: true,
+        },
+        {
+          text: { en: "They stay the same, since only the new part is sent", th: "เท่าเดิม เพราะส่งแค่ส่วนใหม่", zh: "不变，因为只发送新增的部分" },
+          why: { en: "The model has no memory between calls. Every step sends everything again.", th: "โมเดลไม่มีความจำข้ามการเรียก ทุกขั้นต้องส่งทั้งหมดใหม่", zh: "模型在两次调用之间没有记忆，每一步都要全部重发。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
