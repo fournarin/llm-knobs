@@ -116,5 +116,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Which question gains least from longer thinking?",
+        th: "คำถามไหนได้ประโยชน์จากการคิดนานน้อยที่สุด",
+        zh: "哪个问题最不受益于更长的思考？",
+      },
+      options: [
+        {
+          text: { en: "Find the bug in this function", th: "หาบั๊กในฟังก์ชันนี้", zh: "找出这个函数里的错误" },
+          why: { en: "Following the code step by step is just what helps here.", th: "การไล่โค้ดทีละขั้นคือสิ่งที่ช่วยได้พอดี", zh: "一步步跟踪代码正是有用的做法。" },
+        },
+        {
+          text: { en: "What did our shop sell yesterday?", th: "เมื่อวานร้านเราขายอะไรไปบ้าง", zh: "我们店昨天卖了什么？" },
+          why: { en: "The model has never seen it. It needs a tool, not time.", th: "โมเดลไม่เคยเห็นข้อมูลนี้ มันต้องการเครื่องมือ ไม่ใช่เวลา", zh: "模型从没见过这些数据，它需要的是工具，不是时间。" },
+          ok: true,
+        },
+        {
+          text: { en: "Plan a route through five cities with fixed opening hours", th: "วางแผนเส้นทางห้าเมืองที่มีเวลาเปิดปิดตายตัว", zh: "规划五个城市的路线，各有固定的开放时间" },
+          why: { en: "Many conditions to juggle, so written steps help a lot.", th: "มีหลายเงื่อนไขต้องคุม การเขียนขั้นตอนช่วยได้มาก", zh: "条件很多，写出步骤帮助很大。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
