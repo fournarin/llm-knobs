@@ -14,6 +14,8 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 
 Each lesson is one page: a short explanation, a bench you can play with, and the interview questions the topic tends to come up in. The bars, sizes and speedups are computed live from real model configs and the formulas in the original papers (lesson 01 mixes hand-written example scores with real ones from GPT-2 XL, and labels which is which). Nothing is a screenshot of someone else's chart.
 
+After the bench come questions that tell you what went wrong when you miss, and a short Python version you can copy and run. [Mixed practice](https://fournarin.github.io/llm-knobs/review/) draws six questions from the whole course, and the [glossary](https://fournarin.github.io/llm-knobs/glossary/) keeps every term in one place.
+
 ## Lessons
 
 | | Lesson | After it you can answer |
