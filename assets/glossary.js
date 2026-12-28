@@ -288,4 +288,10 @@ window.GLOSSARY = [
     th: { match: ["recall at k"], def: "ข้อความที่มีคำตอบติดอยู่ใน k ชิ้นที่ส่งไปบ่อยแค่ไหน" },
     zh: { match: ["recall at k"], def: "含有答案的段落有多大比例出现在送出的 k 块里。" },
   },
+  {
+    id: "agent", at: "09-agents", name: { en: "Agent", th: "Agent", zh: "智能体（agent）" },
+    en: { match: ["agent"], def: "A model in a loop that chooses its own next step: call a tool, read the result, decide again, until the job is done." },
+    th: { match: ["agent"], def: "โมเดลที่ทำงานวนเป็นรอบและเลือกขั้นต่อไปเอง คือเรียก tool อ่านผล แล้วตัดสินใจใหม่จนงานเสร็จ" },
+    zh: { match: ["智能体"], def: "在循环里自己决定下一步的模型：调用工具、读结果、再决定，直到任务完成。" },
+  },
 ];
