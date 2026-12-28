@@ -211,6 +211,10 @@ print(route(scores, bias=bias))</pre>
   <summary><span lang="en">The model needs four GPUs. How do the experts get divided?</span><span lang="th">โมเดลต้องใช้ GPU สี่ตัว จะแบ่ง expert ยังไง</span><span lang="zh">模型需要四块 GPU，专家怎么分？</span></summary>
   <p><span lang="en">Usually each GPU holds some of the experts, and tokens travel to the GPU that has theirs and back again in every layer. That traffic can become the slowest part, so fast links between GPUs matter. One busy expert also makes the others wait. Some setups keep copies of popular experts on several GPUs.</span><span lang="th">ปกติ GPU แต่ละตัวถือ expert บางส่วน แล้ว token เดินทางไปหา GPU ที่มี expert ของมันและกลับมาในทุก layer การส่งไปมานี้อาจกลายเป็นส่วนที่ช้าที่สุด ความเร็วสายระหว่าง GPU จึงสำคัญ และถ้า expert ตัวเดียวงานล้น ตัวอื่นก็ต้องรอ บางระบบจึงทำสำเนา expert ที่ถูกเรียกบ่อยไว้หลาย GPU</span><span lang="zh">通常每块 GPU 放一部分专家，每一层里 token 都要去到存有它的专家的 GPU，再传回来。这些传输可能成为最慢的环节，所以 GPU 之间的高速互联很重要。某个专家太忙，其他的也得等。有些部署会把热门专家复制到多块 GPU 上。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">Why does DeepSeek-V3 have a shared expert that every token uses?</span><span lang="th">ทำไม DeepSeek-V3 ถึงมี expert ร่วมที่ทุก token ต้องใช้</span><span lang="zh">DeepSeek-V3 为什么有一个每个 token 都用的共享专家？</span></summary>
+  <p><span lang="en">Some knowledge is needed by nearly every token, such as basic grammar. Without a shared expert, each routed expert would have to learn its own copy. Putting the common part in one place leaves the others free to differ. It costs a little compute on every token, because this expert is never skipped.</span><span lang="th">ความรู้บางอย่างแทบทุก token ต้องใช้ เช่น ไวยากรณ์พื้นฐาน ถ้าไม่มี expert ร่วม แต่ละตัวก็ต้องเรียนซ้ำของตัวเอง พอรวมส่วนที่ใช้ร่วมกันไว้ที่เดียว ตัวอื่นก็แตกต่างกันได้มากขึ้น แลกกับแรงคำนวณเพิ่มเล็กน้อยทุก token เพราะ expert ตัวนี้ไม่เคยถูกข้าม</span><span lang="zh">有些知识几乎每个 token 都需要，比如基本语法。没有共享专家，每个路由专家都得各学一份。把公共部分放在一处，其他专家就能更有差别。代价是每个 token 都多一点计算，因为它从不被跳过。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
