@@ -195,6 +195,17 @@ rank 64: 524,288 numbers, 3.12% of the table</samp>
 
 <div class="quiz" data-quiz="lora"></div>
 
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+
+<p class="section-sub"><span lang="en">Asked wherever a team tunes its own models.</span><span lang="th">เจอในทุกทีมที่ปรับโมเดลเอง</span><span lang="zh">凡是自己微调模型的团队都会问。</span></p>
+
+<div class="qa-list">
+<details class="qa">
+  <summary><span lang="en">Explain LoRA and why it works.</span><span lang="th">อธิบาย LoRA และทำไมมันถึงได้ผล</span><span lang="zh">解释 LoRA 以及它为什么有效。</span></summary>
+  <p><span lang="en">The original weights stay frozen and each chosen layer gets a trained low-rank update A × B. It works because the change needed to adapt a trained model usually has a few strong directions, so a small rank catches most of it. Training needs far less memory, since gradients and optimiser state exist only for the strips.</span><span lang="th">น้ำหนักเดิมถูกแช่แข็งไว้ แต่ละ layer ที่เลือกจะได้ส่วนอัปเดตแบบ low-rank คือ A × B ที่ผ่านการเทรน มันได้ผลเพราะการเปลี่ยนแปลงที่ใช้ปรับโมเดลที่เทรนมาแล้วมักมีทิศทางแรง ๆ ไม่กี่ทิศ rank เล็กจึงจับได้เกือบหมด และใช้ memory น้อยลงมาก เพราะ gradient กับข้อมูลของ optimizer มีแค่ของแถบสองแถบ</span><span lang="zh">原权重保持冻结，选定的每一层得到一个训练出来的低秩更新 A × B。它有效，是因为适配一个训练好的模型所需的改动通常只有少数几个强方向，小秩就能抓住大半。训练所需显存少得多，因为只有细带才有梯度和优化器状态。</span></p>
+</details>
+</div>
+
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Hu et al. <i>LoRA: Low-Rank Adaptation of Large Language Models.</i> 2021. <a href="https://arxiv.org/abs/2106.09685">arXiv:2106.09685</a></li>
