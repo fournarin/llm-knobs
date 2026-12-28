@@ -107,7 +107,7 @@
   </div>
 </section>
 
-<h2><span lang="en">How one round works</span><span lang="th">หนึ่งรอบทำงานยังไง</span><span lang="zh">一轮是怎么运作的</span></h2>
+<h2 id="how-one-round-works"><span lang="en">How one round works</span><span lang="th">หนึ่งรอบทำงานยังไง</span><span lang="zh">一轮是怎么运作的</span></h2>
 <div class="analogy">
   <span lang="en"><b>A junior and a senior writer.</b> The junior quickly writes the next few words. The senior reads them all at once, keeps everything up to the first word they would have written differently, and fixes that word. The senior reading four words takes about as long as writing one.</span>
   <span lang="th"><b>นักเขียนรุ่นน้องกับรุ่นพี่</b> รุ่นน้องรีบเขียนคำถัดไปมาหลายคำ รุ่นพี่อ่านทั้งหมดในทีเดียว เก็บไว้จนถึงคำแรกที่ตัวเองจะเขียนต่างออกไป แล้วแก้คำนั้น การที่รุ่นพี่อ่านสี่คำใช้เวลาพอ ๆ กับเขียนเองหนึ่งคำ</span><span lang="zh"><b>一个新手和一个资深作者。</b>新手先飞快地写出接下来几个词，资深作者一次读完，保留到第一个自己会写得不一样的词为止，并把那个词改掉。资深作者读四个词，花的时间和自己写一个词差不多。</span>
@@ -123,7 +123,7 @@
   <span lang="th">แต่ละรอบจึงได้อย่างน้อย 1 token และไม่เกิน γ + 1 ถ้าอัตราที่ร่างผ่านคือ α ค่าเฉลี่ยคือ <code>(1 − α^(γ+1)) / (1 − α)</code> ซึ่งเป็นสมการที่ 1 ในเปเปอร์</span><span lang="zh">所以每轮至少产出 1 个 token，最多 γ + 1 个。接受率为 α 时，平均值是 <code>(1 − α^(γ+1)) / (1 − α)</code>，即论文中的公式 1。</span>
 </p>
 
-<h2><span lang="en">Why the output odds don't change</span><span lang="th">ทำไมโอกาสของผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出的概率不会变</span></h2>
+<h2 id="why-the-output-odds-dont-change"><span lang="en">Why the output odds don't change</span><span lang="th">ทำไมโอกาสของผลลัพธ์ไม่เปลี่ยน</span><span lang="zh">为什么输出的概率不会变</span></h2>
 <div class="analogy">
   <span lang="en">The check is designed so the big model always has the final say. When the draft guesses a word too often, some of those guesses get thrown out; when it guesses too rarely, the big model adds the missing share back. You can skip the algebra and test it below.</span>
   <span lang="th">การตรวจถูกออกแบบให้โมเดลใหญ่เป็นคนตัดสินสุดท้ายเสมอ ถ้าโมเดลร่างเดาคำไหนบ่อยเกินไป บางครั้งที่เดาจะถูกโยนทิ้ง ถ้าเดาน้อยเกินไป โมเดลใหญ่จะเติมส่วนที่ขาดกลับเข้าไป ข้ามพีชคณิตไปลองสุ่มดูด้านล่างก็ได้</span><span lang="zh">这个检查的设计保证大模型永远说了算。草稿把某个词猜得太多，多出来的那部分会被扔掉；猜得太少，大模型会把缺的那部分补回来。不想看推导，可以直接在下面试。</span>
@@ -164,7 +164,7 @@
   <div id="missionsExact"></div>
 </section>
 
-<h2><span lang="en">When it stops helping</span><span lang="th">เมื่อไหร่ที่มันไม่ช่วย</span><span lang="zh">什么时候它不再有用</span></h2>
+<h2 id="when-it-stops-helping"><span lang="en">When it stops helping</span><span lang="th">เมื่อไหร่ที่มันไม่ช่วย</span><span lang="zh">什么时候它不再有用</span></h2>
 <ul>
   <li><span lang="en"><b>The draft disagrees a lot.</b> Low α means most rounds end after one token, and you paid for the drafting anyway. Keep γ at 4, set α to 0.4 and c to 0.2 above, and the speedup falls under 1 (0.92×): you are slower than not speculating at all.</span><span lang="th"><b>โมเดลร่างเดาผิดบ่อย</b> α ต่ำแปลว่าหลายรอบได้แค่ token เดียว แต่จ่ายค่าร่างไปแล้ว ให้ γ เป็น 4 แล้วตั้ง α เป็น 0.4 และ c เป็น 0.2 ด้านบน ความเร็วจะตกต่ำกว่า 1 (0.92 เท่า) คือช้ากว่าไม่ใช้เทคนิคนี้เลย</span><span lang="zh"><b>草稿经常猜错。</b>α 低意味着大多数轮次只产出一个 token，草拟的成本却已经付了。保持 γ 为 4，把上面的 α 设为 0.4、c 设为 0.2，加速比会跌到 1 以下（0.92 倍），比不用投机解码还慢。</span></li>
   <li><span lang="en"><b>The draft isn't cheap.</b> When c grows, drafting eats the time you saved. The best γ shrinks with it.</span><span lang="th"><b>โมเดลร่างไม่ถูกจริง</b> พอ c สูงขึ้น เวลาที่ใช้ร่างกินเวลาที่ประหยัดได้ γ ที่ดีที่สุดก็เล็กลงตาม</span><span lang="zh"><b>草稿并不便宜。</b>c 变大时，草拟本身吃掉了省下的时间，最佳 γ 也跟着变小。</span></li>
@@ -175,7 +175,7 @@
   <span lang="th">วิธีใหม่ ๆ ยังใช้การตรวจแบบเดิม แต่เปลี่ยนที่มาของคำเดา เช่นเพิ่มหัวทำนายบนโมเดลใหญ่เอง (Medusa) หรือใช้หัวเล็ก ๆ ที่ร่างจาก hidden state ของโมเดลใหญ่ (EAGLE)</span><span lang="zh">较新的方法保留同样的验证方式，只是换了猜测的来源：在大模型上加额外的预测头（Medusa），或用一个轻量头基于大模型自己的隐藏状态来草拟（EAGLE）。</span>
 </p>
 
-<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
 <p><span lang="en">Roll the dice 100,000 times and you land on the same average as the formula.</span><span lang="th">ทอยลูกเต๋า 100,000 ครั้ง ค่าเฉลี่ยที่ได้จะตรงกับสูตร</span><span lang="zh">掷 100,000 次骰子，得到的平均数和公式一样。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">import random
@@ -202,10 +202,10 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
 0.92 x with a bad, slow one</samp>
 </figure>
 
-<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="speculative"></div>
 
-<h3><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
 <p class="section-sub"><span lang="en">The last one trips up a lot of people. Try it before you peek.</span><span lang="th">ข้อสุดท้ายหลายคนตอบพลาด ลองคิดก่อนเปิดดู</span><span lang="zh">最后一题很多人会答错。先试试再看答案。</span></p>
 <div class="qa-list">
 <details class="qa">
@@ -226,7 +226,7 @@ print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
 </details>
 </div>
 
-<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Leviathan, Kalman, Matias. <em>Fast Inference from Transformers via Speculative Decoding.</em> ICML 2023. <a href="https://arxiv.org/abs/2211.17192">arXiv:2211.17192</a> <span lang="en">(equation 1, theorem 3.8, section 2.3)</span><span lang="th">(สมการ 1, theorem 3.8, หัวข้อ 2.3)</span><span lang="zh">（公式 1、定理 3.8、第 2.3 节）</span></li>
   <li>Chen et al. <em>Accelerating Large Language Model Decoding with Speculative Sampling.</em> 2023. <a href="https://arxiv.org/abs/2302.01318">arXiv:2302.01318</a></li>

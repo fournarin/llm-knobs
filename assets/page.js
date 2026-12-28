@@ -255,6 +255,17 @@
     pager.after(p);
   });
 
+  // every heading in a lesson has a link to itself, for sending someone to one section
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("main.lesson > :is(h2, h3)[id]").forEach((h) => {
+      const a = document.createElement("a");
+      a.className = "anchor"; a.href = "#" + h.id;
+      const paint = () => a.setAttribute("aria-label", t({ en: "Link to this section", th: "ลิงก์มาที่หัวข้อนี้", zh: "本节链接" }));
+      document.addEventListener("langchange", paint); paint();
+      h.appendChild(a);
+    });
+  });
+
   // a copy button on every code block
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".snippet").forEach((fig) => {

@@ -117,7 +117,7 @@
   </div>
 </section>
 
-<h2><span lang="en">How the dials work</span><span lang="th">หน้าปัดทำงานยังไง</span><span lang="zh">表盘是怎么工作的</span></h2>
+<h2 id="how-the-dials-work"><span lang="en">How the dials work</span><span lang="th">หน้าปัดทำงานยังไง</span><span lang="zh">表盘是怎么工作的</span></h2>
 <div class="analogy">
   <span lang="en"><b>Picture a clock with 64 hands.</b> The second hand tells you the exact moment but forgets the hour after a minute. The hour hand barely moves, so it tells 3 o'clock from 9 but not 10:01 from 10:02, and even it comes round twice a day. Reading all the hands together gives you the time precisely and over a long span. RoPE does the same with positions.</span>
   <span lang="th"><b>นึกถึงนาฬิกาที่มี 64 เข็ม</b> เข็มวินาทีบอกเวลาละเอียด แต่ผ่านไปหนึ่งนาทีก็วนกลับมาที่เดิม เข็มชั่วโมงแทบไม่ขยับ บอกได้ว่าสามโมงหรือเก้าโมง แต่แยก 10:01 กับ 10:02 ไม่ออก และเข็มชั่วโมงเองก็วนครบรอบวันละสองครั้ง อ่านทุกเข็มรวมกันจึงได้เวลาที่ทั้งละเอียดและครอบคลุมช่วงยาว RoPE ทำแบบเดียวกันกับตำแหน่ง</span>
@@ -129,7 +129,7 @@
   <li><span lang="en"><b>Each pair turns at its own speed.</b> Pair i turns by θ = base<sup>−2i/128</sup> per token. With base 10,000 the fastest pair goes round every 6.3 tokens and the slowest every 54,000 or so. Fast pairs tell neighbours apart; slow pairs tell near from far.</span><span lang="th"><b>แต่ละคู่หมุนด้วยความเร็วของตัวเอง</b> คู่ที่ i หมุน θ = base<sup>−2i/128</sup> ต่อหนึ่ง token ถ้า base เป็น 10,000 คู่ที่เร็วที่สุดหมุนครบรอบทุก 6.3 token และคู่ที่ช้าที่สุดราว ๆ ทุก 54,000 token คู่ที่เร็วช่วยแยกคำที่อยู่ติดกัน คู่ที่ช้าช่วยแยกใกล้กับไกล</span><span lang="zh"><b>每一对按自己的速度转。</b>第 i 对每个 token 转 θ = base<sup>−2i/128</sup>。base 为 10,000 时，最快的一对每 6.3 个 token 转一圈，最慢的大约每 54,000 个 token 转一圈。快的对用来分辨相邻的词，慢的对用来分辨远近。</span></li>
 </ol>
 
-<h2><span lang="en">Why longer prompts break</span><span lang="th">ทำไม prompt ที่ยาวเกินถึงพัง</span><span lang="zh">为什么提示太长会出问题</span></h2>
+<h2 id="why-longer-prompts-break"><span lang="en">Why longer prompts break</span><span lang="th">ทำไม prompt ที่ยาวเกินถึงพัง</span><span lang="zh">为什么提示太长会出问题</span></h2>
 <p>
   <span lang="en"><b class="lead">The slow pairs never finished a turn in training.</b> Llama 2 was trained on 4,096 tokens. The 18 pairs that take longer than that to go round only ever saw part of their circle. Put the key 16,384 tokens back, four times the trained length, and 12 of them point somewhere the model has never seen, which is what makes quality fall apart. The other 6 have wrapped round and landed back on angles they did see, which doesn't help either, because a far token now looks like a near one.</span>
   <span lang="th"><b class="lead">คู่ที่หมุนช้าไม่เคยหมุนครบรอบตอนเทรน</b> Llama 2 เทรนมาด้วย 4,096 token 18 คู่ที่ใช้เวลาหมุนครบรอบนานกว่านั้น เคยเห็นแค่บางส่วนของวงกลม ถ้าวาง key ไว้ห่าง 16,384 token หรือสี่เท่าของความยาวที่เทรน จะมี 12 คู่ที่ชี้ไปในมุมที่โมเดลไม่เคยเห็น นี่คือสาเหตุที่คุณภาพพัง อีก 6 คู่หมุนวนจนกลับมาตกในมุมที่เคยเห็น ซึ่งก็ไม่ช่วยอยู่ดี เพราะ token ที่อยู่ไกลจะดูเหมือนอยู่ใกล้</span>
@@ -141,7 +141,7 @@
   <span lang="zh"><b class="lead">位置插值把位置压回来。</b>Chen 等人把每个位置都除以拉伸倍数，再微调不到 1,000 步，让 LLaMA 模型从 2,048 个 token 扩展到 32,768 个。对 Llama 2 来说，除以 4 就能把 16,384 个 token 落进它熟悉的 4,096 里。代价是相邻的词挨得更近，快的对就变得模糊。YaRN 等更新的方法只拉伸慢的对，不动快的对。Llama 3.1 也是这么做的：base 500,000，在 8,192 上训练，然后把慢的对拉伸 8 倍到 131,072，而 2,048 个 token 内就能转满一圈的对完全不动。</span>
 </p>
 
-<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
 <p><span lang="en">Rotate two short vectors yourself. The first two lines match because the distance is the same.</span><span lang="th">ลองหมุนเวกเตอร์สั้น ๆ สองตัวเอง สองบรรทัดแรกเท่ากันเพราะระยะห่างเท่ากัน</span><span lang="zh">亲手旋转两个短向量。前两行相同，因为距离相同。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">import math
@@ -168,10 +168,10 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
 -0.4697</samp>
 </figure>
 
-<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="rope"></div>
 
-<h3><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
 <p class="section-sub"><span lang="en">The last one comes up a lot when people ask about long context.</span><span lang="th">ข้อสุดท้ายถูกถามบ่อยเวลาคุยเรื่อง context ยาว</span><span lang="zh">最后一题在讨论长上下文时经常被问到。</span></p>
 <div class="qa-list">
 <details class="qa">
@@ -192,7 +192,7 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
 </details>
 </div>
 
-<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li>Su et al. <em>RoFormer: Enhanced Transformer with Rotary Position Embedding.</em> 2021. <a href="https://arxiv.org/abs/2104.09864">arXiv:2104.09864</a> <span lang="en">(the rotation, θ = 10000<sup>−2i/d</sup>, relative position property)</span><span lang="th">(การหมุน θ = 10000<sup>−2i/d</sup> และคุณสมบัติเรื่องตำแหน่งสัมพัทธ์)</span><span lang="zh">（旋转、θ = 10000<sup>−2i/d</sup>、相对位置性质）</span></li>
   <li>Chen et al. <em>Extending Context Window of Large Language Models via Positional Interpolation.</em> 2023. <a href="https://arxiv.org/abs/2306.15595">arXiv:2306.15595</a> <span lang="en">(dividing positions, under 1,000 fine-tuning steps, up to 32,768 tokens)</span><span lang="th">(การหารตำแหน่ง, fine-tune ไม่ถึง 1,000 ขั้น, ถึง 32,768 token)</span><span lang="zh">（缩放位置、不到 1,000 步微调、最长 32,768 个 token）</span></li>

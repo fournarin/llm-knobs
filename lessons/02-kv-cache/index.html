@@ -83,7 +83,7 @@
   </div>
 </section>
 
-<h2><span lang="en">What gets cached</span><span lang="th">อะไรถูกเก็บไว้ใน cache</span><span lang="zh">缓存里存的是什么</span></h2>
+<h2 id="what-gets-cached"><span lang="en">What gets cached</span><span lang="th">อะไรถูกเก็บไว้ใน cache</span><span lang="zh">缓存里存的是什么</span></h2>
 <div class="analogy">
   <span lang="en"><b>It works like notes.</b> Writing an essay one word at a time, you wouldn't reread the whole book before every word. You keep notes on what you've read and glance at them. The KV cache is the model's notes: one small entry per token, written once and read again for every new word.</span>
   <span lang="th"><b>มันทำงานเหมือนการจดโน้ต</b> ถ้าเราเขียนเรียงความทีละคำ เราคงไม่อ่านหนังสือทั้งเล่มใหม่ก่อนเขียนทุกคำ เราจดโน้ตสิ่งที่อ่านแล้วไว้ แล้วเหลือบดูโน้ตแทน KV cache ก็คือโน้ตของโมเดล token ละหนึ่งรายการ เขียนครั้งเดียว แล้วอ่านซ้ำทุกครั้งที่เขียนคำใหม่</span><span lang="zh"><b>它的作用就像笔记。</b>一个字一个字写文章时，你不会每写一个字都把整本书重读一遍，而是把读过的内容记成笔记，写的时候瞄一眼。KV cache 就是模型的笔记：每个 token 一条，只写一次，之后每写一个新字都会再读一遍。</span>
@@ -161,7 +161,7 @@
   </div>
 </section>
 
-<h2><span lang="en">Why it gets so big</span><span lang="th">ทำไมมันใหญ่ขนาดนี้</span><span lang="zh">为什么它会这么大</span></h2>
+<h2 id="why-it-gets-so-big"><span lang="en">Why it gets so big</span><span lang="th">ทำไมมันใหญ่ขนาดนี้</span><span lang="zh">为什么它会这么大</span></h2>
 <div class="analogy">
   <span lang="en">Notes for every token, in every layer, for every person you serve at once. Three things multiply together, and none of them stays small for long.</span>
   <span lang="th">ต้องจดโน้ตของทุก token ในทุก layer ให้ทุกคนที่ใช้งานพร้อมกัน สามตัวนี้คูณกัน และทุกตัวโตขึ้นเรื่อย ๆ</span><span lang="zh">每个 token、每一层、每个同时在用的人，都要一份笔记。这三样相乘，哪一样都不会一直很小。</span>
@@ -171,13 +171,13 @@
   <span lang="th">ทุก layer ต้องเก็บ key หนึ่งเวกเตอร์และ value หนึ่งเวกเตอร์ต่อ KV head ต่อทุก token ต่อทุกคำขอใน batch ไม่มีอะไรในนั้นเล็กลงเมื่อบทสนทนายาวขึ้น Llama 3.1 8B ที่ fp16 ใช้ cache 128 KiB ต่อ token คำขอเดียวยาว 128k token ใช้ cache 16 GiB มากกว่า weight แบบ bf16 ของมันเองที่ประมาณ 15 GiB</span><span lang="zh">每一层都要为每个 KV head 存一个 key 向量和一个 value 向量，每个 token、每个请求都要存。对话变长时，这些量没有一个会变小。Llama 3.1 8B 用 fp16 时每个 token 需要 128 KiB 缓存。一个 128k token 的请求就是 16 GiB 缓存，比它 bf16 权重本身的约 15 GiB 还多。</span>
 </p>
 
-<h3><span lang="en">Grouped-query attention is a memory trick</span><span lang="th">Grouped-query attention คือเทคนิคประหยัด memory</span><span lang="zh">Grouped-query attention 是一个省显存的技巧</span></h3>
+<h3 id="grouped-query-attention-is-a-memory-trick"><span lang="en">Grouped-query attention is a memory trick</span><span lang="th">Grouped-query attention คือเทคนิคประหยัด memory</span><span lang="zh">Grouped-query attention 是一个省显存的技巧</span></h3>
 <p>
   <span lang="en">Llama 2 7B stores 32 KV heads per layer. Llama 3.1 8B has the same 32 query heads but only 8 KV heads, each shared by a group of 4 query heads. Same layer count, same head size, four times less cache. Flip "pretend MHA" above on Llama 3.1 8B to see what it would cost without the trick.</span>
   <span lang="th">Llama 2 7B เก็บ KV 32 head ต่อ layer ส่วน Llama 3.1 8B มี query 32 head เท่ากัน แต่มี KV แค่ 8 head แต่ละ head ใช้ร่วมกันโดย query 4 head จำนวน layer เท่ากัน ขนาด head เท่ากัน แต่ cache น้อยลงสี่เท่า ลองกด "ลองปิด (MHA)" กับ Llama 3.1 8B ด้านบนเพื่อดูว่าถ้าไม่มีเทคนิคนี้จะเปลืองแค่ไหน</span><span lang="zh">Llama 2 7B 每层存 32 个 KV head。Llama 3.1 8B 同样有 32 个 query head，但只有 8 个 KV head，每个由 4 个 query head 共享。层数相同、head 维度相同，缓存却小了四倍。在上面对 Llama 3.1 8B 打开“假装是 MHA”，就能看到没有这个技巧要多花多少。</span>
 </p>
 
-<h3><span lang="en">Prefill and decode feel different</span><span lang="th">prefill กับ decode ไม่เหมือนกัน</span><span lang="zh">prefill 和 decode 的感觉完全不同</span></h3>
+<h3 id="prefill-and-decode-feel-different"><span lang="en">Prefill and decode feel different</span><span lang="th">prefill กับ decode ไม่เหมือนกัน</span><span lang="zh">prefill 和 decode 的感觉完全不同</span></h3>
 <p>
   <span lang="en">Prefill reads your whole prompt in one parallel pass and fills the cache. Decode then adds one token per step, and each step has to read the entire cache back from memory to do very little math. That is why generation speed is usually limited by memory bandwidth, and why long chats get slower per token.</span>
   <span lang="th">prefill อ่านพรอมต์ทั้งหมดรวดเดียวแบบขนานแล้วเติม cache จากนั้น decode เพิ่มทีละ token และทุกรอบต้องอ่าน cache ทั้งก้อนกลับมาจาก memory เพื่อคำนวณนิดเดียว ความเร็วตอนสร้างข้อความจึงมักติดที่ memory bandwidth และบทสนทนายาว ๆ จึงช้าลงต่อ token</span><span lang="zh">prefill 用一次并行计算读完整个提示词，并把缓存填满。之后 decode 每步只加一个 token，而每一步都要把整个缓存从显存里读回来，只为做很少的计算。这就是为什么生成速度通常受限于显存带宽，也是长对话每个 token 越来越慢的原因。</span>
@@ -188,7 +188,7 @@
   <span lang="th">เครื่องคำนวณนับแค่ weight กับ cache เซิร์ฟเวอร์จริงยังต้องเผื่อที่ให้ activation ตัว framework และ memory ที่แตกเป็นชิ้น ให้ถือว่าตัวเลขนี้เป็นกรณีดีที่สุด ขนาด int4 ยังไม่นับ memory เล็กน้อยที่ใช้เก็บค่า scale การจอง memory แบบ paged อย่าง PagedAttention ของ vLLM มีไว้ลดส่วนที่เสียเปล่านี้</span><span lang="zh">计算器只统计权重和缓存。真实的服务还要给激活值、框架本身和内存碎片留空间，所以请把结果当作最理想的情况。int4 的大小也没有算上量化缩放因子带来的少量额外开销。vLLM 的 PagedAttention 这类分页分配方式，就是为了减少这部分浪费。</span>
 </div>
 
-<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
 <p><span lang="en">The calculator above is one multiplication. Put in the numbers from any model’s <code>config.json</code>.</span><span lang="th">เครื่องคำนวณด้านบนคือการคูณบรรทัดเดียว เอาตัวเลขจาก <code>config.json</code> ของโมเดลไหนมาใส่ก็ได้</span><span lang="zh">上面的计算器其实就是一个乘法。把任意模型 <code>config.json</code> 里的数字填进去就行。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">def cache_bytes(layers, kv_heads, head_dim, tokens, requests=1, bytes_each=2):
@@ -210,10 +210,10 @@ print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</p
 64.0 GiB with 32 KV heads</samp>
 </figure>
 
-<h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="kv-cache"></div>
 
-<h3><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
 <p class="section-sub"><span lang="en">If you work on serving, expect at least one of these. Most need a quick calculation, which the bench above can check.</span><span lang="th">ถ้าทำงานด้าน serving โมเดล น่าจะเจออย่างน้อยหนึ่งข้อ ส่วนใหญ่ต้องคิดเลขนิดหน่อย ใช้เครื่องคำนวณด้านบนตรวจคำตอบได้</span><span lang="zh">做模型部署的话，至少会碰到其中一题。大多需要算一算，可以用上面的计算器核对。</span></p>
 <div class="qa-list">
 <details class="qa">
@@ -234,7 +234,7 @@ print(cache_bytes(32, 32, 128, tokens=131_072) / GiB, "GiB with 32 KV heads")</p
 </details>
 </div>
 
-<h2><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
 <ol class="sources">
   <li><span lang="en">Model shapes: <code>config.json</code> of each model in the calculator, on Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>).</span><span lang="th">ขนาดโมเดล: <code>config.json</code> ของแต่ละโมเดลในเครื่องคำนวณ บน Hugging Face (<code>num_hidden_layers</code>, <code>num_attention_heads</code>, <code>num_key_value_heads</code>, <code>hidden_size</code>)</span><span lang="zh">模型结构：Hugging Face 上计算器中各模型的 <code>config.json</code>（<code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>num_key_value_heads</code>、<code>hidden_size</code>）。</span></li>
   <li>Ainslie et al. <em>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.</em> 2023. <a href="https://arxiv.org/abs/2305.13245">arXiv:2305.13245</a></li>
