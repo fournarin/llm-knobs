@@ -66,5 +66,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "The query is at position 900 and the key at 650. Every position is divided by 4 before turning. How many tokens apart do they look now?",
+        th: "query อยู่ตำแหน่ง 900 ส่วน key อยู่ตำแหน่ง 650 ทุกตำแหน่งถูกหาร 4 ก่อนหมุน ตอนนี้ดูเหมือนห่างกันกี่ token",
+        zh: "query 在位置 900，key 在 650。旋转前所有位置都除以 4，现在它们看起来相隔多少个 token？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 62.5, tol: 0.6, calc: () => 900 / 4 - 650 / 4,
+      working: {
+        en: "They are 250 apart, and 250 / 4 = 62.5. The model sees a gap it knows from training, but a blurrier one.",
+        th: "ห่างกัน 250 และ 250 / 4 = 62.5 โมเดลจึงเห็นระยะที่คุ้นจากตอนเทรน แต่ละเอียดน้อยลง",
+        zh: "相距 250，250 / 4 = 62.5。模型看到的是训练时见过的距离，只是没那么清晰。",
+      },
+      slips: [
+        { near: 250, say: { en: "That is the real gap, before the positions are divided.", th: "นั่นคือระยะจริงก่อนหาร", zh: "那是除之前的真实距离。" } },
+        { near: 225, say: { en: "That is the query's new position. The key moves as well.", th: "นั่นคือตำแหน่งใหม่ของ query แต่ key ก็ขยับด้วย", zh: "那是 query 的新位置，key 也跟着变了。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
