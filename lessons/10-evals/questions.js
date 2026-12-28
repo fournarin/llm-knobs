@@ -38,5 +38,27 @@
         { near: 15, say: { en: "Right answers marked wrong are only half of it. Some wrong answers are marked right as well.", th: "ข้อถูกที่โดนตัดสินผิดเป็นแค่ครึ่งเดียว ยังมีข้อผิดที่โดนตัดสินว่าถูกด้วย", zh: "对的被判错只是一半，还有错的被判对。" } },
       ],
     },
+    {
+      q: {
+        en: "You write ten variants of a prompt that are in fact equally good, test each on 50 questions and keep the best score. What will you see?",
+        th: "คุณเขียนพรอมต์สิบแบบที่จริง ๆ แล้วดีเท่ากัน ทดสอบแบบละ 50 คำถาม แล้วเก็บอันที่คะแนนสูงสุด จะเห็นอะไร",
+        zh: "你写了十个其实一样好的提示，各测 50 道题，留下得分最高的。你会看到什么？",
+      },
+      options: [
+        {
+          text: { en: "Ten nearly equal scores", th: "สิบคะแนนที่แทบเท่ากัน", zh: "十个几乎相同的分数" },
+          why: { en: "With 50 questions each score wobbles by a dozen points or so.", th: "ใช้แค่ 50 คำถาม แต่ละคะแนนแกว่งได้เป็นสิบแต้ม", zh: "只有 50 道题，每个分数会波动十几分。" },
+        },
+        {
+          text: { en: "A winner that looks clearly better", th: "มีผู้ชนะที่ดูดีกว่าชัดเจน", zh: "一个看起来明显更好的赢家" },
+          why: { en: "The highest of ten random scores is high by definition. Test the winner again on new questions and the lead melts.", th: "คะแนนสูงสุดจากสิบค่าที่สุ่มมาย่อมสูงอยู่แล้ว ลองทดสอบผู้ชนะด้วยคำถามชุดใหม่ ความได้เปรียบจะหายไป", zh: "十个随机分数里最高的那个，本来就会高。换一批新题再测，领先就消失了。" },
+          ok: true,
+        },
+        {
+          text: { en: "The scores get worse with every try", th: "คะแนนแย่ลงทุกครั้งที่ลอง", zh: "越试分数越低" },
+          why: { en: "The tests don't know about each other. Each one is a fresh draw.", th: "แต่ละการทดสอบไม่เกี่ยวกัน เป็นการสุ่มใหม่ทุกครั้ง", zh: "各次测试互不影响，每次都是重新抽样。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
