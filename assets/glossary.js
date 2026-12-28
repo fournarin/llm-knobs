@@ -210,4 +210,22 @@ window.GLOSSARY = [
     th: { match: ["fine-tune"], def: "เทรนต่ออีกเล็กน้อยเพื่อเป้าหมายเฉพาะ โดยเริ่มจาก weight ที่โมเดลมีอยู่แล้ว" },
     zh: { match: ["微调"], def: "在已有权重的基础上，为某个目的再训练一小段。" },
   },
+  {
+    id: "prompt", at: "07-prompt-caching", name: { en: "Prompt", th: "พรอมต์", zh: "提示（prompt）" },
+    en: { match: ["prompt"], def: "Everything you send the model before it starts writing: instructions, tools, documents and the chat so far." },
+    th: { match: ["พรอมต์"], def: "ทุกอย่างที่ส่งให้โมเดลก่อนมันเริ่มเขียน ทั้งคำสั่ง tool เอกสาร และบทสนทนาที่ผ่านมา" },
+    zh: { match: ["提示"], def: "在模型开始写之前你发给它的全部内容：指令、工具、文档和之前的对话。" },
+  },
+  {
+    id: "hit", at: "07-prompt-caching", name: { en: "Cache hit", th: "ใช้แคชซ้ำได้ (cache hit)", zh: "命中（cache hit）" },
+    en: { match: ["hit rate", "every hit"], def: "A request whose start was found in the cache, so that part is read back instead of worked out again. The hit rate is how often that happens." },
+    th: { match: ["อัตราใช้แคช"], def: "คำขอที่ส่วนต้นมีอยู่ในแคชแล้ว จึงอ่านกลับมาได้โดยไม่ต้องคำนวณใหม่ อัตราใช้แคชคือเกิดแบบนี้บ่อยแค่ไหน" },
+    zh: { match: ["命中"], def: "请求的开头在缓存里找到了，那部分直接读回，不用重算。命中率就是这种情况出现的频率。" },
+  },
+  {
+    id: "tools", at: "07-prompt-caching", name: { en: "Tool", th: "Tool", zh: "工具（tool）" },
+    en: { match: ["tool definitions"], def: "A description of something the model may ask your program to do, such as a search. The descriptions are sent as part of the prompt." },
+    th: { match: ["นิยาม tool"], def: "คำอธิบายสิ่งที่โมเดลขอให้โปรแกรมของคุณทำได้ เช่น ค้นข้อมูล คำอธิบายนี้ถูกส่งไปเป็นส่วนหนึ่งของพรอมต์" },
+    zh: { match: ["工具定义"], def: "说明模型可以请你的程序做什么，比如搜索。这些说明会作为提示的一部分发送。" },
+  },
 ];
