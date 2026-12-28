@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Attention · llm-knobs</title>
+<meta name="description" content="Pick a word and see which earlier words it looks at. Change one word at the end and the look moves from the cat to the street. Then break the score scaling and the mask to see what each is for.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="12 · Attention · llm-knobs">
+<meta property="og:description" content="Pick a word and see which earlier words it looks at. Change one word at the end and the look moves from the cat to the street. Then break the score scaling and the mask to see what each is for.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/12-attention/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/12.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/12-attention/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 12</span><span lang="th">บทที่ 12</span><span lang="zh">第 12 课</span></p>
+<h1><span lang="en">Attention: how one word looks at the others</span><span lang="th">Attention: คำหนึ่งมองคำอื่นยังไง</span><span lang="zh">注意力：一个词怎样看其他词</span></h1>
+<p class="lede">
+  <span lang="en">Every word in a prompt starts out knowing only itself. Attention is the step where it looks back at the words before it, decides which ones matter, and takes something from each. A model does this dozens of times per layer. Here is one look at a time, with numbers small enough to follow.</span>
+  <span lang="th">ตอนเริ่มต้น แต่ละคำในพรอมต์รู้จักแค่ตัวมันเอง attention คือขั้นที่มันมองย้อนไปหาคำก่อนหน้า ตัดสินว่าคำไหนสำคัญ แล้วหยิบอะไรบางอย่างมาจากแต่ละคำ โมเดลทำแบบนี้หลายสิบครั้งในหนึ่ง layer ในหน้านี้ดูกันทีละครั้ง ด้วยตัวเลขเล็กพอที่จะไล่ตามได้</span>
+  <span lang="zh">一开始，提示里的每个词只知道自己。注意力这一步让它回头看前面的词，判断哪些重要，并从每个词那里拿一点东西。模型在一层里要这样看几十次。这里一次只看一眼，数字小到可以跟着算。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Follow one attention step from scores to weights</span><span lang="th">ไล่ตาม attention หนึ่งขั้นได้ ตั้งแต่คะแนนจนเป็นน้ำหนัก</span><span lang="zh">从分数到权重，完整跟一遍注意力</span></li>
+    <li><span lang="en">Say what queries, keys and values are for</span><span lang="th">บอกได้ว่า query, key และ value มีไว้ทำอะไร</span><span lang="zh">说清 query、key、value 各有什么用</span></li>
+    <li><span lang="en">Explain the mask and the square root in the formula</span><span lang="th">อธิบายได้ว่า mask กับเครื่องหมายรากในสูตรมีไว้ทำไม</span><span lang="zh">解释公式里的遮罩和平方根</span></li>
+  </ul>
+  <p><span lang="en">You can start here. It makes lessons 2, 5 and 6 easier.</span><span lang="th">เริ่มที่บทนี้ได้เลย และจะทำให้บทที่ 2, 5 และ 6 ง่ายขึ้น</span><span lang="zh">可以从这里开始，之后学第 2、5、6 课会更轻松。</span></p>
+</div>
+
+<h2 id="ask-match-take"><span lang="en">Ask, match, take</span><span lang="th">ถาม จับคู่ หยิบ</span><span lang="zh">提问、匹配、取用</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>A room full of people wearing name tags.</b> You walk in with a question: “who here is tired?” You compare it with every tag, give most of your attention to the ones that fit, and listen to what those people have to say. The question is the query, the tag is the key, and what they tell you is the value.</span>
+  <span lang="th"><b>เหมือนเข้าไปในห้องที่ทุกคนติดป้ายชื่อ</b> คุณเดินเข้าไปพร้อมคำถามว่า “ใครในนี้เหนื่อยบ้าง” เทียบกับป้ายทุกคน สนใจคนที่ตรงกับคำถามมากหน่อย แล้วฟังว่าเขาพูดอะไร คำถามคือ query ป้ายคือ key และสิ่งที่เขาเล่าคือ value</span>
+  <span lang="zh"><b>就像走进一间人人戴着名牌的屋子。</b>你带着一个问题：“这里谁累了？”你把它和每块名牌对照，把大部分注意力给对得上的人，再听他们说什么。问题是 query，名牌是 key，他们说的话是 value。</span>
+</div>
+
+<ol class="facts">
+  <li><span lang="en"><b>Score.</b> The query of the word that looks is multiplied with the key of each word, number by number, and added up. A high total means the two fit.</span><span lang="th"><b>ให้คะแนน</b> เอา query ของคำที่กำลังมองไปคูณกับ key ของแต่ละคำทีละตัวเลขแล้วบวกกัน ผลรวมสูงแปลว่าเข้ากัน</span><span lang="zh"><b>打分。</b>把正在看的词的 query 和每个词的 key 逐个数相乘再相加。总和高，说明两者匹配。</span></li>
+  <li><span lang="en"><b>Weigh.</b> Softmax turns the scores into shares that add up to 100%. This is the same softmax that picks the next token in lesson 1.</span><span lang="th"><b>แปลงเป็นน้ำหนัก</b> softmax เปลี่ยนคะแนนเป็นสัดส่วนที่รวมกันได้ 100% เป็น softmax ตัวเดียวกับที่ใช้เลือก token ถัดไปในบทที่ 1</span><span lang="zh"><b>加权。</b>softmax 把分数变成总和为 100% 的份额，和第 1 课里挑选下一个 token 的 softmax 是同一个。</span></li>
+  <li><span lang="en"><b>Take.</b> Each word's value is multiplied by its share and everything is added together. The word now carries a bit of the words it looked at, and passes that on to the next layer.</span><span lang="th"><b>หยิบ</b> เอา value ของแต่ละคำคูณกับสัดส่วนแล้วรวมกัน คำนี้จึงมีข้อมูลของคำที่มันมองติดมาด้วย แล้วส่งต่อไปยัง layer ถัดไป</span><span lang="zh"><b>取用。</b>每个词的 value 乘以它的份额，再全部加起来。这个词现在带着它看过的词的一点信息，传给下一层。</span></li>
+</ol>
+
+<h2 id="why-the-mask"><span lang="en">Why later words are hidden</span><span lang="th">ทำไมต้องซ่อนคำที่อยู่ข้างหลัง</span><span lang="zh">为什么要遮住后面的词</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Otherwise the model would be cheating.</b> It is trained to guess the next word at every position at once. If a word could see what follows, the answer would be in plain view. The mask sets those scores to minus infinity, so their share is exactly 0. It also makes the KV cache possible: a word that never looks ahead never has to change when more text arrives.</span>
+  <span lang="th"><b class="lead">ไม่อย่างนั้นโมเดลก็โกงได้</b> มันถูกเทรนให้ทายคำถัดไปในทุกตำแหน่งพร้อมกัน ถ้าคำหนึ่งมองเห็นคำที่ตามมา คำตอบก็วางอยู่ตรงหน้าแล้ว mask ตั้งคะแนนของคำเหล่านั้นเป็นลบอนันต์ สัดส่วนจึงเป็น 0 พอดี และนี่ทำให้มี KV cache ได้ด้วย เพราะคำที่ไม่เคยมองไปข้างหน้าก็ไม่ต้องเปลี่ยนเมื่อมีข้อความเพิ่ม</span>
+  <span lang="zh"><b class="lead">否则模型就是在作弊。</b>训练时它要在每个位置同时猜下一个词。如果能看到后面的内容，答案就摆在眼前。遮罩把那些分数设为负无穷，份额正好是 0。KV 缓存也因此成为可能：从不往后看的词，在文字变长时也无需改变。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">That is why “it” can't know yet.</b> When the model reads “it”, the word “tired” hasn't come. The one that settles the matter is “tired” itself: it looks back, finds the cat, and carries the connection from there. Show the later words on the bench and “it” gets the answer early.</span>
+  <span lang="th"><b class="lead">“it” จึงยังไม่รู้คำตอบ</b> ตอนโมเดลอ่านถึง “it” คำว่า “tired” ยังไม่มา คำที่ทำให้เรื่องชัดคือ “tired” เอง มันมองย้อนไปเจอแมวแล้วเชื่อมเรื่องต่อจากตรงนั้น ลองเปิดให้เห็นคำข้างหลังในเครื่องทดลอง แล้ว “it” จะรู้คำตอบก่อนเวลา</span>
+  <span lang="zh"><b class="lead">所以“it”此时还不知道答案。</b>模型读到“it”时，“tired”还没出现。真正把事情弄清楚的是“tired”自己：它回头看，找到猫，再把这层联系带下去。在实验台上让后面的词可见，“it”就会提前知道答案。</span>
+</p>
+
+<h2 id="why-divide"><span lang="en">Why divide by a square root?</span><span lang="th">ทำไมต้องหารด้วยราก</span><span lang="zh">为什么要除以平方根？</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Long vectors give big scores.</b> Adding up 64 products gives larger totals than adding up 4: the typical size grows with the square root of the length. Softmax exaggerates big gaps, so without a correction nearly all the weight lands on one word and the others teach the model nothing. Dividing by √64 = 8 keeps the scores in a range where several words can share. Turn the multiplier up on the bench to see what happens without it.</span>
+  <span lang="th"><b class="lead">เวกเตอร์ยาวให้คะแนนใหญ่</b> บวกผลคูณ 64 ตัวได้ค่ามากกว่าบวก 4 ตัว ขนาดโดยทั่วไปโตตามรากที่สองของความยาว softmax ขยายช่องว่างที่ใหญ่ให้ยิ่งใหญ่ขึ้น ถ้าไม่แก้ น้ำหนักแทบทั้งหมดจะไปตกที่คำเดียว และคำอื่นไม่ได้สอนอะไรโมเดลเลย การหารด้วย √64 = 8 ทำให้คะแนนอยู่ในช่วงที่หลายคำแบ่งกันได้ ลองเพิ่มตัวคูณในเครื่องทดลองดูว่าถ้าไม่หารจะเป็นยังไง</span>
+  <span lang="zh"><b class="lead">向量越长，分数越大。</b>64 个乘积相加，比 4 个相加的总和大：典型大小随长度的平方根增长。softmax 会放大差距，如果不修正，几乎全部权重都落在一个词上，其他词教不了模型任何东西。除以 √64 = 8，分数就保持在几个词可以分享的范围里。把实验台上的倍数调大，看看不除会怎样。</span>
+</p>
+
+<h2 id="many-heads"><span lang="en">Many heads, many questions</span><span lang="th">หลาย head หลายคำถาม</span><span lang="zh">多个头，多个问题</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">One look isn't enough.</b> A layer has several heads, 32 in many 7B models, each with its own queries and keys. One may follow the previous word, another may link a word to its earlier copy, which helps with repeating a pattern. Their results are put side by side and mixed. Nobody assigns these jobs. They appear in training, and researchers find them afterwards.</span>
+  <span lang="th"><b class="lead">มองครั้งเดียวไม่พอ</b> หนึ่ง layer มีหลาย head โมเดล 7B หลายตัวมี 32 แต่ละ head มี query กับ key ของตัวเอง ตัวหนึ่งอาจตามคำก่อนหน้า อีกตัวอาจโยงคำไปหาคำเดียวกันที่เคยเจอ ซึ่งช่วยให้ทำตามรูปแบบเดิมได้ ผลของทุก head เอามาวางเรียงกันแล้วผสม ไม่มีใครมอบหมายหน้าที่ให้ มันเกิดขึ้นเองตอนเทรน แล้วนักวิจัยไปเจอทีหลัง</span>
+  <span lang="zh"><b class="lead">只看一眼不够。</b>一层里有好几个头，很多 7B 模型有 32 个，每个都有自己的 query 和 key。有的跟着前一个词，有的把词和它之前的同一个词连起来，这有助于重复某种模式。各个头的结果并排放好再混合。没有人分配这些工作，它们在训练中自己出现，研究者事后才发现。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Vaswani et al. <i>Attention Is All You Need.</i> NeurIPS 2017. <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a> <span lang="en">(section 3.2.1, with the note on √d)</span><span lang="th">(หัวข้อ 3.2.1 พร้อมหมายเหตุเรื่อง √d)</span><span lang="zh">（3.2.1 节，含关于 √d 的说明）</span></li>
+  <li>Olsson et al. <i>In-context Learning and Induction Heads.</i> 2022. <a href="https://arxiv.org/abs/2209.11895">arXiv:2209.11895</a> <span lang="en">(heads that find an earlier copy)</span><span lang="th">(head ที่หาคำเดิมที่เคยเจอ)</span><span lang="zh">（寻找先前相同内容的头）</span></li>
+  <li>Winograd. <i>Understanding Natural Language.</i> 1972. <span lang="en">(the kind of sentence where “it” flips with one word)</span><span lang="th">(ที่มาของประโยคแบบที่ “it” เปลี่ยนความหมายเพราะคำเดียว)</span><span lang="zh">（一个词就能改变“it”所指的句子类型）</span></li>
+  <li>Dao et al. <i>FlashAttention.</i> NeurIPS 2022. <a href="https://arxiv.org/abs/2205.14135">arXiv:2205.14135</a></li>
+</ol>
+
+</main>
+</body>
+</html>
