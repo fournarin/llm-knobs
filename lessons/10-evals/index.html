@@ -182,6 +182,29 @@ for tests in (20, 100, 500):
 500 tests: the better prompt wins 96% of the time</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">A prompt passes 42 of 60 tests. Print its score with a 95% margin, then print how many tests a margin of 5 points would take.</span><span lang="th">พรอมต์หนึ่งผ่าน 42 จาก 60 ข้อ พิมพ์คะแนนพร้อมช่วง 95% แล้วพิมพ์ว่าต้องใช้กี่ข้อถึงจะเหลือช่วง 5 จุด</span><span lang="zh">一个提示通过了 60 题中的 42 题。打印它的得分和 95% 误差范围，再算出要多少题才能把误差降到 5 个百分点。</span></summary>
+  <p><span lang="en">The margin is about 1.96 × √(p × (1 − p) / n). Solve it for n for the second part.</span><span lang="th">ช่วงคือราว 1.96 × √(p × (1 − p) / n) ส่วนที่สองให้แก้หา n</span><span lang="zh">误差约为 1.96 × √(p × (1 − p) / n)，第二问反过来求 n。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+passed, tests = 42, 60
+p = passed / tests
+margin = 1.96 * math.sqrt(p * (1 - p) / tests)
+print(f"{p:.0%} plus or minus {margin * 100:.0f} points")
+
+needed = p * (1 - p) * (1.96 / 0.05) ** 2
+print(math.ceil(needed), "tests for a margin of 5 points")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">70% plus or minus 12 points
+323 tests for a margin of 5 points</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 
 <div class="quiz" data-quiz="evals"></div>
