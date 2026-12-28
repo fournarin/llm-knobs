@@ -175,6 +175,33 @@
   <span lang="th">วิธีใหม่ ๆ ยังใช้การตรวจแบบเดิม แต่เปลี่ยนที่มาของคำเดา เช่นเพิ่มหัวทำนายบนโมเดลใหญ่เอง (Medusa) หรือใช้หัวเล็ก ๆ ที่ร่างจาก hidden state ของโมเดลใหญ่ (EAGLE)</span><span lang="zh">较新的方法保留同样的验证方式，只是换了猜测的来源：在大模型上加额外的预测头（Medusa），或用一个轻量头基于大模型自己的隐藏状态来草拟（EAGLE）。</span>
 </p>
 
+<h2><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
+<p><span lang="en">Roll the dice 100,000 times and you land on the same average as the formula.</span><span lang="th">ทอยลูกเต๋า 100,000 ครั้ง ค่าเฉลี่ยที่ได้จะตรงกับสูตร</span><span lang="zh">掷 100,000 次骰子，得到的平均数和公式一样。</span></p>
+<figure class="snippet">
+  <pre class="code" tabindex="0">import random
+
+def one_round(alpha, gamma):
+    """How many tokens one round gives: drafts pass until the first miss."""
+    kept = 0
+    while kept &lt; gamma and random.random() &lt; alpha:
+        kept += 1
+    return kept + 1        <i># the big model always adds one of its own</i>
+
+def speedup(alpha, gamma, c):
+    tokens = (1 - alpha ** (gamma + 1)) / (1 - alpha)
+    return tokens / (gamma * c + 1)      <i># time: gamma cheap steps, one big one</i>
+
+random.seed(0)
+rounds = [one_round(alpha=0.8, gamma=4) for _ in range(100_000)]
+print(round(sum(rounds) / len(rounds), 1), "tokens per round, measured")
+print(round(speedup(0.8, 4, c=0.05), 2), "x with a good, cheap draft")
+print(round(speedup(0.4, 4, c=0.2), 2), "x with a bad, slow one")</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">3.4 tokens per round, measured
+2.8 x with a good, cheap draft
+0.92 x with a bad, slow one</samp>
+</figure>
+
 <h2><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="speculative"></div>
 
