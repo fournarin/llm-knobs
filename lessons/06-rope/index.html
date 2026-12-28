@@ -215,6 +215,10 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
   <summary><span lang="en">Keys are cached after they are turned. What does that rule out?</span><span lang="th">key ถูกเก็บลง cache หลังหมุนแล้ว แบบนี้ทำอะไรไม่ได้บ้าง</span><span lang="zh">key 是旋转之后才缓存的，这意味着什么做不到？</span></summary>
   <p><span lang="en">You can't reuse them at another position. If you cut a piece from the middle of a chat, everything after it moves up, but its cached keys are still turned for the old places. You either work them out again or turn them back by the shift. That is one more reason caches reuse only an unchanged start.</span><span lang="th">เอาไปใช้ที่ตำแหน่งอื่นไม่ได้ ถ้าตัดส่วนกลางของแชตออก ทุกอย่างหลังจากนั้นเลื่อนขึ้นมา แต่ key ใน cache ยังหมุนไว้สำหรับตำแหน่งเดิม ต้องคำนวณใหม่หรือหมุนกลับตามระยะที่เลื่อน นี่เป็นอีกเหตุผลที่แคชใช้ซ้ำได้แค่ส่วนต้นที่ไม่เปลี่ยน</span><span lang="zh">它们不能换个位置再用。从对话中间删掉一段，后面的内容都会前移，可缓存里的 key 还是按旧位置旋转的。要么重算，要么按移动的距离转回去。这也是缓存只能复用未变开头的原因之一。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">How would you show someone that attention alone ignores word order?</span><span lang="th">จะพิสูจน์ให้คนอื่นเห็นยังไงว่า attention อย่างเดียวไม่สนลำดับคำ</span><span lang="zh">怎么向别人证明，单靠注意力是不看词序的？</span></summary>
+  <p><span lang="en">Take the positions out, shuffle all the tokens except the last, and compare the last token's output: it is the same to the last few decimals. Each earlier token is scored on its own and the results are added up, and a sum doesn't depend on the order. Put RoPE back and the output changes at once.</span><span lang="th">เอาตำแหน่งออก สลับทุก token ยกเว้นตัวสุดท้าย แล้วเทียบผลของ token สุดท้าย จะได้เท่าเดิมจนถึงทศนิยมท้าย ๆ เพราะ token ก่อนหน้าแต่ละตัวถูกให้คะแนนแยกกันแล้วเอามาบวก และผลบวกไม่ขึ้นกับลำดับ พอใส่ RoPE กลับเข้าไปผลจะเปลี่ยนทันที</span><span lang="zh">去掉位置信息，把最后一个之外的 token 全部打乱，比较最后一个 token 的输出：除了末尾几位小数都一样。前面的每个 token 单独打分再相加，而求和与顺序无关。把 RoPE 加回去，输出马上就变。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
