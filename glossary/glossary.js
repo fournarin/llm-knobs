@@ -12,7 +12,8 @@
   });
   const lessonName = (l) => { const s = l.name.querySelector('[lang="' + LANG() + '"]'); return (s || l.name).textContent; };
 
-  const rows = window.GLOSSARY.slice().sort((a, b) => a.name.en.localeCompare(b.name.en)).map((g) => {
+  // words from a lesson that isn't in the menu yet wait until it is
+  const rows = window.GLOSSARY.filter((g) => lessons[g.at]).sort((a, b) => a.name.en.localeCompare(b.name.en)).map((g) => {
     const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     const def = document.createElement("p"), a = document.createElement("a");
     row.id = g.id;
