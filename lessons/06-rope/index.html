@@ -181,6 +181,37 @@ print(score(q, k, q_pos=120, k_pos=60))        <i># further apart</i></pre>
 -0.4697</samp>
 </figure>
 
+<h3 id="your-turn"><span lang="en">Your turn</span><span lang="th">ลองทำเอง</span><span lang="zh">轮到你了</span></h3>
+<p class="section-sub"><span lang="en">Write it yourself first. Each one opens to a hint and one way to do it.</span><span lang="th">ลองเขียนเองก่อน แล้วเปิดดูคำใบ้กับวิธีทำหนึ่งแบบ</span><span lang="zh">先自己写，再点开看提示和一种做法。</span></p>
+<div class="qa-list tries">
+<details class="qa">
+  <summary><span lang="en">Keep q and k the same and print their score at distances 0, 1, 2, 5, 10 and 50.</span><span lang="th">ให้ q กับ k คงเดิม แล้วพิมพ์คะแนนที่ระยะ 0, 1, 2, 5, 10 และ 50</span><span lang="zh">q 和 k 不变，打印距离为 0、1、2、5、10、50 时的分数。</span></summary>
+  <p><span lang="en">Rotating both by the same amount changes nothing, so you can leave k at position 0.</span><span lang="th">หมุนทั้งคู่เท่ากันแล้วไม่มีอะไรเปลี่ยน จึงให้ k อยู่ที่ตำแหน่ง 0 ได้เลย</span><span lang="zh">两者转同样的角度不会改变结果，所以可以把 k 放在位置 0。</span></p>
+  <figure class="snippet">
+  <pre class="code" tabindex="0">import math
+
+def rotate(vec, position, base=10_000):
+    out = []
+    for i in range(0, len(vec), 2):
+        a = position * base ** (-i / len(vec))
+        x, y = vec[i], vec[i + 1]
+        out += [x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)]
+    return out
+
+v = [0.8, 0.1, 0.5, 0.3]
+for distance in (0, 1, 2, 5, 10, 50):
+    print(distance, round(sum(a * b for a, b in zip(rotate(v, distance), v)), 3))</pre>
+  <figcaption><span lang="en">Prints</span><span lang="th">ผลที่พิมพ์ออกมา</span><span lang="zh">输出</span></figcaption>
+  <samp tabindex="0">0 0.99
+1 0.691
+2 0.069
+5 0.524
+10 -0.207
+50 0.926</samp>
+</figure>
+</details>
+</div>
+
 <h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
 <div class="quiz" data-quiz="rope"></div>
 
