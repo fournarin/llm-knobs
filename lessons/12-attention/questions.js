@@ -37,5 +37,23 @@
         { near: 25, say: { en: "The word can look at itself too, so there are five.", th: "มันมองตัวเองได้ด้วย จึงมีห้าคำ", zh: "它也能看自己，所以是五个。" } },
       ],
     },
+    {
+      q: {
+        en: "A prompt has 10 tokens. With the usual mask, how many tokens can the 7th one look at, itself included?",
+        th: "พรอมต์มี 10 token ถ้าใช้ mask ตามปกติ token ตัวที่ 7 มองได้กี่ตัวรวมตัวมันเอง",
+        zh: "提示有 10 个 token。在通常的遮罩下，第 7 个能看到几个（包括自己）？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 7, tol: 0, calc: () => 7,
+      working: {
+        en: "Itself and the 6 before it. The three after it are hidden.",
+        th: "ตัวมันเองกับอีก 6 ตัวก่อนหน้า ส่วนสามตัวข้างหลังถูกซ่อน",
+        zh: "它自己和前面 6 个。后面三个被遮住。",
+      },
+      slips: [
+        { near: 10, say: { en: "The mask hides the ones that come later.", th: "mask ซ่อนตัวที่อยู่ข้างหลัง", zh: "遮罩挡住了后面的。" } },
+        { near: 6, say: { en: "It can look at itself as well.", th: "มันมองตัวเองได้ด้วย", zh: "它也能看自己。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
