@@ -102,5 +102,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You are training a new model that should work well in Thai. What brings the Thai token count down most?",
+        th: "คุณกำลังเทรนโมเดลใหม่ให้ใช้ภาษาไทยได้ดี อะไรช่วยลดจำนวน token ภาษาไทยได้มากที่สุด",
+        zh: "你在训练一个要擅长泰语的新模型。什么最能降低泰语的 token 数？",
+      },
+      options: [
+        {
+          text: { en: "More Thai in the text the tokenizer learns from", th: "ใส่ภาษาไทยเพิ่มในข้อความที่ tokenizer ใช้เรียน", zh: "在 tokenizer 的训练文本里多放泰语" },
+          why: { en: "Then Thai pairs win some of the rounds, and common words become single pieces.", th: "แล้วคู่ของภาษาไทยจะชนะการนับบ้าง คำที่ใช้บ่อยจะกลายเป็นชิ้นเดียว", zh: "这样泰语的字节对能赢得一些轮次，常用词就变成单独一块。" },
+          ok: true,
+        },
+        {
+          text: { en: "More layers in the model", th: "เพิ่มจำนวน layer", zh: "给模型加层数" },
+          why: { en: "The cutting happens before the first layer.", th: "การตัดเกิดก่อนถึง layer แรก", zh: "切分在第一层之前就完成了。" },
+        },
+        {
+          text: { en: "Asking users to write shorter sentences", th: "ขอให้ผู้ใช้เขียนสั้นลง", zh: "请用户写短一点" },
+          why: { en: "Each sentence would still cost the same multiple of the English one.", th: "แต่ละประโยคก็ยังแพงกว่าอังกฤษด้วยอัตราส่วนเดิม", zh: "每句话的花费仍是英语的同样倍数。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
