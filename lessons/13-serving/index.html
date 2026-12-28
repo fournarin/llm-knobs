@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Serving many people at once · llm-knobs</title>
+<meta name="description" content="Twenty-four people send a question to one GPU. Move the batch size and switch between waiting for the whole batch and refilling seats one by one, and watch the queue form or vanish.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="13 · Serving many people at once · llm-knobs">
+<meta property="og:description" content="Twenty-four people send a question to one GPU. Move the batch size and switch between waiting for the whole batch and refilling seats one by one, and watch the queue form or vanish.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/13-serving/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/13.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/13-serving/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/glossary.js" defer></script>
+<script src="../../assets/page.js"></script>
+<script src="../../assets/math.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
+<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
+  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
+  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a></div>
+  <div class="nav-right">
+    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</div></nav>
+<main class="wrap lesson" id="main" tabindex="-1">
+
+<header class="page-head">
+<p class="where"><span lang="en">Lesson 13</span><span lang="th">บทที่ 13</span><span lang="zh">第 13 课</span></p>
+<h1><span lang="en">Serving many people at once</span><span lang="th">ให้บริการหลายคนพร้อมกัน</span><span lang="zh">同时服务很多人</span></h1>
+<p class="lede">
+  <span lang="en">A GPU that writes one answer at a time is mostly bored. Give it several at once and it gets far more done, but now the answers have to share, and some people have to wait. This lesson is about that trade, and about the scheduling trick that every serving tool now uses.</span>
+  <span lang="th">GPU ที่เขียนทีละคำตอบว่างเกือบตลอดเวลา ถ้าให้ทำหลายคำตอบพร้อมกันจะได้งานมากกว่าเยอะ แต่คำตอบเหล่านั้นต้องแบ่งกันใช้ และบางคนต้องรอ บทนี้ว่าด้วยข้อแลกเปลี่ยนนั้น และวิธีจัดคิวที่เครื่องมือ serving ทุกตัวใช้กันในตอนนี้</span>
+  <span lang="zh">一次只写一个回答的 GPU 大部分时间在闲着。同时交给它几个，产出会多得多，但这些回答要共享资源，有些人得等。这一课讲的就是这个取舍，以及如今每个推理服务工具都在用的调度技巧。</span>
+</p>
+</header>
+
+<div class="brief">
+  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
+  <ul>
+    <li><span lang="en">Say why a GPU answers several people at almost the price of one</span><span lang="th">บอกได้ว่าทำไม GPU ตอบหลายคนได้ในราคาใกล้เคียงกับคนเดียว</span><span lang="zh">说清为什么 GPU 服务几个人的代价和服务一个人差不多</span></li>
+    <li><span lang="en">Explain what continuous batching changes</span><span lang="th">อธิบายได้ว่า continuous batching เปลี่ยนอะไร</span><span lang="zh">解释连续批处理改变了什么</span></li>
+    <li><span lang="en">Choose a batch size from a waiting-time limit</span><span lang="th">เลือก batch size จากเวลารอที่ยอมรับได้</span><span lang="zh">根据等待时间上限选择批大小</span></li>
+  </ul>
+  <p><span lang="en">Lesson 2 (KV cache) helps, because every seat in the batch needs its own cache.</span><span lang="th">ถ้าเรียนบทที่ 2 (KV cache) มาแล้วจะง่ายขึ้น เพราะทุกที่นั่งใน batch ต้องมี cache ของตัวเอง</span><span lang="zh">学过第 2 课（KV 缓存）会更轻松，因为批次里每个座位都需要自己的缓存。</span></p>
+</div>
+
+<h2 id="why-batch"><span lang="en">Why sharing is almost free</span><span lang="th">ทำไมแบ่งกันใช้ถึงแทบไม่เสียอะไร</span><span lang="zh">为什么共享几乎不花钱</span></h2>
+
+<div class="analogy">
+  <span lang="en"><b>A bus and its passengers.</b> Driving the route takes about as long with one passenger as with twenty. Fetching the model's weights from memory is the drive: it has to happen for every token, and it doesn't care how many answers are on board.</span>
+  <span lang="th"><b>เหมือนรถเมล์กับผู้โดยสาร</b> ขับครบเส้นทางใช้เวลาแทบเท่ากันไม่ว่าจะมีผู้โดยสารหนึ่งคนหรือยี่สิบคน การดึงน้ำหนักของโมเดลออกจาก memory ก็คือการขับหนึ่งเที่ยว ต้องทำทุก token และไม่สนว่ามีคำตอบอยู่บนรถกี่อัน</span>
+  <span lang="zh"><b>就像公交车和乘客。</b>跑一趟路线，载一个人和载二十个人花的时间差不多。从显存读取模型权重就是跑这一趟：每个 token 都要跑，而车上有几个回答并不重要。</span>
+</div>
+
+<p>
+  <span lang="en"><b class="lead">Writing is limited by memory, not by maths.</b> For each step the GPU reads all the weights once. A 7B model in 16-bit is 14 GB, so a card that reads 1,000 GB per second needs about 14 ms before it can do anything else. Computing one token for one person takes a tiny part of that. Doing it for eight people reuses the same read.</span>
+  <span lang="th"><b class="lead">การเขียนติดที่ memory ไม่ได้ติดที่การคำนวณ</b> แต่ละรอบ GPU ต้องอ่านน้ำหนักทั้งหมดหนึ่งครั้ง โมเดล 7B แบบ 16-bit มีขนาด 14 GB การ์ดที่อ่านได้ 1,000 GB ต่อวินาทีจึงใช้ราว 14 ms ก่อนจะทำอย่างอื่นได้ ส่วนการคำนวณ token เดียวให้คนเดียวใช้เวลานิดเดียวของช่วงนั้น จะทำให้แปดคนก็ใช้การอ่านรอบเดียวกัน</span>
+  <span lang="zh"><b class="lead">写作受限于显存，不是计算。</b>每一步 GPU 都要把全部权重读一遍。16 位的 7B 模型是 14 GB，一块每秒能读 1,000 GB 的显卡，光读就要约 14 毫秒。给一个人算一个 token 只占其中很小一部分，给八个人算，用的是同一次读取。</span>
+</p>
+
+<h2 id="continuous"><span lang="en">Refill the seat, not the bus</span><span lang="th">เติมทีละที่นั่ง ไม่ต้องรอทั้งคัน</span><span lang="zh">补座位，而不是等整车</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Answers don't end together.</b> One person asks for a yes or no, the next one for an essay. If the batch only changes when everyone is done, the short answers leave empty seats behind and the queue outside keeps growing.</span>
+  <span lang="th"><b class="lead">คำตอบไม่ได้จบพร้อมกัน</b> คนหนึ่งถามแค่ใช่หรือไม่ใช่ อีกคนขอเรียงความ ถ้า batch เปลี่ยนได้เฉพาะตอนทุกคนเสร็จ คำตอบสั้นก็ทิ้งที่นั่งว่างไว้ ส่วนคิวข้างนอกยาวขึ้นเรื่อย ๆ</span>
+  <span lang="zh"><b class="lead">回答不会同时结束。</b>有人只要一个是或否，有人要一篇作文。如果要等所有人都完成才换批，短回答就留下空座位，而外面的队伍越来越长。</span>
+</p>
+
+<p>
+  <span lang="en"><b class="lead">Continuous batching checks after every single token.</b> Whoever is finished gets off, whoever is first in line gets on, and the others don't notice. The idea was published as Orca in 2022, and tools like vLLM, TGI and SGLang all work this way.</span>
+  <span lang="th"><b class="lead">continuous batching เช็กหลังทุก token</b> ใครเสร็จก็ลง คนแรกในคิวก็ขึ้น ส่วนคนอื่นไม่รู้สึกอะไร แนวคิดนี้เผยแพร่ในชื่อ Orca เมื่อปี 2022 เครื่องมืออย่าง vLLM, TGI และ SGLang ทำงานแบบนี้ทั้งหมด</span>
+  <span lang="zh"><b class="lead">连续批处理在每个 token 之后都检查一次。</b>写完的人下车，排在最前面的人上车，其他人毫无感觉。这个想法 2022 年以 Orca 之名发表，vLLM、TGI、SGLang 等工具都这样工作。</span>
+</p>
+
+<h2 id="the-price"><span lang="en">What a bigger batch costs</span><span lang="th">batch ใหญ่ขึ้นต้องแลกกับอะไร</span><span lang="zh">更大的批次要付出什么</span></h2>
+
+<ol class="facts">
+  <li><span lang="en"><b>Everyone slows down a little.</b> Each extra seat adds work to every step, so each person's text appears a bit slower.</span><span lang="th"><b>ทุกคนช้าลงนิดหน่อย</b> ที่นั่งที่เพิ่มแต่ละที่เพิ่มงานให้ทุกรอบ ข้อความของแต่ละคนจึงออกมาช้าลงเล็กน้อย</span><span lang="zh"><b>每个人都会慢一点。</b>每多一个座位，每一步就多一点活，大家的文字都会出得稍慢。</span></li>
+  <li><span lang="en"><b>Every seat needs memory.</b> Each answer carries its own KV cache. For most services this is what fixes the number of seats, long before the maths does.</span><span lang="th"><b>ทุกที่นั่งต้องใช้ memory</b> แต่ละคำตอบมี KV cache ของตัวเอง สำหรับบริการส่วนใหญ่ สิ่งนี้คือตัวกำหนดจำนวนที่นั่ง ก่อนที่การคำนวณจะเต็มเสียอีก</span><span lang="zh"><b>每个座位都要显存。</b>每个回答都带着自己的 KV 缓存。对多数服务来说，早在算力用完之前，座位数就由它决定了。</span></li>
+  <li><span lang="en"><b>Long prompts get in the way.</b> Reading a 50-page file can hold up everyone who is mid-sentence. Servers cut the reading into chunks and mix them in between.</span><span lang="th"><b>พรอมต์ยาวขวางคนอื่น</b> การอ่านไฟล์ 50 หน้าทำให้ทุกคนที่กำลังเขียนค้างอยู่ต้องหยุดรอ เซิร์ฟเวอร์จึงหั่นการอ่านเป็นท่อนแล้วแทรกสลับกันไป</span><span lang="zh"><b>长提示会挡路。</b>读一份 50 页的文件，会让所有正写到一半的人停下来等。服务器会把读取切成小块，穿插着做。</span></li>
+</ol>
+
+<h2 id="two-numbers"><span lang="en">Two numbers to watch</span><span lang="th">ตัวเลขสองตัวที่ต้องดู</span><span lang="zh">要盯的两个数字</span></h2>
+
+<p>
+  <span lang="en"><b class="lead">Time to first token, and time per token after that.</b> The first is mostly the queue and the prompt. The second is the batch. A chat needs both to be short. A job that summarises files overnight cares about neither, only about tokens per second for the whole card, so it can use the biggest batch that fits.</span>
+  <span lang="th"><b class="lead">เวลาจนถึง token แรก และเวลาต่อ token หลังจากนั้น</b> ตัวแรกมาจากคิวกับการอ่านพรอมต์ ตัวที่สองมาจาก batch แชตต้องการให้สั้นทั้งคู่ ส่วนงานสรุปไฟล์ตอนกลางคืนไม่สนทั้งสองอย่าง สนแค่ token ต่อวินาทีรวมของทั้งการ์ด จึงใช้ batch ใหญ่ที่สุดเท่าที่ใส่ได้</span>
+  <span lang="zh"><b class="lead">首个 token 的时间，以及之后每个 token 的时间。</b>前者主要看排队和提示，后者看批次。聊天两个都要短。而夜里批量总结文件的任务两个都不在乎，只看整块卡每秒的 token 数，所以能放多大的批就用多大。</span>
+</p>
+
+<h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
+<ol class="sources">
+  <li>Yu et al. <i>Orca: A Distributed Serving System for Transformer-Based Generative Models.</i> OSDI 2022. <a href="https://www.usenix.org/conference/osdi22/presentation/yu">usenix.org</a> <span lang="en">(changing the batch after every step)</span><span lang="th">(เปลี่ยน batch หลังทุกรอบ)</span><span lang="zh">（每一步之后更换批次）</span></li>
+  <li>Kwon et al. <i>Efficient Memory Management for Large Language Model Serving with PagedAttention.</i> SOSP 2023. <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a></li>
+  <li>Agrawal et al. <i>Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve.</i> OSDI 2024. <a href="https://arxiv.org/abs/2403.02310">arXiv:2403.02310</a> <span lang="en">(reading prompts in chunks)</span><span lang="th">(อ่านพรอมต์เป็นท่อน)</span><span lang="zh">（分块读取提示）</span></li>
+</ol>
+
+</main>
+</body>
+</html>
