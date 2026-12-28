@@ -180,5 +180,23 @@
         },
       ],
     },
+    {
+      q: {
+        en: "Four tokens are equally likely, 25% each. What does the bench show for randomness (entropy)?",
+        th: "token สี่ตัวมีโอกาสเท่ากันตัวละ 25% ช่องความสุ่ม (entropy) จะขึ้นเท่าไหร่",
+        zh: "四个 token 概率相同，各 25%。实验台上的随机程度（熵）是多少？",
+      },
+      unit: { en: "bits", th: "bit", zh: "bit" },
+      answer: 2, tol: 0.01, calc: () => -4 * 0.25 * Math.log2(0.25),
+      working: {
+        en: "Think of yes-or-no questions: two are enough to pin down one of four. So 2 bits. Eight equal tokens would give 3.",
+        th: "ลองนึกถึงคำถามใช่หรือไม่ใช่ ถามสองข้อก็รู้ว่าเป็นตัวไหนในสี่ตัว จึงเป็น 2 bit ถ้ามีแปดตัวเท่ากันจะได้ 3",
+        zh: "想成是非题：问两次就能确定是四个中的哪一个，所以是 2 bit。八个同样可能的 token 就是 3。",
+      },
+      slips: [
+        { near: 4, say: { en: "4 is how many tokens there are. Bits count the yes-or-no questions needed to find one.", th: "4 คือจำนวน token ส่วน bit นับว่าต้องถามใช่หรือไม่ใช่กี่ข้อจึงจะเจอ", zh: "4 是 token 的个数；bit 数的是要问几次是非题才能找到它。" } },
+        { near: 0, say: { en: "0 means no surprise at all, as when one token has 100%.", th: "0 แปลว่าเดาได้แน่นอน เช่นตอนที่ token เดียวมี 100%", zh: "0 表示毫无悬念，比如某个 token 占 100%。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
