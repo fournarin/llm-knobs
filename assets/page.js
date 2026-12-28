@@ -204,6 +204,7 @@
     { dir: "04-quantization", goals: { quantization: 4 } },
     { dir: "05-mixture-of-experts", goals: { moe: 4 } },
     { dir: "06-rope", goals: { rope: 4 } },
+    { dir: "07-prompt-caching", goals: { "prompt-caching": 4 } },
   ];
   function goalsDone(lesson) {
     let done = 0, total = 0;
