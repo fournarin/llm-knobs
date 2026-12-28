@@ -378,7 +378,7 @@ footer.bottom a { color: var(--ink-2); }
 .feature b { display: block; font-size: 15.5px; margin-bottom: 6px; }
 .feature p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.55; }
 .section-title { margin-top: 96px; }
-.section-sub { color: var(--muted); max-width: 600px; margin: 0; }
+.section-sub { color: var(--muted); max-width: 600px; margin: 0 0 16px; }
 
 /* ------------------------------------------------------- responsive */
 @media (max-width: 900px) {
