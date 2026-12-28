@@ -211,6 +211,10 @@ for steps in (10, 20, 40):
   <summary><span lang="en">Every step of your agent works 95% of the time. Why does it feel so unreliable?</span><span lang="th">agent ของคุณทำถูก 95% ทุกขั้น ทำไมรู้สึกว่าพึ่งพาไม่ได้</span><span lang="zh">你的智能体每步有 95% 的成功率，为什么用起来还是不可靠？</span></summary>
   <p><span lang="en">The chances multiply. Over 20 steps, 0.95²⁰ is about 36%, so two jobs in three hit a mistake somewhere. Shorten the job, check each step with something that can really fail, or split it so a person confirms halfway.</span><span lang="th">โอกาสคูณกันไปเรื่อย ๆ ถ้า 20 ขั้น 0.95²⁰ ได้ราว 36% งานสองในสามจึงมีอะไรพลาดสักจุด แก้ด้วยการทำงานให้สั้นลง ตรวจแต่ละขั้นด้วยสิ่งที่ฟ้องได้จริงว่าผิด หรือแบ่งงานให้คนยืนยันกลางทาง</span><span lang="zh">概率是相乘的。20 步时 0.95²⁰ 约为 36%，三次任务里有两次会在某处出错。可以缩短任务，用真正会报错的检查来核对每一步，或把任务拆开，中途让人确认。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">After 40 steps the agent repeats work it already did. What do you change?</span><span lang="th">ผ่านไป 40 ขั้น agent เริ่มทำงานที่ทำไปแล้วซ้ำ จะแก้อะไร</span><span lang="zh">40 步之后，智能体开始重复做过的事，你会改什么？</span></summary>
+  <p><span lang="en">Its history is too long to use well, or the part that says what was done has been trimmed away. Keep a short written list of finished steps and decisions near the end of the prompt, drop raw tool output early, and start a fresh context with that list when the old one gets too long.</span><span lang="th">ประวัติยาวเกินกว่าจะใช้ได้ดี หรือส่วนที่บอกว่าทำอะไรไปแล้วถูกตัดทิ้ง ให้เก็บรายการสั้น ๆ ของขั้นที่เสร็จและสิ่งที่ตัดสินใจไว้ใกล้ท้ายพรอมต์ ทิ้งผลลัพธ์ดิบของ tool ให้เร็ว และเริ่ม context ใหม่พร้อมรายการนั้นเมื่อของเดิมยาวเกินไป</span><span lang="zh">历史太长，用不好了；或者记录“做过什么”的部分被删掉了。在提示靠后的位置保留一份简短清单，写明已完成的步骤和决定；尽早丢掉原始工具输出；旧上下文太长时，带着清单开一个新的。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
