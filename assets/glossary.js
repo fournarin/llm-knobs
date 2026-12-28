@@ -384,4 +384,10 @@ window.GLOSSARY = [
     th: { match: ["JSON"], def: "วิธีเขียนข้อมูลเป็นข้อความธรรมดา แบบชื่อกับค่า เช่น {\"city\": \"Chiang Mai\"} โปรแกรมแทบทุกตัวอ่านได้" },
     zh: { match: ["JSON"], def: "用纯文本写数据的方式，由名称和值组成，例如 {\"city\": \"Chiang Mai\"}，几乎所有程序都能读。" },
   },
+  {
+    id: "schema", at: "16-structured-output", name: { en: "Schema", th: "Schema", zh: "Schema" },
+    en: { match: ["schema"], def: "A description of the shape data must have: which fields, in what type, and which may be empty." },
+    th: { match: ["schema"], def: "คำอธิบายว่าข้อมูลต้องมีรูปแบบยังไง มีฟิลด์อะไร ชนิดไหน และอันไหนว่างได้" },
+    zh: { match: ["schema"], def: "对数据形状的描述：有哪些字段、什么类型、哪些可以为空。" },
+  },
 ];
