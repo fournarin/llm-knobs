@@ -1,0 +1,71 @@
+// Lesson 07 questions. Format: see assets/quiz.js. Checked in tests/questions.test.js.
+(function (root) {
+  root.QUESTIONS = root.QUESTIONS || {};
+  root.QUESTIONS["prompt-caching"] = [
+    {
+      q: {
+        en: "You send the same 10,000-token prompt 5 times within the cache lifetime. Writing costs 1.25× and reading 0.1×. How many ordinary tokens' worth do you pay for?",
+        th: "คุณส่งพรอมต์ 10,000 token เดิม 5 ครั้งในช่วงอายุแคช เขียนราคา 1.25× อ่านราคา 0.1× รวมแล้วจ่ายเท่ากับ token ปกติกี่ตัว",
+        zh: "你在缓存寿命内把同一段 10,000 个 token 的提示发了 5 次。写入 1.25×，读取 0.1×。总共相当于付了多少个普通 token 的钱？",
+      },
+      unit: { en: "tokens", th: "token", zh: "个" },
+      answer: 16500, tol: 1,
+      working: {
+        en: "The first request writes: 10,000 × 1.25 = 12,500. The other four read: 4 × 10,000 × 0.1 = 4,000. Together 16,500, against 50,000 without a cache.",
+        th: "คำขอแรกเขียนแคช 10,000 × 1.25 = 12,500 อีกสี่คำขออ่านกลับ 4 × 10,000 × 0.1 = 4,000 รวม 16,500 เทียบกับ 50,000 ถ้าไม่ใช้แคช",
+        zh: "第一次写入：10,000 × 1.25 = 12,500。其余四次读取：4 × 10,000 × 0.1 = 4,000。合计 16,500，不用缓存则是 50,000。",
+      },
+      slips: [
+        { near: 50000, tol: 1, say: { en: "That is the bill without a cache. Four of the five requests can read.", th: "นั่นคือราคาแบบไม่ใช้แคช มีสี่ในห้าคำขอที่อ่านจากแคชได้", zh: "那是不用缓存的费用。五次里有四次可以读缓存。" } },
+        { near: 14000, tol: 1, say: { en: "Close. The first request pays the write price, which is above 1×.", th: "ใกล้แล้ว คำขอแรกต้องจ่ายราคาเขียน ซึ่งแพงกว่า 1×", zh: "接近了。第一次请求付的是写入价格，高于 1×。" } },
+        { near: 5000, tol: 1, say: { en: "Someone has to write the cache first. The first request can't read it.", th: "ต้องมีคนเขียนแคชก่อน คำขอแรกยังอ่านไม่ได้", zh: "得先有人写入缓存，第一次请求读不到。" } },
+        { near: 17500, tol: 1, say: { en: "You counted five reads. The first request only writes, so there are four.", th: "คุณนับการอ่านห้าครั้ง แต่คำขอแรกแค่เขียน จึงเหลืออ่านสี่ครั้ง", zh: "你算了五次读取。第一次只是写入，所以只有四次。" } },
+        { near: 62500, tol: 1, say: { en: "That is writing all five times, which is what happens when the start keeps changing.", th: "นั่นคือเขียนใหม่ทั้งห้าครั้ง ซึ่งเกิดขึ้นเมื่อส่วนต้นเปลี่ยนทุกครั้ง", zh: "那是五次都写入，只有开头每次都变才会这样。" } },
+      ],
+    },
+    {
+      q: {
+        en: "Your code keeps the tools in a set, so they come out in a different order on every request. Tools go first in the prompt. What can be read from the cache?",
+        th: "โค้ดของคุณเก็บ tool ไว้ใน set มันจึงออกมาคนละลำดับทุกคำขอ และ tool อยู่หน้าสุดของพรอมต์ แบบนี้อ่านอะไรจากแคชได้บ้าง",
+        zh: "你的代码把工具放在一个 set 里，每次请求输出的顺序都不同，而工具排在提示最前面。能从缓存读到什么？",
+      },
+      options: [
+        {
+          text: { en: "Everything after the tools", th: "ทุกอย่างที่อยู่หลัง tool", zh: "工具之后的所有内容" },
+          why: { en: "The text after them is the same, but its keys and values were worked out from a different start.", th: "ข้อความหลังจากนั้นเหมือนเดิมก็จริง แต่ key กับ value ของมันคำนวณมาจากส่วนต้นที่ไม่เหมือนกัน", zh: "后面的文字是一样，但它们的 key 和 value 是接着另一个开头算出来的。" },
+        },
+        {
+          text: { en: "Almost nothing", th: "แทบไม่ได้เลย", zh: "几乎什么都读不到" },
+          why: { en: "The match ends at the first tool that moved. Sort the list and the cache starts to hit.", th: "การจับคู่จบลงที่ tool ตัวแรกที่สลับที่ แค่เรียงรายการให้คงที่ แคชก็จะเริ่มใช้ได้", zh: "匹配在第一个换了位置的工具处就停了。把列表排好序，缓存就能命中。" },
+          ok: true,
+        },
+        {
+          text: { en: "Everything, since the tools mean the same", th: "ทั้งหมด เพราะ tool ยังความหมายเดิม", zh: "全部，因为工具的意思没变" },
+          why: { en: "The cache compares tokens, not meaning. A different order is a different prompt.", th: "แคชเทียบ token ไม่ได้เทียบความหมาย ลำดับต่างกันก็ถือเป็นคนละพรอมต์", zh: "缓存比较的是 token，不是意思。顺序不同就是另一段提示。" },
+        },
+      ],
+    },
+    {
+      q: {
+        en: "You have 20 questions about one long document and send all 20 requests at the same moment. Nothing is cached yet. How many of them read the document from the cache?",
+        th: "คุณมี 20 คำถามเกี่ยวกับเอกสารยาวฉบับเดียว แล้วส่งทั้ง 20 คำขอพร้อมกันตอนที่ยังไม่มีแคช จะมีกี่คำขอที่ได้อ่านเอกสารจากแคช",
+        zh: "关于同一份长文档你有 20 个问题，在还没有缓存时把 20 个请求同时发出去。其中有多少个能从缓存读到文档？",
+      },
+      options: [
+        {
+          text: { en: "19 of them", th: "19 คำขอ", zh: "19 个" },
+          why: { en: "That is what you get if the first one goes ahead alone. At the same moment, there is nothing stored for the others to find.", th: "จะได้แบบนั้นถ้าส่งคำขอแรกไปก่อนอันเดียว แต่ถ้าส่งพร้อมกัน ยังไม่มีอะไรถูกเก็บไว้ให้อันอื่นใช้", zh: "先单独发第一个才会这样。同时发出时，还没有存好的内容给其他请求用。" },
+        },
+        {
+          text: { en: "Probably none", th: "น่าจะไม่มีเลย", zh: "很可能一个都没有" },
+          why: { en: "An entry can only be read once the request that writes it has got going. Send one, wait for its answer to start, then send the other 19.", th: "แคชจะอ่านได้ก็ต่อเมื่อคำขอที่เขียนมันเริ่มทำงานไปแล้ว ให้ส่งอันแรกก่อน รอจนคำตอบเริ่มออกมา แล้วค่อยส่งอีก 19 อัน", zh: "写入的那个请求开始出结果后，缓存才能被读到。先发一个，等它开始回答，再发另外 19 个。" },
+          ok: true,
+        },
+        {
+          text: { en: "All 20", th: "ทั้ง 20 คำขอ", zh: "全部 20 个" },
+          why: { en: "Even in the best case one request has to do the work first.", th: "ต่อให้ดีที่สุดก็ต้องมีหนึ่งคำขอที่คำนวณก่อน", zh: "最好的情况下也得有一个请求先把计算做了。" },
+        },
+      ],
+    },
+  ];
+})(typeof window !== "undefined" ? window : globalThis);
