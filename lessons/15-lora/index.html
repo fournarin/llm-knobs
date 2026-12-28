@@ -208,6 +208,10 @@ rank 64: 524,288 numbers, 3.12% of the table</samp>
   <summary><span lang="en">Why does full fine-tuning need so much more memory than running the model?</span><span lang="th">ทำไม fine-tune เต็มรูปแบบถึงใช้ memory มากกว่าการรันโมเดลขนาดนั้น</span><span lang="zh">为什么全量微调比运行模型多用那么多显存？</span></summary>
   <p><span lang="en">Besides the weights you keep a gradient for every weight, and Adam keeps two more numbers for each, often at 4 bytes. You also store activations for the backward pass. For a 7B model that comes to roughly 80 GB or more instead of 14. With LoRA the extra numbers exist only for the strips.</span><span lang="th">นอกจากน้ำหนักแล้วยังต้องเก็บ gradient ของทุกตัว และ Adam เก็บเพิ่มอีกสองตัวเลขต่อน้ำหนัก ซึ่งมักใช้ตัวละ 4 ไบต์ รวมถึง activation สำหรับขา backward โมเดล 7B จึงใช้ราว 80 GB ขึ้นไปแทนที่จะเป็น 14 ส่วน LoRA มีตัวเลขเพิ่มแค่ของแถบสองแถบ</span><span lang="zh">除了权重，还要为每个权重保存梯度，Adam 又为每个权重多存两个数，通常各 4 字节，再加上反向传播用的激活值。7B 模型大约要 80 GB 以上，而不是 14 GB。用 LoRA，这些额外的数只有细带才有。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">A client wants the model to know their product catalogue. LoRA or RAG?</span><span lang="th">ลูกค้าอยากให้โมเดลรู้จักแคตตาล็อกสินค้า ใช้ LoRA หรือ RAG</span><span lang="zh">客户想让模型了解他们的产品目录，用 LoRA 还是 RAG？</span></summary>
+  <p><span lang="en">RAG. The catalogue changes, answers should point to a source, and a tuned model may invent products that sound right. LoRA may still help on top, to answer in the brand's voice or always in the same format.</span><span lang="th">RAG เพราะแคตตาล็อกเปลี่ยนได้ คำตอบควรอ้างแหล่งที่มาได้ และโมเดลที่ปรับแล้วอาจแต่งสินค้าที่ฟังดูจริงขึ้นมา ส่วน LoRA อาจช่วยเสริมให้ตอบด้วยน้ำเสียงของแบรนด์หรือฟอร์แมตเดิมเสมอ</span><span lang="zh">RAG。目录会变，回答要能指明来源，而微调过的模型可能编出听起来像真的产品。LoRA 可以作为补充，让回答保持品牌语气或固定格式。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
