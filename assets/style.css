@@ -156,9 +156,6 @@ code { background: var(--surface-2); border: 1px solid var(--line); padding: 1px
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
 }
 .bench-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
-.bench-head .lights { display: inline-flex; gap: 6px; margin-right: 4px; }
-.bench-head .lights i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
-.bench-head .lights i:first-child { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
 .bench-title { font-size: 13.5px; font-weight: 600; color: var(--ink); letter-spacing: .01em; }
 .bench-head .spacer { flex: 1; }
 .bench-body { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
