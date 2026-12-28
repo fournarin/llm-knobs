@@ -103,5 +103,27 @@
         { near: 10, say: { en: "Only the second request reads. The first one had to write.", th: "มีแค่คำขอที่สองที่ได้อ่าน คำขอแรกต้องเขียนก่อน", zh: "只有第二次是读取，第一次要写入。" } },
       ],
     },
+    {
+      q: {
+        en: "The cache lives 5 minutes and requests with the same prompt come every 10. Writing costs 1.25×. What does the cache do to your bill?",
+        th: "แคชอยู่ได้ 5 นาที แต่คำขอที่ใช้พรอมต์เดิมมาทุก 10 นาที เขียนแคชราคา 1.25× แคชทำให้ค่าใช้จ่ายเป็นยังไง",
+        zh: "缓存保存 5 分钟，用同一提示的请求每 10 分钟来一次，写入价格 1.25×。缓存会怎样影响账单？",
+      },
+      options: [
+        {
+          text: { en: "Cuts it by about 90%", th: "ลดลงราว 90%", zh: "降低约 90%" },
+          why: { en: "That needs reads. Every copy here is gone before the next request arrives.", th: "ต้องมีการอ่านถึงจะลดได้ แต่กว่าคำขอถัดไปจะมา แคชก็หายไปแล้วทุกครั้ง", zh: "那要有读取才行。这里每份缓存都在下一次请求前过期了。" },
+        },
+        {
+          text: { en: "Nothing, it just isn't used", th: "ไม่มีผล แค่ไม่ได้ใช้", zh: "没影响，只是没用上" },
+          why: { en: "You still pay to write it each time, and writing costs more than normal input.", th: "ยังต้องจ่ายค่าเขียนทุกครั้ง ซึ่งแพงกว่า input ปกติ", zh: "每次仍要付写入费，而写入比普通输入贵。" },
+        },
+        {
+          text: { en: "Raises it by about 25% on that part", th: "ส่วนนั้นแพงขึ้นราว 25%", zh: "那部分贵约 25%" },
+          why: { en: "Each request writes at 1.25× and nobody ever reads. A longer lifetime, or no cache, would be cheaper.", th: "ทุกคำขอเขียนที่ 1.25× แต่ไม่มีใครได้อ่าน ใช้อายุแคชที่ยาวขึ้นหรือไม่ใช้แคชเลยจะถูกกว่า", zh: "每次都按 1.25× 写入，却没人读。换更长的保存时间，或干脆不用缓存，都更便宜。" },
+          ok: true,
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
