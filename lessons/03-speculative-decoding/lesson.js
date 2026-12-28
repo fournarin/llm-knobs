@@ -50,12 +50,12 @@
     // grid
     for (let k = 0; k <= RACE_STEPS; k += 8) {
       el.appendChild(svg("line", { x1: x(k), x2: x(k), y1: padT, y2: padT + chartH, stroke: "var(--line)" }));
-      el.appendChild(svg("text", { x: x(k), y: padT + chartH + 14, "font-size": 10, "text-anchor": "middle", class: "muted" }, k));
+      el.appendChild(svg("text", { x: x(k), y: padT + chartH + 14, "font-size": 11, "text-anchor": "middle", class: "muted" }, k));
     }
     el.appendChild(svg("text", { x: (padL + W - padR) / 2, y: padT + chartH + 30, "font-size": 10.5, "text-anchor": "middle", class: "muted" },
       t({ en: "time, counted in big-model steps →", th: "เวลา นับเป็นจำนวนครั้งที่โมเดลใหญ่รัน →", zh: "时间（以大模型运行次数计）→" })));
     [0, yMax / 2, yMax].forEach((n) => {
-      el.appendChild(svg("text", { x: padL - 6, y: y(n) + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, n));
+      el.appendChild(svg("text", { x: padL - 6, y: y(n) + 4, "font-size": 11, "text-anchor": "end", class: "muted" }, n));
     });
 
     const shown = Math.min(now, RACE_STEPS);
@@ -95,7 +95,7 @@
       t({ en: "tokens written", th: "token ที่เขียนได้", zh: "已生成 token" })));
 
     // what each round spends its time on
-    el.appendChild(svg("text", { x: padL - 6, y: stripY + 9, "font-size": 10, "text-anchor": "end", class: "muted" },
+    el.appendChild(svg("text", { x: padL - 6, y: stripY + 9, "font-size": 11, "text-anchor": "end", class: "muted" },
       t({ en: "rounds", th: "รอบ", zh: "轮次" })));
     for (const r of rounds) {
       if (r.start > shown) break;
@@ -103,7 +103,7 @@
       el.appendChild(svg("rect", { x: x(r.start), y: stripY, width: Math.max(0, x(dEnd) - x(r.start)), height: 12, fill: "var(--blue)" }));
       if (shown > r.draftEnd) el.appendChild(svg("rect", { x: x(r.draftEnd), y: stripY, width: Math.max(0, x(vEnd) - x(r.draftEnd) - 1.5), height: 12, fill: "var(--accent)", opacity: 0.6 }));
       if (shown >= r.end && x(r.end) - x(r.start) >= 16) {
-        el.appendChild(svg("text", { x: (x(r.draftEnd) + x(r.end)) / 2, y: stripY + 24, "font-size": 9, "text-anchor": "middle", class: "muted" }, "+" + (r.accepted + 1)));
+        el.appendChild(svg("text", { x: (x(r.draftEnd) + x(r.end)) / 2, y: stripY + 24, "font-size": 10.5, "text-anchor": "middle", class: "muted" }, "+" + (r.accepted + 1)));
       }
     }
 
@@ -170,8 +170,8 @@
       t({ en: "expected speedup for each γ", th: "ความเร็วที่คาดไว้ของแต่ละ γ", zh: "每个 γ 的理论加速比" })));
     // 1x reference line
     el.appendChild(svg("line", { x1: padL, x2: W - 4, y1: by(1), y2: by(1), stroke: "var(--muted)", "stroke-dasharray": "4 4" }));
-    el.appendChild(svg("text", { x: padL - 6, y: by(1) + 4, "font-size": 10, "text-anchor": "end", class: "muted" }, "1×"));
-    el.appendChild(svg("text", { x: padL - 6, y: by(maxV) + 8, "font-size": 10, "text-anchor": "end", class: "muted" }, maxV + "×"));
+    el.appendChild(svg("text", { x: padL - 6, y: by(1) + 4, "font-size": 11, "text-anchor": "end", class: "muted" }, "1×"));
+    el.appendChild(svg("text", { x: padL - 6, y: by(maxV) + 8, "font-size": 11, "text-anchor": "end", class: "muted" }, maxV + "×"));
     gs.forEach((g, i) => {
       const v = vals[i];
       el.appendChild(svg("rect", {
@@ -179,9 +179,9 @@
         fill: g === gamma ? "var(--accent)" : g === best.gamma ? "var(--blue)" : "var(--ghost)",
         class: g === gamma ? "glow" : null,
       }));
-      el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: H - 6, "font-size": 10, "text-anchor": "middle", class: "muted" }, "γ" + g));
+      el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: H - 6, "font-size": 11, "text-anchor": "middle", class: "muted" }, "γ" + g));
       if (g === gamma || g === best.gamma) {
-        el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: by(v) - 4, "font-size": 10, "text-anchor": "middle", fill: g === gamma ? "var(--accent-ink)" : "var(--blue)" }, v.toFixed(2) + "×"));
+        el.appendChild(svg("text", { x: bx(i) + 3 + bw / 2, y: by(v) - 4, "font-size": 11, "text-anchor": "middle", fill: g === gamma ? "var(--accent-ink)" : "var(--blue)" }, v.toFixed(2) + "×"));
       }
     });
   }
