@@ -161,5 +161,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You switch the weights from 16 bits to 4 and touch nothing else. What happens to the cache for one chat?",
+        th: "คุณเปลี่ยน weight จาก 16 bit เป็น 4 bit โดยไม่แตะอย่างอื่น cache ของหนึ่งแชตจะเป็นยังไง",
+        zh: "把权重从 16 位换成 4 位，其他都不动。一段对话的缓存会怎样？",
+      },
+      options: [
+        {
+          text: { en: "It shrinks to a quarter as well", th: "เล็กลงเหลือหนึ่งในสี่ด้วย", zh: "也缩到四分之一" },
+          why: { en: "The cache has its own number format. Fewer bits in the weights don't change it.", th: "cache มีรูปแบบตัวเลขของตัวเอง ลด bit ของ weight ไม่มีผลกับมัน", zh: "缓存有自己的数字格式，权重用几位和它无关。" },
+        },
+        {
+          text: { en: "It stays the same size, but there is more room for it", th: "ขนาดเท่าเดิม แต่มีที่ให้มากขึ้น", zh: "大小不变，但留给它的空间多了" },
+          why: { en: "The memory freed by the weights can hold more chats or longer ones.", th: "memory ที่ weight คืนมาเอาไปเก็บแชตได้มากขึ้นหรือยาวขึ้น", zh: "权重让出来的显存可以放更多或更长的对话。" },
+          ok: true,
+        },
+        {
+          text: { en: "It grows, to make up for the rounding", th: "ใหญ่ขึ้นเพื่อชดเชยการปัดเศษ", zh: "变大，用来弥补舍入误差" },
+          why: { en: "Nothing makes up for rounding in the cache. Its size depends on layers, KV heads, head size and tokens.", th: "cache ไม่ได้ชดเชยอะไร ขนาดขึ้นกับจำนวน layer, KV head, ขนาด head และจำนวน token เท่านั้น", zh: "缓存不负责弥补误差，它的大小只看层数、KV 头数、每头维度和 token 数。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
