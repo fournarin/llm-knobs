@@ -116,5 +116,27 @@
         },
       ],
     },
+    {
+      q: {
+        en: "You summarise 100,000 documents overnight. How should the batch differ from the one for a chat?",
+        th: "คุณสรุปเอกสาร 100,000 ฉบับตอนกลางคืน batch ควรต่างจากของแชตยังไง",
+        zh: "你要在夜里总结 100,000 份文档。批次和聊天用的应该有什么不同？",
+      },
+      options: [
+        {
+          text: { en: "As large as memory allows, since nobody waits for the first word", th: "ใหญ่เท่าที่ memory รับได้ เพราะไม่มีใครรอคำแรก", zh: "显存允许多大就多大，因为没人在等第一个字" },
+          why: { en: "Only the total matters. That is also why providers sell batch jobs at a discount.", th: "สนแค่ยอดรวม ผู้ให้บริการจึงขายงานแบบ batch ในราคาลดด้วยเหตุผลนี้", zh: "只看总量。这也是服务商给批处理任务打折的原因。" },
+          ok: true,
+        },
+        {
+          text: { en: "Smaller, so that each summary is finished sooner", th: "เล็กลง เพื่อให้แต่ละสรุปเสร็จเร็วขึ้น", zh: "小一点，这样每份总结更快完成" },
+          why: { en: "Each one would be quicker, and the whole job slower.", th: "แต่ละอันเร็วขึ้น แต่งานทั้งหมดช้าลง", zh: "单份更快，整个任务更慢。" },
+        },
+        {
+          text: { en: "It makes no difference", th: "ไม่ต่างกัน", zh: "没有区别" },
+          why: { en: "In the bench, going from 1 to 16 seats multiplies the total many times.", th: "ในเครื่องทดลอง จาก 1 เป็น 16 ที่นั่ง ยอดรวมเพิ่มขึ้นหลายเท่า", zh: "在实验台上，座位从 1 到 16，总量会翻好几倍。" },
+        },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
