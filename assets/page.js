@@ -65,6 +65,16 @@
       say();
     });
   });
+  // button groups carry the name of the label above them
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".control .seg[id]").forEach((el) => {
+      const label = el.closest(".control").querySelector("label");
+      if (!label) return;
+      if (!label.id) label.id = el.id + "Label";
+      el.setAttribute("role", "group");
+      el.setAttribute("aria-labelledby", label.id);
+    });
+  });
   // phones: a docked panel shows only its main knobs; this button shows the rest
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".panel").forEach((panel) => {
