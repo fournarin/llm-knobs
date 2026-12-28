@@ -55,5 +55,22 @@
         { near: 21, say: { en: "The model has to fit as well.", th: "ต้องมีที่ให้โมเดลด้วย", zh: "模型也要占地方。" } },
       ],
     },
+    {
+      q: {
+        en: "A rented GPU costs $2 an hour and writes 500 tokens per second without a break. What do a million tokens cost?",
+        th: "GPU เช่าชั่วโมงละ $2 เขียน 500 token ต่อวินาทีโดยไม่หยุด ล้าน token ราคาเท่าไหร่",
+        zh: "租一块 GPU 每小时 $2，不停地每秒写 500 个 token。一百万个 token 要多少钱？",
+      },
+      unit: { en: "dollars", th: "ดอลลาร์", zh: "美元" },
+      answer: 1.11, tol: 0.02, calc: () => 2 / (500 * 3600) * 1e6,
+      working: {
+        en: "500 × 3,600 = 1.8 million tokens an hour, and 2 / 1.8 = $1.11. At half the load it is twice that.",
+        th: "500 × 3,600 = 1.8 ล้าน token ต่อชั่วโมง แล้ว 2 / 1.8 = $1.11 ถ้าทำงานแค่ครึ่งเดียวก็แพงขึ้นเป็นสองเท่า",
+        zh: "500 × 3,600 = 每小时 180 万个 token，2 / 1.8 = $1.11。负载减半，价格就翻倍。",
+      },
+      slips: [
+        { near: 4000, say: { en: "There are 3,600 seconds in that hour.", th: "หนึ่งชั่วโมงมี 3,600 วินาที", zh: "一小时有 3,600 秒。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
