@@ -275,6 +275,16 @@
     const links = document.querySelector(".nav-links");
     if (!links) return;
     links.id = "lessonMenu";
+    // after the lessons: the three pages that cover the whole course
+    const root = document.querySelector(".nav .brand").getAttribute("href").replace(/index\.html$/, "");
+    const more = document.createElement("span"); more.className = "more";
+    more.innerHTML = [
+      ["cheatsheet", "Cheat sheet", "สรุปสั้น", "速查表"],
+      ["review", "Mixed practice", "ทบทวนรวม", "混合练习"],
+      ["glossary", "Glossary", "คำศัพท์", "词汇表"],
+    ].map(([dir, en, th, zh]) => '<a href="' + root + dir + '/index.html"' + (location.pathname.includes("/" + dir + "/") ? ' aria-current="page"' : "") +
+      '><span lang="en">' + en + '</span><span lang="th">' + th + '</span><span lang="zh">' + zh + "</span></a>").join("");
+    links.append(more);
     const btn = document.createElement("button");
     btn.type = "button"; btn.className = "nav-menu";
     btn.setAttribute("aria-controls", "lessonMenu");
@@ -294,7 +304,8 @@
   // on phones the lesson links are a sideways strip: start it at the current lesson
   document.addEventListener("DOMContentLoaded", () => {
     const a = document.querySelector(".nav-links a[aria-current]");
-    if (a && a.parentNode.scrollWidth > a.parentNode.clientWidth) a.parentNode.scrollLeft = a.offsetLeft - 24;
+    const strip = a && a.closest(".nav-links");
+    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = a.offsetLeft - strip.offsetLeft - 24;
   });
 
   // end of a lesson: how to help, in one line
