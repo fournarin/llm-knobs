@@ -124,5 +124,22 @@
         },
       ],
     },
+    {
+      q: {
+        en: "A tokenizer starts from the 256 possible bytes and joins 1,000 pairs. How many pieces does it know?",
+        th: "tokenizer เริ่มจาก 256 ไบต์ที่เป็นไปได้ แล้วรวม 1,000 คู่ มันรู้จักกี่ชิ้น",
+        zh: "一个 tokenizer 从 256 种字节开始，合并了 1,000 对。它一共认识多少块？",
+      },
+      unit: { en: "pieces", th: "ชิ้น", zh: "块" },
+      answer: 1256, tol: 0, calc: () => 256 + 1000,
+      working: {
+        en: "Every join adds one piece and removes none: 256 + 1,000 = 1,256.",
+        th: "ทุกครั้งที่รวมจะเพิ่มหนึ่งชิ้นและไม่ลบของเดิม 256 + 1,000 = 1,256",
+        zh: "每次合并增加一块，不会删除旧的：256 + 1,000 = 1,256。",
+      },
+      slips: [
+        { near: 1000, say: { en: "The single bytes stay in the list. Without them it couldn't write a new word.", th: "ไบต์เดี่ยว ๆ ยังอยู่ในรายการ ถ้าไม่มีก็เขียนคำใหม่ไม่ได้", zh: "单个字节仍在列表里，没有它们就写不出新词。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
