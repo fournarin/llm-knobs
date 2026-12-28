@@ -44,6 +44,11 @@
       "capacity = ⌈<span class=hl>" + st.cap.toFixed(2) + "</span> × 16" + t({ en: " tokens", th: " token", zh: " 个 token" }) + " × <span class=hl>" + st.k + "</span> / <span class=hl>" + st.E +
       "</span>⌉ = <span class=hl>" + c.capacity + "</span> " + t({ en: "slots per expert", th: "ช่องต่อ expert", zh: "个位置 / 专家" });
     $("#moeNote").innerHTML = note(c);
+    $("#moeChart").setAttribute("aria-label", t({
+      en: "16 tokens and " + st.E + " experts with " + c.capacity + " slots each. The busiest was asked " + c.busiest + " times, and " + c.dropped + " choices were dropped.",
+      th: "16 token กับ " + st.E + " expert ตัวละ " + c.capacity + " ช่อง ตัวที่งานเยอะสุดถูกเรียก " + c.busiest + " ครั้ง และมี " + c.dropped + " การเลือกที่ถูกทิ้ง",
+      zh: "16 个 token，" + st.E + " 个专家，每个 " + c.capacity + " 个位置。最忙的被请求 " + c.busiest + " 次，有 " + c.dropped + " 次选择被丢弃。",
+    }));
     drawChart(c);
     if (m3d) m3d.update(c, TOKENS, KINDS, st.E, st.sel, SCENE_TEXT);
     if (missions) missions.check();
@@ -104,7 +109,7 @@
     el.appendChild(lines);
 
     TOKENS.forEach((tok, i) => {
-      const g = svg("g", { class: "tok" + (st.sel === i ? " on" : ""), tabindex: 0, role: "button", "aria-label": tok });
+      const g = svg("g", { class: "tok" + (st.sel === i ? " on" : ""), tabindex: 0, role: "button", "aria-pressed": String(st.sel === i), "aria-label": tok + " → " + c.routes[i].experts.map((e) => "E" + (e + 1)).join(", ") });
       const y = tokY(i);
       g.appendChild(svg("rect", { x: 2, y: y - 9.5, width: tokW - 4, height: 19, rx: 6 }));
       const tx = svg("text", { x: tokW / 2, y: y + 4, "text-anchor": "middle", "font-size": small ? 11 : 12, fill: KIND_COLOR[KINDS[i]] }, tok);
@@ -112,7 +117,7 @@
       g.appendChild(tx);
       const pick = () => { st.sel = st.sel === i ? -1 : i; draw(); };
       g.addEventListener("click", pick);
-      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
+      g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); $("#moeChart").querySelectorAll(".tok")[i].focus(); } });
       el.appendChild(g);
     });
 
