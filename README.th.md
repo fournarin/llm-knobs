@@ -27,6 +27,7 @@
 | 05 | [Mixture of experts: โมเดลใหญ่มาก แต่ใช้แค่ส่วนเดียวต่อ token](https://fournarin.github.io/llm-knobs/lessons/05-mixture-of-experts/?lang=th) | ทำไม Mixtral มีพารามิเตอร์ 46.7B แต่ใช้จริงแค่ 12.9B ต่อ token และจะเกิดอะไรขึ้นถ้าทุก token อยากไปหา expert ตัวเดียวกัน |
 | 06 | [RoPE: โมเดลรู้ได้ยังไงว่า token แต่ละตัวอยู่ตรงไหน](https://fournarin.github.io/llm-knobs/lessons/06-rope/?lang=th) | ทำไม attention สนใจแค่ว่า token สองตัวห่างกันแค่ไหน และทำไมโมเดลที่เทรนมา 4,096 token ถึงหลงทางที่ 16,000 |
 | 07 | [Prompt caching: ส่วนที่ซ้ำ จ่ายเต็มแค่ครั้งเดียว](https://fournarin.github.io/llm-knobs/lessons/07-prompt-caching/?lang=th) | ทำไมแค่ใส่วันที่ไว้บรรทัดแรก สิบคำขอที่ใช้แคชถึงแพงกว่าไม่ใช้ 11% แล้วจะลดให้เหลือ 22% ได้ยังไง |
+| 08 | [ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ](https://fournarin.github.io/llm-knobs/lessons/08-retrieval/?lang=th) | ทำไมค้นด้วยคำแล้วหาเรื่องคืนเงินไม่เจอ ส่วนค้นด้วยความหมายสับสน E-42 กับ E-24 และจะแยกยังไงว่าการค้นผิดหรือโมเดลผิด |
 
 <p align="center">
   <img src="docs/lessons.jpg" width="720" alt="ฉาก 3D ของ 6 บทแรก">
@@ -37,8 +38,6 @@
 <p align="center">
   <img src="docs/sampling.gif" width="720" alt="เลื่อน temperature และ top-p ในบทที่ 01 แท่งความน่าจะเป็นของแต่ละ token ยืด หด และถูกตัด แล้วสุ่ม 200 ครั้ง">
 </p>
-
-บทต่อไปที่วางไว้: การค้นเอกสารสำหรับ RAG
 
 ## วิธีเปิด
 
