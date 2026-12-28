@@ -229,6 +229,10 @@ both    Error E-42 means the battery is too hot.</samp>
   <summary><span lang="en">Some documents are private to one customer. Where do you enforce that?</span><span lang="th">เอกสารบางฉบับเป็นของลูกค้ารายเดียว จะกันสิทธิ์ที่ตรงไหน</span><span lang="zh">有些文档只属于某个客户，权限在哪里控制？</span></summary>
   <p><span lang="en">In the search, before anything is ranked: filter to what this user may read. Asking the model to keep a secret it can already see is not access control.</span><span lang="th">กันที่ขั้นค้น ก่อนจัดอันดับ โดยกรองให้เหลือเฉพาะที่ผู้ใช้คนนี้มีสิทธิ์อ่าน การสั่งให้โมเดลเก็บความลับที่มันเห็นไปแล้วไม่ใช่การควบคุมสิทธิ์</span><span lang="zh">在搜索这一步、排名之前：只留下这个用户有权阅读的内容。让模型对已经看到的内容保密，不算权限控制。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">You have documents but no test questions. How do you start?</span><span lang="th">มีเอกสารแต่ยังไม่มีคำถามไว้ทดสอบ จะเริ่มยังไง</span><span lang="zh">有文档，但没有测试问题，怎么开始？</span></summary>
+  <p><span lang="en">Collect 30 to 50 real questions from support mail or search logs and mark the passage that answers each. If there are none, have a model write questions from random passages, then edit them, because generated questions borrow the page's own words and make word search look better than it is. Add a few with no answer.</span><span lang="th">รวบรวมคำถามจริงสัก 30 ถึง 50 ข้อจากเมลซัพพอร์ตหรือประวัติการค้น แล้วทำเครื่องหมายว่าส่วนไหนตอบข้อไหน ถ้าไม่มีเลย ให้โมเดลเขียนคำถามจากข้อความที่สุ่มมาแล้วแก้เอง เพราะคำถามที่สร้างขึ้นมักยืมคำจากหน้านั้น ทำให้การค้นด้วยคำดูดีเกินจริง และใส่ข้อที่ไม่มีคำตอบไว้บ้าง</span><span lang="zh">从客服邮件或搜索日志里收集 30 到 50 个真实问题，标出每个问题由哪段回答。实在没有，就让模型根据随机段落写问题，再人工修改，因为生成的问题常借用原文的词，会让按词搜索显得比实际好。再加几个没有答案的。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
