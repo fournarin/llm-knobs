@@ -337,3 +337,33 @@ test("lesson 02: the goals still point at Llama 3.1 8B and the RTX 4090, and ids
   assert.equal(GPUS[1].id, "4090");
   [MODELS, GPUS].forEach((l) => assert.equal(new Set(l.map((x) => x.id)).size, l.length));
 });
+
+// ------------------------------------------------------------ prompt caching
+const chat = { tools: 3000, sys: 4000, doc: 13000, turn: 400, n: 10, gap: 2, life: 5, write: 1.25, read: 0.1, min: 1024 };
+
+test("prompt cache: only what comes before the changing line is read back", () => {
+  const hit = (change) => LK.cacheRun({ ...chat, change }).rows[4].hit;
+  assert.equal(hit("tools"), 0);
+  assert.equal(hit("top"), 3000);
+  assert.equal(hit("doc"), 7000);
+  assert.equal(hit("end"), 20000 + 4 * 400);
+  assert.equal(LK.cacheRun({ ...chat, change: "end" }).rows[0].hit, 0);
+});
+
+test("prompt cache: the bills quoted in lesson 07", () => {
+  close(LK.cacheRun({ ...chat, change: "top" }).ratio, 1.11, 0.001);      // "about 11% dearer"
+  assert.ok(LK.cacheRun({ ...chat, change: "end" }).ratio < 0.25);        // first goal can be reached
+  close(LK.cacheRun({ ...chat, change: "end", gap: 6 }).ratio, 1.25);     // too late: every request writes
+  assert.ok(LK.cacheRun({ ...chat, change: "end", gap: 10, life: 60, write: 2 }).ratio < 0.5);
+});
+
+test("prompt cache: a prompt under the minimum costs the ordinary price", () => {
+  const r = LK.cacheRun({ ...chat, tools: 75, sys: 100, doc: 325, n: 1, change: "end" });
+  assert.ok(r.rows[0].short);
+  close(r.ratio, 1);
+});
+
+test("prompt cache: how many requests until it pays off", () => {
+  assert.equal(LK.cacheBreakEven(1.25, 0.1), 2);
+  assert.equal(LK.cacheBreakEven(2, 0.1), 3);
+});
