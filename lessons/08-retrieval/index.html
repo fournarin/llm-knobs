@@ -237,6 +237,10 @@ both    Error E-42 means the battery is too hot.</samp>
   <summary><span lang="en">Should we fine-tune the model on our documents instead?</span><span lang="th">เราควร fine-tune โมเดลด้วยเอกสารของเราแทนดีไหม</span><span lang="zh">我们是不是该用自己的文档微调模型？</span></summary>
   <p><span lang="en">For facts, start with search. You can update a document in a minute, show the source, and hide it from people who may not see it. Fine-tuning is better at teaching a style, a format or a narrow skill, and it recalls single facts unreliably. The two also work together.</span><span lang="th">ถ้าเป็นเรื่องข้อเท็จจริง ให้เริ่มจากการค้น เพราะแก้เอกสารได้ในนาทีเดียว อ้างแหล่งที่มาได้ และซ่อนจากคนที่ไม่มีสิทธิ์ได้ การ fine-tune เหมาะกับการสอนสไตล์ รูปแบบ หรือทักษะเฉพาะทาง แต่จำข้อเท็จจริงเป็นข้อ ๆ ได้ไม่แน่นอน สองอย่างนี้ใช้ร่วมกันได้</span><span lang="zh">涉及事实，先用检索。文档一分钟就能更新，能给出来源，也能对没权限的人隐藏。微调更适合教风格、格式或某项专门技能，记单条事实并不可靠。两者也可以一起用。</span></p>
 </details>
+<details class="qa">
+  <summary><span lang="en">In a chat, the user asks “and in blue?”. What do you search for?</span><span lang="th">ในแชต ผู้ใช้ถามว่า “แล้วสีฟ้าล่ะ” คุณจะเอาอะไรไปค้น</span><span lang="zh">对话里用户问“那蓝色的呢？”，你拿什么去搜索？</span></summary>
+  <p><span lang="en">Not those words. Have a small model rewrite the message as a question that stands alone, using the last few turns: “Is the X200 headphone available in blue?”. Search with that, and show the original message to the model that answers. It costs one short call and fixes a whole class of misses.</span><span lang="th">ไม่ใช่ข้อความนั้นตรง ๆ ให้โมเดลเล็กเขียนใหม่เป็นคำถามที่เข้าใจได้เองโดยดูจากบทสนทนาก่อนหน้า เช่น “หูฟัง X200 มีสีฟ้าไหม” แล้วใช้อันนั้นค้น ส่วนโมเดลที่ตอบยังได้เห็นข้อความเดิม เสียแค่การเรียกสั้น ๆ หนึ่งครั้ง แต่แก้การค้นพลาดได้ทั้งกลุ่ม</span><span lang="zh">不是直接搜这句话。让一个小模型根据前几轮对话，把它改写成能独立理解的问题：“X200 耳机有蓝色吗？”用改写后的去搜，回答的模型仍然看原话。只多一次短调用，却能解决一整类漏搜。</span></p>
+</details>
 </div>
 
 <h2 id="sources"><span lang="en">Sources</span><span lang="th">แหล่งอ้างอิง</span><span lang="zh">参考资料</span></h2>
