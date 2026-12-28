@@ -144,6 +144,39 @@
   seg($("#read"), (v) => { st.read = +v; draw(); });
   $("#cacheReset").addEventListener("click", () => { Object.assign(st, DEF); show(); });
 
+  missions = Missions.create($("#missions"), "prompt-caching", [
+    {
+      text: { en: "Move the changing line until the bill is under a quarter of the uncached one.", th: "ย้ายบรรทัดที่เปลี่ยนจนค่าใช้จ่ายเหลือไม่ถึงหนึ่งในสี่ของแบบไม่ใช้แคช", zh: "移动变动的那一行，让费用降到不用缓存时的四分之一以下。" },
+      hint: { en: "Everything in front of the line can be read back. Put as much as you can in front of it.", th: "ทุกอย่างที่อยู่ก่อนบรรทัดนั้นอ่านจากแคชได้ ให้มีของอยู่ข้างหน้ามันมากที่สุด", zh: "这一行前面的内容都能读回来，让前面的内容尽量多。" },
+      after: { en: "Same words, same model, a fraction of the price. Only the order changed.", th: "คำเดิม โมเดลเดิม แต่ราคาเหลือนิดเดียว สิ่งที่เปลี่ยนมีแค่ลำดับ", zh: "同样的文字，同样的模型，价格只剩一小部分。变的只有顺序。" },
+      check: () => now.change === "end" && now.ratio < 0.25,
+    },
+    {
+      text: { en: "Keep that order, and make every request miss anyway.", th: "ใช้ลำดับเดิม แล้วทำให้ทุกคำขอพลาดแคชอยู่ดี", zh: "保持这个顺序，但让每次请求都落空。" },
+      hint: { en: "A cache doesn't live forever. Leave more time between requests.", th: "แคชไม่ได้อยู่ตลอดไป ลองเว้นระยะระหว่างคำขอให้นานขึ้น", zh: "缓存不会永远存在。把请求间隔拉长。" },
+      after: { en: "The order was fine, but the cache was gone. Now you pay the write price each time.", th: "ลำดับไม่ผิด แต่แคชหมดอายุไปแล้ว ตอนนี้คุณจ่ายราคาเขียนทุกครั้ง", zh: "顺序没问题，但缓存已经过期，现在每次都付写入的价格。" },
+      check: () => now.change === "end" && now.late && now.n > 1 && !now.short,
+    },
+    {
+      text: { en: "Bring the savings back with at least 10 minutes between requests.", th: "ทำให้กลับมาประหยัดอีกครั้ง โดยเว้นระหว่างคำขออย่างน้อย 10 นาที", zh: "在请求间隔至少 10 分钟的情况下，把省下的钱找回来。" },
+      hint: { en: "Change the cache lifetime (on phones, under More).", th: "เปลี่ยนอายุแคช (บนมือถือ กดปุ่ม \"ปุ่มอื่น\")", zh: "改缓存寿命（手机上在“更多”里）。" },
+      after: { en: "Writing now costs 2×, but one write is read many times, so it still pays off.", th: "ตอนนี้ค่าเขียนเป็น 2 เท่า แต่เขียนครั้งเดียวแล้วอ่านได้หลายครั้ง จึงยังคุ้มอยู่", zh: "现在写入要 2 倍价格，但写一次能读很多次，仍然划算。" },
+      check: () => now.gap >= 10 && !now.late && now.ratio < 0.5,
+    },
+    {
+      text: { en: "Make a prompt that is too short to be cached at all.", th: "ทำพรอมต์ให้สั้นเกินกว่าจะถูกแคช", zh: "做一段短到根本不会被缓存的提示。" },
+      hint: { en: "Shrink the part that never changes to its smallest.", th: "ลดส่วนที่ไม่เคยเปลี่ยนให้สั้นที่สุด", zh: "把不变的部分缩到最短。" },
+      after: { en: "Below the minimum the request still works. You just pay the ordinary price, and no error tells you.", th: "ถ้าสั้นกว่าขั้นต่ำ คำขอยังทำงานได้ตามปกติ แค่จ่ายราคาเต็มโดยไม่มี error บอก", zh: "低于下限时请求照常运行，只是按普通价格收费，也不会报错。" },
+      check: () => now.short,
+    },
+  ]);
+
+  Coach.attach($("#change").closest(".control"), {
+    en: "Start here: move the line to another place.",
+    th: "เริ่มตรงนี้ ลองย้ายบรรทัดนี้ไปไว้ที่อื่น",
+    zh: "从这里开始：把这一行换个地方。",
+  }, $("#cacheBench"));
+
   document.addEventListener("langchange", () => { names(); draw(); });
   window.addEventListener("resize", draw);
   show();
