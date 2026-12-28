@@ -80,3 +80,7 @@ test("prompt caching answers", () => {
   const r = LK.cacheRun({ tools: 0, sys: 0, doc: 10000, turn: 0, n: 5, change: "end", gap: 1, life: 5, write: 1.25, read: 0.1, min: 1024 });
   close(r.cost, Q["prompt-caching"][0].answer, 1e-6);
 });
+
+test("retrieval answers", () => {
+  close(LK.fuse([[1], [3]])[0], Q.retrieval[0].answer, Q.retrieval[0].tol);
+});
