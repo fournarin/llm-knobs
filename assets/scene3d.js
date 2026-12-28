@@ -127,7 +127,7 @@
     function frame() {
       requestAnimationFrame(frame);
       if (!visible || document.hidden) { clock.getDelta(); return; }
-      const raw = clock.getDelta(), dt = Math.min(raw, 0.05), time = clock.elapsedTime;
+      const raw = clock.getDelta(), dt = Math.min(raw, 0.05), time = reduced ? 0 : clock.elapsedTime;   // reduced motion: no twinkling or drifting, only answers to your own moves
       if (raw < 0.25) {
         sampled++; if (raw > 1 / 42) slow++;
         if (sampled >= 120) {
@@ -168,7 +168,7 @@
       return { x: (p.x * 0.5 + 0.5) * host.clientWidth, y: (-p.y * 0.5 + 0.5) * host.clientHeight, behind: p.z > 1 };
     }
 
-    return { THREE, scene, camera, renderer, onFrame: (fn) => callbacks.push(fn), toScreen, orbit, goal, small, bloom };
+    return { THREE, scene, camera, renderer, onFrame: (fn) => callbacks.push(fn), reduced, toScreen, orbit, goal, small, bloom };
   }
 
   // a soft round dot, drawn once on a canvas, for particle sprites
