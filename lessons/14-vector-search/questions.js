@@ -54,5 +54,23 @@
         { near: 6, say: { en: "That is the share it missed.", th: "นั่นคือส่วนที่พลาด", zh: "那是漏掉的比例。" } },
       ],
     },
+    {
+      q: {
+        en: "1 million vectors have 768 numbers each, stored in 4 bytes per number. How much memory is that?",
+        th: "เวกเตอร์ 1 ล้านตัว ตัวละ 768 ตัวเลข เก็บตัวเลขละ 4 ไบต์ ใช้ memory เท่าไหร่",
+        zh: "100 万个向量，每个 768 个数，每个数 4 字节。要多少内存？",
+      },
+      unit: { en: "GB", th: "GB", zh: "GB" },
+      answer: 3.07, tol: 0.05, calc: () => 1e6 * 768 * 4 / 1e9,
+      working: {
+        en: "1,000,000 × 768 × 4 bytes = 3.07 GB. A graph index adds its links on top.",
+        th: "1,000,000 × 768 × 4 ไบต์ = 3.07 GB ถ้าใช้ index แบบกราฟต้องบวกเส้นเชื่อมเพิ่ม",
+        zh: "1,000,000 × 768 × 4 字节 = 3.07 GB。图索引还要再加上连接。",
+      },
+      slips: [
+        { near: 0.77, say: { en: "Each number takes 4 bytes.", th: "แต่ละตัวเลขใช้ 4 ไบต์", zh: "每个数占 4 字节。" } },
+        { near: 3072, say: { en: "That is in MB.", th: "นั่นเป็น MB", zh: "那是 MB。" } },
+      ],
+    },
   ];
 })(typeof window !== "undefined" ? window : globalThis);
