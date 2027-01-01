@@ -5,7 +5,7 @@
   // the same 16 tokens and kinds as the tests
   const TOKENS = ["The", "cat", "sat", "on", "the", "mat", ".", "def", "add", "(", "a", ",", "b", ")", ":", "return"];
   const KINDS = ["word", "word", "word", "word", "word", "word", "punct", "code", "code", "punct", "code", "punct", "code", "punct", "punct", "code"];
-  const KIND_COLOR = { word: "var(--ink)", code: "#8fbaff", punct: "#c4a6ff" };
+  const KIND_COLOR = { word: "var(--ink)", code: "var(--blue)", punct: "var(--violet)" };
   const SEED = 7, BAL_STEPS = 40, BAL_GAMMA = 0.05;
   // Mixtral-shaped: shared part and one expert's weights summed over all layers
   const SHARED = 1.63e9, PER_EXPERT = 5.6333e9;
@@ -134,14 +134,14 @@
         if (!used && !empty) continue;
         el.appendChild(svg("rect", {
           x, y: y - ch / 2, width: cellW, height: ch, rx: Math.min(3, cellW / 3),
-          fill: over ? "var(--bad)" : used ? "var(--accent)" : "rgba(255,255,255,0.05)",
+          fill: over ? "var(--bad)" : used ? "var(--accent)" : "var(--box)",
           "fill-opacity": over ? 0.85 : used ? 0.9 : 1,
           stroke: empty ? "var(--line)" : "none",
         }));
       }
     }
     // capacity marker
-    el.appendChild(svg("line", { x1: capX - 1, x2: capX - 1, y1: 2, y2: H - 2, stroke: "#fff", "stroke-opacity": 0.55, "stroke-width": 1.5 }));
+    el.appendChild(svg("line", { x1: capX - 1, x2: capX - 1, y1: 2, y2: H - 2, stroke: "var(--ink)", "stroke-opacity": 0.55, "stroke-width": 1.5 }));
   }
 
   // ------------------------------------------------------------ wiring

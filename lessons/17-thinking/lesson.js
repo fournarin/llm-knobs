@@ -21,7 +21,7 @@
     $("#tRight").textContent = pct(right);
     const g = Math.round(right * 100) - st.skill;
     $("#tGain").textContent = (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g) + t({ en: " points", th: " จุด", zh: " 个百分点" });
-    $("#tGain").style.color = g < 0 ? "#ff8096" : "";
+    $("#tGain").style.color = g < 0 ? "var(--bad)" : "";
     $("#tCost").textContent = (st.tries * TOKENS).toLocaleString("en");
     $("#benchNote").textContent = note();
     $("#benchFormula").innerHTML = st.tries + " × " + TOKENS + " = " + (st.tries * TOKENS).toLocaleString("en") + t({ en: " tokens for ", th: " token เพื่อความแม่นยำ ", zh: " 个 token，换来 " }) + pct(right) + t({ en: " accuracy", th: "", zh: " 的准确率" });
@@ -52,12 +52,12 @@
     [1, 5, 10, 15, 20, 25].forEach((n) => el.appendChild(svg("text", { x: x(n), y: H - B + 18, "text-anchor": n === 25 ? "end" : "middle", "font-size": 11, class: "muted" }, n)));
     el.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end", "font-size": 11.5, class: "muted" }, t({ en: "tries", th: "จำนวนครั้ง", zh: "尝试次数" })));
     [st.how === "vote" ? "check" : "vote", st.how].forEach((k, i) => {
-      const d = "M" + Array.from({ length: MAX }, (_, n) => x(n + 1).toFixed(1) + " " + y(at(k, n + 1)).toFixed(1)).join("L"), col = i ? "var(--accent)" : "#6f86b8";
+      const d = "M" + Array.from({ length: MAX }, (_, n) => x(n + 1).toFixed(1) + " " + y(at(k, n + 1)).toFixed(1)).join("L"), col = i ? "var(--accent)" : "var(--blue)";
       el.appendChild(svg("path", { d, fill: "none", stroke: col, "stroke-width": i ? 2.5 : 1.8, opacity: i ? 1 : 0.75 }));
       const v = at(k, MAX), other = at(k === "vote" ? "check" : "vote", MAX), up = v < other ? 18 : -9;
       el.appendChild(svg("text", { x: W - R, y: Math.max(11, Math.min(H - B - 6, y(v) + up)), "text-anchor": "end", "font-size": 12, fill: col }, k === "vote" ? t({ en: "vote", th: "โหวต", zh: "投票" }) : t({ en: "checker", th: "ผู้ตรวจ", zh: "检查器" })));
     });
-    el.appendChild(svg("circle", { cx: x(st.tries), cy: y(now.right), r: 6, fill: "var(--accent)", stroke: "#06060b", "stroke-width": 2 }));
+    el.appendChild(svg("circle", { cx: x(st.tries), cy: y(now.right), r: 6, fill: "var(--accent)", stroke: "var(--bg)", "stroke-width": 2 }));
     el.setAttribute("aria-label", st.tries + ": " + pct(now.right));
   }
 

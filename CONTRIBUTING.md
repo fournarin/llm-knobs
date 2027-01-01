@@ -42,6 +42,8 @@ Append it to [`problems/problems.js`](problems/problems.js) with a solution that
 
 Code inside `<div class="example">` can be edited and run by the reader. Put what it prints in `data-prints`; [`tests/contents.test.js`](tests/contents.test.js) runs it and compares.
 
+Colours are set once for the light theme and once for the dark one at the top of [`assets/book.css`](assets/book.css). In a lesson or a chart, use those variables (`var(--ink)`, `var(--accent)`) instead of hex values.
+
 ## Change the Python in a lesson
 
 Edit the code and the printed output in the lesson's `index.html` together. [`tests/snippets.test.js`](tests/snippets.test.js) runs the code and compares, so it has to work with plain Python 3 and print the same thing every time.

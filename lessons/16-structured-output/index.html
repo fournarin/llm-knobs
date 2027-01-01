@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,13 +14,15 @@
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/16-structured-output/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/book.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
+<script src="../../assets/contents.js" defer></script>
 <script src="../../assets/math.js" defer></script>
 <script src="questions.js" defer></script>
 <script src="../../assets/quiz.js" defer></script>
@@ -29,25 +31,26 @@
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a aria-current="page" href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
-<main class="wrap lesson" id="main" tabindex="-1">
+<header class="top">
+  <a class="brand" href="../../index.html" aria-current="true">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../../index.html" aria-current="true"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<div class="page">
+<aside><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
 
 <header class="page-head">
-<p class="where"><span lang="en">Lesson 16 of 18</span><span lang="th">บทที่ 16 จาก 18</span><span lang="zh">第 16 课，共 18 课</span></p>
-<h1><span lang="en">Answers a program can read</span><span lang="th">คำตอบที่โปรแกรมอ่านได้</span><span lang="zh">程序能读懂的回答</span></h1>
+<h1>3.2 <span lang="en">Answers a program can read</span><span lang="th">คำตอบที่โปรแกรมอ่านได้</span><span lang="zh">程序能读懂的回答</span></h1>
 <p class="lede">
   <span lang="en">People forgive a “Sure! Here you go:” before the answer. Programs crash on it. Asking nicely for JSON works most of the time, and most of the time isn't enough when it runs ten thousand times a day. The reliable way is to take the wrong tokens off the table before the model picks.</span>
   <span lang="th">คนไม่ถือสาคำว่า “ได้เลย! นี่ครับ” ก่อนคำตอบ แต่โปรแกรมพังทันที การขอ JSON ดี ๆ ได้ผลเกือบทุกครั้ง ซึ่งไม่พอเมื่อต้องรันวันละหมื่นครั้ง วิธีที่ไว้ใจได้คือเอา token ที่ผิดออกจากตัวเลือกก่อนที่โมเดลจะเลือก</span>
   <span lang="zh">人不介意答案前面有一句“好的！给你：”，程序却会当场崩溃。客气地要求 JSON 大多数时候管用，但一天跑一万次时，“大多数”就不够了。可靠的办法是：在模型选择之前，先把错误的 token 拿走。</span>
 </p>
 </header>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../07-prompt-caching/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../14-vector-search/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 <div class="brief">
   <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
@@ -56,7 +59,7 @@
     <li><span lang="en">Tell valid output from true output</span><span lang="th">แยกได้ว่าอะไรถูกรูปแบบ อะไรเป็นความจริง</span><span lang="zh">分清格式正确和内容真实</span></li>
     <li><span lang="en">Design a schema that leaves the model a way out</span><span lang="th">ออกแบบ schema ที่เหลือทางออกให้โมเดล</span><span lang="zh">设计给模型留出路的 schema</span></li>
   </ul>
-  <p><span lang="en">Lesson 1 (sampling) helps: this is one more way of changing which tokens may be picked.</span><span lang="th">ถ้าเรียนบทที่ 1 (การสุ่ม token) มาแล้วจะง่ายขึ้น เพราะนี่คืออีกวิธีในการเปลี่ยนว่า token ไหนถูกเลือกได้</span><span lang="zh">学过第 1 课（采样）会更轻松：这只是改变哪些 token 可选的又一种办法。</span></p>
+  <p><span lang="en">Lesson 1.4 (sampling) helps: this is one more way of changing which tokens may be picked.</span><span lang="th">ถ้าเรียนบทที่ 1.4 (การสุ่ม token) มาแล้วจะง่ายขึ้น เพราะนี่คืออีกวิธีในการเปลี่ยนว่า token ไหนถูกเลือกได้</span><span lang="zh">学过第 1.4 课（采样）会更轻松：这只是改变哪些 token 可选的又一种办法。</span></p>
 </div>
 
 <div id="guess"></div>
@@ -125,15 +128,15 @@
 </div>
 
 <p>
-  <span lang="en"><b class="lead">At every step the rule asks: could this still end well?</b> The model gives each token a chance, as always. A checker follows the text written so far, tries each token on the end of it, and sets the chance to zero if nothing valid could follow. The rest is scaled back up to 100%, and the model picks. That is the same masking as top-k in lesson 1, except that grammar decides instead of a number.</span>
-  <span lang="th"><b class="lead">ทุกขั้น กฎถามว่า แบบนี้ยังจบดีได้ไหม</b> โมเดลให้โอกาสกับแต่ละ token ตามปกติ ตัวตรวจจะตามข้อความที่เขียนมาแล้ว ลองต่อแต่ละ token เข้าไป ถ้าต่อแล้วไม่มีทางถูกรูปแบบได้อีกก็ตั้งโอกาสเป็นศูนย์ ที่เหลือปรับกลับให้รวมเป็น 100% แล้วโมเดลค่อยเลือก เหมือนกับการตัดแบบ top-k ในบทที่ 1 แค่ไวยากรณ์เป็นคนตัดสินแทนตัวเลข</span>
-  <span lang="zh"><b class="lead">每一步，规则都会问：这样写下去还有可能写对吗？</b>模型照常给每个 token 一个概率。检查器跟着已写的文本，把每个 token 试着接到末尾，如果后面不可能再合法，就把概率设为零。其余的重新放大到 100%，模型再选。这和第 1 课的 top-k 是同样的遮挡，只是由语法而不是数字来决定。</span>
+  <span lang="en"><b class="lead">At every step the rule asks: could this still end well?</b> The model gives each token a chance, as always. A checker follows the text written so far, tries each token on the end of it, and sets the chance to zero if nothing valid could follow. The rest is scaled back up to 100%, and the model picks. That is the same masking as top-k in lesson 1.4, except that grammar decides instead of a number.</span>
+  <span lang="th"><b class="lead">ทุกขั้น กฎถามว่า แบบนี้ยังจบดีได้ไหม</b> โมเดลให้โอกาสกับแต่ละ token ตามปกติ ตัวตรวจจะตามข้อความที่เขียนมาแล้ว ลองต่อแต่ละ token เข้าไป ถ้าต่อแล้วไม่มีทางถูกรูปแบบได้อีกก็ตั้งโอกาสเป็นศูนย์ ที่เหลือปรับกลับให้รวมเป็น 100% แล้วโมเดลค่อยเลือก เหมือนกับการตัดแบบ top-k ในบทที่ 1.4 แค่ไวยากรณ์เป็นคนตัดสินแทนตัวเลข</span>
+  <span lang="zh"><b class="lead">每一步，规则都会问：这样写下去还有可能写对吗？</b>模型照常给每个 token 一个概率。检查器跟着已写的文本，把每个 token 试着接到末尾，如果后面不可能再合法，就把概率设为零。其余的重新放大到 100%，模型再选。这和第 1.4 课的 top-k 是同样的遮挡，只是由语法而不是数字来决定。</span>
 </p>
 
 <p>
-  <span lang="en"><b class="lead">Tool calls work the same way.</b> When a model “calls a function” (lesson 9), it writes a small piece of JSON with the function's arguments, and many providers offer a strict setting that applies exactly this rule.</span>
-  <span lang="th"><b class="lead">การเรียกเครื่องมือก็ทำงานแบบเดียวกัน</b> เวลาโมเดล “เรียกฟังก์ชัน” (บทที่ 9) มันเขียน JSON ชิ้นเล็ก ๆ ที่มีค่าที่ส่งให้ฟังก์ชัน และผู้ให้บริการหลายเจ้ามีโหมด strict ที่ใช้กฎแบบนี้เลย</span>
-  <span lang="zh"><b class="lead">工具调用也是这样。</b>模型“调用函数”时（第 9 课），写的就是一小段包含参数的 JSON，许多服务商提供的严格模式用的正是这种规则。</span>
+  <span lang="en"><b class="lead">Tool calls work the same way.</b> When a model “calls a function” (lesson 3.5), it writes a small piece of JSON with the function's arguments, and many providers offer a strict setting that applies exactly this rule.</span>
+  <span lang="th"><b class="lead">การเรียกเครื่องมือก็ทำงานแบบเดียวกัน</b> เวลาโมเดล “เรียกฟังก์ชัน” (บทที่ 3.5) มันเขียน JSON ชิ้นเล็ก ๆ ที่มีค่าที่ส่งให้ฟังก์ชัน และผู้ให้บริการหลายเจ้ามีโหมด strict ที่ใช้กฎแบบนี้เลย</span>
+  <span lang="zh"><b class="lead">工具调用也是这样。</b>模型“调用函数”时（第 3.5 课），写的就是一小段包含参数的 JSON，许多服务商提供的严格模式用的正是这种规则。</span>
 </p>
 
 <h2 id="valid-not-true"><span lang="en">Valid is not the same as true</span><span lang="th">ถูกรูปแบบ ไม่ได้แปลว่าจริง</span><span lang="zh">格式正确不等于内容真实</span></h2>
@@ -272,12 +275,9 @@ for written in ("", "u", "ye", "no", "maybe"):
   <li>Bray. <i>The JavaScript Object Notation (JSON) Data Interchange Format.</i> RFC 8259, 2017. <a href="https://www.rfc-editor.org/rfc/rfc8259">rfc-editor.org</a></li>
 </ol>
 
-<p class="onward"><span lang="en">Programs can read the answers now. The next question is how to make the answers better, by letting the model think.</span><span lang="th">โปรแกรมอ่านคำตอบได้แล้ว คำถามต่อไปคือจะทำให้คำตอบดีขึ้นยังไง ด้วยการให้โมเดลคิด</span><span lang="zh">程序已经能读懂答案。接下来的问题是：怎样让模型思考，从而答得更好。</span></p>
-<nav class="pager" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课">
-  <a href="../15-lora/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 15 · <span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></b></a>
-  <a class="next" href="../17-thinking/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>17 · <span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span> →</b></a>
-</nav>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../07-prompt-caching/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../14-vector-search/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 </main>
+</div>
 </body>
 </html>

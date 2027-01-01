@@ -4,13 +4,9 @@
   const LANG = () => document.documentElement.getAttribute("data-lang") || "en";
   const box = $("#words"), find = $("#find"), found = $("#found");
 
-  // lesson names come from the header, so they are only written once
+  // lesson names come from assets/contents.js, so they are only written once
   const lessons = {};
-  document.querySelectorAll(".nav-links a").forEach((a) => {
-    const dir = a.getAttribute("href").split("/").slice(-2)[0];
-    lessons[dir] = { href: a.getAttribute("href"), n: a.querySelector(".n").textContent, name: a.querySelector(".nm") };
-  });
-  const lessonName = (l) => { const s = l.name.querySelector('[lang="' + LANG() + '"]'); return (s || l.name).textContent; };
+  window.CHAPTERS.forEach((c) => c.lessons.forEach((l) => { lessons[l.dir] = { href: "../lessons/" + l.dir + "/index.html", n: l.no, name: l.name }; }));
 
   // words from a lesson that isn't in the menu yet wait until it is
   const rows = window.GLOSSARY.filter((g) => lessons[g.at]).sort((a, b) => a.name.en.localeCompare(b.name.en)).map((g) => {
@@ -28,7 +24,7 @@
     rows.forEach(({ g, row, dt, def, a }) => {
       dt.textContent = t(g.name);
       def.textContent = g[lang].def;
-      a.textContent = lessons[g.at].n + " " + lessonName(lessons[g.at]);
+      a.textContent = lessons[g.at].n + " " + t(lessons[g.at].name);
       // search the names in every language, and the explanation in the one on screen
       const hay = [g.name.en, g.name.th, g.name.zh, g.en.match, g.th.match, g.zh.match, g[lang].def].join(" ").toLowerCase();
       row.hidden = !!q && !hay.includes(q);

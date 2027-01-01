@@ -34,6 +34,7 @@
   ];
   CHAPTERS.forEach((c, i) => c.lessons.forEach((l, j) => { l.no = i + 1 + "." + (j + 1); }));
   if (typeof module !== "undefined" && module.exports) { module.exports = CHAPTERS; return; }
+  root.CHAPTERS = CHAPTERS;
 
   document.addEventListener("DOMContentLoaded", () => {
     const three = (s) => ["en", "th", "zh"].map((l) => '<span lang="' + l + '">' + s[l] + "</span>").join("");

@@ -1,8 +1,8 @@
 // Figures that show the chances of the next word. A word keeps its colour in all of them.
 (function () {
   "use strict";
-  const COLOURS = ["#fcd55f", "#d55c5c", "#5fa9d3", "#79ae6d", "#e9a35b", "#a58bc4", "#8fc7bd", "#d9d2c3", "#c98b9b", "#b5bd68", "#9aa5b1", "#cccccc"];
-  const LINE = "#555";
+  const COLOURS = ["#e6c478", "#d5917f", "#8fb0d0", "#9dbd96", "#dca97a", "#b3a3c9", "#93c4bd", "#d6cdb8", "#cf9fae", "#bcc184", "#a6b1be", "#c8c8c8"];
+  const LINE = "var(--edge)";
 
   // A wheel whose slots are as wide as the chances. Click it, or press Enter, to spin.
   //   const paint = Figures.wheel(svgEl, () => ({ words, probs }), (i) => { ... })
@@ -23,7 +23,7 @@
         if (p > 0.03) g.append(svg("text", { transform: "rotate(" + (mid - 90) + ") translate(168 5)", "text-anchor": "end", "font-size": p > 0.09 ? 19 : 14, fill: "#222" }, words[i].trim()));
         from = to;
       });
-      g.append(svg("circle", { r: 13, fill: "#888", stroke: LINE, "stroke-width": 2 }));
+      g.append(svg("circle", { r: 13, fill: "var(--edge)", stroke: LINE, "stroke-width": 2 }));
       place();
     }
     function spin() {
@@ -53,16 +53,16 @@
     el.style.height = h + "px";
     el.replaceChildren();
     for (let v = 0; v <= 100; v += 25) el.append(
-      svg("path", { d: "M" + left + " " + y(v / 100) + "H" + w, stroke: "#ddd" }),
-      svg("text", { x: left - 7, y: y(v / 100) + 5, "text-anchor": "end", "font-size": 13, fill: "#444" }, v + "%"));
+      svg("path", { d: "M" + left + " " + y(v / 100) + "H" + w, stroke: "var(--line)" }),
+      svg("text", { x: left - 7, y: y(v / 100) + 5, "text-anchor": "end", "font-size": 13, fill: "var(--soft)" }, v + "%"));
     words.forEach((word, i) => {
       const x = left + i * step + step * 0.18, wide = step * 0.64, edge = small && i === words.length - 1;
       el.append(
         svg("rect", { x, y: y(probs[i]), width: wide, height: h - foot - y(probs[i]), fill: COLOURS[i], stroke: LINE }),
-        svg("path", { d: "M" + (x - 3) + " " + y(before[i]) + "h" + (wide + 6), stroke: "#222", "stroke-width": 1.5, "stroke-dasharray": "4 3" }),
-        svg("text", { x: edge ? w : x + wide / 2, y: h - foot + (small && i % 2 ? 35 : 18), "text-anchor": edge ? "end" : "middle", "font-size": small ? 12.5 : 14, fill: "#222" }, word.trim()));
+        svg("path", { d: "M" + (x - 3) + " " + y(before[i]) + "h" + (wide + 6), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }),
+        svg("text", { x: edge ? w : x + wide / 2, y: h - foot + (small && i % 2 ? 35 : 18), "text-anchor": edge ? "end" : "middle", "font-size": small ? 12.5 : 14, fill: "var(--ink)" }, word.trim()));
     });
-    el.append(svg("path", { d: "M" + left + " " + (h - foot) + "H" + w, stroke: "#222" }));
+    el.append(svg("path", { d: "M" + left + " " + (h - foot) + "H" + w, stroke: "var(--ink)" }));
   }
 
   window.Figures = { COLOURS, wheel, bars };

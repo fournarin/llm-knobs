@@ -34,6 +34,38 @@
     document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
   }
 
+  // light or dark: what was picked here before, else what the device asks for
+  const THEME = "llm-knobs-theme";
+  const dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let picked = null;
+  try { picked = localStorage.getItem(THEME); } catch (e) {}
+  const theme = () => picked === "dark" || picked === "light" ? picked : dark && dark.matches ? "dark" : "light";
+  const paintTheme = () => document.documentElement.setAttribute("data-theme", theme());
+  paintTheme();
+  if (dark && dark.addEventListener) dark.addEventListener("change", paintTheme);
+
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>';
+  const MOON = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>';
+  document.addEventListener("DOMContentLoaded", () => {
+    const at = document.querySelector(".top .langswitch");
+    if (!at) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "theme";
+    const paint = () => {
+      const now = theme();
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (now === "dark" ? SUN : MOON) + "</svg>";
+      b.setAttribute("aria-label", now === "dark" ? t({ en: "Light theme", th: "ธีมสว่าง", zh: "浅色主题" }) : t({ en: "Dark theme", th: "ธีมมืด", zh: "深色主题" }));
+      b.title = b.getAttribute("aria-label");
+    };
+    b.addEventListener("click", () => {
+      picked = theme() === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME, picked); } catch (e) {}
+      paintTheme(); paint();
+    });
+    document.addEventListener("langchange", paint); paint();
+    at.after(b);
+  });
+
   // run as early as possible to avoid a flash of both languages
   document.documentElement.setAttribute("data-lang", pickLang());
 
@@ -135,15 +167,6 @@
     });
   });
 
-  // phones: the lesson strip in the header folds away while you scroll down
-  let lastY = 0;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < 8) return;
-    document.documentElement.classList.toggle("nav-tuck", y > lastY && y > 160);
-    lastY = y;
-  }, { passive: true });
-
   // home: how far you are in the whole course, and a way to start over
   document.addEventListener("DOMContentLoaded", () => {
     const at = document.getElementById("lessons");
@@ -227,15 +250,8 @@
     return { done, total, all: done >= total };
   }
 
-  // a tick next to every lesson whose goals are all done
+  // a tick on the home page next to every lesson whose goals are all done
   function paintTicks() {
-    document.querySelectorAll(".nav-links a").forEach((a, i) => {
-      const lesson = COURSE[i];
-      let tick = a.querySelector(".tick");
-      if (!lesson || !goalsDone(lesson).all) { if (tick) tick.remove(); return; }
-      if (!tick) { tick = document.createElement("span"); tick.className = "tick"; tick.setAttribute("role", "img"); a.appendChild(tick); }
-      tick.setAttribute("aria-label", t({ en: "done", th: "เรียนจบแล้ว", zh: "已完成" }));
-    });
     // the same tick in the tables on the home page: <td data-done="01-sampling">
     document.querySelectorAll("[data-done]").forEach((td) => { td.textContent = goalsDone(COURSE.find((l) => l.dir === td.dataset.done)).all ? "✓" : ""; });
   }
@@ -243,44 +259,6 @@
   document.addEventListener("langchange", paintTicks);
   document.addEventListener("goalschange", paintTicks);
   document.addEventListener("quizchange", paintTicks);
-
-  // wide screens: the lesson links fold into a menu that shows their names
-  document.addEventListener("DOMContentLoaded", () => {
-    const links = document.querySelector(".nav-links");
-    if (!links) return;
-    links.id = "lessonMenu";
-    // after the lessons: the three pages that cover the whole course
-    const root = document.querySelector(".nav .brand").getAttribute("href").replace(/index\.html$/, "");
-    const more = document.createElement("span"); more.className = "more";
-    more.innerHTML = [
-      ["cheatsheet", "Cheat sheet", "สรุปสั้น", "速查表"],
-      ["review", "Mixed practice", "ทบทวนรวม", "混合练习"],
-      ["glossary", "Glossary", "คำศัพท์", "词汇表"],
-    ].map(([dir, en, th, zh]) => '<a href="' + root + dir + '/index.html"' + (location.pathname.includes("/" + dir + "/") ? ' aria-current="page"' : "") +
-      '><span lang="en">' + en + '</span><span lang="th">' + th + '</span><span lang="zh">' + zh + "</span></a>").join("");
-    links.append(more);
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "nav-menu";
-    btn.setAttribute("aria-controls", "lessonMenu");
-    const cur = links.querySelector("a[aria-current]");
-    if (cur) btn.append(...Array.from(cur.childNodes).map((n) => n.cloneNode(true)));
-    else btn.innerHTML = '<span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span>';
-    links.before(btn);
-    const box = links.parentNode;
-    const set = (open) => { links.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
-    set(false);
-    btn.addEventListener("click", () => set(!links.classList.contains("open")));
-    document.addEventListener("click", (e) => { if (!btn.contains(e.target) && !links.contains(e.target)) set(false); });
-    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("open")) { set(false); btn.focus(); } });
-    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !btn.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) set(false); });
-  });
-
-  // on phones the lesson links are a sideways strip: start it at the current lesson
-  document.addEventListener("DOMContentLoaded", () => {
-    const a = document.querySelector(".nav-links a[aria-current]");
-    const strip = a && a.closest(".nav-links");
-    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = a.offsetLeft - strip.offsetLeft - 24;
-  });
 
   // end of a lesson: how to help, in one line
   document.addEventListener("DOMContentLoaded", () => {

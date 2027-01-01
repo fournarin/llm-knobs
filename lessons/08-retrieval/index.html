@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,13 +14,15 @@
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/08-retrieval/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/book.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
+<script src="../../assets/contents.js" defer></script>
 <script src="../../assets/math.js" defer></script>
 <script src="../../assets/vendor/three.min.js" defer></script>
 <script src="../../assets/vendor/three-bloom.js" defer></script>
@@ -35,25 +37,26 @@
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a aria-current="page" href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
-<main class="wrap lesson" id="main" tabindex="-1">
+<header class="top">
+  <a class="brand" href="../../index.html" aria-current="true">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../../index.html" aria-current="true"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<div class="page">
+<aside><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
 
 <header class="page-head">
-<p class="where"><span lang="en">Lesson 8 of 18</span><span lang="th">บทที่ 8 จาก 18</span><span lang="zh">第 8 课，共 18 课</span></p>
-<h1><span lang="en">Retrieval for RAG: finding the page before writing the answer</span><span lang="th">ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ</span><span lang="zh">RAG 检索：先找到那一页，再写回答</span></h1>
+<h1>3.4 <span lang="en">Retrieval for RAG: finding the page before writing the answer</span><span lang="th">ค้นเอกสารให้ RAG: หาหน้าที่ใช่ก่อนเขียนคำตอบ</span><span lang="zh">RAG 检索：先找到那一页，再写回答</span></h1>
 <p class="lede">
   <span lang="en">A model knows nothing about your company's documents. RAG (retrieval-augmented generation) searches them first and puts the best pieces in the prompt, so the model can answer from what it reads there. If the search brings the wrong piece, even the best model answers wrong. Below is a small help page to search. Watch what reaches the prompt.</span>
   <span lang="th">โมเดลไม่รู้อะไรเลยเกี่ยวกับเอกสารในบริษัทคุณ RAG (retrieval-augmented generation) จึงค้นเอกสารก่อน แล้วใส่ชิ้นที่ตรงที่สุดลงในพรอมต์ ให้โมเดลตอบจากสิ่งที่อ่านตรงนั้น ถ้าค้นได้ชิ้นผิดมา โมเดลเก่งแค่ไหนก็ตอบผิด ด้านล่างมีหน้าช่วยเหลือเล็ก ๆ ให้ลองค้น ดูว่าอะไรได้เข้าไปอยู่ในพรอมต์บ้าง</span>
   <span lang="zh">模型对你公司的文档一无所知。RAG（检索增强生成）先去搜索这些文档，把最合适的片段放进提示，让模型根据读到的内容回答。如果搜来的片段不对，再好的模型也会答错。下面有一个小小的帮助页可以搜，看看哪些内容进了提示。</span>
 </p>
 </header>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../14-vector-search/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../09-agents/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 <div class="brief">
   <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
@@ -62,7 +65,7 @@
     <li><span lang="en">Choose a chunk size and know what it costs you</span><span lang="th">เลือกขนาดชิ้นได้ และรู้ว่าต้องแลกกับอะไร</span><span lang="zh">选定分块大小，并知道代价是什么</span></li>
     <li><span lang="en">Test the search on its own before blaming the model</span><span lang="th">ทดสอบการค้นแยกต่างหากก่อนจะโทษโมเดล</span><span lang="zh">在怪模型之前，先单独测试搜索</span></li>
   </ul>
-  <p><span lang="en">You can start here without the other lessons. <a href="../01-sampling/index.html">Lesson 1</a> explains what a token is.</span><span lang="th">เริ่มที่บทนี้ได้เลยโดยไม่ต้องผ่านบทอื่น ถ้าอยากรู้ว่า token คืออะไรดู<a href="../01-sampling/index.html">บทที่ 1</a></span><span lang="zh">不用先学其他课，可以直接从这里开始。想知道 token 是什么，见<a href="../01-sampling/index.html">第 1 课</a>。</span></p>
+  <p><span lang="en">You can start here without the other lessons. <a href="../01-sampling/index.html">Lesson 1.4</a> explains what a token is.</span><span lang="th">เริ่มที่บทนี้ได้เลยโดยไม่ต้องผ่านบทอื่น ถ้าอยากรู้ว่า token คืออะไรดู<a href="../01-sampling/index.html">บทที่ 1.4</a></span><span lang="zh">不用先学其他课，可以直接从这里开始。想知道 token 是什么，见<a href="../01-sampling/index.html">第 1.4 课</a>。</span></p>
 </div>
 
 <div id="guess"></div>
@@ -304,12 +307,9 @@ recall at 3: 3/4</samp>
   <li>Liu et al. <em>Lost in the Middle: How Language Models Use Long Contexts.</em> 2023. <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a></li>
 </ol>
 
-<p class="onward"><span lang="en">Finding the right page is one step. The next lesson strings twenty of them together.</span><span lang="th">การหาหน้าที่ใช่เป็นแค่ขั้นเดียว บทต่อไปเอายี่สิบขั้นมาต่อกัน</span><span lang="zh">找到正确的那一页只是一步。下一课把二十步连起来。</span></p>
-<nav class="pager" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课">
-  <a href="../07-prompt-caching/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 07 · <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></b></a>
-  <a class="next" href="../09-agents/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>09 · <span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span> →</b></a>
-</nav>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../14-vector-search/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../09-agents/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 </main>
+</div>
 </body>
 </html>

@@ -30,7 +30,7 @@
     const p = now = plan(st.gpu);
     $("#tNeed").textContent = gb(p.need);
     $("#tFit").textContent = p.fits ? t({ en: "it fits", th: "ใส่ได้", zh: "装得下" }) : t({ en: "too big", th: "ใส่ไม่ได้", zh: "装不下" });
-    $("#tFit").style.color = p.fits ? "" : "#ff8096";
+    $("#tFit").style.color = p.fits ? "" : "var(--bad)";
     $("#tSpeed").textContent = p.fits ? Math.round(p.speed) : "–";
     $("#tMax").textContent = p.max > 999 ? "999+" : p.max;
     $("#benchNote").textContent = note(p);
@@ -54,15 +54,15 @@
     el.appendChild(svg("text", { x: W, y: 12, "text-anchor": "end", "font-size": 11, class: "muted" }, t({ en: "tokens/s", th: "token/วิ", zh: "token/秒" })));
     keys.forEach((k, i) => {
       const p = plan(k), y = 22 + i * row, on = k === st.gpu, c = CARDS[k], g = svg("g", { style: "cursor:pointer" });
-      g.appendChild(svg("rect", { x: 0, y: y - 2, width: W, height: row - 4, rx: 8, fill: on ? "rgba(255,255,255,0.05)" : "transparent" }));
+      g.appendChild(svg("rect", { x: 0, y: y - 2, width: W, height: row - 4, rx: 8, fill: on ? "var(--box)" : "transparent" }));
       g.appendChild(svg("text", { x: 8, y: y + 13, "font-size": small ? 11 : 12.5, class: on ? null : "muted" }, c.name));
       g.appendChild(svg("text", { x: 8, y: y + 27, "font-size": 10.5, class: "muted" }, c.gb + " GB"));
-      g.appendChild(svg("rect", { x: L, y: y + 6, width: X(c.gb), height: 18, rx: 5, fill: "var(--ghost)", stroke: p.fits ? "none" : "#ff5a7a", "stroke-width": 1 }));
+      g.appendChild(svg("rect", { x: L, y: y + 6, width: X(c.gb), height: 18, rx: 5, fill: "var(--ghost)", stroke: p.fits ? "none" : "var(--bad)", "stroke-width": 1 }));
       const a = X(Math.min(p.weights, c.gb)), b = X(Math.min(p.need, c.gb)), s = X(c.gb * 0.1);
       g.appendChild(svg("rect", { x: L, y: y + 6, width: Math.max(2, a), height: 18, rx: 5, fill: "var(--accent)", opacity: p.fits ? 1 : 0.35 }));
-      if (b > a) g.appendChild(svg("rect", { x: L + a, y: y + 6, width: b - a, height: 18, fill: "#5b8cff", opacity: p.fits ? 1 : 0.35 }));
-      g.appendChild(svg("rect", { x: L + X(p.room), y: y + 6, width: Math.max(1, X(c.gb) - X(p.room)), height: 18, fill: "#8a8f9f", opacity: 0.45 }));
-      g.appendChild(svg("text", { x: W - 4, y: y + 20, "text-anchor": "end", "font-size": 12.5, class: p.fits ? null : "muted", fill: p.fits ? null : "#ff8096" }, p.fits ? Math.round(p.speed) : t({ en: "too big", th: "ไม่พอ", zh: "装不下" })));
+      if (b > a) g.appendChild(svg("rect", { x: L + a, y: y + 6, width: b - a, height: 18, fill: "var(--blue)", opacity: p.fits ? 1 : 0.35 }));
+      g.appendChild(svg("rect", { x: L + X(p.room), y: y + 6, width: Math.max(1, X(c.gb) - X(p.room)), height: 18, fill: "var(--track)", opacity: 0.45 }));
+      g.appendChild(svg("text", { x: W - 4, y: y + 20, "text-anchor": "end", "font-size": 12.5, class: p.fits ? null : "muted", fill: p.fits ? null : "var(--bad)" }, p.fits ? Math.round(p.speed) : t({ en: "too big", th: "ไม่พอ", zh: "装不下" })));
       g.addEventListener("click", () => { st.gpu = k; show(); });
       el.appendChild(g);
     });

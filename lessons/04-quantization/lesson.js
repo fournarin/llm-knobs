@@ -70,7 +70,7 @@
 
     for (let b = 0; b < bands; b++) {
       const y0 = b * (bandH + gap), top = y0 + bandH * 0.22, bot = y0 + bandH * 0.8;
-      el.appendChild(svg("rect", { x: padL, y: y0, width: W - padL - padR, height: bandH, rx: 6, fill: "rgba(255,255,255,0.025)", stroke: "var(--line)" }));
+      el.appendChild(svg("rect", { x: padL, y: y0, width: W - padL - padR, height: bandH, rx: 6, fill: "var(--panel)", stroke: "var(--line)" }));
       if (bands > 1) el.appendChild(svg("text", { x: padL - 6, y: y0 + bandH / 2 + 4, "font-size": 11, "text-anchor": "end", class: "muted" }, "#" + (b + 1)));
       // the grid this group's scale allows
       const scale = q.scales[b], step = x(scale) - x(0);
@@ -78,12 +78,12 @@
         for (let k = -q.qmax; k <= q.qmax; k++) {
           const xx = x(k * scale);
           if (xx < padL || xx > W - padR) continue;
-          el.appendChild(svg("line", { x1: xx, x2: xx, y1: y0 + 3, y2: y0 + bandH - 3, stroke: k === 0 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.12)" }));
+          el.appendChild(svg("line", { x1: xx, x2: xx, y1: y0 + 3, y2: y0 + bandH - 3, stroke: k === 0 ? "var(--edge)" : "var(--line)" }));
         }
       } else {
         // steps too fine to draw one by one: shade the range instead
         const xa = Math.max(padL, x(-q.qmax * scale)), xb = Math.min(W - padR, x(q.qmax * scale));
-        el.appendChild(svg("rect", { x: xa, y: y0 + 3, width: xb - xa, height: bandH - 6, fill: "rgba(255,255,255,0.05)" }));
+        el.appendChild(svg("rect", { x: xa, y: y0 + 3, width: xb - xa, height: bandH - 6, fill: "var(--box)" }));
       }
       const start = b * q.groupSize, end = Math.min(N, start + q.groupSize);
       for (let i = start; i < end; i++) {

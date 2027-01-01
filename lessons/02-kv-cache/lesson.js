@@ -260,7 +260,7 @@
     {
       text: { en: "Fit 4 requests of 32k tokens each on that RTX 4090.", th: "ใส่ 4 คำขอ คำขอละ 32k token ลงใน RTX 4090 ตัวนั้นให้ได้", zh: "在这块 RTX 4090 上放下 4 个请求，每个 32k token。" },
       hint: { en: "Store the cache or the weights with fewer bytes per number.", th: "เก็บ cache หรือ weight ด้วยจำนวน byte ต่อหนึ่งตัวเลขที่น้อยลง", zh: "用更少的字节来存缓存或权重。" },
-      after: { en: "Half the bytes per number means half the memory. What that costs in quality is the topic of lesson 04.", th: "byte ต่อตัวเลขลดครึ่ง memory ก็ลดครึ่ง ส่วนคุณภาพจะเสียแค่ไหนคือเรื่องของบทที่ 04", zh: "每个数的字节减半，显存就减半。这样会损失多少质量，是第 04 课的内容。" },
+      after: { en: "Half the bytes per number means half the memory. What that costs in quality is the topic of lesson 2.2.", th: "byte ต่อตัวเลขลดครึ่ง memory ก็ลดครึ่ง ส่วนคุณภาพจะเสียแค่ไหนคือเรื่องของบทที่ 2.2", zh: "每个数的字节减半，显存就减半。这样会损失多少质量，是第 2.2 课的内容。" },
       check: () => calcNow.model === 2 && calcNow.gpu === 1 && calcNow.ctx >= 32768 && calcNow.batch >= 4 && calcNow.fits && !calcNow.mha,
     },
     {
