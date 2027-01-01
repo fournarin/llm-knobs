@@ -1,30 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>llm-knobs · turn a knob, watch an LLM's numbers move</title>
-<meta name="description" content="Interactive 3D lessons on how LLMs actually run: sampling, the KV cache, speculative decoding, quantization, mixture of experts, RoPE. Real model shapes, formulas checked against the papers. English, ไทย, 中文.">
+<title>llm-knobs · how an LLM picks its next word, one lesson at a time</title>
+<meta name="description" content="Hands-on lessons on how LLMs run: guess, try it, then see the formula. Sampling, tokens, attention, the KV cache, quantization, RAG and more, checked against the papers. English, ไทย, 中文.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="llm-knobs · turn a knob, watch an LLM&#x27;s numbers move">
-<meta property="og:description" content="Interactive 3D lessons on how LLMs actually run: sampling, the KV cache, speculative decoding, quantization, mixture of experts, RoPE. Real model shapes, formulas checked against the papers. English, ไทย, 中文.">
+<meta property="og:title" content="llm-knobs · how an LLM picks its next word, one lesson at a time">
+<meta property="og:description" content="Hands-on lessons on how LLMs run: guess, try it, then see the formula. Sampling, tokens, attention, the KV cache, quantization, RAG and more, checked against the papers. English, ไทย, 中文.">
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/">
 <meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/paper.css">
 <script src="assets/page.js"></script>
 <script src="assets/math.js" defer></script>
-<script src="assets/vendor/three.min.js" defer></script>
-<script src="assets/vendor/three-bloom.js" defer></script>
-<script src="assets/vendor/three-extras.js" defer></script>
 <script src="lessons/01-sampling/scenarios.js" defer></script>
-<script src="assets/scene3d.js" defer></script>
-<script src="assets/hero3d.js" defer></script>
+<script src="assets/slips.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
@@ -38,131 +35,53 @@
   </div>
 </div></nav>
 
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1><span lang="en">How does an LLM pick its next word?</span><span lang="th">LLM เขียนคำต่อไปได้ยังไง</span><span lang="zh">LLM 怎样挑出下一个词？</span></h1>
+      <p class="lede"><span lang="en">Start with things you can count. Guess first, try it by hand, and only then look at the formula. Every number is worked out live in your browser.</span><span lang="th">เรียนจากของที่นับได้ เดาก่อน ลองทำเอง แล้วค่อยดูสูตร ตัวเลขทุกตัวคำนวณสดในเบราว์เซอร์ของคุณ</span><span lang="zh">从数得清的东西学起。先猜，再动手，最后才看公式。所有数字都在你的浏览器里现算。</span></p>
+      <div class="btnrow">
+        <a class="btn primary" id="startBtn" href="lessons/01-sampling/index.html"><span lang="en">Start with the first lesson</span><span lang="th">เริ่มเรียนบทแรก</span><span lang="zh">从第一课开始</span> →</a>
+        <a class="btn" href="lessons/18-sizing/index.html#sizeBench"><span lang="en">Will it fit my GPU?</span><span lang="th">โมเดลนี้ใส่ GPU ฉันได้ไหม</span><span lang="zh">我的显卡放得下吗？</span></a>
+      </div>
+    </div>
+    <svg id="bowl" viewBox="0 0 560 500" role="img" aria-label="A glass bowl of paper slips with words on them, and one slip lifted out" data-say="A glass bowl of paper slips with words on them, and one slip lifted out|โหลแก้วใส่ฉลากที่มีคำเขียนไว้ มีใบหนึ่งถูกหยิบขึ้นมา|玻璃缸里装着写了词的纸签，其中一张被抽了出来"></svg>
+  </div>
+</section>
+
 <main class="wrap" id="main" tabindex="-1">
 
-<section class="hero">
-  <div>
-    <h1>
-      <span lang="en"><span class="grad">Turn a knob.</span><br><span class="grad-accent">Watch an LLM think.</span></span>
-      <span lang="th"><span class="grad">หมุนปุ่ม</span><br><span class="grad-accent">แล้วดู LLM คิด</span></span>
-      <span lang="zh"><span class="grad">转动旋钮，</span><br><span class="grad-accent">看 LLM 如何思考</span></span>
-    </h1>
-    <p class="lede">
-      <span lang="en">How a model picks its next token, why running it for many users fills up GPU memory, and the tricks that make it fast. The bars, sizes and speedups are computed live in your browser, from real model configs and the formulas in the original papers.</span>
-      <span lang="th">โมเดลเลือกคำถัดไปยังไง ทำไมการเปิดให้บริการถึงกิน memory ของ GPU และเทคนิคที่ทำให้มันเร็ว กราฟ ขนาด และความเร็วที่เห็นคำนวณสด ๆ ในเบราว์เซอร์ จาก config ของโมเดลจริงและสูตรจากเปเปอร์ต้นฉบับ</span>
-      <span lang="zh">模型怎样挑选下一个 token，为什么部署它这么吃显存，以及让它变快的技巧。图表、大小和加速比都在你的浏览器里实时计算，依据是真实模型配置和原始论文中的公式。</span>
-    </p>
-    <div class="btnrow">
-      <a class="btn primary" id="startBtn" href="lessons/01-sampling/index.html"><span lang="en">Start with lesson 01</span><span lang="th">เริ่มบทที่ 01</span><span lang="zh">从第 01 课开始</span> →</a>
-      <a class="btn" href="lessons/18-sizing/index.html#sizeBench"><span lang="en">Will it fit my GPU?</span><span lang="th">โมเดลนี้ใส่ GPU ฉันได้ไหม</span><span lang="zh">我的显卡放得下吗？</span></a>
-      <a class="btn" href="https://github.com/fournarin/llm-knobs">GitHub</a>
-    </div>
-  </div>
-  <div class="scene" id="hero3d" data-fallback="">
-    <span class="hint"><span lang="en">drag sideways: temperature</span><span lang="th">ลากซ้ายขวา: ปรับ temperature</span><span lang="zh">左右拖动：调 temperature</span></span>
-    <div class="hero-prompt" id="heroPrompt" aria-live="off"></div>
-    <div class="temp-chip" id="heroChip">temperature <b>0.80</b></div>
-  </div>
-</section>
-
-<section class="loop">
-  <h2><span lang="en">How a model writes one word</span><span lang="th">โมเดลเขียนคำหนึ่งคำยังไง</span><span lang="zh">模型怎样写出一个词</span></h2>
-  <p class="loop-sub"><span lang="en">Every answer you get from an LLM is this loop, run once per token. Each lesson opens up one part of it.</span><span lang="th">ทุกคำตอบที่ได้จาก LLM มาจากการวนรอบนี้ซ้ำ ๆ รอบละหนึ่ง token แต่ละบทจะเปิดดูข้างในทีละส่วน</span><span lang="zh">LLM 的每个回答都来自这个循环，每转一圈写一个 token。每节课拆开其中一块。</span></p>
-  <ol class="loop-steps">
-    <li>
-      <b><span lang="en">Your text becomes tokens</span><span lang="th">ข้อความกลายเป็น token</span><span lang="zh">文字变成 token</span></b>
-      <p><span lang="en">Words and pieces of words, each one turned into a list of numbers.</span><span lang="th">คำหรือเศษของคำ แต่ละชิ้นถูกแปลงเป็นตัวเลขชุดหนึ่ง</span><span lang="zh">词或词的一部分，每个都换成一串数字。</span></p>
-      <ul>
-        <li><a href="lessons/11-tokens/index.html"><span class="n">11</span> <span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></a> <span lang="en">shows where the cuts fall</span><span lang="th">ให้ดูว่าตัดคำตรงไหน</span><span lang="zh">看看在哪里切开</span></li>
-        <li><a href="lessons/16-structured-output/index.html"><span class="n">16</span> <span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></a> <span lang="en">forbids the wrong ones</span><span lang="th">ห้ามตัวที่ผิด</span><span lang="zh">禁止错误的选项</span></li>
-        <li><a href="lessons/08-retrieval/index.html"><span class="n">08</span> <span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></a> <span lang="en">picks what goes in</span><span lang="th">เลือกว่าจะใส่อะไรเข้าไป</span><span lang="zh">决定放什么进去</span></li>
-      </ul>
-    </li>
-    <li>
-      <b><span lang="en">The layers work on them</span><span lang="th">ผ่านการคำนวณทีละ layer</span><span lang="zh">一层层计算</span></b>
-      <p><span lang="en">Dozens of layers let each token look back at the ones before it.</span><span lang="th">หลายสิบ layer ให้แต่ละ token มองย้อนไปดูตัวที่มาก่อน</span><span lang="zh">几十层计算，让每个 token 回头看前面的 token。</span></p>
-      <ul>
-        <li><a href="lessons/12-attention/index.html"><span class="n">12</span> <span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></a> <span lang="en">is that looking back</span><span lang="th">คือการมองย้อนนั่นเอง</span><span lang="zh">就是这种回头看</span></li>
-        <li><a href="lessons/06-rope/index.html"><span class="n">06</span> <span lang="en">RoPE</span><span lang="th">RoPE</span><span lang="zh">RoPE</span></a> <span lang="en">tells them their order</span><span lang="th">บอกว่าใครมาก่อน</span><span lang="zh">告诉它们先后顺序</span></li>
-        <li><a href="lessons/02-kv-cache/index.html"><span class="n">02</span> <span lang="en">KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></a> <span lang="en">saves work already done</span><span lang="th">เก็บงานที่ทำไปแล้ว</span><span lang="zh">留住算过的结果</span></li>
-        <li><a href="lessons/07-prompt-caching/index.html"><span class="n">07</span> <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></a> <span lang="en">keeps it for the next request</span><span lang="th">เก็บต่อไว้ให้คำขอถัดไป</span><span lang="zh">留给下一次请求</span></li>
-        <li><a href="lessons/05-mixture-of-experts/index.html"><span class="n">05</span> <span lang="en">Experts</span><span lang="th">Expert</span><span lang="zh">专家</span></a> <span lang="en">split the layer up</span><span lang="th">แบ่ง layer ออกเป็นส่วน</span><span lang="zh">把一层拆成几份</span></li>
-        <li><a href="lessons/04-quantization/index.html"><span class="n">04</span> <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a> <span lang="en">shrinks the numbers</span><span lang="th">ย่อขนาดตัวเลข</span><span lang="zh">把数字变小</span></li>
-      </ul>
-    </li>
-    <li>
-      <b><span lang="en">Every token gets a score</span><span lang="th">token ทุกตัวได้คะแนน</span><span lang="zh">每个 token 得到一个分数</span></b>
-      <p><span lang="en">One score for each token the model knows, all at once.</span><span lang="th">ให้คะแนน token ทุกตัวที่โมเดลรู้จักในคราวเดียว</span><span lang="zh">模型认识的每个 token 同时得到一个分。</span></p>
-    </li>
-    <li>
-      <b><span lang="en">One is picked and added</span><span lang="th">เลือกมาหนึ่งตัวแล้วต่อท้าย</span><span lang="zh">选出一个，接在后面</span></b>
-      <p><span lang="en">Then the loop runs again with one more token.</span><span lang="th">แล้ววนรอบใหม่โดยมี token เพิ่มมาหนึ่งตัว</span><span lang="zh">然后带着多出来的这个 token 再转一圈。</span></p>
-      <ul>
-        <li><a href="lessons/01-sampling/index.html"><span class="n">01</span> <span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a> <span lang="en">decides which one</span><span lang="th">ตัดสินว่าเลือกตัวไหน</span><span lang="zh">决定选哪一个</span></li>
-        <li><a href="lessons/03-speculative-decoding/index.html"><span class="n">03</span> <span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a> <span lang="en">adds several per round</span><span lang="th">ต่อได้ทีละหลายตัว</span><span lang="zh">一圈接上好几个</span></li>
-      </ul>
-    </li>
-  </ol>
-</section>
-
-<div class="outline" id="lessons">
+<div class="units" id="lessons">
 <section>
-  <h2><span lang="en">Picking the next word</span><span lang="th">เลือกคำถัดไป</span><span lang="zh">挑选下一个词</span></h2>
-  <ol start="1">
+  <div>
+    <h2><span lang="en">How a model writes one word</span><span lang="th">โมเดลเขียนหนึ่งคำยังไง</span><span lang="zh">模型怎样写出一个词</span></h2>
+    <p><span lang="en">Start here. Percentages are all you need.</span><span lang="th">เริ่มตรงนี้ รู้แค่เปอร์เซ็นต์ก็พอ</span><span lang="zh">从这里开始，懂百分比就够了。</span></p>
+  </div>
+  <ol>
     <li><a class="row" href="lessons/01-sampling/index.html">
-      <span class="thumb"><img src="assets/thumbs/01-en.jpg" data-src-en="assets/thumbs/01-en.jpg" data-src-th="assets/thumbs/01-th.jpg" data-src-zh="assets/thumbs/01-zh.jpg" alt="Light threads fanning out from a temperature ring to the next-token candidates" data-alt="Light threads fanning out from a temperature ring to the next-token candidates|แสงหลายเส้นพุ่งผ่านวงแหวน temperature แล้วแยกไปหา token ที่อาจเป็นคำถัดไป|光线穿过 temperature 圆环，散向下一个 token 的候选" loading="lazy" width="800" height="450"></span>
       <span class="about">
-        <span class="name"><span class="n">01</span> <span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></span>
+        <span class="name"><span lang="en">Temperature, top-k and top-p</span><span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span></span>
         <span class="asks"><span lang="en">Why does the same <code>top-p = 0.9</code> keep 3 tokens on one prompt and 8 on another?</span><span lang="th">ทำไม <code>top-p = 0.9</code> เท่ากัน แต่พรอมต์หนึ่งเหลือ 3 token อีกพรอมต์เหลือ 8</span><span lang="zh">同样是 <code>top-p = 0.9</code>，为什么一个提示留下 3 个 token，另一个留下 8 个？</span></span>
         <span class="card-progress" data-mission="sampling:4"></span>
       </span>
     </a></li>
-  </ol>
-</section>
-<section>
-  <h2><span lang="en">Fitting on a GPU, and running fast</span><span lang="th">ใส่ GPU ให้พอ แล้วทำให้เร็ว</span><span lang="zh">放进显卡，并且跑得快</span></h2>
-  <ol start="2">
-    <li><a class="row" href="lessons/02-kv-cache/index.html">
-      <span class="thumb"><img src="assets/thumbs/02.jpg" alt="The KV cache as glowing layer plates next to the model weights inside GPU memory" data-alt="The KV cache as glowing layer plates next to the model weights inside GPU memory|KV cache เป็นแผ่นเรืองแสงซ้อนกันอยู่ข้าง weight ของโมเดลใน memory ของ GPU|显存里，KV cache 像一层层发光的板子，挨着模型权重" loading="lazy" width="800" height="450"></span>
+    <li><a class="row" href="lessons/11-tokens/index.html">
       <span class="about">
-        <span class="name"><span class="n">02</span> <span lang="en">The KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></span>
-        <span class="asks"><span lang="en">Why can one long chat take more GPU memory than the model itself?</span><span lang="th">ทำไมแชตยาว ๆ แค่แชตเดียวถึงกิน memory ของ GPU มากกว่าตัวโมเดล</span><span lang="zh">为什么一段长对话占的显存会比模型本身还多？</span></span>
-        <span class="card-progress" data-mission="kv-cache:4"></span>
+        <span class="name"><span lang="en">Tokens, and who pays more for them</span><span lang="th">Token และใครจ่ายแพงกว่า</span><span lang="zh">Token，以及谁付得更多</span></span>
+        <span class="asks"><span lang="en">Why can the same sentence cost several times more in Thai than in English?</span><span lang="th">ทำไมประโยคเดียวกันภาษาไทยถึงแพงกว่าภาษาอังกฤษได้หลายเท่า</span><span lang="zh">为什么同一句话，用泰语可能比英语贵好几倍？</span></span>
+        <span class="card-progress" data-mission="tokens:4"></span>
       </span>
     </a></li>
-    <li><a class="row" href="lessons/03-speculative-decoding/index.html">
-      <span class="thumb"><img src="assets/thumbs/03-en.jpg" data-src-en="assets/thumbs/03-en.jpg" data-src-th="assets/thumbs/03-th.jpg" data-src-zh="assets/thumbs/03-zh.jpg" alt="A small model drafting tokens that a big model checks in one pass" data-alt="A small model drafting tokens that a big model checks in one pass|โมเดลเล็กร่าง token ให้โมเดลใหญ่ตรวจในรอบเดียว|小模型起草 token，大模型一次检查完" loading="lazy" width="800" height="450"></span>
+    <li><a class="row" href="lessons/12-attention/index.html">
       <span class="about">
-        <span class="name"><span class="n">03</span> <span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span>
-        <span class="asks"><span lang="en">How can a small model make a big one faster without changing what it says?</span><span lang="th">โมเดลเล็กช่วยให้โมเดลใหญ่เร็วขึ้นได้ยังไง โดยที่คำตอบไม่เพี้ยนไปจากเดิม</span><span lang="zh">小模型怎样让大模型变快，又不改变它说的内容？</span></span>
-        <span class="card-progress" data-mission="spec-race:3,spec-exact:2"></span>
-      </span>
-    </a></li>
-    <li><a class="row" href="lessons/04-quantization/index.html">
-      <span class="thumb"><img src="assets/thumbs/04.jpg" alt="128 weights as light filaments snapping to the values a 4-bit group can store" data-alt="128 weights as light filaments snapping to the values a 4-bit group can store|weight 128 ตัวเป็นเส้นแสงที่ขยับไปหาค่าที่ 4 bit เก็บได้|128 个权重像光丝，吸附到 4 位能存的数值上" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">04</span> <span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span>
-        <span class="asks"><span lang="en">What do you lose when 16 bits per weight become 4?</span><span lang="th">ลดจาก 16 bit เหลือ 4 bit ต่อ weight แล้วเสียอะไรไปบ้าง</span><span lang="zh">每个权重从 16 位变成 4 位，损失了什么？</span></span>
-        <span class="card-progress" data-mission="quantization:4"></span>
-      </span>
-    </a></li>
-  </ol>
-</section>
-<section>
-  <h2><span lang="en">What changes inside newer models</span><span lang="th">ข้างในโมเดลรุ่นใหม่ต่างไปยังไง</span><span lang="zh">新一代模型内部的变化</span></h2>
-  <ol start="5">
-    <li><a class="row" href="lessons/05-mixture-of-experts/index.html">
-      <span class="thumb"><img src="assets/thumbs/05.jpg" alt="Sixteen tokens sending threads through a router ring to towers of expert slots, one tower overflowing in red" data-alt="Sixteen tokens sending threads through a router ring to towers of expert slots, one tower overflowing in red|token 16 ตัวส่งเส้นผ่านวงแหวน router ไปหาหอของ expert มีหอหนึ่งล้นเป็นสีแดง|16 个 token 穿过路由圆环连到各个专家塔，其中一座满溢变红" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">05</span> <span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span>
-        <span class="asks"><span lang="en">Why does a 47B model only do the work of a 13B one for each token?</span><span lang="th">ทำไมโมเดล 47B ถึงใช้แรงแค่ราว 13B ต่อหนึ่ง token</span><span lang="zh">为什么 47B 的模型处理每个 token 只花 13B 的计算量？</span></span>
-        <span class="card-progress" data-mission="moe:4"></span>
+        <span class="name"><span lang="en">Attention: who looks at whom</span><span lang="th">Attention: คำไหนมองคำไหน</span><span lang="zh">注意力：谁在看谁</span></span>
+        <span class="asks"><span lang="en">How does a model know that “it” is the cat in one sentence and the street in another?</span><span lang="th">โมเดลรู้ได้ยังไงว่า “it” คือแมวในประโยคหนึ่ง แต่เป็นถนนในอีกประโยค</span><span lang="zh">模型怎么知道同一个“它”，在这句指猫，在那句指街道？</span></span>
+        <span class="card-progress" data-mission="attention:4"></span>
       </span>
     </a></li>
     <li><a class="row" href="lessons/06-rope/index.html">
-      <span class="thumb"><img src="assets/thumbs/06.jpg" alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length" data-alt="Rotation pairs drawn as coils along a position axis, slow coils turning red past the trained length|คู่ที่หมุนวาดเป็นขดตามแกนตำแหน่ง ขดที่หมุนช้ากลายเป็นสีแดงเมื่อเลยความยาวที่เทรน|沿位置轴的旋转对画成螺旋，慢的在超过训练长度后变红" loading="lazy" width="800" height="450"></span>
       <span class="about">
-        <span class="name"><span class="n">06</span> <span lang="en">RoPE and long context</span><span lang="th">RoPE กับ context ยาว</span><span lang="zh">RoPE 与长上下文</span></span>
+        <span class="name"><span lang="en">RoPE and long context</span><span lang="th">RoPE กับ context ยาว</span><span lang="zh">RoPE 与长上下文</span></span>
         <span class="asks"><span lang="en">How does a model know which word came first, and why does it get lost in long prompts?</span><span lang="th">โมเดลรู้ได้ยังไงว่าคำไหนมาก่อน และทำไมพรอมต์ยาวเกินไปแล้วมันหลง</span><span lang="zh">模型怎么知道哪个词在前，提示太长时又为什么会乱？</span></span>
         <span class="card-progress" data-mission="rope:4"></span>
       </span>
@@ -170,125 +89,123 @@
   </ol>
 </section>
 <section>
-  <h2><span lang="en">Building something with a model</span><span lang="th">เอาโมเดลไปสร้างงานจริง</span><span lang="zh">用模型做东西</span></h2>
-  <ol start="7">
-    <li><a class="row" href="lessons/07-prompt-caching/index.html">
-      <span class="thumb"><img src="assets/thumbs/07.jpg" alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed" data-alt="Rows of blocks, one per request: blue glass read from the cache, then orange blocks worked out again after the line that changed|แถวของบล็อก แถวละหนึ่งคำขอ สีฟ้าอ่านจากแคช สีส้มคำนวณใหม่หลังบรรทัดที่เปลี่ยน|一行行方块代表请求：蓝色来自缓存，变动那行之后的橙色要重新计算" loading="lazy" width="800" height="450"></span>
+  <div>
+    <h2><span lang="en">Why it fills your GPU, and how it gets fast</span><span lang="th">ทำไมมันกินหน่วยความจำ และทำให้เร็วได้ยังไง</span><span lang="zh">为什么占满显存，又怎样变快</span></h2>
+    <p><span lang="en">For running a model yourself.</span><span lang="th">สำหรับคนที่อยากรันโมเดลเอง</span><span lang="zh">适合想自己跑模型的人。</span></p>
+  </div>
+  <ol>
+    <li><a class="row" href="lessons/02-kv-cache/index.html">
       <span class="about">
-        <span class="name"><span class="n">07</span> <span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span>
+        <span class="name"><span lang="en">The KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span></span>
+        <span class="asks"><span lang="en">Why can one long chat take more GPU memory than the model itself?</span><span lang="th">ทำไมแชตยาว ๆ แค่แชตเดียวถึงกิน memory ของ GPU มากกว่าตัวโมเดล</span><span lang="zh">为什么一段长对话占的显存会比模型本身还多？</span></span>
+        <span class="card-progress" data-mission="kv-cache:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/04-quantization/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span>
+        <span class="asks"><span lang="en">What do you lose when 16 bits per weight become 4?</span><span lang="th">ลดจาก 16 bit เหลือ 4 bit ต่อ weight แล้วเสียอะไรไปบ้าง</span><span lang="zh">每个权重从 16 位变成 4 位，损失了什么？</span></span>
+        <span class="card-progress" data-mission="quantization:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/05-mixture-of-experts/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span>
+        <span class="asks"><span lang="en">Why does a 47B model only do the work of a 13B one for each token?</span><span lang="th">ทำไมโมเดล 47B ถึงใช้แรงแค่ราว 13B ต่อหนึ่ง token</span><span lang="zh">为什么 47B 的模型处理每个 token 只花 13B 的计算量？</span></span>
+        <span class="card-progress" data-mission="moe:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/03-speculative-decoding/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span>
+        <span class="asks"><span lang="en">How can a small model make a big one faster without changing what it says?</span><span lang="th">โมเดลเล็กช่วยให้โมเดลใหญ่เร็วขึ้นได้ยังไง โดยที่คำตอบไม่เพี้ยนไปจากเดิม</span><span lang="zh">小模型怎样让大模型变快，又不改变它说的内容？</span></span>
+        <span class="card-progress" data-mission="spec-race:3,spec-exact:2"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/13-serving/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Serving: many people, one GPU</span><span lang="th">Serving: คนเยอะ GPU เดียว</span><span lang="zh">推理服务：很多人，一块 GPU</span></span>
+        <span class="asks"><span lang="en">Why does a chat app slow down at busy hours, and what can one GPU do about it?</span><span lang="th">ทำไมแอปแชตถึงช้าตอนคนเยอะ แล้ว GPU ตัวเดียวช่วยอะไรได้บ้าง</span><span lang="zh">为什么聊天应用在高峰期会变慢？一块 GPU 能怎么应对？</span></span>
+        <span class="card-progress" data-mission="serving:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/18-sizing/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Will it fit on my GPU?</span><span lang="th">ใส่ใน GPU ของฉันได้ไหม</span><span lang="zh">我的显卡装得下吗？</span></span>
+        <span class="asks"><span lang="en">Which model can I run on the card I already have?</span><span lang="th">การ์ดที่มีอยู่รันโมเดลไหนได้บ้าง</span><span lang="zh">手上这块显卡能跑哪个模型？</span></span>
+        <span class="card-progress" data-mission="sizing:4"></span>
+      </span>
+    </a></li>
+  </ol>
+</section>
+<section>
+  <div>
+    <h2><span lang="en">Building something with a model</span><span lang="th">เอาไปสร้างของจริง</span><span lang="zh">用模型做东西</span></h2>
+    <p><span lang="en">For calling a model from your own code.</span><span lang="th">สำหรับคนที่เรียกโมเดลจากโค้ดของตัวเอง</span><span lang="zh">适合在自己的代码里调用模型的人。</span></p>
+  </div>
+  <ol>
+    <li><a class="row" href="lessons/07-prompt-caching/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span>
         <span class="asks"><span lang="en">How can one line at the top of a prompt make caching cost more than not caching?</span><span lang="th">ทำไมบรรทัดเดียวที่ต้นพรอมต์ถึงทำให้ใช้แคชแล้วแพงกว่าไม่ใช้</span><span lang="zh">提示开头的一行字，怎么会让用缓存比不用还贵？</span></span>
         <span class="card-progress" data-mission="prompt-caching:4"></span>
       </span>
     </a></li>
-    <li><a class="row" href="lessons/08-retrieval/index.html">
-      <span class="thumb"><img src="assets/thumbs/08.jpg" alt="A question as an orange arrow on a dome of points, with threads to the closest pieces of text" data-alt="A question as an orange arrow on a dome of points, with threads to the closest pieces of text|คำถามเป็นลูกศรสีส้มบนโดมของจุด มีเส้นลากไปหาข้อความที่ใกล้ที่สุด|问题是穹顶上的橙色箭头，连线指向最接近的文字" loading="lazy" width="800" height="450"></span>
+    <li><a class="row" href="lessons/16-structured-output/index.html">
       <span class="about">
-        <span class="name"><span class="n">08</span> <span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span>
+        <span class="name"><span lang="en">Answers a program can read</span><span lang="th">คำตอบที่โปรแกรมอ่านได้</span><span lang="zh">程序能读懂的回答</span></span>
+        <span class="asks"><span lang="en">How do you make a model answer in exact JSON every single time?</span><span lang="th">ทำยังไงให้โมเดลตอบเป็น JSON ที่ถูกเป๊ะทุกครั้ง</span><span lang="zh">怎样让模型每一次都给出完全正确的 JSON？</span></span>
+        <span class="card-progress" data-mission="structured:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/14-vector-search/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Vector search: skipping almost everything</span><span lang="th">ค้นหาเวกเตอร์: ข้ามแทบทั้งหมด</span><span lang="zh">向量检索：几乎全部跳过</span></span>
+        <span class="asks"><span lang="en">How can a search look at 1% of the documents and still find the right ones?</span><span lang="th">ทำไมค้นแค่ 1% ของเอกสารแล้วยังเจออันที่ใช่</span><span lang="zh">只看 1% 的文档，怎么还能找到对的那些？</span></span>
+        <span class="card-progress" data-mission="vectors:4"></span>
+      </span>
+    </a></li>
+    <li><a class="row" href="lessons/08-retrieval/index.html">
+      <span class="about">
+        <span class="name"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span>
         <span class="asks"><span lang="en">Why does one search miss a refund, and the other mix up two error codes?</span><span lang="th">ทำไมการค้นแบบหนึ่งหาเรื่องคืนเงินไม่เจอ ส่วนอีกแบบสับสนรหัส error สองตัว</span><span lang="zh">为什么一种搜索找不到退款，另一种又会弄混两个错误代码？</span></span>
         <span class="card-progress" data-mission="retrieval:4"></span>
       </span>
     </a></li>
     <li><a class="row" href="lessons/09-agents/index.html">
-      <span class="thumb"><img src="assets/thumbs/09.jpg" alt="A hundred threads running left to right, many turning red and falling where a step went wrong" data-alt="A hundred threads running left to right, many turning red and falling where a step went wrong|เส้นหนึ่งร้อยเส้นวิ่งจากซ้ายไปขวา หลายเส้นเปลี่ยนเป็นสีแดงแล้วร่วงตรงขั้นที่พลาด|一百条线从左跑到右，许多在出错的那一步变红掉落" loading="lazy" width="800" height="450"></span>
       <span class="about">
-        <span class="name"><span class="n">09</span> <span lang="en">Agents that take many steps</span><span lang="th">Agent ที่ทำงานหลายขั้น</span><span lang="zh">多步骤的智能体</span></span>
+        <span class="name"><span lang="en">Agents that take many steps</span><span lang="th">Agent ที่ทำงานหลายขั้น</span><span lang="zh">多步骤的智能体</span></span>
         <span class="asks"><span lang="en">Why does an agent that is right 95% of the time finish only one job in three?</span><span lang="th">ทำไม agent ที่ทำถูก 95% ในแต่ละขั้นถึงทำงานจบแค่หนึ่งในสาม</span><span lang="zh">为什么每步 95% 正确的智能体，三次里只有一次能做完？</span></span>
         <span class="card-progress" data-mission="agents:4"></span>
       </span>
     </a></li>
-    <li><a class="row" href="lessons/10-evals/index.html">
-      <span class="thumb"><img src="assets/thumbs/10.jpg" alt="Two overlapping hills of likely test scores, blue for the old prompt and orange for the new one" data-alt="Two overlapping hills of likely test scores, blue for the old prompt and orange for the new one|ภูเขาสองลูกซ้อนกันแสดงคะแนนที่น่าจะได้ สีฟ้าคือพรอมต์เก่า สีส้มคือพรอมต์ใหม่|两座重叠的山表示可能的测试得分，蓝色是旧提示，橙色是新提示" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">10</span> <span lang="en">Evals you can trust</span><span lang="th">Evals ที่เชื่อถือได้</span><span lang="zh">靠得住的评测</span></span>
-        <span class="asks"><span lang="en">Your new prompt scored 5 points higher on 100 tests. How often is that just luck?</span><span lang="th">พรอมต์ใหม่ได้คะแนนสูงกว่า 5 แต้มจาก 100 เทสต์ บ่อยแค่ไหนที่เป็นแค่โชค</span><span lang="zh">新提示在 100 道测试上高了 5 分，有多大可能只是运气？</span></span>
-        <span class="card-progress" data-mission="evals:4"></span>
-      </span>
-    </a></li>
   </ol>
 </section>
 <section>
-  <h2><span lang="en">Underneath it all</span><span lang="th">ลึกลงไปอีกชั้น</span><span lang="zh">更底层的部分</span></h2>
-  <ol start="11">
-    <li><a class="row" href="lessons/11-tokens/index.html">
-      <span class="thumb"><img src="assets/thumbs/11.jpg" alt="A sentence cut into coloured pieces, one colour per token" data-alt="A sentence cut into coloured pieces, one colour per token|ประโยคหนึ่งถูกตัดเป็นชิ้นสี ๆ ชิ้นละหนึ่ง token|一句话被切成彩色小块，每块一个 token" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">11</span> <span lang="en">Tokens, and who pays more for them</span><span lang="th">Token และใครจ่ายแพงกว่า</span><span lang="zh">Token，以及谁付得更多</span></span>
-        <span class="asks"><span lang="en">Why can the same sentence cost several times more in Thai than in English?</span><span lang="th">ทำไมประโยคเดียวกันภาษาไทยถึงแพงกว่าภาษาอังกฤษได้หลายเท่า</span><span lang="zh">为什么同一句话，用泰语可能比英语贵好几倍？</span></span>
-        <span class="card-progress" data-mission="tokens:4"></span>
-      </span>
-    </a></li>
-    <li><a class="row" href="lessons/12-attention/index.html">
-      <span class="thumb"><img src="assets/thumbs/12.jpg" alt="Arcs of light from the last word of a sentence back to the words it looks at, the thickest one to the cat" data-alt="Arcs of light from the last word of a sentence back to the words it looks at, the thickest one to the cat|เส้นโค้งแสงจากคำสุดท้ายของประโยคย้อนไปหาคำที่มันมอง เส้นหนาที่สุดไปที่แมว|句末的词向它关注的词投出光弧，最粗的一道落在“猫”上" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">12</span> <span lang="en">Attention: who looks at whom</span><span lang="th">Attention: คำไหนมองคำไหน</span><span lang="zh">注意力：谁在看谁</span></span>
-        <span class="asks"><span lang="en">How does a model know that “it” is the cat in one sentence and the street in another?</span><span lang="th">โมเดลรู้ได้ยังไงว่า “it” คือแมวในประโยคหนึ่ง แต่เป็นถนนในอีกประโยค</span><span lang="zh">模型怎么知道同一个“它”，在这句指猫，在那句指街道？</span></span>
-        <span class="card-progress" data-mission="attention:4"></span>
-      </span>
-    </a></li>
-  </ol>
-</section>
-
-<section>
-  <h2><span lang="en">Serving and searching at scale</span><span lang="th">รับคนเยอะ ค้นข้อมูลเยอะ</span><span lang="zh">服务很多人，搜索很多数据</span></h2>
-  <ol start="13">
-    <li><a class="row" href="lessons/13-serving/index.html">
-      <span class="thumb"><img src="assets/thumbs/13.jpg" alt="Four rows of a GPU filled with answers of different lengths, with no gaps between them" data-alt="Four rows of a GPU filled with answers of different lengths, with no gaps between them|สี่แถวบน GPU เต็มไปด้วยคำตอบยาวไม่เท่ากัน โดยไม่มีช่องว่าง|GPU 的四行被长短不一的回答填满，中间没有空档" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">13</span> <span lang="en">Serving: many people, one GPU</span><span lang="th">Serving: คนเยอะ GPU เดียว</span><span lang="zh">推理服务：很多人，一块 GPU</span></span>
-        <span class="asks"><span lang="en">Why does a chat app slow down at busy hours, and what can one GPU do about it?</span><span lang="th">ทำไมแอปแชตถึงช้าตอนคนเยอะ แล้ว GPU ตัวเดียวช่วยอะไรได้บ้าง</span><span lang="zh">为什么聊天应用在高峰期会变慢？一块 GPU 能怎么应对？</span></span>
-        <span class="card-progress" data-mission="serving:4"></span>
-      </span>
-    </a></li>
-    <li><a class="row" href="lessons/14-vector-search/index.html">
-      <span class="thumb"><img src="assets/thumbs/14.jpg" alt="A cloud of a thousand blue points around a bright question, with ten white neighbours and only a few orange ones that were looked at" data-alt="A cloud of a thousand blue points around a bright question, with ten white neighbours and only a few orange ones that were looked at|กลุ่มจุดสีน้ำเงินนับพันล้อมคำถามที่สว่าง มีเพื่อนบ้านสีขาวสิบจุด และจุดสีส้มไม่กี่จุดที่ถูกตรวจ|上千个蓝点围着一个明亮的问题，十个白色邻居，只有少数橙点被看过" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">14</span> <span lang="en">Vector search: skipping almost everything</span><span lang="th">ค้นหาเวกเตอร์: ข้ามแทบทั้งหมด</span><span lang="zh">向量检索：几乎全部跳过</span></span>
-        <span class="asks"><span lang="en">How can a search look at 1% of the documents and still find the right ones?</span><span lang="th">ทำไมค้นแค่ 1% ของเอกสารแล้วยังเจออันที่ใช่</span><span lang="zh">只看 1% 的文档，怎么还能找到对的那些？</span></span>
-        <span class="card-progress" data-mission="vectors:4"></span>
-      </span>
-    </a></li>
-  </ol>
-</section>
-
-<section>
-  <h2><span lang="en">Getting the answers you want</span><span lang="th">ให้ได้คำตอบแบบที่ต้องการ</span><span lang="zh">得到你想要的回答</span></h2>
-  <ol start="15">
+  <div>
+    <h2><span lang="en">Making it better, and knowing that it is</span><span lang="th">ทำให้เก่งขึ้น และรู้ว่าเก่งขึ้นจริง</span><span lang="zh">让它变好，并确认真的变好了</span></h2>
+    <p><span lang="en">Change the model, then measure it.</span><span lang="th">ปรับโมเดล แล้ววัดผล</span><span lang="zh">先改模型，再测量。</span></p>
+  </div>
+  <ol>
     <li><a class="row" href="lessons/15-lora/index.html">
-      <span class="thumb"><img src="assets/thumbs/15.jpg" alt="Two thin strips of orange and blue bars beside the full table of bars they multiply into" data-alt="Two thin strips of orange and blue bars beside the full table of bars they multiply into|แถบบาง ๆ สองแถบของแท่งสีส้มและน้ำเงิน ข้างตารางเต็มที่เกิดจากการคูณกัน|两条细细的橙蓝柱带，旁边是它们相乘得到的整张柱状表" loading="lazy" width="800" height="450"></span>
       <span class="about">
-        <span class="name"><span class="n">15</span> <span lang="en">LoRA: a small add-on for a big model</span><span lang="th">LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่</span><span lang="zh">LoRA：大模型的小附件</span></span>
+        <span class="name"><span lang="en">LoRA: a small add-on for a big model</span><span lang="th">LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่</span><span lang="zh">LoRA：大模型的小附件</span></span>
         <span class="asks"><span lang="en">How can a 10 MB file change how a 14 GB model writes?</span><span lang="th">ไฟล์ 10 MB เปลี่ยนวิธีเขียนของโมเดล 14 GB ได้ยังไง</span><span lang="zh">一个 10 MB 的文件，怎么能改变 14 GB 模型的写法？</span></span>
         <span class="card-progress" data-mission="lora:4"></span>
       </span>
     </a></li>
-    <li><a class="row" href="lessons/16-structured-output/index.html">
-      <span class="thumb"><img src="assets/thumbs/16.jpg" alt="A line of JSON being written, with the tokens that would break it struck out in red" data-alt="A line of JSON being written, with the tokens that would break it struck out in red|บรรทัด JSON ที่กำลังถูกเขียน โดย token ที่จะทำให้พังถูกขีดฆ่าด้วยสีแดง|正在写出的一行 JSON，会破坏格式的 token 被红线划掉" loading="lazy" width="800" height="450"></span>
-      <span class="about">
-        <span class="name"><span class="n">16</span> <span lang="en">Answers a program can read</span><span lang="th">คำตอบที่โปรแกรมอ่านได้</span><span lang="zh">程序能读懂的回答</span></span>
-        <span class="asks"><span lang="en">How do you make a model answer in exact JSON every single time?</span><span lang="th">ทำยังไงให้โมเดลตอบเป็น JSON ที่ถูกเป๊ะทุกครั้ง</span><span lang="zh">怎样让模型每一次都给出完全正确的 JSON？</span></span>
-        <span class="card-progress" data-mission="structured:4"></span>
-      </span>
-    </a></li>
     <li><a class="row" href="lessons/17-thinking/index.html">
-      <span class="thumb"><img src="assets/thumbs/17.jpg" alt="Many winding lines from one question to five towers, the tallest one orange" data-alt="Many winding lines from one question to five towers, the tallest one orange|เส้นคดเคี้ยวหลายเส้นจากคำถามเดียวไปยังหอคอยห้าหอ หอที่สูงสุดเป็นสีส้ม|许多弯曲的线从一个问题通向五座塔，最高的那座是橙色" loading="lazy" width="800" height="450"></span>
       <span class="about">
-        <span class="name"><span class="n">17</span> <span lang="en">Thinking longer, trying again</span><span lang="th">คิดให้นานขึ้น ลองอีกครั้ง</span><span lang="zh">想久一点，再试一次</span></span>
+        <span class="name"><span lang="en">Thinking longer, trying again</span><span lang="th">คิดให้นานขึ้น ลองอีกครั้ง</span><span lang="zh">想久一点，再试一次</span></span>
         <span class="asks"><span lang="en">Why does a model get better when it answers the same question ten times?</span><span lang="th">ทำไมโมเดลเก่งขึ้นเมื่อตอบคำถามเดิมสิบรอบ</span><span lang="zh">为什么同一道题答十遍，模型就变准了？</span></span>
         <span class="card-progress" data-mission="thinking:4"></span>
       </span>
     </a></li>
-  </ol>
-</section>
-
-<section>
-  <h2><span lang="en">Running it yourself</span><span lang="th">รันเองจริง ๆ</span><span lang="zh">自己动手运行</span></h2>
-  <ol start="18">
-    <li><a class="row" href="lessons/18-sizing/index.html">
-      <span class="thumb"><img src="assets/thumbs/18.jpg" alt="A glass box half filled with orange blocks for the weights and blue ones for the chats" data-alt="A glass box half filled with orange blocks for the weights and blue ones for the chats|กล่องแก้วที่มีบล็อกสีส้มเป็นน้ำหนักโมเดล และบล็อกสีน้ำเงินเป็นแชต|玻璃盒里装着代表权重的橙色方块和代表对话的蓝色方块" loading="lazy" width="800" height="450"></span>
+    <li><a class="row" href="lessons/10-evals/index.html">
       <span class="about">
-        <span class="name"><span class="n">18</span> <span lang="en">Will it fit on my GPU?</span><span lang="th">ใส่ใน GPU ของฉันได้ไหม</span><span lang="zh">我的显卡装得下吗？</span></span>
-        <span class="asks"><span lang="en">Which model can I run on the card I already have?</span><span lang="th">การ์ดที่มีอยู่รันโมเดลไหนได้บ้าง</span><span lang="zh">手上这块显卡能跑哪个模型？</span></span>
-        <span class="card-progress" data-mission="sizing:4"></span>
+        <span class="name"><span lang="en">Evals you can trust</span><span lang="th">Evals ที่เชื่อถือได้</span><span lang="zh">靠得住的评测</span></span>
+        <span class="asks"><span lang="en">Your new prompt scored 5 points higher on 100 tests. How often is that just luck?</span><span lang="th">พรอมต์ใหม่ได้คะแนนสูงกว่า 5 แต้มจาก 100 เทสต์ บ่อยแค่ไหนที่เป็นแค่โชค</span><span lang="zh">新提示在 100 道测试上高了 5 分，有多大可能只是运气？</span></span>
+        <span class="card-progress" data-mission="evals:4"></span>
       </span>
     </a></li>
   </ol>
@@ -306,9 +223,9 @@
 </p>
 
 <footer class="bottom">
-  <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking, works offline. 3D by <a href="https://threejs.org">three.js</a> (MIT).</span>
-  <span lang="th">HTML, CSS และ JavaScript ธรรมดา ไม่ต้อง build ไม่มีตัวติดตาม ใช้ออฟไลน์ได้ ภาพ 3 มิติใช้ <a href="https://threejs.org">three.js</a> (MIT)</span>
-  <span lang="zh">纯 HTML、CSS 和 JavaScript，无需构建，没有跟踪脚本，可离线使用。3D 由 <a href="https://threejs.org">three.js</a>（MIT）驱动。</span>
+  <span lang="en">Plain HTML, CSS and JavaScript. No build step, no tracking, works offline. The 3D views in the lessons use <a href="https://threejs.org">three.js</a> (MIT).</span>
+  <span lang="th">HTML, CSS และ JavaScript ธรรมดา ไม่ต้อง build ไม่มีตัวติดตาม ใช้ออฟไลน์ได้ ภาพ 3 มิติในบทเรียนใช้ <a href="https://threejs.org">three.js</a> (MIT)</span>
+  <span lang="zh">纯 HTML、CSS 和 JavaScript，无需构建，没有跟踪脚本，可离线使用。课程里的 3D 由 <a href="https://threejs.org">three.js</a>（MIT）驱动。</span>
   · <a href="https://github.com/fournarin/llm-knobs">GitHub</a> · MIT
 </footer>
 

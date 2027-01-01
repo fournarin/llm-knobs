@@ -5,7 +5,7 @@
 [English](README.md) · [ไทย](README.th.md) · **中文**
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="首页：光线穿过显示 temperature 的圆环，再散开连到各个候选的下一个 token。temperature 变化时光束随之张开或收拢，一道光脉冲选中一个词，写在提示后面。">
+  <img src="docs/home-zh.png" width="720" alt="首页：玻璃缸里装着写了词的纸签，其中一张被抽了出来。下面是分成四组的课程。">
 </p>
 
 **[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
@@ -46,7 +46,7 @@
 第 01 到 06 课在 [docs/clips](docs/clips) 里都有一段短视频，可以随意转发；每个实验台都有“复制链接”按钮，链接会保存你的设置。
 
 <p align="center">
-  <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
+  <img src="docs/lesson-01-zh.png" width="720" alt="第 01 课：temperature 为 1 时的 100 张纸签，旁边是三个旋钮和每个词的概率。">
 </p>
 
 ## 运行

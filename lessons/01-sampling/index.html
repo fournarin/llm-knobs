@@ -1,33 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>01 · Temperature, top-k, top-p · llm-knobs</title>
-<meta name="description" content="Move temperature, top-k and top-p and watch which next tokens survive. An interactive lesson.">
+<title>Why does the same prompt give different answers? · llm-knobs</title>
+<meta name="description" content="Draw word slips from a bowl, guess what temperature does, then work it out by hand. An interactive lesson on temperature, top-k and top-p.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="01 · Temperature, top-k, top-p · llm-knobs">
-<meta property="og:description" content="Move temperature, top-k and top-p and watch which next tokens survive. An interactive lesson.">
+<meta property="og:title" content="Why does the same prompt give different answers? · llm-knobs">
+<meta property="og:description" content="Draw word slips from a bowl, guess what temperature does, then work it out by hand. An interactive lesson on temperature, top-k and top-p.">
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/01-sampling/">
 <meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/01.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/01-sampling/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
 <link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/paper.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
 <script src="scenarios.js" defer></script>
-<script src="../../assets/vendor/three.min.js" defer></script>
-<script src="../../assets/vendor/three-bloom.js" defer></script>
-<script src="../../assets/vendor/three-extras.js" defer></script>
-<script src="../../assets/scene3d.js" defer></script>
-<script src="../../assets/hero3d.js" defer></script>
+<script src="../../assets/slips.js" defer></script>
 <script src="lesson.js" defer></script>
 <script src="questions.js" defer></script>
 <script src="../../assets/quiz.js" defer></script>
@@ -47,14 +44,8 @@
 
 <header class="page-head">
 <p class="where"><span lang="en">Lesson 1 of 18</span><span lang="th">บทที่ 1 จาก 18</span><span lang="zh">第 1 课，共 18 课</span></p>
-<h1>
-  <span lang="en">Temperature, top-k and top-p</span>
-  <span lang="th">Temperature, top-k และ top-p</span><span lang="zh">Temperature、top-k 与 top-p</span>
-</h1>
-<p class="lede">
-  <span lang="en">At every step a language model gives a score, a <em>logit</em>, to every token it knows. Sampling settings decide how those scores turn into the one token it writes next. Turn the knobs and watch which tokens survive.</span>
-  <span lang="th">ทุกครั้งที่โมเดลจะเขียนคำถัดไป มันให้คะแนน (เรียกว่า <em>logit</em>) กับทุก token ที่มันรู้จัก ค่าการสุ่มเป็นตัวตัดสินว่าคะแนนพวกนั้นจะกลายเป็นคำเดียวที่ถูกเลือกได้ยังไง ลองหมุนปุ่มดูว่า token ไหนรอดบ้าง</span><span lang="zh">语言模型每生成一步，都会给词表里的每个 token 打一个分，叫 <em>logit</em>。采样参数决定这些分数怎样变成下一个真正写出来的 token。转一转旋钮，看看哪些 token 能留下来。</span>
-</p>
+<h1><span lang="en">Why does the same prompt give different answers?</span><span lang="th">ทำไมถามคำเดิม แล้วได้คำตอบไม่เหมือนเดิม</span><span lang="zh">为什么同样的问题，答案每次不一样？</span></h1>
+<p class="lede"><span lang="en">A lesson on temperature, top-k and top-p: the three settings that decide which word comes next.</span><span lang="th">บทนี้ว่าด้วย temperature, top-k และ top-p สามค่าที่ตัดสินว่าคำถัดไปจะเป็นคำไหน</span><span lang="zh">这一课讲 temperature、top-k 和 top-p：决定下一个词的三个设置。</span></p>
 </header>
 
 <div class="brief">
@@ -67,11 +58,41 @@
   <p><span lang="en">You need nothing for this one, only percentages.</span><span lang="th">บทนี้ไม่ต้องรู้อะไรมาก่อน ขอแค่เข้าใจเปอร์เซ็นต์</span><span lang="zh">这一课不需要任何基础，会看百分比就行。</span></p>
 </div>
 
+<h2 id="draw-a-slip"><span lang="en">Draw a slip first</span><span lang="th">จับฉลากดูก่อน</span><span lang="zh">先抽一张签</span></h2>
+<p><span lang="en">Ask a model to carry on from <b data-prompt></b>. It has no single answer in mind. Picture a bowl with 100 slips of paper: likely words get many slips, unlikely ones get one or two. The model pulls out one slip.</span><span lang="th">ให้โมเดลเขียนต่อจาก <b data-prompt></b> มันไม่ได้มีคำตอบเดียวในหัว ลองนึกถึงโหลฉลาก 100 ใบ คำที่น่าจะใช่ได้หลายใบ คำที่ไม่ค่อยใช่ได้ใบสองใบ แล้วโมเดลหยิบขึ้นมาหนึ่งใบ</span><span lang="zh">让模型接着 <b data-prompt></b> 往下写。它心里并没有唯一的答案。想象一个装着 100 张纸签的玻璃缸：可能性大的词有很多张，可能性小的只有一两张。模型从里面抽出一张。</span></p>
+<section class="lab" id="draw">
+  <div class="slip-pair">
+    <div class="slips" id="drawSlips" role="img"></div>
+    <ul class="tally" id="drawList"></ul>
+  </div>
+  <div class="btnrow">
+    <button class="btn primary" type="button" id="drawOne"><span lang="en">Draw one</span><span lang="th">จับหนึ่งใบ</span><span lang="zh">抽一张</span></button>
+    <button class="btn" type="button" id="drawTen"><span lang="en">Draw ten times</span><span lang="th">จับสิบครั้ง</span><span lang="zh">抽十次</span></button>
+  </div>
+  <p class="drawn" id="drawn" aria-live="polite"></p>
+</section>
+<p><span lang="en">Each slip goes back before the next draw. Same bowl, different words: that is why one prompt gets different answers. A word on a slip is called a token, and drawing one is called sampling.</span><span lang="th">จับแล้วใส่คืนทุกครั้ง โหลใบเดิมแต่ได้คำไม่ซ้ำกัน ถามคำเดิมแล้วคำตอบเปลี่ยนก็เพราะแบบนี้ คำบนฉลากเรียกว่า token และการหยิบเรียกว่า sampling</span><span lang="zh">每次抽完都放回去。同一个缸，抽出的词却不同，所以同样的问题会有不同的回答。签上的词叫 token，抽签这一步叫采样。</span></p>
+
+<h2 id="who-decides"><span lang="en">Who decides how many slips a word gets?</span><span lang="th">ใครเป็นคนกำหนดจำนวนใบ</span><span lang="zh">每个词有几张签，由谁决定？</span></h2>
+<p><span lang="en">The model first gives every word a score, called a logit. A score is not a percentage yet. Raise <i>e</i> to the score, then divide by the total. Here it is for the top three words alone.</span><span lang="th">โมเดลให้คะแนนทุกคำก่อน คะแนนนี้เรียกว่า logit ยังไม่ใช่เปอร์เซ็นต์ ต้องเอา <i>e</i> มายกกำลังด้วยคะแนน แล้วหารด้วยผลรวม ลองดูแค่สามคำแรก</span><span lang="zh">模型先给每个词打一个分，叫 logit，它还不是百分比。先算 <i>e</i> 的“分数”次方，再除以总和。下面只看前三个词。</span></p>
+<div class="sum"><table><thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></th><th><i>e</i><sup><span lang="en">score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></sup></th><th><span lang="en">Share</span><span lang="th">ส่วนแบ่ง</span><span lang="zh">占比</span></th></tr></thead><tbody id="sumRows"></tbody></table></div>
+<p id="sumNote"></p>
+
+<h2 id="temperature"><span lang="en">Temperature is a divisor</span><span lang="th">temperature คือตัวหาร</span><span lang="zh">temperature 是个除数</span></h2>
+<p><span lang="en">Before that step, every score is divided by one number: the temperature. Work this one out yourself. At temperature 0.5, what are the new scores?</span><span lang="th">ก่อนยกกำลัง คะแนนทุกตัวจะถูกหารด้วยเลขตัวเดียวกัน เลขนั้นคือ temperature ข้อนี้ลองคิดเอง ถ้า temperature เป็น 0.5 คะแนนใหม่ของแต่ละคำเป็นเท่าไหร่</span><span lang="zh">在那一步之前，所有分数都要先除以同一个数，也就是 temperature。这次你来算：temperature 为 0.5 时，新的分数是多少？</span></p>
+<form id="divide" novalidate>
+<div class="sum"><table><thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></th><th>÷ 0.5</th><th><span lang="en">New share</span><span lang="th">ส่วนแบ่งใหม่</span><span lang="zh">新占比</span></th></tr></thead><tbody id="divideRows"></tbody></table></div>
+<button class="btn" type="submit"><span lang="en">Check</span><span lang="th">ตรวจ</span><span lang="zh">检查</span></button>
+<p class="pen" id="divideSay" aria-live="polite"></p>
+</form>
+<p><span lang="en">So a temperature below 1 pulls the scores apart and the favourite takes more slips. Above 1 they move closer and the outsiders get a real chance. Many APIs accept <code>T = 0</code> and read it as "always take the top word", because nothing can be divided by zero.</span><span lang="th">temperature ต่ำกว่า 1 จึงดึงคะแนนให้ห่างกัน ตัวเต็งได้ฉลากเพิ่ม ถ้าสูงกว่า 1 คะแนนจะเข้าใกล้กัน ตัวรองเริ่มมีลุ้น หลาย API ให้ใส่ <code>T = 0</code> ได้ โดยถือว่าแปลว่า “เลือกตัวอันดับหนึ่งทุกครั้ง” เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh">所以 temperature 低于 1 会拉开分数，热门词拿到更多签；高于 1 时分数靠近，冷门词也有了机会。很多 API 允许 <code>T = 0</code>，意思是“每次都选第一名”，因为不能除以零。</span></p>
+
+<h2 id="turn-the-knob"><span lang="en">Guess, then turn the knob</span><span lang="th">เดาก่อน แล้วค่อยหมุน</span><span lang="zh">先猜，再转旋钮</span></h2>
 <div id="guess"></div>
 
 <section class="bench" data-share id="bench">
   <div class="bench-head">
-    <div class="bench-title"><span lang="en">Next-token sampler</span><span lang="th">เครื่องสุ่มคำถัดไป</span><span lang="zh">下一个 token 采样器</span></div>
+    <div class="bench-title"><span lang="en">The bowl, with its three knobs</span><span lang="th">โหลฉลากกับปุ่มสามปุ่ม</span><span lang="zh">纸签缸和三个旋钮</span></div>
     <span class="spacer"></span>
     <button class="btn ghost" id="resetBtn"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
   </div>
@@ -96,45 +117,30 @@
         </div>
       </div>
       <div class="btnrow">
-        <button class="btn primary" id="sampleBtn"><span lang="en">Sample 200 times</span><span lang="th">สุ่ม 200 ครั้ง</span><span lang="zh">采样 200 次</span></button>
+        <button class="btn primary" id="sampleBtn"><span lang="en">Draw 200 times</span><span lang="th">จับ 200 ครั้ง</span><span lang="zh">抽 200 次</span></button>
       </div>
     </div>
     <div class="stage">
       <p class="note" id="scenarioNote" style="margin-top:0"></p>
-      <div class="bars" id="chart" role="img" aria-label="Probability of each candidate token"></div>
-      <div class="legend">
-        <span><i style="background:var(--accent)"></i><span lang="en">chance after all three knobs</span><span lang="th">โอกาสหลังผ่านทั้งสามปุ่ม</span><span lang="zh">经过三个旋钮后的概率</span></span>
-        <span id="lgTick" hidden><i class="tick"></i><span lang="en">chance before top-k and top-p cut anything</span><span lang="th">โอกาสก่อน top-k และ top-p ตัดออก</span><span lang="zh">top-k 和 top-p 剔除之前的概率</span></span>
-        <span id="lgSpace" hidden><b class="sp-key">·</b><span lang="en">a space before the word (models count it as part of the token)</span><span lang="th">มีเว้นวรรคหน้าคำ (โมเดลนับเว้นวรรคเป็นส่วนหนึ่งของ token)</span><span lang="zh">词前面有空格（模型把空格算作 token 的一部分）</span></span>
-        <span id="lgDrawn" hidden><i style="background:var(--blue)"></i><span lang="en">how often it was drawn</span><span lang="th">จำนวนครั้งที่ถูกสุ่มได้</span><span lang="zh">被采到的次数</span></span>
+      <div class="slip-pair">
+        <div class="slips" id="chart" role="img"></div>
+        <ul class="tally" id="list"></ul>
       </div>
-      <div class="stats">
-        <div class="stat"><small><span lang="en">tokens still in play</span><span lang="th">token ที่ยังมีสิทธิ์ถูกเลือก</span><span lang="zh">仍可能被选中的 token</span></small><b id="rKept"></b></div>
-        <div class="stat hot"><small><span lang="en">chance of the top token</span><span lang="th">โอกาสได้ token อันดับหนึ่ง</span><span lang="zh">选中第一名的概率</span></small><b id="rTop"></b></div>
-        <div class="stat"><small><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></small><b id="rEnt"></b></div>
-      </div>
+      <dl class="readout">
+        <div><dt><span lang="en">words still in the bowl</span><span lang="th">คำที่ยังอยู่ในโหล</span><span lang="zh">缸里还剩的词</span></dt><dd id="rKept"></dd></div>
+        <div><dt><span lang="en">chance of the top word</span><span lang="th">โอกาสของคำอันดับหนึ่ง</span><span lang="zh">第一名的概率</span></dt><dd id="rTop"></dd></div>
+        <div><dt><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></dt><dd id="rEnt"></dd></div>
+      </dl>
       <p class="note" id="sampleNote"></p>
-      <div class="fan-head">
-        <b><span lang="en">The same choice in 3D</span><span lang="th">การเลือกเดียวกันในแบบ 3D</span><span lang="zh">同一个选择的 3D 视图</span></b>
-        <span><span lang="en">More threads means a higher chance. Drag sideways to change the temperature.</span><span lang="th">เส้นยิ่งเยอะ โอกาสยิ่งสูง ลากซ้ายขวาเพื่อเปลี่ยน temperature</span><span lang="zh">线越多，概率越高。左右拖动可以改变 temperature。</span></span>
-      </div>
-      <div class="scene fan" id="fan3d" data-fallback="WebGL is off in this browser, so the 3D view is hidden. The bars above show the same numbers.|เบราว์เซอร์นี้ปิด WebGL ไว้ จึงไม่แสดงภาพ 3 มิติ แท่งด้านบนแสดงตัวเลขเดียวกัน|这个浏览器关闭了 WebGL，所以不显示 3D 视图。上面的条形图显示同样的数字。"></div>
     </div>
   </div>
   <div id="missions"></div>
   <div class="bench-foot">
-    <div class="formula" id="formula"></div>
     <p class="note" id="sourceNote"></p>
   </div>
 </section>
 
-<h2 id="what-each-knob-does"><span lang="en">What each knob does</span><span lang="th">แต่ละปุ่มทำอะไร</span><span lang="zh">每个旋钮在做什么</span></h2>
-
-<h3 id="temperature">temperature</h3>
-<p>
-  <span lang="en"><b class="lead">Low means play it safe, high means take chances.</b> Before softmax turns the scores into chances, every logit is divided by <code>T</code>. Below 1, the scores spread further apart, so the favourite gets an even bigger share. Above 1, they move closer together, so tokens further down the list get a real chance. Near 0 the model picks its top token almost every time. Many APIs accept <code>T = 0</code> and read it as "just take the top token", since you can't divide by zero.</span>
-  <span lang="th"><b class="lead">ต่ำ = เล่นเซฟ เลือกตัวเต็ง สูง = กล้าเสี่ยง ตัวรองมีลุ้น</b> ก่อนที่ softmax จะเปลี่ยนคะแนนเป็นเปอร์เซ็นต์ คะแนน logit ทุกตัวจะถูกหารด้วย <code>T</code> ก่อน ถ้า T ต่ำกว่า 1 คะแนนจะห่างกันมากขึ้น ตัวเต็งเลยได้เปอร์เซ็นต์มากขึ้นอีก ถ้า T สูงกว่า 1 คะแนนจะเข้ามาใกล้กัน ตัวท้าย ๆ เริ่มมีโอกาสจริง ยิ่ง T ใกล้ 0 โมเดลยิ่งเลือกตัวอันดับหนึ่งเกือบทุกครั้ง หลาย API ให้ใส่ <code>T = 0</code> ได้ และถือว่าแปลว่า "เลือกตัวอันดับหนึ่งเลย" เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh"><b class="lead">低 = 求稳，选第一名；高 = 敢冒险，后面的也有机会。</b> 在 softmax 把分数变成概率之前，每个 logit 都先除以 <code>T</code>。T 小于 1，分数之间拉得更开，第一名分到更多；T 大于 1，分数靠得更近，排在后面的 token 才有真正的机会。T 越接近 0，模型几乎每次都选第一名。很多 API 允许 <code>T = 0</code>，并把它理解为“直接选第一名”，因为不能除以零。</span>
-</p>
+<h2 id="what-each-knob-does"><span lang="en">The other two knobs throw slips out</span><span lang="th">อีกสองปุ่มคือการคัดฉลากออก</span><span lang="zh">另外两个旋钮负责把签拿走</span></h2>
 
 <h3 id="top-k">top-k</h3>
 <p>

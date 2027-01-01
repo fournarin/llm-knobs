@@ -28,6 +28,15 @@
   }
 
   // ------------------------------------------------------- 01 sampling
+  // Chances as a whole number of slips that always add up to `total`.
+  // Round down, then hand the leftovers to whoever lost the most in rounding.
+  function slipCounts(probs, total) {
+    const exact = probs.map((p) => p * total), n = exact.map(Math.floor);
+    const left = Math.round(total - n.reduce((a, b) => a + b, 0));
+    exact.map((x, i) => [x - n[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, left).forEach(([, i]) => { n[i]++; });
+    return n;
+  }
+
   // softmax(logits / T). Subtract the max first so exp() never overflows.
   function softmax(logits, temperature) {
     const T = temperature === undefined ? 1 : temperature;
@@ -703,7 +712,7 @@
     return { weights, chat, cache: chat * o.users, need, room, fits: need <= room, max: Math.max(0, Math.floor((room - weights) / chat)), speed: card.gbps / (read + chat * o.users) };
   }
 
-  const LK = {
+  const LK = { slipCounts,
     rng, sampleIndex,
     softmax, renormalize, order, topKMask, topPMask, samplingPipeline, entropyBits,
     BYTES, kvBytesPerToken, kvBytes, weightBytes, kvWorkWithoutCache, kvWorkWithCache, maxCachedTokens,

@@ -1,25 +1,20 @@
-// Lesson 01: the sampler bench.
+// Lesson 01: the bowl of slips, the sum by hand, and the bench with the three knobs.
 (function () {
   "use strict";
   const S = window.SCENARIOS;
   const el = {
     scenario: $("#scenario"), temp: $("#temp"), topk: $("#topk"), topp: $("#topp"),
     tempOut: $("#tempOut"), topkOut: $("#topkOut"), toppOut: $("#toppOut"),
-    chart: $("#chart"), note: $("#scenarioNote"), formula: $("#formula"),
+    chart: $("#chart"), list: $("#list"), note: $("#scenarioNote"),
     kept: $("#rKept"), top: $("#rTop"), ent: $("#rEnt"),
     sampleBtn: $("#sampleBtn"), resetBtn: $("#resetBtn"), sampleNote: $("#sampleNote"),
   };
 
   let counts = null;   // last "sample 200 times" result, cleared when a knob moves
   let seed = 7;
-  let rows = [];       // DOM rows for the current prompt, reused so widths can animate
+  let rows = [];       // one line per word beside the slips
   let last = null;     // what the bench shows right now, for the missions below
   let missions = null;
-  // the 3D fan under the bars; dragging it moves the temperature slider
-  const fan = window.TokenFan3D && $("#fan3d") ? TokenFan3D.create($("#fan3d"), {
-    camPos: [-3.3, 1.3, 9.6], target: [0.65, 0, 0], fitWidth: 7.5,
-    onTemp: (tt) => { el.temp.value = (Math.round(tt * 20) / 20).toFixed(2); syncSliders(); knobMoved(); },
-  }) : null;
 
   S.forEach((s, i) => {
     const o = document.createElement("option");
@@ -38,32 +33,17 @@
     return (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
   }
 
-  // one row per candidate token, in logit order so nothing jumps while you drag
-  function buildRows(s) {
-    el.chart.replaceChildren();
-    const order = s.tokens.map((tok, i) => i).sort((a, b) => s.logits[b] - s.logits[a]);
-    $("#lgSpace").hidden = !s.tokens.some((tk) => tk.startsWith(" "));
-    rows = order.map((i) => {
-      const row = document.createElement("div");
-      row.className = "bar-row";
-      const tok = document.createElement("div");
-      tok.className = "tok";
-      const t0 = s.tokens[i];
-      if (t0.startsWith(" ")) {           // show a leading space as a faint dot
-        const sp = document.createElement("span"); sp.className = "sp"; sp.textContent = "\u00B7";
-        tok.append(sp, document.createTextNode(t0.slice(1)));
-      } else tok.textContent = t0 === "\n" ? "\u21B5" : t0;
-      tok.title = JSON.stringify(t0);
-      const track = document.createElement("div"); track.className = "bar-track";
-      const fill = document.createElement("div"); fill.className = "bar-fill";
-      const before = document.createElement("div"); before.className = "bar-before";
-      const sampled = document.createElement("div"); sampled.className = "bar-sampled";
-      track.append(fill, before, sampled);
-      const p = document.createElement("div"); p.className = "pct";
-      const c = document.createElement("div"); c.className = "cnt";
-      row.append(tok, track, p, c);
-      el.chart.appendChild(row);
-      return { i, row, fill, before, sampled, p, c };
+  // one line per word, likeliest first: its colour, the word, how often it came up, its chance
+  function buildRows(s) { rows = listRows(el.list, s); }
+  function listRows(ul, s) {
+    ul.replaceChildren();
+    return LK.order(s.logits).map((i) => {
+      const li = document.createElement("li");
+      const dot = document.createElement("i"), tok = document.createElement("span"), c = document.createElement("small"), p = document.createElement("b");
+      dot.style.background = Slips.COLOURS[i % Slips.COLOURS.length];
+      tok.textContent = Slips.word(s.tokens[i]);
+      li.append(dot, tok, c, p); ul.appendChild(li);
+      return { i, li, c, p };
     });
   }
 
@@ -77,17 +57,12 @@
     el.note.textContent = t(st.s.note);
     $("#sourceNote").innerHTML = sourceText(st.s);
 
-    const maxCount = counts ? Math.max(...counts) : 0;
+    Slips.grid(el.chart, st.s.tokens, after);
     rows.forEach((r) => {
       const alive = keep[r.i];
-      r.row.classList.toggle("cut", !alive);
-      r.fill.style.width = (after[r.i] * 100).toFixed(3) + "%";
-      const changed = Math.abs(after[r.i] - before[r.i]) > 1e-9;
-      r.before.classList.toggle("on", changed && before[r.i] > 0.002);
-      r.before.style.left = "calc(" + (before[r.i] * 100).toFixed(3) + "% - 1px)";
-      r.sampled.style.width = counts ? ((counts[r.i] / maxCount) * 100).toFixed(1) + "%" : "0";
-      r.p.textContent = alive ? pct(after[r.i]) : t({ en: "cut", th: "ตัด", zh: "剔除" });
-      r.c.textContent = counts ? counts[r.i] + "\u00D7" : "";
+      r.li.classList.toggle("cut", !alive);
+      r.p.textContent = alive ? pct(after[r.i]) : t({ en: "out", th: "คัดออก", zh: "拿走" });
+      r.c.textContent = counts && alive ? counts[r.i] + "\u00D7" : "";
     });
 
     const keptN = keep.filter(Boolean).length;
@@ -101,20 +76,8 @@
     }));
     el.ent.textContent = LK.entropyBits(after).toFixed(2) + " bits";
 
-    // the formula with this prompt's top logit plugged in
-    const first = rows[0].i, z = st.s.logits[first];
-    const label = st.s.tokens[first].trim();
-    el.formula.innerHTML =
-      "p(" + escapeHtml(label) + ") = exp(" + z + " / <span class=hl>" + st.temperature.toFixed(2) +
-      "</span>) / \u03A3 exp(z\u1D62 / <span class=hl>" + st.temperature.toFixed(2) + "</span>) = " + pct(before[first]) +
-      " &nbsp;\u2192&nbsp; " + t({ en: "after top-k / top-p: ", th: "หลัง top-k / top-p: ", zh: "经过 top-k / top-p 后：" }) + pct(after[first]);
-
     if (!counts) el.sampleNote.textContent = "";
-    // only explain the marks that are on screen right now
-    $("#lgTick").hidden = !(st.topK > 0 || st.topP < 1);
-    $("#lgDrawn").hidden = !counts;
     last = { st, keep, after, keptN, topIdx };
-    if (fan) fan.set({ tokens: st.s.tokens, probs: after, temp: st.temperature });
     if (missions) missions.check();
   }
 
@@ -128,14 +91,10 @@
     });
     const share = (s.shown * 100).toFixed(s.shown > 0.99 ? 1 : 0) + "%";
     return t({
-      en: "Real logits from " + s.source + ". Only its top 12 tokens are shown. At temperature 1 they hold " + share + " of the model's full probability, and the bars rescale them to add up to 100%.",
-      th: "logit จริงจาก " + s.source + " แสดงเฉพาะ 12 token แรก ที่ temperature 1 ทั้ง 12 ตัวรวมกันได้ " + share + " ของความน่าจะเป็นทั้งหมด กราฟปรับให้รวมกันเป็น 100%",
-      zh: "来自 " + s.source + " 的真实 logit，只显示前 12 个 token。temperature 为 1 时，它们占模型全部概率的 " + share + "，图中按总和 100% 重新归一化。",
+      en: "Real logits from " + s.source + ". Only its top 12 tokens are shown. At temperature 1 they hold " + share + " of the model's full probability, and the slips rescale them to add up to 100%.",
+      th: "logit จริงจาก " + s.source + " แสดงเฉพาะ 12 token แรก ที่ temperature 1 ทั้ง 12 ตัวรวมกันได้ " + share + " ของความน่าจะเป็นทั้งหมด จำนวนฉลากปรับให้รวมกันเป็น 100%",
+      zh: "来自 " + s.source + " 的真实 logit，只显示前 12 个 token。temperature 为 1 时，它们占模型全部概率的 " + share + "，纸签按总和 100% 重新归一化。",
     });
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   }
 
   function sample() {
@@ -143,15 +102,13 @@
     const { after } = LK.samplingPipeline(st.s.logits, st);
     const rand = LK.rng(seed++);
     counts = after.map(() => 0);
-    let lastDraw = 0;
-    for (let n = 0; n < 200; n++) { lastDraw = LK.sampleIndex(after, rand()); counts[lastDraw]++; }
-    if (fan) fan.pulse(lastDraw);
+    for (let n = 0; n < 200; n++) counts[LK.sampleIndex(after, rand())]++;
     const distinct = counts.filter((c) => c > 0).length;
     render();
     el.sampleNote.textContent = t({
-      en: distinct + " different tokens came out of 200 draws.",
-      th: "สุ่ม 200 ครั้ง ได้ token ไม่ซ้ำกัน " + distinct + " แบบ",
-      zh: "200 次采样中出现了 " + distinct + " 种不同的 token。",
+      en: distinct + " different words came out of 200 draws.",
+      th: "จับ 200 ครั้ง ได้คำไม่ซ้ำกัน " + distinct + " แบบ",
+      zh: "抽 200 次，出现了 " + distinct + " 个不同的词。",
     });
   }
 
@@ -160,11 +117,7 @@
   [el.temp, el.topk, el.topp].forEach((i) => i.addEventListener("input", knobMoved));
   // Start on a prompt in the reader's own language, until they pick one themselves.
   let pickedByHand = false;
-  function scenarioForLang() {
-    const lang = document.documentElement.getAttribute("data-lang");
-    const i = S.findIndex((s) => s.lang === lang);
-    return i >= 0 ? i : 0;
-  }
+  const scenarioForLang = Slips.scenario;
   el.scenario.value = scenarioForLang();
   el.scenario.addEventListener("change", () => { pickedByHand = true; counts = null; buildRows(state().s); render(); });
   el.sampleBtn.addEventListener("click", sample);
@@ -191,19 +144,13 @@
       check: () => last.st.topK === 0 && last.st.topP < 1 && last.keptN === 1,
     },
     {
-      text: { en: "Sample 200 times and get something other than the top token at least 60 times.", th: "สุ่ม 200 ครั้ง ให้ได้ตัวที่ไม่ใช่อันดับหนึ่งอย่างน้อย 60 ครั้ง", zh: "采样 200 次，让非第一名的 token 至少出现 60 次。" },
-      hint: { en: "Pick a prompt with no single right answer, or raise the temperature, then press Sample.", th: "เลือกพรอมต์ที่ไม่มีคำตอบเดียว หรือเพิ่ม temperature แล้วกดสุ่ม", zh: "选一个没有唯一答案的提示，或调高 temperature，然后点采样。" },
+      text: { en: "Draw 200 times and get something other than the top token at least 60 times.", th: "จับ 200 ครั้ง ให้ได้ตัวที่ไม่ใช่อันดับหนึ่งอย่างน้อย 60 ครั้ง", zh: "抽 200 次，让非第一名的 token 至少出现 60 次。" },
+      hint: { en: "Pick a prompt with no single right answer, or raise the temperature, then press Draw 200 times.", th: "เลือกพรอมต์ที่ไม่มีคำตอบเดียว หรือเพิ่ม temperature แล้วกดจับ 200 ครั้ง", zh: "选一个没有唯一答案的提示，或调高 temperature，然后点“抽 200 次”。" },
       after: { en: "Same prompt, same settings, different words. This is why chatbots don't repeat themselves word for word.", th: "พรอมต์เดิม ค่าเดิม แต่ได้คำต่างกัน นี่คือเหตุผลที่แชตบอตไม่ตอบซ้ำคำต่อคำ", zh: "同样的提示、同样的设置，却得到不同的词。这就是聊天机器人不会一字不差重复自己的原因。" },
       check: () => counts && counts.reduce((a, c, i) => a + (i === last.topIdx ? 0 : c), 0) >= 60,
     },
   ]);
   missions.check();
-  Coach.attach($("#temp").closest(".control"), {
-    en: "Try this first: drag temperature down to 0.2 and watch the top token take over.",
-    th: "ลองอันนี้ก่อน: ลาก temperature ลงไปที่ 0.2 แล้วดูตัวอันดับหนึ่งกินเปอร์เซ็นต์เกือบหมด",
-    zh: "先试这个：把 temperature 拖到 0.2，看第一名几乎拿走全部概率。",
-  }, $("#bench"));
-
   // the guess uses the prompt that opens in the reader's own language
   Predict.create($("#guess"), "sampling", {
     q: {
@@ -232,4 +179,93 @@
   });
   buildRows(state().s);
   render();
+
+  // ------------------------------------------- the bowl at the top of the lesson
+  const draw = { slips: $("#drawSlips"), list: $("#drawList"), said: $("#drawn") };
+  let owners = [], drawn = [];
+  const mine = () => S[scenarioForLang()];
+  function sayDrawn() {
+    draw.said.textContent = drawn.length
+      ? "\u201C" + mine().prompt + " \u2026\u201D " + drawn.map((i) => Slips.word(mine().tokens[i])).join(" / ")
+      : t({ en: "Nothing drawn yet.", th: "ยังไม่ได้จับ", zh: "还没抽。" });
+  }
+  function pull(times) {
+    let at = 0;
+    drawn = Array.from({ length: times }, () => { at = Math.floor(Math.random() * 100); return owners[at]; });
+    Array.from(draw.slips.children).forEach((el, i) => el.classList.toggle("picked", i === at));
+    sayDrawn();
+  }
+  $("#drawOne").addEventListener("click", () => pull(1));
+  $("#drawTen").addEventListener("click", () => pull(10));
+
+  // --------------------------------------------------- the sum, by hand
+  const HALF = 0.5;
+  const share = (x) => (x * 100).toFixed(1) + "%";
+  const cell = (tr, text, tag) => { const td = tr.insertCell(); const el = tag ? td.appendChild(document.createElement(tag)) : td; el.textContent = text; return el; };
+  let answers = [];
+  function topThree() {
+    const s = mine();
+    return LK.order(s.logits).slice(0, 3).map((i) => ({ word: Slips.word(s.tokens[i]), score: s.logits[i] }));
+  }
+  function buildSums() {
+    const top = topThree(), now = LK.softmax(top.map((x) => x.score), 1);
+    const sum = $("#sumRows"), divide = $("#divideRows");
+    sum.replaceChildren(); divide.replaceChildren();
+    answers = top.map((x, i) => {
+      const a = sum.insertRow();
+      cell(a, x.word); cell(a, x.score.toFixed(1)); cell(a, Math.exp(x.score).toFixed(0)); cell(a, share(now[i]), "b");
+      const b = divide.insertRow();
+      cell(b, x.word); cell(b, x.score.toFixed(1));
+      const input = cell(b, "", "input");
+      input.type = "text"; input.inputMode = "decimal"; input.autocomplete = "off";
+      input.setAttribute("aria-label", x.word + ": " + x.score.toFixed(1) + " \u00F7 " + HALF);
+      return { x, input, out: cell(b, "?", "b") };
+    });
+    const gap = (top[0].score - top[1].score).toFixed(1), times = (now[0] / now[1]).toFixed(1);
+    $("#sumNote").textContent = t({
+      en: "\u201C" + top[0].word + "\u201D is only " + gap + " points ahead of \u201C" + top[1].word + "\u201D, yet its share is " + times + " times as big. The exponent stretches small gaps.",
+      th: "\u201C" + top[0].word + "\u201D นำ \u201C" + top[1].word + "\u201D อยู่แค่ " + gap + " คะแนน แต่ได้ส่วนแบ่งมากกว่า " + times + " เท่า เพราะการยกกำลังขยายช่องว่างให้กว้างขึ้น",
+      zh: "\u201C" + top[0].word + "\u201D只比\u201C" + top[1].word + "\u201D高 " + gap + " 分，占比却是它的 " + times + " 倍。指数会把小差距放大。",
+    });
+    $("#divideSay").textContent = "";
+  }
+  function number(text) {
+    const v = text.trim().replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0x0e50).replace(",", ".");
+    return v === "" ? NaN : Number(v);
+  }
+  $("#divide").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const near = (a, b) => Math.abs(a - b) < 0.051;
+    const wrong = answers.find(({ x, input }) => !near(number(input.value), x.score / HALF));
+    const scores = answers.map(({ x }) => x.score), before = LK.softmax(scores, 1), after = LK.softmax(scores, HALF);
+    answers.forEach(({ out }, i) => { out.textContent = wrong ? "?" : share(after[i]); });
+    const say = $("#divideSay");
+    if (!wrong) {
+      const [a, b] = scores, g1 = (a - b).toFixed(1), g2 = ((a - b) / HALF).toFixed(1), w = answers[0].x.word;
+      say.textContent = t({
+        en: "All three right. The gap at the top grew from " + g1 + " to " + g2 + ", so \u201C" + w + "\u201D went from " + share(before[0]) + " to " + share(after[0]) + ".",
+        th: "ถูกทั้งสามช่อง ช่องว่างระหว่างสองตัวแรกเพิ่มจาก " + g1 + " เป็น " + g2 + " \u201C" + w + "\u201D เลยขยับจาก " + share(before[0]) + " เป็น " + share(after[0]),
+        zh: "三个都对。前两名的差距从 " + g1 + " 变成 " + g2 + "，\u201C" + w + "\u201D从 " + share(before[0]) + " 升到 " + share(after[0]) + "。",
+      });
+      return;
+    }
+    const v = number(wrong.input.value), w = wrong.x.word, z = wrong.x.score;
+    say.textContent = isNaN(v)
+      ? t({ en: "Put a number next to \u201C" + w + "\u201D first.", th: "ใส่ตัวเลขในช่อง \u201C" + w + "\u201D ก่อน", zh: "先在\u201C" + w + "\u201D那一行填个数。" })
+      : near(v, z * HALF)
+        ? t({ en: "That is " + z + " times 0.5. Dividing by a half makes a number bigger: how many halves fit in " + z + "?", th: "นั่นคือ " + z + " คูณ 0.5 การหารด้วยครึ่งทำให้เลขใหญ่ขึ้น ลองนึกว่าใน " + z + " มีครึ่งอยู่กี่อัน", zh: "那是 " + z + " 乘 0.5。除以一半会让数变大：" + z + " 里有几个 0.5？" })
+        : t({ en: "Look at \u201C" + w + "\u201D again: " + z + " \u00F7 0.5.", th: "ช่อง \u201C" + w + "\u201D ยังไม่ตรง ลองคิด " + z + " \u00F7 0.5 อีกที", zh: "再看看\u201C" + w + "\u201D：" + z + " \u00F7 0.5。" });
+    wrong.input.focus();
+  });
+
+  function startOver() {
+    const s = mine(), probs = LK.softmax(s.logits, 1), n = LK.slipCounts(probs, 100);
+    document.querySelectorAll("[data-prompt]").forEach((b) => { b.textContent = "\u201C" + s.prompt + " \u2026\u201D"; });
+    owners = Slips.grid(draw.slips, s.tokens, probs);
+    listRows(draw.list, s).forEach((r) => { r.p.textContent = n[r.i]; });
+    draw.slips.setAttribute("aria-label", t({ en: "100 slips. ", th: "ฉลาก 100 ใบ ", zh: "100 张签。" }) + LK.order(probs).map((i) => Slips.word(s.tokens[i]) + " " + n[i]).join(", "));
+    drawn = []; sayDrawn(); buildSums();
+  }
+  document.addEventListener("langchange", startOver);
+  startOver();
 })();

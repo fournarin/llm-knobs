@@ -5,7 +5,7 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 **English** · [ไทย](README.th.md) · [中文](README.zh-CN.md)
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="The home page: threads of light pour through a ring that shows the temperature and fan out to the candidate next tokens. As the temperature drifts the fan widens and narrows, and a pulse picks one token and writes it after the prompt The capital of Thailand is.">
+  <img src="docs/home-en.png" width="720" alt="The home page: a glass bowl of paper slips, each with a word on it, and one slip lifted out. Below it, the lessons in four groups.">
 </p>
 
 **[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
@@ -46,7 +46,7 @@ After the bench come questions that tell you what went wrong when you miss, and 
 Lessons 01 to 06 each have a short clip in [docs/clips](docs/clips) that you can post anywhere, and every bench has a Copy link button that keeps your settings.
 
 <p align="center">
-  <img src="docs/sampling.gif" width="720" alt="Dragging the temperature and top-p sliders in lesson 01: the probability bars for each candidate token grow, shrink and get cut, then 200 samples are drawn.">
+  <img src="docs/lesson-01-en.png" width="720" alt="Lesson 01: 100 word slips at temperature 1, next to the three knobs and the chance of each word.">
 </p>
 
 ## Run it
