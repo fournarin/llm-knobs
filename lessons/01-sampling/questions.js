@@ -182,9 +182,9 @@
     },
     {
       q: {
-        en: "Four tokens are equally likely, 25% each. What does the bench show for randomness (entropy)?",
-        th: "token สี่ตัวมีโอกาสเท่ากันตัวละ 25% ช่องความสุ่ม (entropy) จะขึ้นเท่าไหร่",
-        zh: "四个 token 概率相同，各 25%。实验台上的随机程度（熵）是多少？",
+        en: "Four tokens are equally likely, 25% each. What is the entropy?",
+        th: "token สี่ตัวมีโอกาสเท่ากันตัวละ 25% ค่า entropy เป็นเท่าไหร่",
+        zh: "四个 token 概率相同，各 25%。熵是多少？",
       },
       unit: { en: "bits", th: "bit", zh: "bit" },
       answer: 2, tol: 0.01, calc: () => -4 * 0.25 * Math.log2(0.25),

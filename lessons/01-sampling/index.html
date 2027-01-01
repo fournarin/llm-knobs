@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" class="paper">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why does the same prompt give different answers? · llm-knobs</title>
-<meta name="description" content="Draw word slips from a bowl, guess what temperature does, then work it out by hand. An interactive lesson on temperature, top-k and top-p.">
+<title>1.4 Sampling the next word · LLM Knobs</title>
+<meta name="description" content="Why the same prompt gets different answers, and what temperature, top-k and top-p do. Worked numbers, figures you can move, code you can run, and problems to solve.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Why does the same prompt give different answers? · llm-knobs">
-<meta property="og:description" content="Draw word slips from a bowl, guess what temperature does, then work it out by hand. An interactive lesson on temperature, top-k and top-p.">
+<meta property="og:title" content="1.4 Sampling the next word · LLM Knobs">
+<meta property="og:description" content="Why the same prompt gets different answers, and what temperature, top-k and top-p do. Worked numbers, figures you can move, code you can run, and problems to solve.">
 <meta property="og:url" content="https://fournarin.github.io/llm-knobs/lessons/01-sampling/">
 <meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social/01.png">
 <meta property="og:image:width" content="1200">
@@ -18,170 +18,137 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
-<link rel="stylesheet" href="../../assets/style.css">
-<link rel="stylesheet" href="../../assets/paper.css">
+<link rel="stylesheet" href="../../assets/book.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
 <script src="../../assets/math.js" defer></script>
 <script src="scenarios.js" defer></script>
-<script src="../../assets/slips.js" defer></script>
+<script src="../../assets/contents.js" defer></script>
+<script src="../../assets/figures.js" defer></script>
+<script src="../../assets/code.js" defer></script>
 <script src="lesson.js" defer></script>
 <script src="questions.js" defer></script>
 <script src="../../assets/quiz.js" defer></script>
 </head>
 <body>
-<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The figures and code boxes need JavaScript, and so does the language switch.<br>รูปที่กดเล่นได้ ช่องโค้ด และปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>图、代码框和语言切换都需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../../lessons/01-sampling/index.html" aria-current="page"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
-<main class="wrap lesson" id="main" tabindex="-1">
-
-<header class="page-head">
-<p class="where"><span lang="en">Lesson 1 of 18</span><span lang="th">บทที่ 1 จาก 18</span><span lang="zh">第 1 课，共 18 课</span></p>
-<h1><span lang="en">Why does the same prompt give different answers?</span><span lang="th">ทำไมถามคำเดิม แล้วได้คำตอบไม่เหมือนเดิม</span><span lang="zh">为什么同样的问题，答案每次不一样？</span></h1>
-<p class="lede"><span lang="en">A lesson on temperature, top-k and top-p: the three settings that decide which word comes next.</span><span lang="th">บทนี้ว่าด้วย temperature, top-k และ top-p สามค่าที่ตัดสินว่าคำถัดไปจะเป็นคำไหน</span><span lang="zh">这一课讲 temperature、top-k 和 top-p：决定下一个词的三个设置。</span></p>
+<header class="top">
+  <a class="brand" href="../../index.html">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../../index.html" aria-current="true"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
 </header>
+<div class="page">
+<aside><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
+<h1>1.4 <span lang="en">Sampling the next word</span><span lang="th">การสุ่มคำถัดไป</span><span lang="zh">抽取下一个词</span></h1>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../06-rope/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../02-kv-cache/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
+<p class="meta"><span lang="en">About 15 minutes with the exercises. Read <a href="../11-tokens/index.html">1.1 Tokens</a> first.</span><span lang="th">อ่านและทำแบบฝึกหัดประมาณ 15 นาที ควรอ่าน <a href="../11-tokens/index.html">1.1 Token</a> มาก่อน</span><span lang="zh">连同练习约 15 分钟。建议先读 <a href="../11-tokens/index.html">1.1 Token</a>。</span></p>
+<p><span lang="en">Send a chatbot the same question twice and the two answers usually differ. The model is the same and so is every letter of the question. What changes is a draw. Each time a word is needed, the model gives every possible word a chance, and the program draws one of them.</span><span lang="th">พิมพ์คำถามเดียวกันให้แชตบอตสองครั้ง คำตอบมักไม่เหมือนกัน โมเดลยังเป็นตัวเดิม คำถามก็เหมือนเดิมทุกตัวอักษร ส่วนที่ต่างคือการสุ่ม ทุกครั้งที่จะเขียนหนึ่งคำ โมเดลให้โอกาสกับคำที่เป็นไปได้ทั้งหมด แล้วโปรแกรมสุ่มหยิบมาหนึ่งคำ</span><span lang="zh">把同一个问题发给聊天机器人两次，两次的回答往往不同。模型没有变，问题也一字不差，变的是抽签。每写一个词，模型都会给所有可能的词各分一个概率，再由程序从中抽出一个。</span></p>
+<p><span lang="en">Suppose the model has just read “For breakfast today I had” and needs a word to follow. The chances can be drawn as a wheel. Click it to spin.</span><span lang="th">สมมติว่าโมเดลเพิ่งอ่าน “อาหารเช้าวันนี้กิน” และกำลังหาคำมาต่อ โอกาสของแต่ละคำวาดเป็นวงล้อได้ดังนี้ กดที่วงล้อเพื่อหมุน</span><span lang="zh">假设模型刚读完“今天早餐我吃了”，正在找下一个词。各个词的概率可以画成一个转盘。点一下转盘，让它转起来。</span></p>
+<figure><svg id="wheel" role="button" tabindex="0" aria-label="Spin the wheel" data-say="Spin the wheel|หมุนวงล้อ|转动转盘"></svg><p class="got" id="got" aria-live="polite"></p><figcaption><b><span lang="en">Figure 1.</span><span lang="th">รูปที่ 1</span><span lang="zh">图 1</span></b> <span lang="en">Twelve words that could come next. A wider slot means a better chance. The yellow slot, “eggs”, is the widest, yet it covers less than half the wheel.</span><span lang="th">คำที่อาจมาต่อท้าย 12 คำ ช่องยิ่งกว้าง โอกาสยิ่งมาก ช่องสีเหลืองคือ “ข้าว” กว้างที่สุด แต่ยังไม่ถึงครึ่งวง</span><span lang="zh">可能接在后面的 12 个词。格子越宽，概率越大。黄色的“包子”最宽，但还不到半圈。</span></figcaption></figure>
+<p><span lang="en">Spin it five or six times. Eggs come up more than any other word, but not every time. The word that came up is added to the sentence, the model reads the whole thing again, and a new wheel is made for the word after that. A paragraph takes dozens or hundreds of spins. If the first few words differ, the rest of the answer goes a different way too.</span><span lang="th">หมุนสักห้าหกครั้ง จะได้ข้าวบ่อยกว่าคำอื่น แต่ไม่ได้ทุกครั้ง เมื่อได้คำแล้ว โมเดลเอาคำนั้นไปต่อท้ายประโยค อ่านใหม่ทั้งหมด แล้วสร้างวงล้อวงใหม่ คำตอบหนึ่งย่อหน้ามาจากการหมุนแบบนี้หลายสิบหรือหลายร้อยครั้ง ถ้าคำแรก ๆ ต่างกัน ประโยคที่เหลือก็ต่างไปด้วย</span><span lang="zh">转五六次看看。“包子”出现得比别的词多，但不是每次都是它。抽到的词会接到句子后面，模型把整句重新读一遍，再为下一个词做一个新转盘。写一段话要转几十次甚至几百次。开头几个词不同，后面的内容也就跟着不同。</span></p>
 
-<div class="brief">
-  <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
-  <ul>
-    <li><span lang="en">Predict what temperature, top-k and top-p each do to the next word</span><span lang="th">คาดได้ว่า temperature, top-k และ top-p แต่ละตัวทำอะไรกับคำถัดไป</span><span lang="zh">预测 temperature、top-k 和 top-p 各自对下一个词的影响</span></li>
-    <li><span lang="en">Choose settings for steady answers, and for varied ones</span><span lang="th">เลือกค่าที่ทำให้คำตอบนิ่ง หรือให้คำตอบหลากหลาย</span><span lang="zh">为稳定的回答或多样的回答选好参数</span></li>
-    <li><span lang="en">Work out how many tokens a given top-p keeps</span><span lang="th">คำนวณได้ว่า top-p ค่าหนึ่งเหลือ token กี่ตัว</span><span lang="zh">算出某个 top-p 会留下几个 token</span></li>
-  </ul>
-  <p><span lang="en">You need nothing for this one, only percentages.</span><span lang="th">บทนี้ไม่ต้องรู้อะไรมาก่อน ขอแค่เข้าใจเปอร์เซ็นต์</span><span lang="zh">这一课不需要任何基础，会看百分比就行。</span></p>
-</div>
+<h2 id="where-chances-come-from"><span lang="en">Where the widths come from</span><span lang="th">ความกว้างของช่องมาจากไหน</span><span lang="zh">格子的宽度从哪里来</span></h2>
+<p><span lang="en">The model doesn't give out chances directly. It gives each word a score, called a <b>logit</b>. Scores don't add up to 100%, and some are negative, so they have to be converted first. To keep the sums short, we'll use only the first three words.</span><span lang="th">โมเดลไม่ได้ให้โอกาสออกมาตรง ๆ มันให้คะแนนเป็นตัวเลข คะแนนนี้เรียกว่า <b>logit</b> คะแนนเอามาบวกกันเป็น 100% ไม่ได้ และบางคำอาจติดลบ จึงต้องแปลงก่อน เพื่อให้คิดเลขตามได้ เราจะใช้แค่สามคำแรก</span><span lang="zh">模型并不直接给出概率，而是给每个词打一个分，叫 <b>logit</b>。分数加起来不是 100%，有的还是负数，所以要先换算。为了方便跟着算，这里只用前三个词。</span></p>
+<div class="tb"><table><caption><b><span lang="en">Table 1.</span><span lang="th">ตารางที่ 1</span><span lang="zh">表 1</span></b> <span lang="en">From scores to chances, for three words only.</span><span lang="th">เปลี่ยนคะแนนเป็นโอกาส คิดเฉพาะสามคำ</span><span lang="zh">从分数到概率，只算三个词。</span></caption>
+<thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Score</span><span lang="th">คะแนน</span><span lang="zh">分数</span> <i>z</i></th><th><i>e<sup>z</sup></i></th><th><span lang="en">Chance</span><span lang="th">โอกาส</span><span lang="zh">概率</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">eggs</span><span lang="th">ข้าว</span><span lang="zh">包子</span></td><td>7.0</td><td>1,096.6</td><td>60.5%</td></tr>
+<tr><td><span lang="en">toast</span><span lang="th">โจ๊ก</span><span lang="zh">油条</span></td><td>6.1</td><td>445.9</td><td>24.6%</td></tr>
+<tr><td><span lang="en">cereal</span><span lang="th">ขนมปัง</span><span lang="zh">面包</span></td><td>5.6</td><td>270.4</td><td>14.9%</td></tr>
+<tr><td><span lang="en">Total</span><span lang="th">รวม</span><span lang="zh">合计</span></td><td></td><td>1,812.9</td><td>100%</td></tr></tbody></table></div>
+<p><span lang="en">The third column is <i>e</i> (about 2.718) raised to the score, which is always positive. Then divide by the total. For eggs, 1,096.6 ÷ 1,812.9 = 0.605, or 60.5%.</span><span lang="th">ช่องที่สามได้จากการเอา <i>e</i> (ประมาณ 2.718) มายกกำลังด้วยคะแนน ผลลัพธ์เป็นบวกเสมอ จากนั้นหารด้วยผลรวม เช่น ข้าวได้ 1,096.6 ÷ 1,812.9 = 0.605 หรือ 60.5%</span><span lang="zh">第三列是 <i>e</i>（约 2.718）的“分数”次方，结果总是正数。然后除以合计。以“包子”为例，1,096.6 ÷ 1,812.9 = 0.605，也就是 60.5%。</span></p>
+<p><span lang="en">Eggs score only 0.9 more than toast, but their chance is almost 2.5 times as big, because the exponent turns a small difference into a ratio. This conversion is called <b>softmax</b>.</span><span lang="th">คะแนนของข้าวมากกว่าโจ๊กแค่ 0.9 แต่โอกาสมากกว่ากันเกือบ 2.5 เท่า เพราะการยกกำลังทำให้ผลต่างเล็ก ๆ กลายเป็นอัตราส่วน วิธีแปลงแบบนี้ชื่อ <b>softmax</b></span><span lang="zh">“包子”只比“油条”高 0.9 分，概率却差不多是它的 2.5 倍，因为指数把很小的差变成了倍数。这种换算叫 <b>softmax</b>。</span></p>
+<div class="example"><h3><span lang="en">Example: softmax</span><span lang="th">ตัวอย่าง: softmax</span><span lang="zh">示例：softmax</span></h3>
+<pre class="js" data-prints="[&quot;60.5%&quot;,&quot;24.6%&quot;,&quot;14.9%&quot;]">const scores = [7.0, 6.1, 5.6];
+const powers = scores.map((z) =&gt; Math.exp(z));
+const total = powers.reduce((a, b) =&gt; a + b);
+console.log(powers.map((x) =&gt; (x / total * 100).toFixed(1) + "%"));</pre></div>
 
-<h2 id="draw-a-slip"><span lang="en">Draw a slip first</span><span lang="th">จับฉลากดูก่อน</span><span lang="zh">先抽一张签</span></h2>
-<p><span lang="en">Ask a model to carry on from <b data-prompt></b>. It has no single answer in mind. Picture a bowl with 100 slips of paper: likely words get many slips, unlikely ones get one or two. The model pulls out one slip.</span><span lang="th">ให้โมเดลเขียนต่อจาก <b data-prompt></b> มันไม่ได้มีคำตอบเดียวในหัว ลองนึกถึงโหลฉลาก 100 ใบ คำที่น่าจะใช่ได้หลายใบ คำที่ไม่ค่อยใช่ได้ใบสองใบ แล้วโมเดลหยิบขึ้นมาหนึ่งใบ</span><span lang="zh">让模型接着 <b data-prompt></b> 往下写。它心里并没有唯一的答案。想象一个装着 100 张纸签的玻璃缸：可能性大的词有很多张，可能性小的只有一两张。模型从里面抽出一张。</span></p>
-<section class="lab" id="draw">
-  <div class="slip-pair">
-    <div class="slips" id="drawSlips" role="img"></div>
-    <ul class="tally" id="drawList"></ul>
-  </div>
-  <div class="btnrow">
-    <button class="btn primary" type="button" id="drawOne"><span lang="en">Draw one</span><span lang="th">จับหนึ่งใบ</span><span lang="zh">抽一张</span></button>
-    <button class="btn" type="button" id="drawTen"><span lang="en">Draw ten times</span><span lang="th">จับสิบครั้ง</span><span lang="zh">抽十次</span></button>
-  </div>
-  <p class="drawn" id="drawn" aria-live="polite"></p>
-</section>
-<p><span lang="en">Each slip goes back before the next draw. Same bowl, different words: that is why one prompt gets different answers. A word on a slip is called a token, and drawing one is called sampling.</span><span lang="th">จับแล้วใส่คืนทุกครั้ง โหลใบเดิมแต่ได้คำไม่ซ้ำกัน ถามคำเดิมแล้วคำตอบเปลี่ยนก็เพราะแบบนี้ คำบนฉลากเรียกว่า token และการหยิบเรียกว่า sampling</span><span lang="zh">每次抽完都放回去。同一个缸，抽出的词却不同，所以同样的问题会有不同的回答。签上的词叫 token，抽签这一步叫采样。</span></p>
+<h2 id="temperature"><span lang="en">Temperature</span><span lang="th">Temperature</span><span lang="zh">Temperature（温度）</span></h2>
+<p><span lang="en">Before the exponent, every score can be divided by the same number. That number is the temperature, written <i>T</i>.</span><span lang="th">ก่อนยกกำลัง เราเอาคะแนนทุกตัวไปหารด้วยเลขตัวหนึ่งได้ เลขตัวนั้นคือ temperature เขียนย่อว่า <i>T</i></span><span lang="zh">在取指数之前，可以先把所有分数除以同一个数。这个数就是 temperature，记作 <i>T</i>。</span></p>
+<div class="eq"><math display="block"><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi></mrow></msup><mrow><munder><mo>∑</mo><mi>j</mi></munder><msup><mi>e</mi><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi></mrow></msup></mrow></mfrac></math></div>
+<p><span lang="en">In this equation</span><span lang="th">ในสมการนี้</span><span lang="zh">在这个式子里</span></p>
+<ul><li><span lang="en"><i>p<sub>i</sub></i> is the chance of word <i>i</i></span><span lang="th"><i>p<sub>i</sub></i> คือโอกาสของคำที่ <i>i</i></span><span lang="zh"><i>p<sub>i</sub></i> 是第 <i>i</i> 个词的概率</span></li><li><span lang="en"><i>z<sub>i</sub></i> is the score of that word</span><span lang="th"><i>z<sub>i</sub></i> คือคะแนนของคำนั้น</span><span lang="zh"><i>z<sub>i</sub></i> 是这个词的分数</span></li><li><span lang="en"><i>T</i> is the temperature, which must be more than 0</span><span lang="th"><i>T</i> คือ temperature ต้องมากกว่า 0</span><span lang="zh"><i>T</i> 是 temperature，必须大于 0</span></li><li><span lang="en">the bottom line is the total over all the words</span><span lang="th">ตัวหารด้านล่างคือผลรวมของทุกคำ</span><span lang="zh">分母是所有词加起来的总和</span></li></ul>
+<p><span lang="en">Try <i>T</i> = 0.5 on the same three words. Dividing by 0.5 doubles a number, so the scores become 14.0, 12.2 and 11.2. The gap between eggs and toast grows from 0.9 to 1.8, and the chance of eggs goes from 60.5% to 81.6%.</span><span lang="th">ลองใช้ <i>T</i> = 0.5 กับสามคำเดิม หารด้วย 0.5 ก็คือคูณสอง คะแนนจึงเป็น 14.0, 12.2 และ 11.2 ระยะห่างระหว่างข้าวกับโจ๊กเพิ่มจาก 0.9 เป็น 1.8 และโอกาสของข้าวเพิ่มจาก 60.5% เป็น 81.6%</span><span lang="zh">用 <i>T</i> = 0.5 算同样三个词。除以 0.5 就是乘 2，分数变成 14.0、12.2 和 11.2。“包子”和“油条”的差距从 0.9 变成 1.8，“包子”的概率从 60.5% 升到 81.6%。</span></p>
+<div class="example"><h3><span lang="en">Example: temperature</span><span lang="th">ตัวอย่าง: temperature</span><span lang="zh">示例：temperature</span></h3>
+<pre class="js" data-prints="[&quot;81.6%&quot;,&quot;13.5%&quot;,&quot;5.0%&quot;]">const T = 0.5;   // try 0.1, 1 and 2
+const scores = [7.0, 6.1, 5.6];
+const powers = scores.map((z) =&gt; Math.exp(z / T));
+const total = powers.reduce((a, b) =&gt; a + b);
+console.log(powers.map((x) =&gt; (x / total * 100).toFixed(1) + "%"));</pre></div>
+<figure><svg id="plot" role="img" aria-label="Chances of the next word" data-say="Chances of the next word|โอกาสของคำถัดไป|下一个词的概率"></svg><div class="ctl"><label for="warm">temperature = <output id="warmOut"></output></label><input id="warm" type="range" min="0.1" max="2" step="0.1" value="0.5"></div><figcaption><b><span lang="en">Figure 2.</span><span lang="th">รูปที่ 2</span><span lang="zh">图 2</span></b> <span lang="en">Chances of the first eight of the twelve words. The dashed lines are the chances at <i>T</i> = 1. Drag left and eggs rise until they take nearly everything. Drag right and the bars even out.</span><span lang="th">โอกาสของแปดคำแรก จากทั้งหมด 12 คำ เส้นประคือค่าที่ <i>T</i> = 1 ลากแถบไปทางซ้าย ข้าวจะสูงขึ้นจนเกือบเต็ม ลากไปทางขวา แท่งจะเตี้ยลงมาใกล้กัน</span><span lang="zh">12 个词中前 8 个的概率。虚线是 <i>T</i> = 1 时的值。往左拖，“包子”越来越高，几乎占满；往右拖，各个词越来越接近。</span></figcaption></figure>
+<p><span lang="en">Wherever you drag it, eggs stay above toast and toast stays above cereal. Temperature never changes the order, and it doesn't make the model know more or less. It only sets how often the runners-up get drawn.</span><span lang="th">ไม่ว่าจะลากไปตรงไหน ข้าวยังสูงกว่าโจ๊ก และโจ๊กยังสูงกว่าขนมปัง temperature ไม่เปลี่ยนลำดับ และไม่ได้ทำให้โมเดลรู้มากขึ้นหรือน้อยลง มันเปลี่ยนแค่ว่าคำอันดับรองจะได้ถูกหยิบบ่อยแค่ไหน</span><span lang="zh">不管拖到哪里，“包子”总比“油条”高，“油条”总比“面包”高。temperature 不会改变排名，也不会让模型知道得更多或更少，它只决定排在后面的词多久被抽中一次。</span></p>
 
-<h2 id="who-decides"><span lang="en">Who decides how many slips a word gets?</span><span lang="th">ใครเป็นคนกำหนดจำนวนใบ</span><span lang="zh">每个词有几张签，由谁决定？</span></h2>
-<p><span lang="en">The model first gives every word a score, called a logit. A score is not a percentage yet. Raise <i>e</i> to the score, then divide by the total. Here it is for the top three words alone.</span><span lang="th">โมเดลให้คะแนนทุกคำก่อน คะแนนนี้เรียกว่า logit ยังไม่ใช่เปอร์เซ็นต์ ต้องเอา <i>e</i> มายกกำลังด้วยคะแนน แล้วหารด้วยผลรวม ลองดูแค่สามคำแรก</span><span lang="zh">模型先给每个词打一个分，叫 logit，它还不是百分比。先算 <i>e</i> 的“分数”次方，再除以总和。下面只看前三个词。</span></p>
-<div class="sum"><table><thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></th><th><i>e</i><sup><span lang="en">score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></sup></th><th><span lang="en">Share</span><span lang="th">ส่วนแบ่ง</span><span lang="zh">占比</span></th></tr></thead><tbody id="sumRows"></tbody></table></div>
-<p id="sumNote"></p>
+<h2 id="a-hundred-draws"><span lang="en">A hundred draws</span><span lang="th">สุ่มจริง 100 ครั้ง</span><span lang="zh">真的抽 100 次</span></h2>
+<p><span lang="en">A chance of 45.7% says that 100 draws should give about 46 eggs. Real draws are rarely that tidy.</span><span lang="th">โอกาส 45.7% แปลว่าในการสุ่ม 100 ครั้ง ควรได้ข้าวราว 46 ครั้ง แต่ของจริงไม่ค่อยลงตัวแบบนั้น</span><span lang="zh">45.7% 的概率意味着抽 100 次大约会有 46 次“包子”。实际抽起来很少这么整齐。</span></p>
+<div class="tb"><table><caption><b><span lang="en">Table 2.</span><span lang="th">ตารางที่ 2</span><span lang="zh">表 2</span></b> <span lang="en">100 draws at <i>T</i> = 1.</span><span lang="th">ผลการสุ่ม 100 ครั้งที่ <i>T</i> = 1</span><span lang="zh"><i>T</i> = 1 时抽 100 次的结果。</span></caption>
+<thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Expected</span><span lang="th">ควรได้</span><span lang="zh">预期</span></th><th><span lang="en">Drawn</span><span lang="th">ได้จริง</span><span lang="zh">实际</span></th></tr></thead>
+<tbody id="runs"></tbody></table>
+<button type="button" id="again"><span lang="en">Draw 100 again</span><span lang="th">สุ่มใหม่ 100 ครั้ง</span><span lang="zh">再抽 100 次</span></button></div>
+<p><span lang="en">Press it a few times. Eggs usually land between 36 and 56. So when one test of a prompt gives a good answer, that doesn't yet tell you it will be good every time.</span><span lang="th">ลองกดหลาย ๆ รอบ ข้าวมักอยู่ระหว่าง 36 ถึง 56 ครั้ง ถ้าเราทดสอบพรอมต์แค่ครั้งเดียวแล้วได้คำตอบดี จึงยังสรุปไม่ได้ว่ามันจะดีทุกครั้ง</span><span lang="zh">多按几次。“包子”多半落在 36 到 56 次之间。所以一个提示只测一次、结果不错，还不能说明它每次都会好。</span></p>
 
-<h2 id="temperature"><span lang="en">Temperature is a divisor</span><span lang="th">temperature คือตัวหาร</span><span lang="zh">temperature 是个除数</span></h2>
-<p><span lang="en">Before that step, every score is divided by one number: the temperature. Work this one out yourself. At temperature 0.5, what are the new scores?</span><span lang="th">ก่อนยกกำลัง คะแนนทุกตัวจะถูกหารด้วยเลขตัวเดียวกัน เลขนั้นคือ temperature ข้อนี้ลองคิดเอง ถ้า temperature เป็น 0.5 คะแนนใหม่ของแต่ละคำเป็นเท่าไหร่</span><span lang="zh">在那一步之前，所有分数都要先除以同一个数，也就是 temperature。这次你来算：temperature 为 0.5 时，新的分数是多少？</span></p>
-<form id="divide" novalidate>
-<div class="sum"><table><thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Score</span><span lang="th">คะแนน</span><span lang="zh">分数</span></th><th>÷ 0.5</th><th><span lang="en">New share</span><span lang="th">ส่วนแบ่งใหม่</span><span lang="zh">新占比</span></th></tr></thead><tbody id="divideRows"></tbody></table></div>
-<button class="btn" type="submit"><span lang="en">Check</span><span lang="th">ตรวจ</span><span lang="zh">检查</span></button>
-<p class="pen" id="divideSay" aria-live="polite"></p>
-</form>
-<p><span lang="en">So a temperature below 1 pulls the scores apart and the favourite takes more slips. Above 1 they move closer and the outsiders get a real chance. Many APIs accept <code>T = 0</code> and read it as "always take the top word", because nothing can be divided by zero.</span><span lang="th">temperature ต่ำกว่า 1 จึงดึงคะแนนให้ห่างกัน ตัวเต็งได้ฉลากเพิ่ม ถ้าสูงกว่า 1 คะแนนจะเข้าใกล้กัน ตัวรองเริ่มมีลุ้น หลาย API ให้ใส่ <code>T = 0</code> ได้ โดยถือว่าแปลว่า “เลือกตัวอันดับหนึ่งทุกครั้ง” เพราะหารด้วยศูนย์ไม่ได้</span><span lang="zh">所以 temperature 低于 1 会拉开分数，热门词拿到更多签；高于 1 时分数靠近，冷门词也有了机会。很多 API 允许 <code>T = 0</code>，意思是“每次都选第一名”，因为不能除以零。</span></p>
+<h2 id="top-k-and-top-p"><span lang="en">Cutting off the tail: top-k and top-p</span><span lang="th">ตัดคำท้ายแถวทิ้ง: top-k กับ top-p</span><span lang="zh">去掉尾巴：top-k 与 top-p</span></h2>
+<p><span lang="en">A real model chooses among tens or hundreds of thousands of tokens. Each odd one has a tiny chance, but together they add up, so they are often removed before the draw. There are two common ways. <b>top-k</b> keeps the first <i>k</i> words. <b>top-p</b> adds up the chances from the largest down and stops as soon as the total reaches <i>p</i>.</span><span lang="th">โมเดลจริงมีคำให้เลือกหลายหมื่นถึงหลายแสนคำ คำแปลก ๆ แต่ละคำมีโอกาสน้อยมาก แต่รวมกันแล้วไม่น้อย จึงมักตัดทิ้งก่อนสุ่ม วิธีที่ใช้บ่อยมีสองแบบ <b>top-k</b> เก็บไว้ <i>k</i> คำแรก ส่วน <b>top-p</b> ไล่บวกโอกาสจากมากไปน้อย แล้วหยุดเมื่อครบค่า <i>p</i></span><span lang="zh">真实的模型要在几万到几十万个 token 里选。每个生僻词的概率都很小，加起来却不少，所以常常在抽签前先去掉。常用的办法有两种：<b>top-k</b> 只留前 <i>k</i> 个词；<b>top-p</b> 从大到小把概率加起来，总和一到 <i>p</i> 就停。</span></p>
+<div class="tb"><table><caption><b><span lang="en">Table 3.</span><span lang="th">ตารางที่ 3</span><span lang="zh">表 3</span></b> <span lang="en">top-p = 0.8 keeps four words, because three only reach 75.6%.</span><span lang="th">top-p = 0.8 เก็บสี่คำแรก เพราะสามคำรวมได้ 75.6% ยังไม่ถึง 80%</span><span lang="zh">top-p = 0.8 留下四个词，因为三个加起来只有 75.6%。</span></caption>
+<thead><tr><th><span lang="en">Word</span><span lang="th">คำ</span><span lang="zh">词</span></th><th><span lang="en">Chance</span><span lang="th">โอกาส</span><span lang="zh">概率</span></th><th><span lang="en">Running total</span><span lang="th">บวกสะสม</span><span lang="zh">累计</span></th><th><span lang="en">After the cut</span><span lang="th">หลังตัด</span><span lang="zh">截断后</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">eggs</span><span lang="th">ข้าว</span><span lang="zh">包子</span></td><td>45.7%</td><td>45.7%</td><td>55.0%</td></tr>
+<tr><td><span lang="en">toast</span><span lang="th">โจ๊ก</span><span lang="zh">油条</span></td><td>18.6%</td><td>64.3%</td><td>22.4%</td></tr>
+<tr><td><span lang="en">cereal</span><span lang="th">ขนมปัง</span><span lang="zh">面包</span></td><td>11.3%</td><td>75.6%</td><td>13.6%</td></tr>
+<tr><td><span lang="en">oatmeal</span><span lang="th">ไข่</span><span lang="zh">鸡蛋</span></td><td>7.5%</td><td>83.1%</td><td>9.1%</td></tr>
+<tr class="cut"><td><span lang="en">pancakes</span><span lang="th">ข้าวต้ม</span><span lang="zh">粥</span></td><td>5.6%</td><td>88.7%</td><td><span lang="en">out</span><span lang="th">ตัดทิ้ง</span><span lang="zh">去掉</span></td></tr>
+<tr class="cut"><td><span lang="en">coffee</span><span lang="th">กาแฟ</span><span lang="zh">饺子</span></td><td>3.4%</td><td>92.1%</td><td><span lang="en">out</span><span lang="th">ตัดทิ้ง</span><span lang="zh">去掉</span></td></tr></tbody></table></div>
+<p><span lang="en">The words that stay have to share 100% again, so eggs go from 45.7% to 55.0% although we never touched the temperature. Cutting too hard has a cost of its own: in long, open-ended writing, always taking the top word tends to make the text go round in circles. Top-p was proposed to fix exactly that (source 1).</span><span lang="th">คำที่เหลือต้องแบ่งโอกาสกันใหม่ให้รวมเป็น 100% ข้าวจึงเพิ่มจาก 45.7% เป็น 55.0% ทั้งที่เราไม่ได้แตะ temperature เลย แต่ถ้าตัดมากไปก็มีข้อเสีย ในงานเขียนยาว ๆ การเลือกคำอันดับหนึ่งทุกครั้งมักทำให้ข้อความวนซ้ำ top-p ถูกเสนอขึ้นมาเพื่อแก้ปัญหานี้ (อ้างอิง 1)</span><span lang="zh">留下的词要重新凑成 100%，所以“包子”从 45.7% 升到 55.0%，而我们根本没动 temperature。不过砍得太狠也有代价：写长而开放的文字时，每次都取第一名，往往会让内容原地打转。top-p 正是为解决这个问题提出的（参考资料 1）。</span></p>
+<div class="example"><h3><span lang="en">Example: top-p</span><span lang="th">ตัวอย่าง: top-p</span><span lang="zh">示例：top-p</span></h3>
+<pre class="js" data-prints="kept 4">const p = 0.8;   // try 0.5 and 0.95
+const chances = [0.457, 0.186, 0.113, 0.075, 0.056, 0.034];
+let total = 0, kept = 0;
+for (const c of chances) {
+  total += c;
+  kept += 1;
+  if (total &gt;= p) break;
+}
+console.log("kept " + kept);</pre></div>
 
-<h2 id="turn-the-knob"><span lang="en">Guess, then turn the knob</span><span lang="th">เดาก่อน แล้วค่อยหมุน</span><span lang="zh">先猜，再转旋钮</span></h2>
-<div id="guess"></div>
+<h2 id="a-real-model"><span lang="en">The same settings on a real model</span><span lang="th">ลองกับโมเดลจริง</span><span lang="zh">用在真实的模型上</span></h2>
+<p><span lang="en">The breakfast scores were made up so that you could follow the sums. The prompts marked GPT-2 XL below use scores from a real model. Set top-p to 0.9 and switch prompts. After “To be or not to”, one word is left. After “My favourite colour is”, several stay, because the model is less sure.</span><span lang="th">คะแนนของมื้อเช้าตั้งขึ้นเองเพื่อให้คิดเลขตามได้ ส่วนพรอมต์ที่มีคำว่า GPT-2 XL ข้างล่างใช้คะแนนจากโมเดลจริง ลองตั้ง top-p เป็น 0.9 แล้วสลับพรอมต์ หลัง “To be or not to” จะเหลือคำเดียว ส่วน “My favourite colour is” เหลือหลายคำ เพราะโมเดลไม่ค่อยแน่ใจ</span><span lang="zh">早餐的分数是为了方便计算而编的。下面标有 GPT-2 XL 的提示用的是真实模型的分数。把 top-p 设为 0.9，再切换提示。“To be or not to”后面只剩一个词；“My favourite colour is”后面还剩好几个，因为模型没那么确定。</span></p>
+<figure class="bench" data-share id="bench">
+<div class="bench-head"><button type="button" class="btn" id="resetBtn"><span lang="en">Reset</span><span lang="th">ตั้งค่าใหม่</span><span lang="zh">重置</span></button></div>
+<div class="control"><label for="scenario"><span lang="en">Prompt</span><span lang="th">พรอมต์</span><span lang="zh">提示</span></label><select id="scenario"></select></div>
+<div class="control ctl"><label for="temp">temperature = <output id="tempOut"></output></label><input id="temp" type="range" min="0.05" max="2" step="0.05" value="1"></div>
+<div class="control ctl"><label for="topk">top-k = <output id="topkOut"></output></label><input id="topk" type="range" min="0" max="12" step="1" value="0"></div>
+<div class="control ctl"><label for="topp">top-p = <output id="toppOut"></output></label><input id="topp" type="range" min="0.05" max="1" step="0.01" value="1"></div>
+<ol class="rows" id="rows"></ol>
+<p id="benchSay" aria-live="polite"></p>
+<figcaption><b><span lang="en">Figure 3.</span><span lang="th">รูปที่ 3</span><span lang="zh">图 3</span></b> <span lang="en"><span data-source></span></span><span lang="th"><span data-source></span></span><span lang="zh"><span data-source></span></span></figcaption></figure>
+<p><span lang="en">The line under the bars also gives the entropy, in bits. It says how hard the next word is to guess: 0 bits when one word is certain, 1 bit when two are equally likely, 2 bits for four.</span><span lang="th">บรรทัดใต้แท่งบอกค่า entropy หน่วยเป็น bit ด้วย ค่านี้บอกว่าคำถัดไปเดายากแค่ไหน ถ้ารู้แน่ว่าเป็นคำไหนจะได้ 0 bit ถ้ามีสองคำโอกาสเท่ากันได้ 1 bit สี่คำเท่ากันได้ 2 bit</span><span lang="zh">条形下面那行还给出了熵，单位是 bit，表示下一个词有多难猜：只有一个词可能时是 0 bit，两个词机会相同是 1 bit，四个是 2 bit。</span></p>
 
-<section class="bench" data-share id="bench">
-  <div class="bench-head">
-    <div class="bench-title"><span lang="en">The bowl, with its three knobs</span><span lang="th">โหลฉลากกับปุ่มสามปุ่ม</span><span lang="zh">纸签缸和三个旋钮</span></div>
-    <span class="spacer"></span>
-    <button class="btn ghost" id="resetBtn"><span lang="en">Reset</span><span lang="th">รีเซ็ต</span><span lang="zh">重置</span></button>
-  </div>
-  <div class="bench-body">
-    <div class="panel">
-      <div class="controls">
-        <div class="control">
-          <label for="scenario"><span lang="en">Prompt</span><span lang="th">พรอมต์</span><span lang="zh">提示词</span></label>
-          <select id="scenario"></select>
-        </div>
-        <div class="control" data-dock>
-          <label for="temp">temperature <output id="tempOut"></output></label>
-          <input id="temp" type="range" min="0.05" max="2" step="0.05" value="1">
-        </div>
-        <div class="control" data-dock>
-          <label for="topk">top-k <output id="topkOut"></output></label>
-          <input id="topk" type="range" min="0" max="12" step="1" value="0">
-        </div>
-        <div class="control" data-dock>
-          <label for="topp">top-p <output id="toppOut"></output></label>
-          <input id="topp" type="range" min="0.05" max="1" step="0.01" value="1">
-        </div>
-      </div>
-      <div class="btnrow">
-        <button class="btn primary" id="sampleBtn"><span lang="en">Draw 200 times</span><span lang="th">จับ 200 ครั้ง</span><span lang="zh">抽 200 次</span></button>
-      </div>
-    </div>
-    <div class="stage">
-      <p class="note" id="scenarioNote" style="margin-top:0"></p>
-      <div class="slip-pair">
-        <div class="slips" id="chart" role="img"></div>
-        <ul class="tally" id="list"></ul>
-      </div>
-      <dl class="readout">
-        <div><dt><span lang="en">words still in the bowl</span><span lang="th">คำที่ยังอยู่ในโหล</span><span lang="zh">缸里还剩的词</span></dt><dd id="rKept"></dd></div>
-        <div><dt><span lang="en">chance of the top word</span><span lang="th">โอกาสของคำอันดับหนึ่ง</span><span lang="zh">第一名的概率</span></dt><dd id="rTop"></dd></div>
-        <div><dt><span lang="en">randomness (entropy)</span><span lang="th">ความสุ่ม (entropy)</span><span lang="zh">随机程度（熵）</span></dt><dd id="rEnt"></dd></div>
-      </dl>
-      <p class="note" id="sampleNote"></p>
-    </div>
-  </div>
-  <div id="missions"></div>
-  <div class="bench-foot">
-    <p class="note" id="sourceNote"></p>
-  </div>
-</section>
-
-<h2 id="what-each-knob-does"><span lang="en">The other two knobs throw slips out</span><span lang="th">อีกสองปุ่มคือการคัดฉลากออก</span><span lang="zh">另外两个旋钮负责把签拿走</span></h2>
-
-<h3 id="top-k">top-k</h3>
-<p>
-  <span lang="en"><b class="lead">Only the top k tokens can be picked.</b> Keep the <code>k</code> most likely tokens, drop the rest, and scale the survivors back up so they add to 100%. The catch is that <code>k</code> is a fixed count and doesn't care how sure the model is: at temperature 1, <code>k = 5</code> throws away 4% on the capital-city prompt but 20% on the colour prompt.</span>
-  <span lang="th"><b class="lead">ให้ลุ้นได้แค่ k ตัวแรก</b> เก็บ token ที่โอกาสสูงสุด <code>k</code> ตัว ทิ้งที่เหลือ แล้วขยายเปอร์เซ็นต์ของตัวที่รอดให้รวมกันได้ 100% เหมือนเดิม ข้อเสียคือ <code>k</code> เป็นจำนวนตายตัว มันไม่ดูว่าโมเดลมั่นใจแค่ไหน ที่ temperature 1 ถ้าตั้ง <code>k = 5</code> พรอมต์เมืองหลวงเสียไปแค่ 4% แต่พรอมต์สีที่ชอบเสียไปถึง 20%</span><span lang="zh"><b class="lead">只有前 k 个 token 能被选中。</b> 只留下概率最高的 <code>k</code> 个，其余丢掉，再把留下的放大到总和 100%。问题是 <code>k</code> 是固定的个数，不管模型有多确定：temperature 为 1 时，<code>k = 5</code> 在“首都”提示上只丢掉 4%，在“颜色”提示上却丢掉 20%。</span>
-</p>
-
-<h3 id="top-p">top-p (nucleus)</h3>
-<p>
-  <span lang="en"><b class="lead">Keep the top tokens until their chances add up to p.</b> Start at the most likely token and keep adding chances until the total reaches <code>p</code>. Drop everything after that. Because it counts chance, not tokens, it adjusts by itself: a confident model keeps one or two tokens, an unsure one keeps many.</span>
-  <span lang="th"><b class="lead">เก็บตัวท็อปไว้จนเปอร์เซ็นต์รวมกันถึง p</b> เริ่มจากตัวที่โอกาสสูงสุด บวกเปอร์เซ็นต์ลงไปเรื่อย ๆ พอรวมถึง <code>p</code> ก็หยุด ตัวที่เหลือตัดทิ้งหมด เพราะมันดูที่เปอร์เซ็นต์รวม ไม่ได้ดูจำนวนตัว มันจึงปรับตามสถานการณ์ได้เอง ถ้าโมเดลมั่นใจก็เหลือแค่ 1 ถึง 2 ตัว ถ้าไม่มั่นใจก็เหลือหลายตัว</span><span lang="zh"><b class="lead">从第一名往下留，直到概率加起来达到 p。</b> 从概率最高的 token 开始，一个个加上去，总和一到 <code>p</code> 就停，后面的全部丢掉。因为它看的是概率总和而不是个数，所以会自动调整：模型很确定时只剩一两个，不确定时会留下很多。</span>
-</p>
-
-<div class="callout">
-  <span lang="en">This page applies temperature first, then top-k, then top-p. Temperature changes each token's chance before top-p adds them up, so the same <code>p</code> keeps a different number of tokens at different temperatures. Try the colour prompt with <code>top-p = 0.9</code> and move temperature from 0.5 to 1.5.</span>
-  <span lang="th">หน้านี้ทำ temperature ก่อน แล้วค่อย top-k แล้วค่อย top-p เนื่องจาก temperature เปลี่ยนเปอร์เซ็นต์ของแต่ละตัวไปก่อนที่ top-p จะเอามาบวก ค่า <code>p</code> เดียวกันจึงเหลือ token ไม่เท่ากันเมื่อ temperature ต่างกัน ลองเลือกพรอมต์สีที่ชอบ ตั้ง <code>top-p = 0.9</code> แล้วเลื่อน temperature จาก 0.5 ไป 1.5 ดูว่าเหลือกี่ตัว</span><span lang="zh">本页先做 temperature，再做 top-k，最后做 top-p。temperature 先改变了每个 token 的概率，top-p 再去累加，所以同一个 <code>p</code> 在不同温度下留下的 token 数量不一样。试试“颜色”提示，设 <code>top-p = 0.9</code>，再把 temperature 从 0.5 拖到 1.5。</span>
-</div>
-
-<h2 id="where-people-usually-go-wrong"><span lang="en">Where people usually go wrong</span><span lang="th">จุดที่คนมักเข้าใจผิด</span><span lang="zh">常见的误解</span></h2>
-<ol class="facts">
-  <li>
-    <span lang="en"><b>Temperature never changes the ranking.</b> Dividing every score by the same positive number keeps their order, so top-k keeps exactly the same tokens at every temperature. Only their shares change. Set <code>k = 3</code> and sweep temperature to see it.</span>
-    <span lang="th"><b>temperature ไม่เคยเปลี่ยนลำดับ</b> การหารทุกคะแนนด้วยเลขบวกตัวเดียวกันไม่ทำให้ลำดับเปลี่ยน top-k จึงเก็บ token ชุดเดิมทุก temperature ที่เปลี่ยนคือสัดส่วน ลองตั้ง <code>k = 3</code> แล้วเลื่อน temperature ดู</span><span lang="zh"><b>temperature 永远不会改变排名。</b>所有分数除以同一个正数，顺序不变，所以 top-k 在任何温度下保留的都是同一批 token，变的只是它们的占比。设 <code>k = 3</code> 再拖动 temperature 就能看到。</span>
-  </li>
-  <li>
-    <span lang="en"><b>Low temperature plus top-p is often just greedy.</b> Once the top token alone is worth more than <code>p</code>, top-p keeps only that one token. Try the capital prompt at <code>T = 0.5</code> with <code>top-p = 0.9</code>.</span>
-    <span lang="th"><b>temperature ต่ำคู่กับ top-p มักกลายเป็นการเลือกตัวท็อปตรง ๆ</b> พอ token อันดับหนึ่งตัวเดียวมีค่ามากกว่า <code>p</code> แล้ว top-p ก็เหลือแค่ตัวนั้น ลองพรอมต์เมืองหลวงที่ <code>T = 0.5</code> กับ <code>top-p = 0.9</code></span><span lang="zh"><b>低温度加 top-p 往往就等于贪心解码。</b>一旦第一名自己的概率就超过 <code>p</code>，top-p 只会留下它一个。试试“首都”提示，<code>T = 0.5</code>，<code>top-p = 0.9</code>。</span>
-  </li>
-  <li>
-    <span lang="en"><b>Picking the top token every time is not "more accurate".</b> It is only repeatable. On long open-ended text it tends to loop and repeat itself, which is the problem nucleus sampling was proposed to fix.</span>
-    <span lang="th"><b>เลือกตัวท็อปทุกครั้งไม่ได้แปลว่า "แม่นกว่า"</b> แค่ได้ผลเหมือนเดิมทุกครั้ง พอเป็นข้อความยาว ๆ แบบปลายเปิด มันมักวนซ้ำตัวเอง ซึ่งเป็นปัญหาที่ nucleus sampling ถูกเสนอมาเพื่อแก้</span><span lang="zh"><b>每次都选第一名并不代表“更准确”。</b>它只是结果可复现。在较长的开放式文本里，它容易陷入循环、重复自己，nucleus sampling 正是为了解决这个问题提出的。</span>
-  </li>
+<h2 id="exercises"><span lang="en">Exercises</span><span lang="th">แบบฝึกหัด</span><span lang="zh">练习</span></h2>
+<ol class="ex">
+<li><span lang="en">Use the three words in table 1. What is the chance of eggs at <i>T</i> = 2?</span><span lang="th">ใช้สามคำในตารางที่ 1 ถ้า <i>T</i> = 2 ข้าวจะมีโอกาสเท่าไร</span><span lang="zh">用表 1 的三个词。<i>T</i> = 2 时，“包子”的概率是多少？</span><details><summary><span lang="en">Answer</span><span lang="th">ดูเฉลย</span><span lang="zh">看答案</span></summary><p><span lang="en">The scores become 3.5, 3.05 and 2.8. Raised, they give 33.1, 21.1 and 16.4, which add up to 70.7 before rounding. Eggs get 33.1 ÷ 70.7 = 46.9%.</span><span lang="th">คะแนนเป็น 3.5, 3.05 และ 2.8 ยกกำลังแล้วได้ 33.1, 21.1 และ 16.4 รวมก่อนปัดเศษได้ 70.7 ข้าวได้ 33.1 ÷ 70.7 = 46.9%</span><span lang="zh">分数变成 3.5、3.05 和 2.8，取指数得 33.1、21.1 和 16.4，四舍五入前合计 70.7。“包子”是 33.1 ÷ 70.7 = 46.9%。</span></p></details></li>
+<li><span lang="en">Why can't you put <i>T</i> = 0 into the equation?</span><span lang="th">ทำไมแทน <i>T</i> = 0 ลงในสมการไม่ได้</span><span lang="zh">为什么不能把 <i>T</i> = 0 代入式子？</span><details><summary><span lang="en">Answer</span><span lang="th">ดูเฉลย</span><span lang="zh">看答案</span></summary><p><span lang="en">You would be dividing by zero. Programs that accept 0 usually skip the draw and take the word with the highest score.</span><span lang="th">เพราะต้องหารด้วยศูนย์ โปรแกรมที่ยอมให้ตั้งเป็น 0 มักเลือกคำที่คะแนนสูงสุดไปเลย โดยไม่สุ่ม</span><span lang="zh">因为不能除以零。允许填 0 的程序通常不再抽签，直接取分数最高的词。</span></p></details></li>
+<li><span lang="en">With top-k = 1, does it matter whether the temperature is 0.2 or 2?</span><span lang="th">ถ้าตั้ง top-k = 1 แล้วเปลี่ยน temperature จาก 0.2 เป็น 2 ผลจะต่างกันไหม</span><span lang="zh">top-k = 1 时，temperature 取 0.2 还是 2 有区别吗？</span><details><summary><span lang="en">Answer</span><span lang="th">ดูเฉลย</span><span lang="zh">看答案</span></summary><p><span lang="en">No. Only one word is left, and temperature never changes which word comes first.</span><span lang="th">ไม่ต่าง เหลือให้เลือกคำเดียว และ temperature ไม่เคยเปลี่ยนว่าคำไหนเป็นอันดับหนึ่ง</span><span lang="zh">没有。只剩一个词可选，而 temperature 从不改变谁排第一。</span></p></details></li>
+<li><span lang="en">In table 3, how many words stay if top-p is 0.6?</span><span lang="th">ใช้ตารางที่ 3 ถ้าเปลี่ยน top-p เป็น 0.6 จะเหลือกี่คำ</span><span lang="zh">在表 3 中，top-p 改为 0.6 会留下几个词？</span><details><summary><span lang="en">Answer</span><span lang="th">ดูเฉลย</span><span lang="zh">看答案</span></summary><p><span lang="en">Two. Eggs alone reach 45.7%, short of 60%. With toast the total is 64.3%, so it stops there.</span><span lang="th">สองคำ ข้าวคำเดียวได้ 45.7% ยังไม่ถึง 60% เมื่อรวมโจ๊กได้ 64.3% จึงหยุด</span><span lang="zh">两个。“包子”一个只有 45.7%，不到 60%；加上“油条”是 64.3%，就停在这里。</span></p></details></li>
 </ol>
 
+<h2 id="write-it"><span lang="en">Write it yourself</span><span lang="th">เขียนเองเลย</span><span lang="zh">自己写一遍</span></h2>
+<p><span lang="en">Four short functions, checked against hidden tests in your browser. They are everything a sampler does.</span><span lang="th">ฟังก์ชันสั้น ๆ สี่ตัว ตรวจกับชุดทดสอบในเบราว์เซอร์ของคุณ รวมกันแล้วคือทุกอย่างที่ตัวสุ่มคำทำ</span><span lang="zh">四个简短的函数，在你的浏览器里用测试检查。合起来就是采样器做的全部事情。</span></p>
+<table class="list"><tbody><tr><td><a href="../../problems/index.html#softmax">1. <span lang="en">Scores to chances</span><span lang="th">เปลี่ยนคะแนนเป็นโอกาส</span><span lang="zh">从分数到概率</span></a></td><td class="easy"><span lang="en">Easy</span><span lang="th">ง่าย</span><span lang="zh">简单</span></td></tr><tr><td><a href="../../problems/index.html#pick">2. <span lang="en">Spin the wheel</span><span lang="th">หมุนวงล้อ</span><span lang="zh">转动转盘</span></a></td><td class="easy"><span lang="en">Easy</span><span lang="th">ง่าย</span><span lang="zh">简单</span></td></tr><tr><td><a href="../../problems/index.html#top-k">3. <span lang="en">Keep the top k</span><span lang="th">เก็บ k อันดับแรก</span><span lang="zh">保留前 k 个</span></a></td><td class="easy"><span lang="en">Easy</span><span lang="th">ง่าย</span><span lang="zh">简单</span></td></tr><tr><td><a href="../../problems/index.html#top-p">4. <span lang="en">Keep the top p</span><span lang="th">เก็บจนครบ p</span><span lang="zh">累计到 p 为止</span></a></td><td class="medium"><span lang="en">Medium</span><span lang="th">ปานกลาง</span><span lang="zh">中等</span></td></tr></tbody></table>
+
+<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ตรวจความเข้าใจ</span><span lang="zh">自测一下</span></h2>
+<div class="quiz" data-quiz="sampling"></div>
+
 <h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
-<p><span lang="en">The sampler at the top of this page fits in a few lines. Change the settings and run it.</span><span lang="th">เครื่องสุ่มด้านบนของหน้านี้เขียนได้ในไม่กี่บรรทัด ลองเปลี่ยนค่าแล้วรันดู</span><span lang="zh">本页顶部的采样器只要几行就能写出来。改改参数跑一下。</span></p>
+<p><span lang="en">The whole calculation fits in a few lines. Change the settings and run it.</span><span lang="th">การคำนวณทั้งหมดเขียนได้ในไม่กี่บรรทัด ลองเปลี่ยนค่าแล้วรันดู</span><span lang="zh">整个计算只要几行就能写出来。改改参数跑一下。</span></p>
 <figure class="snippet">
   <pre class="code" tabindex="0">import math, random
 from collections import Counter
 
-<i># the four best scores from the first prompt on this page</i>
+<i># the four best scores after "The capital of Thailand is"</i>
 scores = {"Bangkok": 7.6, "the": 5.6, "a": 4.9, "located": 4.3}
 
 def candidates(scores, temperature=1.0, top_k=0, top_p=1.0):
@@ -254,16 +221,13 @@ print(min_p(unsure))</pre>
 </details>
 </div>
 
-<h2 id="check-yourself"><span lang="en">Check yourself</span><span lang="th">ลองตอบดู</span><span lang="zh">自测一下</span></h2>
-<div class="quiz" data-quiz="sampling"></div>
-
-<h3 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h3>
+<h2 id="asked-in-interviews"><span lang="en">Asked in interviews</span><span lang="th">คำถามที่เจอตอนสัมภาษณ์งาน</span><span lang="zh">面试里会问的</span></h2>
 <p class="section-sub"><span lang="en">Sampling questions show up early in AI engineering interviews. Say your answer out loud, then open it.</span><span lang="th">คำถามเรื่องการสุ่มคำมักโผล่ช่วงแรกของการสัมภาษณ์งาน AI engineer ลองพูดคำตอบออกมาก่อน แล้วค่อยกดดู</span><span lang="zh">采样相关的问题在 AI 工程师面试里出现得很早。先把答案说出来，再点开对照。</span></p>
 
 <div class="qa-list">
 <details class="qa">
   <summary><span lang="en">Same top-p = 0.9, temperature 0.7 vs 1.0. Which keeps more tokens?</span><span lang="th">top-p = 0.9 เท่ากัน แต่ temperature 0.7 กับ 1.0 แบบไหนเหลือ token มากกว่า</span><span lang="zh">同样 top-p = 0.9，temperature 0.7 和 1.0，哪个留下的 token 更多？</span></summary>
-  <p><span lang="en">Usually 1.0. Higher temperature flattens the distribution, so you need more tokens before the running total reaches 0.9. The bench above shows the count change live.</span><span lang="th">ปกติคือ 1.0 เพราะ temperature สูงทำให้การกระจายแบนลง ต้องใช้ token มากขึ้นกว่าผลรวมจะถึง 0.9 ดูจำนวนที่เปลี่ยนได้จากเครื่องด้านบน</span><span lang="zh">通常是 1.0。温度越高分布越平，要累计到 0.9 需要更多 token。上面的采样器会实时显示数量变化。</span></p>
+  <p><span lang="en">Usually 1.0. Higher temperature flattens the distribution, so you need more tokens before the running total reaches 0.9. Figure 3 shows the count change as you drag.</span><span lang="th">ปกติคือ 1.0 เพราะ temperature สูงทำให้การกระจายแบนลง ต้องใช้ token มากขึ้นกว่าผลรวมจะถึง 0.9 ลากดูจำนวนที่เปลี่ยนได้ในรูปที่ 3</span><span lang="zh">通常是 1.0。温度越高分布越平，要累计到 0.9 需要更多 token。拖动图 3 就能看到数量变化。</span></p>
 </details>
 <details class="qa">
   <summary><span lang="en">Why can't temperature be exactly 0?</span><span lang="th">ทำไม temperature เป็น 0 พอดีไม่ได้</span><span lang="zh">为什么 temperature 不能正好等于 0？</span></summary>
@@ -302,12 +266,10 @@ print(min_p(unsure))</pre>
   <li>Radford, Wu, Child, Luan, Amodei, Sutskever. <em>Language Models are Unsupervised Multitask Learners.</em> 2019. <span lang="en">(GPT-2 XL, the model behind the prompts marked with its name)</span><span lang="th">(GPT-2 XL โมเดลที่ใช้กับพรอมต์ที่มีชื่อนี้กำกับ)</span><span lang="zh">（GPT-2 XL，标有该名称的提示所用的模型）</span></li>
 </ol>
 
-<p class="onward"><span lang="en">You know how a word gets picked. Next: why picking the thousandth one costs so much memory.</span><span lang="th">รู้แล้วว่าคำหนึ่งคำถูกเลือกยังไง ต่อไปมาดูว่าทำไมพอถึงคำที่พันถึงกิน memory มากขนาดนั้น</span><span lang="zh">你已经知道一个词怎样被选中。接下来看看，选到第一千个词时为什么这么吃显存。</span></p>
-<nav class="pager" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课">
-  <a href="../../index.html"><small><span lang="en">Back to</span><span lang="th">กลับไปที่</span><span lang="zh">返回</span></small><b>← <span lang="en">All lessons</span><span lang="th">บทเรียนทั้งหมด</span><span lang="zh">全部课程</span></b></a>
-  <a class="next" href="../02-kv-cache/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>02 · <span lang="en">The KV cache</span><span lang="th">KV cache</span><span lang="zh">KV cache</span> →</b></a>
-</nav>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../06-rope/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../02-kv-cache/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
+<footer><span lang="en">Text and code are on <a href="https://github.com/fournarin/llm-knobs">GitHub</a> under the MIT licence. If these lessons helped, a star there helps others find them. Found a mistake, or want to add your language? <a href="https://github.com/fournarin/llm-knobs/issues/new/choose">Tell us there</a>.</span><span lang="th">เนื้อหาและโค้ดอยู่บน <a href="https://github.com/fournarin/llm-knobs">GitHub</a> ใช้สัญญาอนุญาต MIT ถ้ามีประโยชน์ กดดาวให้คนอื่นหาเจอง่ายขึ้น เจอจุดผิด หรืออยากช่วยแปลเป็นภาษาของคุณ <a href="https://github.com/fournarin/llm-knobs/issues/new/choose">บอกได้ที่นั่น</a></span><span lang="zh">文字和代码都在 <a href="https://github.com/fournarin/llm-knobs">GitHub</a> 上，采用 MIT 许可。觉得有用就点个 star，让更多人看到。发现错误，或想加入你的语言？<a href="https://github.com/fournarin/llm-knobs/issues/new/choose">在那里告诉我们</a>。</span></footer>
 </main>
+</div>
 </body>
 </html>

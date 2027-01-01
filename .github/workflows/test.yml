@@ -14,4 +14,4 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.js
       - name: lesson scripts parse
-        run: for f in assets/*.js lessons/*/*.js glossary/*.js review/*.js; do node --check "$f"; done
+        run: for f in assets/*.js lessons/*/*.js glossary/*.js review/*.js problems/*.js; do node --check "$f"; done

@@ -5,7 +5,7 @@ Interactive lessons on how LLMs actually run. Turn a knob, watch the real number
 **English** · [ไทย](README.th.md) · [中文](README.zh-CN.md)
 
 <p align="center">
-  <img src="docs/home-en.png" width="720" alt="The home page: a glass bowl of paper slips, each with a word on it, and one slip lifted out. Below it, the lessons in four groups.">
+  <img src="docs/home-en.png" width="720" alt="The home page: the list of 18 lessons at the side, and a code example that draws the next word.">
 </p>
 
 **[Open the lessons in your browser →](https://fournarin.github.io/llm-knobs/)** Works on phones too. Nothing to install.
@@ -46,7 +46,13 @@ After the bench come questions that tell you what went wrong when you miss, and 
 Lessons 01 to 06 each have a short clip in [docs/clips](docs/clips) that you can post anywhere, and every bench has a Copy link button that keeps your settings.
 
 <p align="center">
-  <img src="docs/lesson-01-en.png" width="720" alt="Lesson 01: 100 word slips at temperature 1, next to the three knobs and the chance of each word.">
+  <img src="docs/lesson-01-en.png" width="720" alt="Lesson 1.4: the contents at the side, and a wheel whose slots are as wide as each word's chance.">
+</p>
+
+Lesson 01 has code you can change and run on the page, and [four problems](https://fournarin.github.io/llm-knobs/problems/) where you write the sampler yourself and the tests run in your browser.
+
+<p align="center">
+  <img src="docs/problem-en.png" width="720" alt="A problem: the task and examples on the left, a code box on the right, and a failed test with the expected answer.">
 </p>
 
 ## Run it

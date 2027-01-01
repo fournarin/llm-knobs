@@ -34,6 +34,14 @@ Run [`scripts/dump_logits.py`](scripts/dump_logits.py) and paste its output into
 
 Questions live in each lesson's `questions.js`, and the format is described at the top of [`assets/quiz.js`](assets/quiz.js). Every wrong option needs a reason that teaches something. For a number, list the wrong answers people are likely to get under `slips`, and work the right one out in [`tests/questions.test.js`](tests/questions.test.js).
 
+## Add a problem
+
+Append it to [`problems/problems.js`](problems/problems.js) with a solution that works, then say what the right answer is in [`tests/problems.test.js`](tests/problems.test.js), using the maths in `assets/math.js`. The first `shown` tests become the examples on the page.
+
+## Change the JavaScript in a lesson
+
+Code inside `<div class="example">` can be edited and run by the reader. Put what it prints in `data-prints`; [`tests/contents.test.js`](tests/contents.test.js) runs it and compares.
+
 ## Change the Python in a lesson
 
 Edit the code and the printed output in the lesson's `index.html` together. [`tests/snippets.test.js`](tests/snippets.test.js) runs the code and compares, so it has to work with plain Python 3 and print the same thing every time.

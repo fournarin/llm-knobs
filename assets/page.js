@@ -26,9 +26,9 @@
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     // the tab title follows the language too: "ชื่อบท · llm-knobs"
     const h1 = document.querySelector("main h1");
-    if (h1 && !document.querySelector(".hero")) {
+    if (h1 && !document.querySelector("main.home")) {
       const own = h1.querySelector('[lang="' + lang + '"]');
-      const at = location.pathname.match(/\/lessons\/(\d\d)-/);
+      const at = /^\d/.test(h1.textContent) ? null : location.pathname.match(/\/lessons\/(\d\d)-/);
       document.title = (at ? at[1] + " · " : "") + (own || h1).textContent.trim() + " · llm-knobs";
     }
     document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
@@ -152,7 +152,7 @@
     row.className = "so-far"; btn.type = "button"; btn.className = "quiz-show";
     row.append(text, btn); at.before(row);
     let sure = false;
-    const mine = () => { try { return Object.keys(localStorage).filter((k) => /^llm-knobs-(missions|quiz|guess|last)/.test(k)); } catch (e) { return []; } };
+    const mine = () => { try { return Object.keys(localStorage).filter((k) => /^llm-knobs-(missions|quiz|guess|last|solved|draft)/.test(k)); } catch (e) { return []; } };
     const paint = () => {
       const all = COURSE.map(goalsDone), done = all.reduce((a, x) => a + x.done, 0), total = all.reduce((a, x) => a + x.total, 0), full = all.filter((x) => x.all).length;
       row.hidden = !done;
@@ -166,27 +166,11 @@
     btn.addEventListener("click", () => {
       if (!sure) { sure = true; paint(); return; }
       mine().forEach((k) => localStorage.removeItem(k));
-      sure = false; paint(); paintTicks(); paintProgress();
+      sure = false; paint(); paintTicks();
     });
     btn.addEventListener("blur", () => { sure = false; paint(); });
     document.addEventListener("langchange", paint); paint();
   });
-
-  // home cards: how many "Try it" goals you've finished in each lesson
-  function paintProgress() {
-    document.querySelectorAll("[data-mission]").forEach((el) => {
-      let done = 0, total = 0;
-      el.getAttribute("data-mission").split(",").forEach((part) => {
-        const [key, n] = part.split(":");
-        total += +n;
-        try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
-      });
-      el.textContent = done ? t({ en: done + " / " + total + " goals done", th: "ทำได้ " + done + " / " + total + " ข้อ", zh: "完成 " + done + " / " + total }) : "";
-      el.classList.toggle("all", done >= total);
-    });
-  }
-  document.addEventListener("DOMContentLoaded", paintProgress);
-  document.addEventListener("langchange", paintProgress);
 
   // "en|th|zh" in an attribute, for text that CSS or a screen reader takes from there
   const SAY = { "data-fallback": "data-fallback", "data-say": "aria-label", "data-alt": "alt" };
@@ -209,8 +193,9 @@
   document.addEventListener("langchange", swapImages);
 
   // Which goal lists belong to which lesson, so any page can tell how far you got.
+  // A lesson without goals counts its first three questions instead.
   const COURSE = [
-    { dir: "01-sampling", goals: { sampling: 4 } },
+    { dir: "01-sampling", goals: {}, quiz: "sampling" },
     { dir: "02-kv-cache", goals: { "kv-cache": 4 } },
     { dir: "03-speculative-decoding", goals: { "spec-race": 3, "spec-exact": 2 } },
     { dir: "04-quantization", goals: { quantization: 4 } },
@@ -235,26 +220,12 @@
       total += lesson.goals[key];
       try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
     }
+    if (lesson.quiz) {
+      total += 3;
+      try { done += Math.min(3, Object.keys(JSON.parse(localStorage.getItem("llm-knobs-quiz-" + lesson.quiz) || "{}")).length); } catch (e) {}
+    }
     return { done, total, all: done >= total };
   }
-
-  // remember the lesson you opened last, and offer it on the home page
-  const HERE = COURSE.findIndex((l) => location.pathname.includes("/" + l.dir + "/"));
-  if (HERE >= 0) { try { localStorage.setItem("llm-knobs-last", COURSE[HERE].dir); } catch (e) {} }
-  document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("startBtn");
-    if (!btn) return;
-    let last = -1;
-    try { last = COURSE.findIndex((l) => l.dir === localStorage.getItem("llm-knobs-last")); } catch (e) {}
-    if (last < 0) return;
-    // finished that one? then the next lesson that still has goals left
-    let to = last;
-    for (let i = 0; i < COURSE.length && goalsDone(COURSE[to]).all; i++) to = (to + 1) % COURSE.length;
-    if (goalsDone(COURSE[to]).all) return;
-    const n = COURSE[to].dir.slice(0, 2);
-    btn.href = "lessons/" + COURSE[to].dir + "/index.html";
-    btn.innerHTML = '<span lang="en">Continue with lesson ' + n + '</span><span lang="th">เรียนต่อบทที่ ' + n + '</span><span lang="zh">继续第 ' + n + ' 课</span> →';
-  });
 
   // a tick next to every lesson whose goals are all done
   function paintTicks() {
@@ -265,10 +236,13 @@
       if (!tick) { tick = document.createElement("span"); tick.className = "tick"; tick.setAttribute("role", "img"); a.appendChild(tick); }
       tick.setAttribute("aria-label", t({ en: "done", th: "เรียนจบแล้ว", zh: "已完成" }));
     });
+    // the same tick in the tables on the home page: <td data-done="01-sampling">
+    document.querySelectorAll("[data-done]").forEach((td) => { td.textContent = goalsDone(COURSE.find((l) => l.dir === td.dataset.done)).all ? "✓" : ""; });
   }
   document.addEventListener("DOMContentLoaded", paintTicks);
   document.addEventListener("langchange", paintTicks);
   document.addEventListener("goalschange", paintTicks);
+  document.addEventListener("quizchange", paintTicks);
 
   // wide screens: the lesson links fold into a menu that shows their names
   document.addEventListener("DOMContentLoaded", () => {

@@ -40,18 +40,6 @@ test("top-p keeps the smallest prefix that reaches p (crossing token included)",
   assert.deepEqual(LK.topPMask(probs, 1), [true, true, true, true]);
 });
 
-test("slips always add up to 100 and never favour a less likely word", () => {
-  const { SCENARIOS } = browserData("lessons/01-sampling/scenarios.js");
-  for (const s of SCENARIOS) for (const T of [0.05, 0.2, 0.5, 1, 1.5, 2]) {
-    const p = LK.softmax(s.logits, T), n = LK.slipCounts(p, 100), by = LK.order(p);
-    assert.equal(n.reduce((a, b) => a + b, 0), 100);
-    n.forEach((x, i) => assert.ok(Math.abs(x - p[i] * 100) < 1, `${s.id} at ${T}: ${x} slips for ${p[i]}`));
-    for (let i = 1; i < by.length; i++) assert.ok(n[by[i - 1]] >= n[by[i]]);
-  }
-  const breakfast = SCENARIOS.find((s) => s.id === "breakfast");
-  assert.equal(LK.slipCounts(LK.softmax(breakfast.logits, 1), 100)[0], 46);
-});
-
 test("pipeline renormalises the survivors", () => {
   const { keep, after } = LK.samplingPipeline([3, 2, 1, 0], { temperature: 1, topK: 2, topP: 1 });
   assert.deepEqual(keep, [true, true, false, false]);
