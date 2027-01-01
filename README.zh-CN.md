@@ -5,7 +5,7 @@
 [English](README.md) · [ไทย](README.th.md) · **中文**
 
 <p align="center">
-  <img src="docs/hero.gif" width="480" alt="首页：光线穿过显示 temperature 的圆环，再散开连到各个候选的下一个 token。temperature 变化时光束随之张开或收拢，一道光脉冲选中一个词，写在提示后面。">
+  <img src="docs/home-zh.png" width="720" alt="首页：侧边是 18 课的目录，正文里有一段抽取下一个词的代码。">
 </p>
 
 **[在浏览器中打开课程 →](https://fournarin.github.io/llm-knobs/?lang=zh)** 手机也能用，无需安装。
@@ -46,7 +46,13 @@
 第 01 到 06 课在 [docs/clips](docs/clips) 里都有一段短视频，可以随意转发；每个实验台都有“复制链接”按钮，链接会保存你的设置。
 
 <p align="center">
-  <img src="docs/sampling.gif" width="720" alt="在第 01 课拖动 temperature 和 top-p 滑块：每个候选 token 的概率条变长、变短、被剔除，然后采样 200 次。">
+  <img src="docs/lesson-01-zh.png" width="720" alt="1.4 课：侧边是目录，正文里的转盘按每个词的概率划分格子。">
+</p>
+
+第 01 课里的代码可以直接修改并运行，还有[四道题](https://fournarin.github.io/llm-knobs/problems/?lang=zh)让你自己写出采样器，测试就在浏览器里运行。
+
+<p align="center">
+  <img src="docs/problem-zh.png" width="720" alt="题目页：左边是题目和示例，右边是代码框，以及一组没通过的测试和正确答案。">
 </p>
 
 ## 运行

@@ -48,9 +48,9 @@
     r.rows.forEach((p, i) => {
       const w = Math.max(1.5, x(p.end) - x(p.start) - 1.5), y = top + p.seat * row;
       el.appendChild(svg("rect", { x: x(p.start), y, width: w, height: row - 4, rx: 4, fill: "var(--accent)", opacity: i % 2 ? 0.72 : 1 }));
-      if (w > 22 && row > 20) el.appendChild(svg("text", { x: x(p.start) + w / 2, y: y + 14, "text-anchor": "middle", "font-size": 11, fill: "#1a0a02" }, p.out));
+      if (w > 22 && row > 20) el.appendChild(svg("text", { x: x(p.start) + w / 2, y: y + 14, "text-anchor": "middle", "font-size": 11, fill: "var(--on-accent)" }, p.out));
       const yq = mid + i * qr;
-      if (p.start > p.at) el.appendChild(svg("rect", { x: x(p.at), y: yq, width: x(p.start) - x(p.at), height: 3, rx: 1.5, fill: "#3b4a6b" }));
+      if (p.start > p.at) el.appendChild(svg("rect", { x: x(p.at), y: yq, width: x(p.start) - x(p.at), height: 3, rx: 1.5, fill: "var(--track)" }));
       el.appendChild(svg("rect", { x: x(p.start), y: yq, width: w, height: 3, rx: 1.5, fill: "var(--accent)" }));
     });
     const step = [1, 2, 5, 10, 20, 40].find((s) => end / 1000 / s < (small ? 5 : 9));

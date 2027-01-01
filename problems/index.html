@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="book">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problems · LLM Knobs</title>
+<meta name="description" content="Write the parts of a language model sampler yourself. Short problems with a code box and tests that run in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Problems · LLM Knobs">
+<meta property="og:description" content="Write the parts of a language model sampler yourself. Short problems with a code box and tests that run in your browser.">
+<meta property="og:url" content="https://fournarin.github.io/llm-knobs/problems/">
+<meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
+<link rel="canonical" href="https://fournarin.github.io/llm-knobs/problems/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="stylesheet" href="../assets/book.css">
+<script src="../assets/page.js"></script>
+<script src="../assets/code.js" defer></script>
+<script src="problems.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The figures and code boxes need JavaScript, and so does the language switch.<br>รูปที่กดเล่นได้ ช่องโค้ด และปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>图、代码框和语言切换都需要 JavaScript。</p></noscript>
+<a class="skip" href="#main"><span lang="en">Skip to the problems</span><span lang="th">ข้ามไปที่โจทย์</span><span lang="zh">跳到题目</span></a>
+<header class="top">
+  <a class="brand" href="../index.html">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../index.html"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../problems/index.html" aria-current="true"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<main class="problems" id="main" tabindex="-1">
+<section id="list">
+<h1><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></h1>
+<p><span lang="en">Write the function, press Submit, and the tests run in your browser. Your code is kept on this device.</span><span lang="th">เขียนฟังก์ชัน กดส่งคำตอบ แล้วชุดทดสอบจะรันในเบราว์เซอร์ของคุณ โค้ดถูกเก็บไว้ในเครื่องนี้</span><span lang="zh">写出函数，点“提交”，测试就在你的浏览器里运行。代码保存在这台设备上。</span></p>
+<p id="solved"></p>
+<table class="list"><thead><tr><th></th><th><span lang="en">Problem</span><span lang="th">โจทย์</span><span lang="zh">题目</span></th><th><span lang="en">Lesson</span><span lang="th">บท</span><span lang="zh">课</span></th><th><span lang="en">Level</span><span lang="th">ระดับ</span><span lang="zh">难度</span></th></tr></thead><tbody id="rows"></tbody></table>
+<footer><span lang="en">Text and code are on <a href="https://github.com/fournarin/llm-knobs">GitHub</a> under the MIT licence. If these lessons helped, a star there helps others find them. Found a mistake, or want to add your language? <a href="https://github.com/fournarin/llm-knobs/issues/new/choose">Tell us there</a>.</span><span lang="th">เนื้อหาและโค้ดอยู่บน <a href="https://github.com/fournarin/llm-knobs">GitHub</a> ใช้สัญญาอนุญาต MIT ถ้ามีประโยชน์ กดดาวให้คนอื่นหาเจอง่ายขึ้น เจอจุดผิด หรืออยากช่วยแปลเป็นภาษาของคุณ <a href="https://github.com/fournarin/llm-knobs/issues/new/choose">บอกได้ที่นั่น</a></span><span lang="zh">文字和代码都在 <a href="https://github.com/fournarin/llm-knobs">GitHub</a> 上，采用 MIT 许可。觉得有用就点个 star，让更多人看到。发现错误，或想加入你的语言？<a href="https://github.com/fournarin/llm-knobs/issues/new/choose">在那里告诉我们</a>。</span></footer></section>
+<section id="one" hidden>
+<div class="ask">
+<p><a href="#">❮ <span lang="en">All problems</span><span lang="th">โจทย์ทั้งหมด</span><span lang="zh">全部题目</span></a></p>
+<h1 id="title"></h1>
+<p><span id="level"></span> <a class="tag" id="from">1.4 <span lang="en">Sampling the next word</span><span lang="th">การสุ่มคำถัดไป</span><span lang="zh">抽取下一个词</span></a></p>
+<div id="text"></div>
+<details><summary><span lang="en">Hint</span><span lang="th">คำใบ้</span><span lang="zh">提示</span></summary><p id="hint"></p></details>
+<details><summary><span lang="en">Solution</span><span lang="th">เฉลย</span><span lang="zh">答案</span></summary><pre class="code" id="solution"></pre></details>
+</div>
+<div class="write">
+<div class="bar"><b>JavaScript</b><button type="button" class="btn" id="restart"><span lang="en">Start over</span><span lang="th">เริ่มใหม่</span><span lang="zh">重新开始</span></button></div>
+<textarea id="code"></textarea>
+<div class="btnrow"><button type="button" class="btn" id="run"><span lang="en">Run</span><span lang="th">รัน</span><span lang="zh">运行</span></button><button type="button" class="btn run" id="submit"><span lang="en">Submit</span><span lang="th">ส่งคำตอบ</span><span lang="zh">提交</span></button></div>
+<div id="result" aria-live="polite"></div>
+<nav class="steps" aria-label="Previous and next problem" data-say="Previous and next problem|โจทย์ก่อนหน้าและถัดไป|上一题和下一题"><a class="btn" id="prev">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一题</span></a><a class="btn" id="next"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一题</span> ❯</a></nav>
+</div>
+</section>
+</main>
+</body>
+</html>

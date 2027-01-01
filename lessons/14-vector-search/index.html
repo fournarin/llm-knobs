@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,13 +14,15 @@
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/14-vector-search/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/book.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
+<script src="../../assets/contents.js" defer></script>
 <script src="../../assets/math.js" defer></script>
 <script src="../../assets/vendor/three.min.js" defer></script>
 <script src="../../assets/vendor/three-bloom.js" defer></script>
@@ -34,25 +36,26 @@
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a aria-current="page" href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
-<main class="wrap lesson" id="main" tabindex="-1">
+<header class="top">
+  <a class="brand" href="../../index.html" aria-current="true">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../../index.html" aria-current="true"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<div class="page">
+<aside><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
 
 <header class="page-head">
-<p class="where"><span lang="en">Lesson 14 of 18</span><span lang="th">บทที่ 14 จาก 18</span><span lang="zh">第 14 课，共 18 课</span></p>
-<h1><span lang="en">Searching millions of vectors</span><span lang="th">ค้นหาเวกเตอร์เป็นล้าน</span><span lang="zh">在上百万个向量里搜索</span></h1>
+<h1>3.3 <span lang="en">Searching millions of vectors</span><span lang="th">ค้นหาเวกเตอร์เป็นล้าน</span><span lang="zh">在上百万个向量里搜索</span></h1>
 <p class="lede">
-  <span lang="en">In lesson 8 the search compared a question with every piece of text. That is fine for a help centre and hopeless for a million pages. Vector databases answer in milliseconds because they skip nearly everything, on purpose, and accept that now and then they will miss something.</span>
-  <span lang="th">ในบทที่ 8 การค้นหาเทียบคำถามกับข้อความทุกชิ้น แบบนั้นพอสำหรับหน้าช่วยเหลือ แต่ไม่ไหวกับหนึ่งล้านหน้า ฐานข้อมูลเวกเตอร์ตอบได้ในไม่กี่มิลลิวินาทีเพราะตั้งใจข้ามแทบทุกอย่าง และยอมรับว่านาน ๆ ทีจะพลาดบางอัน</span>
-  <span lang="zh">第 8 课里，搜索把问题和每一段文字都比了一遍。对帮助中心来说没问题，对一百万页就不行了。向量数据库能在几毫秒内回答，是因为它们故意跳过几乎所有内容，并接受偶尔会漏掉一些。</span>
+  <span lang="en">In lesson 3.4 the search compared a question with every piece of text. That is fine for a help centre and hopeless for a million pages. Vector databases answer in milliseconds because they skip nearly everything, on purpose, and accept that now and then they will miss something.</span>
+  <span lang="th">ในบทที่ 3.4 การค้นหาเทียบคำถามกับข้อความทุกชิ้น แบบนั้นพอสำหรับหน้าช่วยเหลือ แต่ไม่ไหวกับหนึ่งล้านหน้า ฐานข้อมูลเวกเตอร์ตอบได้ในไม่กี่มิลลิวินาทีเพราะตั้งใจข้ามแทบทุกอย่าง และยอมรับว่านาน ๆ ทีจะพลาดบางอัน</span>
+  <span lang="zh">第 3.4 课里，搜索把问题和每一段文字都比了一遍。对帮助中心来说没问题，对一百万页就不行了。向量数据库能在几毫秒内回答，是因为它们故意跳过几乎所有内容，并接受偶尔会漏掉一些。</span>
 </p>
 </header>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../16-structured-output/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../08-retrieval/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 <div class="brief">
   <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
@@ -61,7 +64,7 @@
     <li><span lang="en">Compare groups and graphs, the two common kinds</span><span lang="th">เทียบได้ระหว่างแบบกลุ่มกับแบบกราฟ ซึ่งเป็นสองแบบที่ใช้บ่อย</span><span lang="zh">比较分组和图这两种常见做法</span></li>
     <li><span lang="en">Trade speed against recall with one setting</span><span lang="th">แลกความเร็วกับ recall ได้ด้วยค่าเดียว</span><span lang="zh">用一个设置在速度与召回率之间取舍</span></li>
   </ul>
-  <p><span lang="en">Do lesson 8 (finding the right page) first. This one makes the same search fast.</span><span lang="th">ควรเรียนบทที่ 8 (การค้นหน้าที่ใช่) มาก่อน บทนี้ทำให้การค้นแบบเดียวกันเร็วขึ้น</span><span lang="zh">最好先学第 8 课（找到对的页面），这一课让同样的搜索变快。</span></p>
+  <p><span lang="en">Do lesson 3.4 (finding the right page) first. This one makes the same search fast.</span><span lang="th">ควรเรียนบทที่ 3.4 (การค้นหน้าที่ใช่) มาก่อน บทนี้ทำให้การค้นแบบเดียวกันเร็วขึ้น</span><span lang="zh">最好先学第 3.4 课（找到对的页面），这一课让同样的搜索变快。</span></p>
 </div>
 
 <div id="guess"></div>
@@ -271,12 +274,9 @@ print(len(set(truth) &amp; set(final)), "of 10 found with 1/32 of the memory in 
   <li><span lang="en">Compare real libraries at</span><span lang="th">เทียบไลบรารีจริงได้ที่</span><span lang="zh">真实库的对比见</span> <a href="https://ann-benchmarks.com/">ann-benchmarks.com</a></li>
 </ol>
 
-<p class="onward"><span lang="en">Search is fast now. The next lesson changes the model itself, with a file small enough to e-mail.</span><span lang="th">การค้นหาเร็วแล้ว บทต่อไปเปลี่ยนตัวโมเดลเอง ด้วยไฟล์เล็กพอที่จะส่งทางอีเมล</span><span lang="zh">搜索已经够快了。下一课改动模型本身，用一个小到可以发邮件的文件。</span></p>
-<nav class="pager" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课">
-  <a href="../13-serving/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 13 · <span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></b></a>
-  <a class="next" href="../15-lora/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>15 · <span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span> →</b></a>
-</nav>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../16-structured-output/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../08-retrieval/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 </main>
+</div>
 </body>
 </html>

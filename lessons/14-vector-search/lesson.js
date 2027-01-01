@@ -63,7 +63,7 @@
     [50, 100, 200, 500, 1000].forEach((c) => el.appendChild(svg("text", { x: x(c), y: H - B + 18, "text-anchor": c === 1000 ? "end" : "middle", "font-size": 11, class: "muted" }, c.toLocaleString("en"))));
     el.appendChild(svg("text", { x: W - R, y: H - 4, "text-anchor": "end", "font-size": 11.5, class: "muted" }, t({ en: "distances worked out", th: "จำนวนครั้งที่คำนวณระยะ", zh: "计算距离的次数" })));
     Object.keys(curves).forEach((k) => {
-      const c = curves[k], on = k === st.how, col = on ? "var(--accent)" : "#6f86b8";
+      const c = curves[k], on = k === st.how, col = on ? "var(--accent)" : "var(--blue)";
       el.appendChild(svg("path", { d: "M" + c.map((p) => x(p.cost).toFixed(1) + " " + y(p.recall * 100).toFixed(1)).join("L"), fill: "none", stroke: col, "stroke-width": 2, opacity: on ? 1 : 0.7 }));
       c.forEach((p) => el.appendChild(svg("circle", { cx: x(p.cost), cy: y(p.recall * 100), r: 3, fill: col })));
       const a = c[0], name = k === "graph" ? t({ en: "graph", th: "กราฟ", zh: "图" }) : t({ en: "groups", th: "กลุ่ม", zh: "分组" });

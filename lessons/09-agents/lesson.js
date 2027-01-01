@@ -57,7 +57,7 @@
     const bw = (W - padL) / n;
     r.rows.forEach((s, i) => {
       const x = padL + i * bw + bw * 0.1, w = Math.max(1, bw * 0.8), a = y(s.hit), b = y(s.fresh);
-      if (a) el.appendChild(svg("rect", { x, y: H - padB - a, width: w, height: a, rx: Math.min(2, w / 3), fill: "#5b8fe0" }));
+      if (a) el.appendChild(svg("rect", { x, y: H - padB - a, width: w, height: a, rx: Math.min(2, w / 3), fill: "var(--blue)" }));
       el.appendChild(svg("rect", { x, y: H - padB - a - b, width: w, height: Math.max(0.5, b), rx: Math.min(2, w / 3), fill: "var(--accent)" }));
       const every = n > 25 ? 10 : n > 10 ? 5 : 1;
       if (i === 0 || (i + 1) % every === 0) el.appendChild(svg("text", { x: x + w / 2, y: H - 7, "text-anchor": "middle", "font-size": 11, class: "muted" }, String(i + 1)));

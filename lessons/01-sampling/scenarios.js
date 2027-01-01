@@ -5,7 +5,7 @@
 // source: a model name    real logits, top 12 tokens. "shown" is the share of the
 //                         model's full probability those 12 hold at temperature 1.
 //
-// The page names the source under the bench. To add more real ones:
+// The page names the source under figure 3. To add more real ones:
 //
 //   python scripts/dump_logits.py --model gpt2-xl --prompt "The capital of Thailand is"
 //
@@ -85,5 +85,24 @@ window.SCENARIOS = [
     source: "GPT-2 XL", shown: 0.998,
     tokens: [" be", " to", " have", " become", " do", " BE", "be", " Be", " bee", "\n", " exist", " burn"],
     logits: [15.01, 6.86, 6.8, 6.24, 5.94, 5.85, 5.43, 5.34, 5.23, 5.22, 4.88, 4.88],
+  },
+  // the same scores as the Thai breakfast prompt, so the sums in the lesson hold in all three languages
+  {
+    id: "breakfast-en",
+    lang: "en",
+    prompt: "For breakfast today I had",
+    note: { en: "Several words fit here, and a few are clearly more likely.", th: "พรอมต์ภาษาอังกฤษ แปลว่า \"มื้อเช้าวันนี้ฉันกิน...\"", zh: "英文提示：“今天早餐我吃了……”" },
+    source: "illustrative",
+    tokens: [" eggs", " toast", " cereal", " oatmeal", " pancakes", " coffee", " yogurt", " fruit", " bagels", " soup", " rice", " leftovers"],
+    logits: [7.0, 6.1, 5.6, 5.2, 4.9, 4.4, 4.0, 3.8, 3.5, 3.3, 2.9, 2.6],
+  },
+  {
+    id: "breakfast-zh",
+    lang: "zh",
+    prompt: "今天早餐我吃了",
+    note: { en: "Chinese prompt: \"For breakfast today I had...\"", th: "พรอมต์ภาษาจีน แปลว่า \"มื้อเช้าวันนี้ฉันกิน...\"", zh: "好几个词都说得通，其中几个明显更常见。" },
+    source: "illustrative",
+    tokens: ["包子", "油条", "面包", "鸡蛋", "粥", "饺子", "面条", "馒头", "煎饼", "水果", "麦片", "饭团"],
+    logits: [7.0, 6.1, 5.6, 5.2, 4.9, 4.4, 4.0, 3.8, 3.5, 3.3, 2.9, 2.6],
   },
 ];

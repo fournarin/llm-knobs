@@ -216,7 +216,7 @@
       { vals: q, fill: "var(--blue)", name: t({ en: "draft q", th: "ร่าง q", zh: "草稿 q" }) },
       { vals: P, fill: "var(--accent)", name: t({ en: "big model p", th: "โมเดลใหญ่ p", zh: "大模型 p" }) },
     ];
-    if (result) series.push({ vals: result.freq, fill: "#ffffff", name: t({ en: "what came out", th: "ผลที่ได้", zh: "实际输出" }) });
+    if (result) series.push({ vals: result.freq, fill: "var(--ink)", name: t({ en: "what came out", th: "ผลที่ได้", zh: "实际输出" }) });
     TOKENS.forEach((tok, i) => {
       const gx = i * groupW + groupW / 2 - (series.length * (bw + 3)) / 2;
       series.forEach((s, k) => {
@@ -227,7 +227,7 @@
     });
     // legend (the white "what came out" entry is there from the start, so the goals can name it)
     let lx = 0;
-    const legend = result ? series : series.concat([{ fill: "#ffffff", name: t({ en: "what came out (after you sample)", th: "ผลที่ได้ (หลังกดสุ่ม)", zh: "实际输出（采样后显示）" }), ghost: true }]);
+    const legend = result ? series : series.concat([{ fill: "var(--ink)", name: t({ en: "what came out (after you sample)", th: "ผลที่ได้ (หลังกดสุ่ม)", zh: "实际输出（采样后显示）" }), ghost: true }]);
     let ly = 0;
     legend.forEach((s) => {
       const sq = el.appendChild(svg("rect", { x: lx, y: 2 + ly, width: 10, height: 10, rx: 2, fill: s.fill, opacity: s.ghost ? 0.35 : 1 }));

@@ -66,14 +66,14 @@
       for (let k = Math.ceil(lo * n); k <= hi * n; k++) path += " L" + x(k / n).toFixed(1) + "," + y(d[k]).toFixed(1);
       el.appendChild(svg("path", { d: path + " L" + x(hi) + "," + (H - padB) + " Z", fill, "fill-opacity": 0.32, stroke: line, "stroke-width": 1.6 }));
     };
-    hill(A, "#5b8fe0", "#7fb0ff"); hill(B, "var(--accent)", "var(--accent-ink)");
+    hill(A, "var(--blue)", "var(--blue)"); hill(B, "var(--accent)", "var(--accent-ink)");
     for (let p = Math.ceil(lo * 10) / 10; p <= hi + 1e-9; p += 0.1) {
       const xx = Math.min(W - 16, Math.max(16, x(p)));
       el.appendChild(svg("text", { x: xx, y: H - 8, "text-anchor": "middle", "font-size": 11, class: "muted" }, Math.round(p * 100) + "%"));
     }
     el.appendChild(svg("line", { x1: 0, x2: W, y1: H - padB, y2: H - padB, stroke: "var(--line-strong)" }));
     el.appendChild(svg("text", { x: 0, y: 12, "font-size": 12, class: "muted" }, t({ en: "score on the test", th: "คะแนนที่จะได้จากเทสต์", zh: "测试得分" })));
-    if (once) [[once.a, "#9cc0ff"], [once.b, "#ffb48a"]].forEach(([p, c]) => {
+    if (once) [[once.a, "var(--blue)"], [once.b, "var(--accent)"]].forEach(([p, c]) => {
       el.appendChild(svg("line", { x1: x(p), x2: x(p), y1: top, y2: H - padB, stroke: c, "stroke-width": 2 }));
       el.appendChild(svg("circle", { cx: x(p), cy: top, r: 5, fill: c }));
     });

@@ -112,11 +112,11 @@
       edges.forEach(([, a, b0], bi) => {
         const b = bi === 3 ? r.total : b0;
         const part = (from, to, fill, op) => { if (to > from) el.appendChild(svg("rect", { x: x(from), y, width: Math.max(0.8, x(to) - x(from) - (to === b ? 1.5 : 0)), height: h, rx: 2.5, fill, "fill-opacity": op })); };
-        part(a, Math.min(b, Math.max(a, r.hit)), "#5b8fe0", 0.9);
-        part(Math.max(a, r.hit), b, r.short ? "#777784" : "var(--accent)", 0.92);
+        part(a, Math.min(b, Math.max(a, r.hit)), "var(--blue)", 0.9);
+        part(Math.max(a, r.hit), b, r.short ? "var(--track)" : "var(--accent)", 0.92);
       });
       const cx = x(cut === null ? r.total - TURN : cut) ;
-      el.appendChild(svg("line", { x1: cx, x2: cx, y1: y - 4, y2: y + h + 4, stroke: "#fff", "stroke-width": 2 }));
+      el.appendChild(svg("line", { x1: cx, x2: cx, y1: y - 4, y2: y + h + 4, stroke: "var(--ink)", "stroke-width": 2 }));
       el.appendChild(svg("text", { x: W, y: y + 14, "text-anchor": "end", "font-size": 12, fill: r.cost > r.total ? "var(--bad)" : "var(--ink)" }, pct(r.cost / r.total)));
     });
     el.setAttribute("aria-label", t({

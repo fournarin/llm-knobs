@@ -3,10 +3,10 @@
   "use strict";
   const ROUND = 6;
   const all = [];
-  // the lesson links in the header are in the same order as the question files were loaded
-  const links = Array.from(document.querySelectorAll(".nav-links a"));
+  // the question files are loaded in the order of the folder numbers
+  const lessons = window.CHAPTERS.flatMap((c) => c.lessons).sort((a, b) => a.dir.localeCompare(b.dir));
   Object.keys(window.QUESTIONS).forEach((key, n) => {
-    window.QUESTIONS[key].forEach((item, i) => all.push({ key, i, item, link: links[n] }));
+    window.QUESTIONS[key].forEach((item, i) => all.push({ key, i, item, lesson: lessons[n] }));
   });
 
   function shuffle(a) {
@@ -23,8 +23,9 @@
     Quiz.mount(fresh, null, set.map((x) => x.item), {
       from(i) {
         const a = document.createElement("a");
-        a.href = set[i].link.getAttribute("href") + "#check-yourself";
-        a.append(...Array.from(set[i].link.querySelectorAll(".n, .nm")).map((n) => n.cloneNode(true)));
+        const l = set[i].lesson;
+        a.href = "../lessons/" + l.dir + "/index.html#check-yourself";
+        a.innerHTML = '<span class="n">' + l.no + "</span>" + ["en", "th", "zh"].map((x) => '<span lang="' + x + '">' + l.name[x] + "</span>").join("");
         return a;
       },
       solved(i, how) {

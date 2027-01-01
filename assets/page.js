@@ -26,13 +26,45 @@
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     // the tab title follows the language too: "ชื่อบท · llm-knobs"
     const h1 = document.querySelector("main h1");
-    if (h1 && !document.querySelector(".hero")) {
+    if (h1 && !document.querySelector("main.home")) {
       const own = h1.querySelector('[lang="' + lang + '"]');
-      const at = location.pathname.match(/\/lessons\/(\d\d)-/);
+      const at = /^\d/.test(h1.textContent) ? null : location.pathname.match(/\/lessons\/(\d\d)-/);
       document.title = (at ? at[1] + " · " : "") + (own || h1).textContent.trim() + " · llm-knobs";
     }
     document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
   }
+
+  // light or dark: what was picked here before, else what the device asks for
+  const THEME = "llm-knobs-theme";
+  const dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let picked = null;
+  try { picked = localStorage.getItem(THEME); } catch (e) {}
+  const theme = () => picked === "dark" || picked === "light" ? picked : dark && dark.matches ? "dark" : "light";
+  const paintTheme = () => document.documentElement.setAttribute("data-theme", theme());
+  paintTheme();
+  if (dark && dark.addEventListener) dark.addEventListener("change", paintTheme);
+
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>';
+  const MOON = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>';
+  document.addEventListener("DOMContentLoaded", () => {
+    const at = document.querySelector(".top .langswitch");
+    if (!at) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "theme";
+    const paint = () => {
+      const now = theme();
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (now === "dark" ? SUN : MOON) + "</svg>";
+      b.setAttribute("aria-label", now === "dark" ? t({ en: "Light theme", th: "ธีมสว่าง", zh: "浅色主题" }) : t({ en: "Dark theme", th: "ธีมมืด", zh: "深色主题" }));
+      b.title = b.getAttribute("aria-label");
+    };
+    b.addEventListener("click", () => {
+      picked = theme() === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME, picked); } catch (e) {}
+      paintTheme(); paint();
+    });
+    document.addEventListener("langchange", paint); paint();
+    at.after(b);
+  });
 
   // run as early as possible to avoid a flash of both languages
   document.documentElement.setAttribute("data-lang", pickLang());
@@ -135,15 +167,6 @@
     });
   });
 
-  // phones: the lesson strip in the header folds away while you scroll down
-  let lastY = 0;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    if (Math.abs(y - lastY) < 8) return;
-    document.documentElement.classList.toggle("nav-tuck", y > lastY && y > 160);
-    lastY = y;
-  }, { passive: true });
-
   // home: how far you are in the whole course, and a way to start over
   document.addEventListener("DOMContentLoaded", () => {
     const at = document.getElementById("lessons");
@@ -152,7 +175,7 @@
     row.className = "so-far"; btn.type = "button"; btn.className = "quiz-show";
     row.append(text, btn); at.before(row);
     let sure = false;
-    const mine = () => { try { return Object.keys(localStorage).filter((k) => /^llm-knobs-(missions|quiz|guess|last)/.test(k)); } catch (e) { return []; } };
+    const mine = () => { try { return Object.keys(localStorage).filter((k) => /^llm-knobs-(missions|quiz|guess|last|solved|draft)/.test(k)); } catch (e) { return []; } };
     const paint = () => {
       const all = COURSE.map(goalsDone), done = all.reduce((a, x) => a + x.done, 0), total = all.reduce((a, x) => a + x.total, 0), full = all.filter((x) => x.all).length;
       row.hidden = !done;
@@ -166,27 +189,11 @@
     btn.addEventListener("click", () => {
       if (!sure) { sure = true; paint(); return; }
       mine().forEach((k) => localStorage.removeItem(k));
-      sure = false; paint(); paintTicks(); paintProgress();
+      sure = false; paint(); paintTicks();
     });
     btn.addEventListener("blur", () => { sure = false; paint(); });
     document.addEventListener("langchange", paint); paint();
   });
-
-  // home cards: how many "Try it" goals you've finished in each lesson
-  function paintProgress() {
-    document.querySelectorAll("[data-mission]").forEach((el) => {
-      let done = 0, total = 0;
-      el.getAttribute("data-mission").split(",").forEach((part) => {
-        const [key, n] = part.split(":");
-        total += +n;
-        try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
-      });
-      el.textContent = done ? t({ en: done + " / " + total + " goals done", th: "ทำได้ " + done + " / " + total + " ข้อ", zh: "完成 " + done + " / " + total }) : "";
-      el.classList.toggle("all", done >= total);
-    });
-  }
-  document.addEventListener("DOMContentLoaded", paintProgress);
-  document.addEventListener("langchange", paintProgress);
 
   // "en|th|zh" in an attribute, for text that CSS or a screen reader takes from there
   const SAY = { "data-fallback": "data-fallback", "data-say": "aria-label", "data-alt": "alt" };
@@ -209,8 +216,9 @@
   document.addEventListener("langchange", swapImages);
 
   // Which goal lists belong to which lesson, so any page can tell how far you got.
+  // A lesson without goals counts its first three questions instead.
   const COURSE = [
-    { dir: "01-sampling", goals: { sampling: 4 } },
+    { dir: "01-sampling", goals: {}, quiz: "sampling" },
     { dir: "02-kv-cache", goals: { "kv-cache": 4 } },
     { dir: "03-speculative-decoding", goals: { "spec-race": 3, "spec-exact": 2 } },
     { dir: "04-quantization", goals: { quantization: 4 } },
@@ -235,78 +243,22 @@
       total += lesson.goals[key];
       try { done += JSON.parse(localStorage.getItem("llm-knobs-missions-" + key) || "[]").length; } catch (e) {}
     }
+    if (lesson.quiz) {
+      total += 3;
+      try { done += Math.min(3, Object.keys(JSON.parse(localStorage.getItem("llm-knobs-quiz-" + lesson.quiz) || "{}")).length); } catch (e) {}
+    }
     return { done, total, all: done >= total };
   }
 
-  // remember the lesson you opened last, and offer it on the home page
-  const HERE = COURSE.findIndex((l) => location.pathname.includes("/" + l.dir + "/"));
-  if (HERE >= 0) { try { localStorage.setItem("llm-knobs-last", COURSE[HERE].dir); } catch (e) {} }
-  document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("startBtn");
-    if (!btn) return;
-    let last = -1;
-    try { last = COURSE.findIndex((l) => l.dir === localStorage.getItem("llm-knobs-last")); } catch (e) {}
-    if (last < 0) return;
-    // finished that one? then the next lesson that still has goals left
-    let to = last;
-    for (let i = 0; i < COURSE.length && goalsDone(COURSE[to]).all; i++) to = (to + 1) % COURSE.length;
-    if (goalsDone(COURSE[to]).all) return;
-    const n = COURSE[to].dir.slice(0, 2);
-    btn.href = "lessons/" + COURSE[to].dir + "/index.html";
-    btn.innerHTML = '<span lang="en">Continue with lesson ' + n + '</span><span lang="th">เรียนต่อบทที่ ' + n + '</span><span lang="zh">继续第 ' + n + ' 课</span> →';
-  });
-
-  // a tick next to every lesson whose goals are all done
+  // a tick on the home page next to every lesson whose goals are all done
   function paintTicks() {
-    document.querySelectorAll(".nav-links a").forEach((a, i) => {
-      const lesson = COURSE[i];
-      let tick = a.querySelector(".tick");
-      if (!lesson || !goalsDone(lesson).all) { if (tick) tick.remove(); return; }
-      if (!tick) { tick = document.createElement("span"); tick.className = "tick"; tick.setAttribute("role", "img"); a.appendChild(tick); }
-      tick.setAttribute("aria-label", t({ en: "done", th: "เรียนจบแล้ว", zh: "已完成" }));
-    });
+    // the same tick in the tables on the home page: <td data-done="01-sampling">
+    document.querySelectorAll("[data-done]").forEach((td) => { td.textContent = goalsDone(COURSE.find((l) => l.dir === td.dataset.done)).all ? "✓" : ""; });
   }
   document.addEventListener("DOMContentLoaded", paintTicks);
   document.addEventListener("langchange", paintTicks);
   document.addEventListener("goalschange", paintTicks);
-
-  // wide screens: the lesson links fold into a menu that shows their names
-  document.addEventListener("DOMContentLoaded", () => {
-    const links = document.querySelector(".nav-links");
-    if (!links) return;
-    links.id = "lessonMenu";
-    // after the lessons: the three pages that cover the whole course
-    const root = document.querySelector(".nav .brand").getAttribute("href").replace(/index\.html$/, "");
-    const more = document.createElement("span"); more.className = "more";
-    more.innerHTML = [
-      ["cheatsheet", "Cheat sheet", "สรุปสั้น", "速查表"],
-      ["review", "Mixed practice", "ทบทวนรวม", "混合练习"],
-      ["glossary", "Glossary", "คำศัพท์", "词汇表"],
-    ].map(([dir, en, th, zh]) => '<a href="' + root + dir + '/index.html"' + (location.pathname.includes("/" + dir + "/") ? ' aria-current="page"' : "") +
-      '><span lang="en">' + en + '</span><span lang="th">' + th + '</span><span lang="zh">' + zh + "</span></a>").join("");
-    links.append(more);
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "nav-menu";
-    btn.setAttribute("aria-controls", "lessonMenu");
-    const cur = links.querySelector("a[aria-current]");
-    if (cur) btn.append(...Array.from(cur.childNodes).map((n) => n.cloneNode(true)));
-    else btn.innerHTML = '<span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span>';
-    links.before(btn);
-    const box = links.parentNode;
-    const set = (open) => { links.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
-    set(false);
-    btn.addEventListener("click", () => set(!links.classList.contains("open")));
-    document.addEventListener("click", (e) => { if (!btn.contains(e.target) && !links.contains(e.target)) set(false); });
-    box.addEventListener("keydown", (e) => { if (e.key === "Escape" && links.classList.contains("open")) { set(false); btn.focus(); } });
-    box.addEventListener("focusout", (e) => { if (e.relatedTarget && !btn.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) set(false); });
-  });
-
-  // on phones the lesson links are a sideways strip: start it at the current lesson
-  document.addEventListener("DOMContentLoaded", () => {
-    const a = document.querySelector(".nav-links a[aria-current]");
-    const strip = a && a.closest(".nav-links");
-    if (strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = a.offsetLeft - strip.offsetLeft - 24;
-  });
+  document.addEventListener("quizchange", paintTicks);
 
   // end of a lesson: how to help, in one line
   document.addEventListener("DOMContentLoaded", () => {

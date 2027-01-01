@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,13 +14,15 @@
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/lessons/15-lora/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="manifest" href="../../site.webmanifest">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/book.css">
 <script src="../../assets/glossary.js" defer></script>
 <script src="../../assets/page.js"></script>
+<script src="../../assets/contents.js" defer></script>
 <script src="../../assets/math.js" defer></script>
 <script src="../../assets/vendor/three.min.js" defer></script>
 <script src="../../assets/vendor/three-bloom.js" defer></script>
@@ -34,25 +36,26 @@
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">The lessons need JavaScript for the sliders and the language switch. The text below still reads fine without it.<br>แถบเลื่อนและปุ่มเปลี่ยนภาษาต้องใช้ JavaScript<br>滑块和语言切换需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the lesson</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a aria-current="page" href="../../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
-<main class="wrap lesson" id="main" tabindex="-1">
+<header class="top">
+  <a class="brand" href="../../index.html" aria-current="true">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../../index.html" aria-current="true"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../../cheatsheet/index.html"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<div class="page">
+<aside><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
 
 <header class="page-head">
-<p class="where"><span lang="en">Lesson 15 of 18</span><span lang="th">บทที่ 15 จาก 18</span><span lang="zh">第 15 课，共 18 课</span></p>
-<h1><span lang="en">LoRA: a small add-on for a big model</span><span lang="th">LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่</span><span lang="zh">LoRA：大模型的小附件</span></h1>
+<h1>4.1 <span lang="en">LoRA: a small add-on for a big model</span><span lang="th">LoRA: ส่วนเสริมเล็ก ๆ ของโมเดลใหญ่</span><span lang="zh">LoRA：大模型的小附件</span></h1>
 <p class="lede">
   <span lang="en">Training every weight of a model again takes the memory of several big cards. LoRA leaves the model alone and trains two thin strips of numbers next to each big table. Multiplied together, the strips make a change as large as the table itself, as long as the change is simple enough.</span>
   <span lang="th">การเทรนน้ำหนักทุกตัวของโมเดลใหม่ต้องใช้ memory ของการ์ดใหญ่หลายใบ LoRA ปล่อยโมเดลไว้เหมือนเดิม แล้วเทรนแถบตัวเลขบาง ๆ สองแถบข้างตารางใหญ่แต่ละตาราง เมื่อคูณกันจะได้การเปลี่ยนแปลงที่ใหญ่เท่าทั้งตาราง ตราบใดที่การเปลี่ยนแปลงนั้นไม่ซับซ้อนเกินไป</span>
   <span lang="zh">重新训练模型的每一个权重，需要好几块大显卡的显存。LoRA 不动模型，只在每张大表旁边训练两条细长的数字。两条相乘，就能得到和整张表一样大的改动，前提是这个改动足够简单。</span>
 </p>
 </header>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../09-agents/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../17-thinking/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 <div class="brief">
   <h2><span lang="en">After this lesson you can</span><span lang="th">จบบทนี้แล้วคุณจะ</span><span lang="zh">学完这一课，你能</span></h2>
@@ -61,7 +64,7 @@
     <li><span lang="en">Work out how many numbers a LoRA trains</span><span lang="th">คำนวณได้ว่า LoRA เทรนตัวเลขกี่ตัว</span><span lang="zh">算出 LoRA 要训练多少个数</span></li>
     <li><span lang="en">Decide when to fine-tune and when to write a better prompt</span><span lang="th">ตัดสินใจได้ว่าเมื่อไหร่ควร fine-tune เมื่อไหร่ควรแก้พรอมต์</span><span lang="zh">判断何时该微调，何时该改提示</span></li>
   </ul>
-  <p><span lang="en">You can start here. Lesson 4 (quantization) helps with the part on QLoRA.</span><span lang="th">เริ่มที่บทนี้ได้เลย บทที่ 4 (quantization) ช่วยให้เข้าใจส่วน QLoRA ง่ายขึ้น</span><span lang="zh">可以从这里开始。第 4 课（量化）有助于理解 QLoRA 那部分。</span></p>
+  <p><span lang="en">You can start here. Lesson 2.2 (quantization) helps with the part on QLoRA.</span><span lang="th">เริ่มที่บทนี้ได้เลย บทที่ 2.2 (quantization) ช่วยให้เข้าใจส่วน QLoRA ง่ายขึ้น</span><span lang="zh">可以从这里开始。第 2.2 课（量化）有助于理解 QLoRA 那部分。</span></p>
 </div>
 
 <div id="guess"></div>
@@ -143,9 +146,9 @@
 </p>
 
 <p>
-  <span lang="en"><b class="lead">Common starting points are 8 to 32.</b> Then judge by a test the model has not seen (lesson 10), not by the training loss. If the score is still climbing with rank, go up. If it is flat, more and better examples will help more than more numbers.</span>
-  <span lang="th"><b class="lead">จุดเริ่มต้นที่ใช้กันบ่อยคือ 8 ถึง 32</b> แล้วตัดสินด้วยชุดทดสอบที่โมเดลไม่เคยเห็น (บทที่ 10) ไม่ใช่ด้วย training loss ถ้าเพิ่ม rank แล้วคะแนนยังขึ้นก็เพิ่มต่อ ถ้านิ่งแล้ว ตัวอย่างที่มากขึ้นและดีขึ้นช่วยได้มากกว่าตัวเลขที่เพิ่มขึ้น</span>
-  <span lang="zh"><b class="lead">常见的起点是 8 到 32。</b>然后用模型没见过的测试来判断（第 10 课），不要看训练损失。如果分数还随秩上升，就继续加；如果已经平了，更多更好的例子比更多的数更有用。</span>
+  <span lang="en"><b class="lead">Common starting points are 8 to 32.</b> Then judge by a test the model has not seen (lesson 4.3), not by the training loss. If the score is still climbing with rank, go up. If it is flat, more and better examples will help more than more numbers.</span>
+  <span lang="th"><b class="lead">จุดเริ่มต้นที่ใช้กันบ่อยคือ 8 ถึง 32</b> แล้วตัดสินด้วยชุดทดสอบที่โมเดลไม่เคยเห็น (บทที่ 4.3) ไม่ใช่ด้วย training loss ถ้าเพิ่ม rank แล้วคะแนนยังขึ้นก็เพิ่มต่อ ถ้านิ่งแล้ว ตัวอย่างที่มากขึ้นและดีขึ้นช่วยได้มากกว่าตัวเลขที่เพิ่มขึ้น</span>
+  <span lang="zh"><b class="lead">常见的起点是 8 到 32。</b>然后用模型没见过的测试来判断（第 4.3 课），不要看训练损失。如果分数还随秩上升，就继续加；如果已经平了，更多更好的例子比更多的数更有用。</span>
 </p>
 
 <h2 id="small-files"><span lang="en">Why people love the small file</span><span lang="th">ทำไมคนชอบไฟล์เล็ก ๆ นี้</span><span lang="zh">为什么大家喜欢这个小文件</span></h2>
@@ -153,15 +156,15 @@
 <ol class="facts">
   <li><span lang="en"><b>One model, many add-ons.</b> A server keeps a single copy of the big model in memory and swaps in a different few megabytes for each customer.</span><span lang="th"><b>โมเดลเดียว หลายส่วนเสริม</b> เซิร์ฟเวอร์เก็บโมเดลใหญ่ไว้ใน memory ชุดเดียว แล้วสลับส่วนเสริมไม่กี่เมกะไบต์ตามลูกค้าแต่ละราย</span><span lang="zh"><b>一个模型，许多附件。</b>服务器在显存里只放一份大模型，为每个客户换上几兆字节的附件。</span></li>
   <li><span lang="en"><b>It can be folded in.</b> Add A × B to W once and the result is an ordinary model with no extra work per token.</span><span lang="th"><b>รวมเข้าไปเลยก็ได้</b> บวก A × B เข้ากับ W ครั้งเดียวก็ได้โมเดลธรรมดาที่ไม่ต้องคำนวณเพิ่มต่อ token</span><span lang="zh"><b>可以合并进去。</b>把 A × B 加到 W 上一次，得到的就是普通模型，每个 token 没有额外计算。</span></li>
-  <li><span lang="en"><b>QLoRA trains on one card.</b> The frozen model is squeezed to 4 bits (lesson 4), and only the strips are kept precise. Its authors tuned a 65B model on a single 48 GB GPU.</span><span lang="th"><b>QLoRA เทรนได้บนการ์ดใบเดียว</b> โมเดลที่แช่แข็งไว้ถูกบีบเหลือ 4 bit (บทที่ 4) มีแค่แถบสองแถบที่เก็บละเอียด ผู้เขียนงานนี้ปรับโมเดล 65B บน GPU 48 GB ตัวเดียว</span><span lang="zh"><b>QLoRA 一块卡就能训练。</b>冻结的模型压到 4 位（第 4 课），只有细带保持高精度。论文作者在一块 48 GB 的 GPU 上微调了 65B 的模型。</span></li>
+  <li><span lang="en"><b>QLoRA trains on one card.</b> The frozen model is squeezed to 4 bits (lesson 2.2), and only the strips are kept precise. Its authors tuned a 65B model on a single 48 GB GPU.</span><span lang="th"><b>QLoRA เทรนได้บนการ์ดใบเดียว</b> โมเดลที่แช่แข็งไว้ถูกบีบเหลือ 4 bit (บทที่ 2.2) มีแค่แถบสองแถบที่เก็บละเอียด ผู้เขียนงานนี้ปรับโมเดล 65B บน GPU 48 GB ตัวเดียว</span><span lang="zh"><b>QLoRA 一块卡就能训练。</b>冻结的模型压到 4 位（第 2.2 课），只有细带保持高精度。论文作者在一块 48 GB 的 GPU 上微调了 65B 的模型。</span></li>
 </ol>
 
 <h2 id="should-you"><span lang="en">Should you fine-tune at all?</span><span lang="th">แล้วควร fine-tune ไหม</span><span lang="zh">到底该不该微调？</span></h2>
 
 <p>
-  <span lang="en"><b class="lead">Try the cheap things first.</b> A clearer prompt with a few examples fixes most problems in an afternoon. Facts that change belong in a search (lesson 8), because a fine-tuned model repeats them from memory and gets them wrong when they change. Fine-tuning earns its place for form: a tone, a format, a narrow task done the same way thousands of times.</span>
-  <span lang="th"><b class="lead">ลองของถูกก่อน</b> พรอมต์ที่ชัดขึ้นพร้อมตัวอย่างสองสามอันแก้ปัญหาส่วนใหญ่ได้ในบ่ายเดียว ข้อเท็จจริงที่เปลี่ยนได้ควรอยู่ในการค้นหา (บทที่ 8) เพราะโมเดลที่ fine-tune แล้วจะพูดจากความจำ และผิดทันทีที่ข้อมูลเปลี่ยน fine-tune คุ้มกับเรื่องของรูปแบบ เช่น น้ำเสียง ฟอร์แมต หรืองานแคบ ๆ ที่ทำเหมือนเดิมเป็นพันครั้ง</span>
-  <span lang="zh"><b class="lead">先试便宜的办法。</b>更清楚的提示加几个例子，一个下午就能解决大多数问题。会变的事实应该放在搜索里（第 8 课），因为微调后的模型靠记忆复述，事实一变就错。微调适合处理形式：一种语气、一种格式，或成千上万次以同样方式完成的窄任务。</span>
+  <span lang="en"><b class="lead">Try the cheap things first.</b> A clearer prompt with a few examples fixes most problems in an afternoon. Facts that change belong in a search (lesson 3.4), because a fine-tuned model repeats them from memory and gets them wrong when they change. Fine-tuning earns its place for form: a tone, a format, a narrow task done the same way thousands of times.</span>
+  <span lang="th"><b class="lead">ลองของถูกก่อน</b> พรอมต์ที่ชัดขึ้นพร้อมตัวอย่างสองสามอันแก้ปัญหาส่วนใหญ่ได้ในบ่ายเดียว ข้อเท็จจริงที่เปลี่ยนได้ควรอยู่ในการค้นหา (บทที่ 3.4) เพราะโมเดลที่ fine-tune แล้วจะพูดจากความจำ และผิดทันทีที่ข้อมูลเปลี่ยน fine-tune คุ้มกับเรื่องของรูปแบบ เช่น น้ำเสียง ฟอร์แมต หรืองานแคบ ๆ ที่ทำเหมือนเดิมเป็นพันครั้ง</span>
+  <span lang="zh"><b class="lead">先试便宜的办法。</b>更清楚的提示加几个例子，一个下午就能解决大多数问题。会变的事实应该放在搜索里（第 3.4 课），因为微调后的模型靠记忆复述，事实一变就错。微调适合处理形式：一种语气、一种格式，或成千上万次以同样方式完成的窄任务。</span>
 </p>
 
 <h2 id="the-same-thing-in-python"><span lang="en">The same thing in Python</span><span lang="th">เรื่องเดียวกันใน Python</span><span lang="zh">用 Python 写一遍</span></h2>
@@ -264,12 +267,9 @@ rank 47: 99 MB</samp>
   <li>Biderman et al. <i>LoRA Learns Less and Forgets Less.</i> 2024. <a href="https://arxiv.org/abs/2405.09673">arXiv:2405.09673</a> <span lang="en">(where a low rank falls behind)</span><span lang="th">(กรณีที่ rank ต่ำสู้ไม่ได้)</span><span lang="zh">（低秩不够用的情形）</span></li>
 </ol>
 
-<p class="onward"><span lang="en">You can now change how a model writes. The next lesson makes sure a program can read what it wrote.</span><span lang="th">ตอนนี้เปลี่ยนวิธีเขียนของโมเดลได้แล้ว บทต่อไปทำให้โปรแกรมอ่านสิ่งที่มันเขียนได้แน่นอน</span><span lang="zh">你已经能改变模型的写法。下一课确保程序读得懂它写的东西。</span></p>
-<nav class="pager" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课">
-  <a href="../14-vector-search/index.html"><small><span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></small><b>← 14 · <span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></b></a>
-  <a class="next" href="../16-structured-output/index.html"><small><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span></small><b>16 · <span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span> →</b></a>
-</nav>
+<nav class="steps" aria-label="Previous and next lesson" data-say="Previous and next lesson|บทก่อนหน้าและบทถัดไป|上一课和下一课"><a class="btn" href="../09-agents/index.html">❮ <span lang="en">Previous</span><span lang="th">ก่อนหน้า</span><span lang="zh">上一课</span></a><a class="btn primary" href="../17-thinking/index.html"><span lang="en">Next</span><span lang="th">ถัดไป</span><span lang="zh">下一课</span> ❯</a></nav>
 
 </main>
+</div>
 </body>
 </html>

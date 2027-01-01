@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="book">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,26 +12,29 @@
 <meta property="og:image" content="https://fournarin.github.io/llm-knobs/docs/social-preview.png">
 <link rel="canonical" href="https://fournarin.github.io/llm-knobs/cheatsheet/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06060a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icon-180.png">
 <link rel="manifest" href="../site.webmanifest">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/book.css">
 <script src="../assets/page.js"></script>
+<script src="../assets/contents.js" defer></script>
 </head>
 <body>
 <noscript><style>[lang="th"], [lang="zh"] { display: none; }</style><p class="noscript">This page needs JavaScript.<br>หน้านี้ต้องใช้ JavaScript<br>此页面需要 JavaScript。</p></noscript>
 <a class="skip" href="#main"><span lang="en">Skip to the content</span><span lang="th">ข้ามไปที่บทเรียน</span><span lang="zh">跳到课程内容</span></a>
-<nav class="nav" aria-label="Lessons" data-say="Lessons|บทเรียน|课程"><div class="wrap">
-  <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#ff6b2c"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#lkg)"/><circle cx="12" cy="12" r="7" fill="#0b0b11"/><rect x="11.05" y="5.6" width="1.9" height="5.2" rx=".95" fill="#ffb36b" transform="rotate(38 12 12)"/></svg><span>llm-knobs</span></a>
-  <div class="nav-links"><a href="../lessons/01-sampling/index.html"><span class="n">01</span><span class="nm"><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></span></a><a href="../lessons/02-kv-cache/index.html"><span class="n">02</span><span class="nm">KV cache</span></a><a href="../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span class="nm"><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></span></a><a href="../lessons/04-quantization/index.html"><span class="n">04</span><span class="nm"><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></span></a><a href="../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span class="nm"><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></span></a><a href="../lessons/06-rope/index.html"><span class="n">06</span><span class="nm">RoPE</span></a><a href="../lessons/07-prompt-caching/index.html"><span class="n">07</span><span class="nm"><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></span></a><a href="../lessons/08-retrieval/index.html"><span class="n">08</span><span class="nm"><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></span></a><a href="../lessons/09-agents/index.html"><span class="n">09</span><span class="nm"><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></span></a><a href="../lessons/10-evals/index.html"><span class="n">10</span><span class="nm"><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></span></a><a href="../lessons/11-tokens/index.html"><span class="n">11</span><span class="nm"><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></span></a><a href="../lessons/12-attention/index.html"><span class="n">12</span><span class="nm"><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></span></a><a href="../lessons/13-serving/index.html"><span class="n">13</span><span class="nm"><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></span></a><a href="../lessons/14-vector-search/index.html"><span class="n">14</span><span class="nm"><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></span></a><a href="../lessons/15-lora/index.html"><span class="n">15</span><span class="nm"><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></span></a><a href="../lessons/16-structured-output/index.html"><span class="n">16</span><span class="nm"><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></span></a><a href="../lessons/17-thinking/index.html"><span class="n">17</span><span class="nm"><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></span></a><a href="../lessons/18-sizing/index.html"><span class="n">18</span><span class="nm"><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></span></a></div>
-  <div class="nav-right">
-    <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
-    <a class="icon-link" href="https://github.com/fournarin/llm-knobs" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  </div>
-</div></nav>
+<header class="top">
+  <a class="brand" href="../index.html">LLM Knobs</a>
+  <nav aria-label="Site" data-say="Site|เมนูเว็บ|网站"><a href="../index.html"><span lang="en">Lessons</span><span lang="th">บทเรียน</span><span lang="zh">课程</span></a><a href="../problems/index.html"><span lang="en">Problems</span><span lang="th">โจทย์</span><span lang="zh">题目</span></a><a href="../review/index.html"><span lang="en">Mixed practice</span><span lang="th">ทบทวนรวม</span><span lang="zh">混合练习</span></a><a href="../cheatsheet/index.html" aria-current="true"><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></a><a href="../glossary/index.html"><span lang="en">Glossary</span><span lang="th">คำศัพท์</span><span lang="zh">词汇表</span></a></nav>
+  <div class="langswitch" role="group" aria-label="Language" data-say="Language|ภาษา|语言"><button data-lang="en">EN</button><button data-lang="th">ไทย</button><button data-lang="zh">中文</button></div>
+  <a class="gh" href="https://github.com/fournarin/llm-knobs">GitHub</a>
+</header>
+<div class="page">
+<aside><nav data-contents="../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></aside>
 
-<main class="wrap lesson" id="main" tabindex="-1">
+<main class="lesson" id="main" tabindex="-1">
+<details class="contents"><summary><span lang="en">Contents</span><span lang="th">สารบัญ</span><span lang="zh">目录</span></summary><nav data-contents="../" aria-label="Contents" data-say="Contents|สารบัญ|目录"></nav></details>
 <header class="page-head">
 <h1><span lang="en">Cheat sheet</span><span lang="th">สรุปสั้น</span><span lang="zh">速查表</span></h1>
 <p class="lede"><span lang="en">One card per lesson: the idea, the formula to remember, and a rule of thumb. Print it if you like.</span><span lang="th">บทละหนึ่งการ์ด มีแนวคิด สูตรที่ควรจำ และหลักคร่าว ๆ พิมพ์เก็บไว้ก็ได้</span><span lang="zh">每课一张卡：核心想法、要记住的公式和一条经验法则。也可以打印出来。</span></p>
@@ -39,112 +42,112 @@
 
 <ol class="cheat">
   <li>
-    <h2><a href="../lessons/01-sampling/index.html"><span class="n">01</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a></h2>
-    <p><span lang="en">Temperature stretches or flattens the chances, top-k and top-p cut off the tail.</span><span lang="th">temperature ยืดหรือเกลี่ยโอกาส ส่วน top-k กับ top-p ตัดหางทิ้ง</span><span lang="zh">温度拉开或压平概率，top-k 和 top-p 切掉尾巴。</span></p>
-    <code>p = softmax(scores / T)</code>
-    <p class="rule"><span lang="en">Facts and code: low temperature. Ideas: around 1. Change one knob at a time.</span><span lang="th">ข้อเท็จจริงและโค้ดใช้ temperature ต่ำ ไอเดียใช้ราว 1 ปรับทีละปุ่ม</span><span lang="zh">事实和代码用低温，想点子用 1 左右。一次只动一个旋钮。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/02-kv-cache/index.html"><span class="n">02</span>KV cache</a></h2>
-    <p><span lang="en">Every token leaves a key and a value behind so that nothing is worked out twice.</span><span lang="th">ทุก token ทิ้ง key กับ value ไว้ จะได้ไม่ต้องคำนวณซ้ำ</span><span lang="zh">每个 token 留下一份 key 和 value，免得重复计算。</span></p>
-    <code><span lang="en">2 × layers × KV heads × head size × bytes × tokens</span><span lang="th">2 × layer × KV head × ขนาด head × ไบต์ × token</span><span lang="zh">2 × 层数 × KV 头数 × 头大小 × 字节 × token</span></code>
-    <p class="rule"><span lang="en">A long chat can weigh as much as the model. Count it per person.</span><span lang="th">แชตยาว ๆ หนักได้เท่าตัวโมเดล ให้นับต่อคน</span><span lang="zh">一个长对话可以和模型一样重，要按人计算。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/03-speculative-decoding/index.html"><span class="n">03</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a></h2>
-    <p><span lang="en">A small model guesses ahead and the big one checks all guesses in one go.</span><span lang="th">โมเดลเล็กเดาไปก่อน แล้วโมเดลใหญ่ตรวจทั้งหมดในรอบเดียว</span><span lang="zh">小模型先猜，大模型一次检查所有猜测。</span></p>
-    <code><span lang="en">tokens per round = (1 − α^(γ+1)) / (1 − α)</span><span lang="th">token ต่อรอบ = (1 − α^(γ+1)) / (1 − α)</span><span lang="zh">每轮 token = (1 − α^(γ+1)) / (1 − α)</span></code>
-    <p class="rule"><span lang="en">Worth it when guesses pass often and the small model is truly cheap.</span><span lang="th">คุ้มเมื่อเดาผ่านบ่อยและโมเดลเล็กถูกจริง ๆ</span><span lang="zh">猜得准、小模型又足够便宜时才划算。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/04-quantization/index.html"><span class="n">04</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a></h2>
-    <p><span lang="en">Store weights with fewer bits, one scale per small group.</span><span lang="th">เก็บน้ำหนักด้วย bit น้อยลง ใช้หนึ่งสเกลต่อกลุ่มเล็ก ๆ</span><span lang="zh">用更少的位存权重，每小组一个缩放系数。</span></p>
-    <code><span lang="en">GB = billions of weights × bits / 8</span><span lang="th">GB = น้ำหนัก (พันล้าน) × bit / 8</span><span lang="zh">GB = 权重数（十亿）× 位数 / 8</span></code>
-    <p class="rule"><span lang="en">8 bits is nearly free. 4 bits is the usual choice. Below that, test carefully.</span><span lang="th">8 bit แทบไม่เสียอะไร 4 bit คือตัวเลือกปกติ ต่ำกว่านั้นต้องทดสอบให้ดี</span><span lang="zh">8 位几乎没损失，4 位是常用选择，再低就要仔细测试。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/05-mixture-of-experts/index.html"><span class="n">05</span><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></a></h2>
-    <p><span lang="en">Many experts exist, only a few work on each token.</span><span lang="th">มี expert หลายตัว แต่ทำงานแค่ไม่กี่ตัวต่อ token</span><span lang="zh">专家很多，每个 token 只用其中几个。</span></p>
-    <code><span lang="en">work per token = shared + chosen × expert</span><span lang="th">งานต่อ token = ส่วนร่วม + จำนวนที่เลือก × expert</span><span lang="zh">每个 token 的计算 = 共享 + 选中数 × 专家</span></code>
-    <p class="rule"><span lang="en">Memory of a big model, speed of a small one.</span><span lang="th">ใช้ memory แบบโมเดลใหญ่ เร็วแบบโมเดลเล็ก</span><span lang="zh">大模型的显存，小模型的速度。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/06-rope/index.html"><span class="n">06</span>RoPE</a></h2>
-    <p><span lang="en">Position is a rotation, and only the distance between two words matters.</span><span lang="th">ตำแหน่งคือการหมุน และมีแค่ระยะห่างระหว่างสองคำที่สำคัญ</span><span lang="zh">位置就是旋转，只有两个词之间的距离才重要。</span></p>
-    <code><span lang="en">angle = position × base^(−2i / d)</span><span lang="th">มุม = ตำแหน่ง × base^(−2i / d)</span><span lang="zh">角度 = 位置 × base^(−2i / d)</span></code>
-    <p class="rule"><span lang="en">A longer window on paper is not the same as finding things in it. Test with your own long texts.</span><span lang="th">หน้าต่างยาวในกระดาษไม่เท่ากับหาของเจอในนั้น ทดสอบด้วยข้อความยาวของคุณเอง</span><span lang="zh">标称窗口长不等于能在里面找到东西，用自己的长文本测试。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/07-prompt-caching/index.html"><span class="n">07</span><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></a></h2>
-    <p><span lang="en">A prompt that starts the same way can be read from a cache.</span><span lang="th">พรอมต์ที่ขึ้นต้นเหมือนเดิมอ่านจากแคชได้</span><span lang="zh">开头相同的提示可以从缓存读取。</span></p>
-    <code><span lang="en">cost = write + reads × 0.1</span><span lang="th">ค่าใช้จ่าย = เขียน + จำนวนครั้งที่อ่าน × 0.1</span><span lang="zh">费用 = 写入 + 读取次数 × 0.1</span></code>
-    <p class="rule"><span lang="en">Fixed text first, changing text last. One changed character at the top spoils it all.</span><span lang="th">ข้อความตายตัวไว้ก่อน ส่วนที่เปลี่ยนไว้ท้าย ตัวอักษรเดียวที่เปลี่ยนตรงต้นทำให้พังทั้งหมด</span><span lang="zh">固定内容放前面，变化内容放最后。开头改一个字符就全废了。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/08-retrieval/index.html"><span class="n">08</span><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></a></h2>
-    <p><span lang="en">Find the right page first, then let the model answer from it.</span><span lang="th">หาหน้าที่ถูกให้เจอก่อน แล้วให้โมเดลตอบจากหน้านั้น</span><span lang="zh">先找到对的页面，再让模型据此回答。</span></p>
-    <code><span lang="en">score = Σ 1 / (60 + rank)</span><span lang="th">คะแนน = Σ 1 / (60 + อันดับ)</span><span lang="zh">得分 = Σ 1 / (60 + 名次)</span></code>
-    <p class="rule"><span lang="en">Search by words and by meaning, then combine. Check the search before you blame the model.</span><span lang="th">ค้นทั้งด้วยคำและความหมายแล้วรวมกัน เช็กการค้นก่อนโทษโมเดล</span><span lang="zh">按词和按意思都搜，再合并。先检查搜索，再怪模型。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/09-agents/index.html"><span class="n">09</span><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></a></h2>
-    <p><span lang="en">Small errors multiply over the steps, and the prompt grows with every one.</span><span lang="th">ความผิดพลาดเล็ก ๆ คูณกันไปทุกขั้น และพรอมต์ยาวขึ้นทุกขั้น</span><span lang="zh">小错误逐步相乘，提示也一步步变长。</span></p>
-    <code><span lang="en">finished = (right per step) ^ steps</span><span lang="th">งานเสร็จ = (โอกาสถูกต่อขั้น) ^ จำนวนขั้น</span><span lang="zh">完成率 = (每步正确率) ^ 步数</span></code>
-    <p class="rule"><span lang="en">Fewer steps, a check after the risky ones, and a hard limit.</span><span lang="th">ลดจำนวนขั้น ตรวจหลังขั้นที่เสี่ยง และตั้งเพดานไว้</span><span lang="zh">步骤少一点，危险步骤后加检查，再设硬上限。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/10-evals/index.html"><span class="n">10</span><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></a></h2>
-    <p><span lang="en">A better score on a few tests is often luck.</span><span lang="th">คะแนนที่ดีขึ้นบนข้อสอบไม่กี่ข้อมักเป็นโชค</span><span lang="zh">少量测试上的高分往往是运气。</span></p>
-    <code><span lang="en">margin ≈ 1.96 × √(p (1 − p) / n)</span><span lang="th">ช่วงคลาดเคลื่อน ≈ 1.96 × √(p (1 − p) / n)</span><span lang="zh">误差 ≈ 1.96 × √(p (1 − p) / n)</span></code>
-    <p class="rule"><span lang="en">100 tests can't show a 5-point difference. Use the same questions for both prompts.</span><span lang="th">100 ข้อแยกความต่าง 5 จุดไม่ได้ ใช้คำถามชุดเดียวกันกับทั้งสองพรอมต์</span><span lang="zh">100 题看不出 5 个百分点的差别。两个提示要用同一批题。</span></p>
-  </li>
-  <li>
-    <h2><a href="../lessons/11-tokens/index.html"><span class="n">11</span><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></a></h2>
+    <h2><a href="../lessons/11-tokens/index.html"><span class="n">1.1</span><span lang="en">Tokens</span><span lang="th">Token</span><span lang="zh">Token</span></a></h2>
     <p><span lang="en">Text is cut into pieces that were common in the training text.</span><span lang="th">ข้อความถูกตัดเป็นชิ้นที่พบบ่อยในข้อความตอนเทรน</span><span lang="zh">文字被切成训练文本里常见的片段。</span></p>
     <code><span lang="en">English: tokens ≈ words × 4 / 3</span><span lang="th">อังกฤษ: token ≈ จำนวนคำ × 4 / 3</span><span lang="zh">英文：token ≈ 词数 × 4 / 3</span></code>
     <p class="rule"><span lang="en">Other languages can cost several times more. Count with the real tokenizer.</span><span lang="th">ภาษาอื่นอาจแพงกว่าหลายเท่า นับด้วย tokenizer ตัวจริง</span><span lang="zh">其他语言可能贵好几倍，用真正的分词器来数。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/12-attention/index.html"><span class="n">12</span><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></a></h2>
+    <h2><a href="../lessons/12-attention/index.html"><span class="n">1.2</span><span lang="en">Attention</span><span lang="th">Attention</span><span lang="zh">注意力</span></a></h2>
     <p><span lang="en">Each word asks a question, compares it with every label, and takes a mix of the answers.</span><span lang="th">แต่ละคำตั้งคำถาม เทียบกับทุกป้าย แล้วหยิบคำตอบมาผสมกัน</span><span lang="zh">每个词提出问题，与所有标签比较，再取答案的混合。</span></p>
     <code>softmax(Q Kᵀ / √d) V</code>
     <p class="rule"><span lang="en">Twice the length, four times the comparisons.</span><span lang="th">ยาวสองเท่า เทียบสี่เท่า</span><span lang="zh">长度翻倍，比较次数四倍。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/13-serving/index.html"><span class="n">13</span><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></a></h2>
+    <h2><a href="../lessons/06-rope/index.html"><span class="n">1.3</span>RoPE</a></h2>
+    <p><span lang="en">Position is a rotation, and only the distance between two words matters.</span><span lang="th">ตำแหน่งคือการหมุน และมีแค่ระยะห่างระหว่างสองคำที่สำคัญ</span><span lang="zh">位置就是旋转，只有两个词之间的距离才重要。</span></p>
+    <code><span lang="en">angle = position × base^(−2i / d)</span><span lang="th">มุม = ตำแหน่ง × base^(−2i / d)</span><span lang="zh">角度 = 位置 × base^(−2i / d)</span></code>
+    <p class="rule"><span lang="en">A longer window on paper is not the same as finding things in it. Test with your own long texts.</span><span lang="th">หน้าต่างยาวในกระดาษไม่เท่ากับหาของเจอในนั้น ทดสอบด้วยข้อความยาวของคุณเอง</span><span lang="zh">标称窗口长不等于能在里面找到东西，用自己的长文本测试。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/01-sampling/index.html"><span class="n">1.4</span><span lang="en">Sampling</span><span lang="th">การสุ่มคำ</span><span lang="zh">采样</span></a></h2>
+    <p><span lang="en">Temperature stretches or flattens the chances, top-k and top-p cut off the tail.</span><span lang="th">temperature ยืดหรือเกลี่ยโอกาส ส่วน top-k กับ top-p ตัดหางทิ้ง</span><span lang="zh">温度拉开或压平概率，top-k 和 top-p 切掉尾巴。</span></p>
+    <code>p = softmax(scores / T)</code>
+    <p class="rule"><span lang="en">Facts and code: low temperature. Ideas: around 1. Change one knob at a time.</span><span lang="th">ข้อเท็จจริงและโค้ดใช้ temperature ต่ำ ไอเดียใช้ราว 1 ปรับทีละปุ่ม</span><span lang="zh">事实和代码用低温，想点子用 1 左右。一次只动一个旋钮。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/02-kv-cache/index.html"><span class="n">2.1</span>KV cache</a></h2>
+    <p><span lang="en">Every token leaves a key and a value behind so that nothing is worked out twice.</span><span lang="th">ทุก token ทิ้ง key กับ value ไว้ จะได้ไม่ต้องคำนวณซ้ำ</span><span lang="zh">每个 token 留下一份 key 和 value，免得重复计算。</span></p>
+    <code><span lang="en">2 × layers × KV heads × head size × bytes × tokens</span><span lang="th">2 × layer × KV head × ขนาด head × ไบต์ × token</span><span lang="zh">2 × 层数 × KV 头数 × 头大小 × 字节 × token</span></code>
+    <p class="rule"><span lang="en">A long chat can weigh as much as the model. Count it per person.</span><span lang="th">แชตยาว ๆ หนักได้เท่าตัวโมเดล ให้นับต่อคน</span><span lang="zh">一个长对话可以和模型一样重，要按人计算。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/04-quantization/index.html"><span class="n">2.2</span><span lang="en">Quantization</span><span lang="th">Quantization</span><span lang="zh">量化</span></a></h2>
+    <p><span lang="en">Store weights with fewer bits, one scale per small group.</span><span lang="th">เก็บน้ำหนักด้วย bit น้อยลง ใช้หนึ่งสเกลต่อกลุ่มเล็ก ๆ</span><span lang="zh">用更少的位存权重，每小组一个缩放系数。</span></p>
+    <code><span lang="en">GB = billions of weights × bits / 8</span><span lang="th">GB = น้ำหนัก (พันล้าน) × bit / 8</span><span lang="zh">GB = 权重数（十亿）× 位数 / 8</span></code>
+    <p class="rule"><span lang="en">8 bits is nearly free. 4 bits is the usual choice. Below that, test carefully.</span><span lang="th">8 bit แทบไม่เสียอะไร 4 bit คือตัวเลือกปกติ ต่ำกว่านั้นต้องทดสอบให้ดี</span><span lang="zh">8 位几乎没损失，4 位是常用选择，再低就要仔细测试。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/05-mixture-of-experts/index.html"><span class="n">2.3</span><span lang="en">Mixture of experts</span><span lang="th">Mixture of experts</span><span lang="zh">混合专家</span></a></h2>
+    <p><span lang="en">Many experts exist, only a few work on each token.</span><span lang="th">มี expert หลายตัว แต่ทำงานแค่ไม่กี่ตัวต่อ token</span><span lang="zh">专家很多，每个 token 只用其中几个。</span></p>
+    <code><span lang="en">work per token = shared + chosen × expert</span><span lang="th">งานต่อ token = ส่วนร่วม + จำนวนที่เลือก × expert</span><span lang="zh">每个 token 的计算 = 共享 + 选中数 × 专家</span></code>
+    <p class="rule"><span lang="en">Memory of a big model, speed of a small one.</span><span lang="th">ใช้ memory แบบโมเดลใหญ่ เร็วแบบโมเดลเล็ก</span><span lang="zh">大模型的显存，小模型的速度。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/03-speculative-decoding/index.html"><span class="n">2.4</span><span lang="en">Speculative decoding</span><span lang="th">Speculative decoding</span><span lang="zh">投机解码</span></a></h2>
+    <p><span lang="en">A small model guesses ahead and the big one checks all guesses in one go.</span><span lang="th">โมเดลเล็กเดาไปก่อน แล้วโมเดลใหญ่ตรวจทั้งหมดในรอบเดียว</span><span lang="zh">小模型先猜，大模型一次检查所有猜测。</span></p>
+    <code><span lang="en">tokens per round = (1 − α^(γ+1)) / (1 − α)</span><span lang="th">token ต่อรอบ = (1 − α^(γ+1)) / (1 − α)</span><span lang="zh">每轮 token = (1 − α^(γ+1)) / (1 − α)</span></code>
+    <p class="rule"><span lang="en">Worth it when guesses pass often and the small model is truly cheap.</span><span lang="th">คุ้มเมื่อเดาผ่านบ่อยและโมเดลเล็กถูกจริง ๆ</span><span lang="zh">猜得准、小模型又足够便宜时才划算。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/13-serving/index.html"><span class="n">2.5</span><span lang="en">Serving</span><span lang="th">Serving</span><span lang="zh">推理服务</span></a></h2>
     <p><span lang="en">Reading the weights is shared, so several answers cost little more than one.</span><span lang="th">การอ่านน้ำหนักใช้ร่วมกันได้ หลายคำตอบจึงแพงกว่าคำตอบเดียวนิดเดียว</span><span lang="zh">读权重可以共享，所以几个回答只比一个贵一点。</span></p>
     <code><span lang="en">total tokens/s = seats / step time</span><span lang="th">token/วิ รวม = ที่นั่ง / เวลาต่อรอบ</span><span lang="zh">总 token/秒 = 座位数 / 每步时间</span></code>
     <p class="rule"><span lang="en">Refill seats one by one. Watch the wait for the first token and the time per token.</span><span lang="th">เติมทีละที่นั่ง ดูเวลารอ token แรกกับเวลาต่อ token</span><span lang="zh">逐个补座位。盯住首个 token 的等待和每个 token 的时间。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/14-vector-search/index.html"><span class="n">14</span><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></a></h2>
-    <p><span lang="en">An index lets a search skip almost everything, and now and then it misses.</span><span lang="th">index ทำให้การค้นข้ามแทบทุกอย่าง และนาน ๆ ทีก็พลาด</span><span lang="zh">索引让搜索几乎全部跳过，偶尔会漏。</span></p>
-    <code><span lang="en">recall = found / truly closest</span><span lang="th">recall = ที่เจอ / ที่ใกล้จริง</span><span lang="zh">召回率 = 找到的 / 真正最近的</span></code>
-    <p class="rule"><span lang="en">Under 100,000 vectors, compare with all of them. Above that, tune effort against recall.</span><span lang="th">ต่ำกว่า 100,000 เวกเตอร์ เทียบกับทุกตัวไปเลย มากกว่านั้นปรับความพยายามเทียบกับ recall</span><span lang="zh">十万以下直接全部比较；更多时，在力度与召回率之间调节。</span></p>
+    <h2><a href="../lessons/18-sizing/index.html"><span class="n">2.6</span><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></a></h2>
+    <p><span lang="en">Weights once, a cache for every person, 10% left free.</span><span lang="th">น้ำหนักครั้งเดียว cache ต่อคน เหลือว่าง 10%</span><span lang="zh">权重一份，每人一份缓存，留出 10%。</span></p>
+    <code><span lang="en">top speed ≈ bandwidth / size</span><span lang="th">ความเร็วสูงสุด ≈ bandwidth / ขนาด</span><span lang="zh">最高速度 ≈ 带宽 / 大小</span></code>
+    <p class="rule"><span lang="en">Doesn't fit? Fewer bits, then shorter chats, then a smaller model.</span><span lang="th">ใส่ไม่พอก็ลด bit แล้วลดความยาวแชต แล้วค่อยใช้โมเดลเล็กลง</span><span lang="zh">装不下？先降位数，再缩短对话，最后换小模型。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/15-lora/index.html"><span class="n">15</span><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></a></h2>
-    <p><span lang="en">Leave the model frozen and train two thin strips beside each table.</span><span lang="th">แช่แข็งโมเดลไว้ แล้วเทรนแถบบาง ๆ สองแถบข้างแต่ละตาราง</span><span lang="zh">冻结模型，只在每张表旁训练两条细带。</span></p>
-    <code><span lang="en">W + A × B, with 2 × width × rank numbers</span><span lang="th">W + A × B ใช้ 2 × ความกว้าง × rank ตัวเลข</span><span lang="zh">W + A × B，共 2 × 宽度 × 秩 个数</span></code>
-    <p class="rule"><span lang="en">Form: tune. Facts: search. Try a better prompt before either.</span><span lang="th">เรื่องรูปแบบให้ปรับโมเดล เรื่องข้อเท็จจริงให้ค้นหา แต่ลองแก้พรอมต์ก่อน</span><span lang="zh">形式靠微调，事实靠搜索，两者之前先改提示。</span></p>
+    <h2><a href="../lessons/07-prompt-caching/index.html"><span class="n">3.1</span><span lang="en">Prompt caching</span><span lang="th">Prompt caching</span><span lang="zh">提示缓存</span></a></h2>
+    <p><span lang="en">A prompt that starts the same way can be read from a cache.</span><span lang="th">พรอมต์ที่ขึ้นต้นเหมือนเดิมอ่านจากแคชได้</span><span lang="zh">开头相同的提示可以从缓存读取。</span></p>
+    <code><span lang="en">cost = write + reads × 0.1</span><span lang="th">ค่าใช้จ่าย = เขียน + จำนวนครั้งที่อ่าน × 0.1</span><span lang="zh">费用 = 写入 + 读取次数 × 0.1</span></code>
+    <p class="rule"><span lang="en">Fixed text first, changing text last. One changed character at the top spoils it all.</span><span lang="th">ข้อความตายตัวไว้ก่อน ส่วนที่เปลี่ยนไว้ท้าย ตัวอักษรเดียวที่เปลี่ยนตรงต้นทำให้พังทั้งหมด</span><span lang="zh">固定内容放前面，变化内容放最后。开头改一个字符就全废了。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/16-structured-output/index.html"><span class="n">16</span><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></a></h2>
+    <h2><a href="../lessons/16-structured-output/index.html"><span class="n">3.2</span><span lang="en">Structured output</span><span lang="th">Structured output</span><span lang="zh">结构化输出</span></a></h2>
     <p><span lang="en">Strike out the tokens that would break the format, then pick.</span><span lang="th">ตัด token ที่จะทำให้รูปแบบพังออก แล้วค่อยเลือก</span><span lang="zh">划掉会破坏格式的 token，再挑选。</span></p>
     <code><span lang="en">new p = p / (1 − struck out)</span><span lang="th">p ใหม่ = p / (1 − ส่วนที่ตัดออก)</span><span lang="zh">新 p = p / (1 − 划掉的部分)</span></code>
     <p class="rule"><span lang="en">Valid is not true. Let fields be empty and put the reason before the verdict.</span><span lang="th">ถูกรูปแบบไม่ได้แปลว่าจริง ให้ฟิลด์ว่างได้ และวางเหตุผลก่อนคำตัดสิน</span><span lang="zh">合法不等于真实。允许字段为空，把理由放在结论前。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/17-thinking/index.html"><span class="n">17</span><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></a></h2>
+    <h2><a href="../lessons/14-vector-search/index.html"><span class="n">3.3</span><span lang="en">Vector search</span><span lang="th">ค้นหาเวกเตอร์</span><span lang="zh">向量检索</span></a></h2>
+    <p><span lang="en">An index lets a search skip almost everything, and now and then it misses.</span><span lang="th">index ทำให้การค้นข้ามแทบทุกอย่าง และนาน ๆ ทีก็พลาด</span><span lang="zh">索引让搜索几乎全部跳过，偶尔会漏。</span></p>
+    <code><span lang="en">recall = found / truly closest</span><span lang="th">recall = ที่เจอ / ที่ใกล้จริง</span><span lang="zh">召回率 = 找到的 / 真正最近的</span></code>
+    <p class="rule"><span lang="en">Under 100,000 vectors, compare with all of them. Above that, tune effort against recall.</span><span lang="th">ต่ำกว่า 100,000 เวกเตอร์ เทียบกับทุกตัวไปเลย มากกว่านั้นปรับความพยายามเทียบกับ recall</span><span lang="zh">十万以下直接全部比较；更多时，在力度与召回率之间调节。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/08-retrieval/index.html"><span class="n">3.4</span><span lang="en">Retrieval for RAG</span><span lang="th">ค้นเอกสารให้ RAG</span><span lang="zh">RAG 检索</span></a></h2>
+    <p><span lang="en">Find the right page first, then let the model answer from it.</span><span lang="th">หาหน้าที่ถูกให้เจอก่อน แล้วให้โมเดลตอบจากหน้านั้น</span><span lang="zh">先找到对的页面，再让模型据此回答。</span></p>
+    <code><span lang="en">score = Σ 1 / (60 + rank)</span><span lang="th">คะแนน = Σ 1 / (60 + อันดับ)</span><span lang="zh">得分 = Σ 1 / (60 + 名次)</span></code>
+    <p class="rule"><span lang="en">Search by words and by meaning, then combine. Check the search before you blame the model.</span><span lang="th">ค้นทั้งด้วยคำและความหมายแล้วรวมกัน เช็กการค้นก่อนโทษโมเดล</span><span lang="zh">按词和按意思都搜，再合并。先检查搜索，再怪模型。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/09-agents/index.html"><span class="n">3.5</span><span lang="en">Agents</span><span lang="th">Agent</span><span lang="zh">智能体</span></a></h2>
+    <p><span lang="en">Small errors multiply over the steps, and the prompt grows with every one.</span><span lang="th">ความผิดพลาดเล็ก ๆ คูณกันไปทุกขั้น และพรอมต์ยาวขึ้นทุกขั้น</span><span lang="zh">小错误逐步相乘，提示也一步步变长。</span></p>
+    <code><span lang="en">finished = (right per step) ^ steps</span><span lang="th">งานเสร็จ = (โอกาสถูกต่อขั้น) ^ จำนวนขั้น</span><span lang="zh">完成率 = (每步正确率) ^ 步数</span></code>
+    <p class="rule"><span lang="en">Fewer steps, a check after the risky ones, and a hard limit.</span><span lang="th">ลดจำนวนขั้น ตรวจหลังขั้นที่เสี่ยง และตั้งเพดานไว้</span><span lang="zh">步骤少一点，危险步骤后加检查，再设硬上限。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/15-lora/index.html"><span class="n">4.1</span><span lang="en">LoRA</span><span lang="th">LoRA</span><span lang="zh">LoRA</span></a></h2>
+    <p><span lang="en">Leave the model frozen and train two thin strips beside each table.</span><span lang="th">แช่แข็งโมเดลไว้ แล้วเทรนแถบบาง ๆ สองแถบข้างแต่ละตาราง</span><span lang="zh">冻结模型，只在每张表旁训练两条细带。</span></p>
+    <code><span lang="en">W + A × B, with 2 × width × rank numbers</span><span lang="th">W + A × B ใช้ 2 × ความกว้าง × rank ตัวเลข</span><span lang="zh">W + A × B，共 2 × 宽度 × 秩 个数</span></code>
+    <p class="rule"><span lang="en">Form: tune. Facts: search. Try a better prompt before either.</span><span lang="th">เรื่องรูปแบบให้ปรับโมเดล เรื่องข้อเท็จจริงให้ค้นหา แต่ลองแก้พรอมต์ก่อน</span><span lang="zh">形式靠微调，事实靠搜索，两者之前先改提示。</span></p>
+  </li>
+  <li>
+    <h2><a href="../lessons/17-thinking/index.html"><span class="n">4.2</span><span lang="en">Thinking longer</span><span lang="th">คิดให้นานขึ้น</span><span lang="zh">想得更久</span></a></h2>
     <p><span lang="en">More tokens, more computing: written steps, several tries, a vote or a check.</span><span lang="th">token มากขึ้นคือคำนวณมากขึ้น ทั้งเขียนขั้นตอน ลองหลายครั้ง โหวต หรือตรวจ</span><span lang="zh">更多 token 就是更多计算：写步骤、多试几次、投票或检查。</span></p>
     <code><span lang="en">one success in n tries = 1 − (1 − p)^n</span><span lang="th">สำเร็จสักครั้งใน n ครั้ง = 1 − (1 − p)^n</span><span lang="zh">n 次中至少成功一次 = 1 − (1 − p)^n</span></code>
     <p class="rule"><span lang="en">A real check beats a vote. A vote fails when all tries share a mistake.</span><span lang="th">การตรวจจริงดีกว่าโหวต การโหวตพังเมื่อทุกครั้งผิดเรื่องเดียวกัน</span><span lang="zh">真正的检查胜过投票；大家犯同一个错时，投票就失灵。</span></p>
   </li>
   <li>
-    <h2><a href="../lessons/18-sizing/index.html"><span class="n">18</span><span lang="en">Will it fit?</span><span lang="th">ใส่ใน GPU ได้ไหม</span><span lang="zh">显卡装得下吗</span></a></h2>
-    <p><span lang="en">Weights once, a cache for every person, 10% left free.</span><span lang="th">น้ำหนักครั้งเดียว cache ต่อคน เหลือว่าง 10%</span><span lang="zh">权重一份，每人一份缓存，留出 10%。</span></p>
-    <code><span lang="en">top speed ≈ bandwidth / size</span><span lang="th">ความเร็วสูงสุด ≈ bandwidth / ขนาด</span><span lang="zh">最高速度 ≈ 带宽 / 大小</span></code>
-    <p class="rule"><span lang="en">Doesn't fit? Fewer bits, then shorter chats, then a smaller model.</span><span lang="th">ใส่ไม่พอก็ลด bit แล้วลดความยาวแชต แล้วค่อยใช้โมเดลเล็กลง</span><span lang="zh">装不下？先降位数，再缩短对话，最后换小模型。</span></p>
+    <h2><a href="../lessons/10-evals/index.html"><span class="n">4.3</span><span lang="en">Evals</span><span lang="th">Evals</span><span lang="zh">评测</span></a></h2>
+    <p><span lang="en">A better score on a few tests is often luck.</span><span lang="th">คะแนนที่ดีขึ้นบนข้อสอบไม่กี่ข้อมักเป็นโชค</span><span lang="zh">少量测试上的高分往往是运气。</span></p>
+    <code><span lang="en">margin ≈ 1.96 × √(p (1 − p) / n)</span><span lang="th">ช่วงคลาดเคลื่อน ≈ 1.96 × √(p (1 − p) / n)</span><span lang="zh">误差 ≈ 1.96 × √(p (1 − p) / n)</span></code>
+    <p class="rule"><span lang="en">100 tests can't show a 5-point difference. Use the same questions for both prompts.</span><span lang="th">100 ข้อแยกความต่าง 5 จุดไม่ได้ ใช้คำถามชุดเดียวกันกับทั้งสองพรอมต์</span><span lang="zh">100 题看不出 5 个百分点的差别。两个提示要用同一批题。</span></p>
   </li>
 </ol>
 
@@ -156,5 +159,6 @@
 </footer>
 
 </main>
+</div>
 </body>
 </html>

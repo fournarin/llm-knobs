@@ -82,7 +82,7 @@
     const yes = t({ en: "yes", th: "ได้", zh: "能" }), no = t({ en: "no", th: "ไม่ได้", zh: "不能" });
     $("#tRead").textContent = now.reads ? yes : no;
     $("#tTrue").textContent = now.made ? t({ en: "made up", th: "แต่งขึ้น", zh: "编的" }) : t({ en: "yes", th: "จริง", zh: "是" });
-    $("#tTrue").style.color = now.made ? "#ff8096" : "";
+    $("#tTrue").style.color = now.made ? "var(--bad)" : "";
     $("#tCut").textContent = Math.round(now.s.cut * 100) + "%";
     $("#asked").innerHTML = "<b></b>"; $("#asked b").textContent = t(ASKS[st.ask]);
     $("#benchNote").textContent = note();
@@ -111,9 +111,9 @@
     rows.forEach((r, i) => {
       const y = 22 + i * row, show = r.tok === END ? t({ en: "(end)", th: "(จบ)", zh: "（结束）" }) : r.tok.replace(/\n/g, "↵").replace(/^ | $/g, "·"), short = show.length > (W < 520 ? 10 : 15) ? show.slice(0, W < 520 ? 9 : 14) + "…" : show;
       el.appendChild(svg("text", { x: L - 12, y: y + 18, "text-anchor": "end", "font-size": 12.5, class: r.ok ? null : "muted", "text-decoration": r.ok ? null : "line-through" }, short));
-      el.appendChild(svg("rect", { x: L, y: y + 4, width: Math.max(2, X(r.p)), height: 7, rx: 3, fill: "#3b4a6b" }));
+      el.appendChild(svg("rect", { x: L, y: y + 4, width: Math.max(2, X(r.p)), height: 7, rx: 3, fill: "var(--track)" }));
       if (r.ok) el.appendChild(svg("rect", { x: L, y: y + 13, width: Math.max(2, X(r.q)), height: 11, rx: 4, fill: "var(--accent)", opacity: r === now.s.pick ? 1 : 0.6 }));
-      else el.appendChild(svg("line", { x1: L, x2: L + Math.max(18, X(r.p)), y1: y + 18, y2: y + 18, stroke: "#ff5a7a", "stroke-width": 2 }));
+      else el.appendChild(svg("line", { x1: L, x2: L + Math.max(18, X(r.p)), y1: y + 18, y2: y + 18, stroke: "var(--bad)", "stroke-width": 2 }));
       el.appendChild(svg("text", { x: W, y: y + 21, "text-anchor": "end", "font-size": 12, class: r.ok ? null : "muted" }, Math.round(r.q * 100) + "%"));
     });
     el.setAttribute("aria-label", rows.map((r) => (r.tok || "end") + " " + Math.round(r.p * 100) + "% → " + Math.round(r.q * 100) + "%").join(", "));

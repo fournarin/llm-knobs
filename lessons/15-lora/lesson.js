@@ -49,7 +49,7 @@
     el.appendChild(svg("text", { x: 0, y: 12, "font-size": 11.5, class: "muted" }, t({ en: "patterns in the change, strongest first", th: "ลวดลายในการเปลี่ยนแปลง เรียงจากแรงสุด", zh: "改动里的图案，从强到弱" })));
     ps.forEach((p, i) => {
       const h = Math.max(2, (H - B - T0) * p.s / top), x = i * (bw + gap), hit = svg("rect", { x, y: T0, width: bw + gap, height: H - T0, fill: "transparent", style: "cursor:pointer" });
-      el.appendChild(svg("rect", { x, y: H - B - h, width: bw, height: h, rx: Math.min(3, bw / 3), fill: i < st.rank ? "var(--accent)" : "#3b4a6b" }));
+      el.appendChild(svg("rect", { x, y: H - B - h, width: bw, height: h, rx: Math.min(3, bw / 3), fill: i < st.rank ? "var(--accent)" : "var(--track)" }));
       hit.addEventListener("click", () => { st.rank = i + 1; show(); }); el.appendChild(hit);
       if (i === 0 || (i + 1) % 8 === 0) el.appendChild(svg("text", { x: i === SIZE - 1 ? W : x + bw / 2, y: H - 8, "text-anchor": i === SIZE - 1 ? "end" : i ? "middle" : "start", "font-size": 11, class: "muted" }, i + 1));
     });

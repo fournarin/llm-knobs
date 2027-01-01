@@ -67,7 +67,7 @@
     el.appendChild(svg("text", { x: padL, y: 12, "font-size": 11.5, class: "muted" }, t({ en: "score, then its share", th: "คะแนน แล้วเป็นสัดส่วน", zh: "分数，以及所占份额" })));
     words.forEach((x, i) => {
       const y = 22 + i * row, hid = st.mask === "on" && i > now.at;
-      el.appendChild(svg("text", { x: padL - 34, y: y + 14, "text-anchor": "end", "font-size": small ? 11.5 : 12.5, fill: i === now.at ? "#7fb0ff" : null, class: i === now.at ? null : "muted" }, x.length > 6 && small ? x.slice(0, 5) + "…" : x));
+      el.appendChild(svg("text", { x: padL - 34, y: y + 14, "text-anchor": "end", "font-size": small ? 11.5 : 12.5, fill: i === now.at ? "var(--blue)" : null, class: i === now.at ? null : "muted" }, x.length > 6 && small ? x.slice(0, 5) + "…" : x));
       el.appendChild(svg("text", { x: padL - 6, y: y + 14, "text-anchor": "end", "font-size": 11, class: "muted" }, hid ? "−∞" : scores[i].toFixed(1)));
       el.appendChild(svg("rect", { x: padL, y: y + 3, width: W - padL - padR, height: 15, rx: 4, fill: "var(--ghost)" }));
       if (w[i] > 0.001) el.appendChild(svg("rect", { x: padL, y: y + 3, width: Math.max(2, (W - padL - padR) * w[i]), height: 15, rx: 4, fill: "var(--accent)" }));
